@@ -90,10 +90,12 @@ def requirement_coverage(spec_text: str, proposed: list[str], kept: list[str]):
     untraced = []
     for names, key in ((proposed, "proposed"), (kept, "kept")):
         for n in names:
-            m = _REQ_LABEL.match(n)
-            if m and f"R{int(m.group(1))}" in table:
-                table[f"R{int(m.group(1))}"][key] += 1
-            elif key == "kept":
+            # a label may name several requirements: a_r7_r8_fwft -> R7 and R8
+            hits = [f"R{int(x)}" for x in re.findall(r"(?:^a|_)r(\d+)(?=_|$)", n, re.I)
+                    if f"R{int(x)}" in table] if _REQ_LABEL.match(n) else []
+            for r in dict.fromkeys(hits):
+                table[r][key] += 1
+            if not hits and key == "kept":
                 untraced.append(n)
     uncovered = [r for r, v in table.items() if v["kept"] == 0]
     return table, uncovered, untraced
