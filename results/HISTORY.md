@@ -140,3 +140,34 @@ Fixes: dropped connections are a retryable NETWORK error; NVIDIA timeout is
 10 minutes, with at most 2 timeouts per request; a failing sample is recorded
 as an infrastructure error and the campaign continues; progress is saved after
 every sample and design, and `--resume <folder>` continues a crashed campaign.
+
+## 2026-11-13: `--retry-failed` for resumed campaigns (tooling, no prompt change)
+
+Campaign `1113-204019_campaign` finished rr_arbiter, then stopped during uart_tx.
+gpt-oss-120b uart_tx sample 2 ended as `PROVIDER_ERROR`, and the Groq key was
+rejected (HTTP 401) during sample 1's feedback rounds. A plain `--resume` keeps a
+failed checkpoint as it is, so an infrastructure failure would stay in the report
+as a permanent hole.
+
+`campaign --resume <folder> --retry-failed` regenerates only the samples whose
+checkpoint status is `PROVIDER_ERROR` or `INFRA_ERROR`. The old checkpoint is kept
+as `<name>.failedN.json` and its error stays in `infra_errors`, which is
+append-only. Any design with a regenerated sample gets its held-out kill matrix
+re-run and its section in `results.json` / `report.md` replaced. Samples that
+finished (OK, NO_PROPERTIES, TOOL_ERROR) are never regenerated, so retrying
+cannot be used to re-draw a sample the model got wrong.
+
+Also changed:
+* A sample that returns `PROVIDER_ERROR` (instead of raising) is now listed in
+  `infra_errors` too. Previously only raised exceptions were.
+* `--resume` now refuses to run if the models, samples or feedback rounds differ
+  from the campaign's, so two experiments can't end up in one report.
+
+Known limitation, not fixed here: retrying works per generation, not per
+feedback request. A sample whose first answer succeeded but whose route-B
+requests failed on infrastructure (uart_tx gpt-oss s1: every feedback request
+got 401; s0: three 413s) has status OK, so it is not retried. Its route-B row
+also counts those properties as "contradict reference". Related: the route-B
+"contradict reference" count also leaves out properties the model dropped or
+broke during feedback. Investigated today but not yet fixed. Neither issue
+changes any held-out kill rate.

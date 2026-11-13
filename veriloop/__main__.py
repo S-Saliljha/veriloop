@@ -68,8 +68,13 @@ def main(argv=None) -> int:
     s.add_argument("--repair-cases", type=int, default=6)
     s.add_argument("--feedback", type=int, default=0, metavar="N", help="also run route B with N feedback rounds")
     s.add_argument("--resume", help="continue a crashed campaign in this results folder")
+    s.add_argument("--retry-failed", action="store_true",
+                   help="with --resume: regenerate samples that failed on infrastructure "
+                        "(PROVIDER_ERROR / INFRA_ERROR) and rescore their designs")
     s.add_argument("--no-sva", action="store_true"); s.add_argument("--no-repair", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "campaign" and a.retry_failed and not a.resume:
+        ap.error("--retry-failed needs --resume <campaign folder>")
 
     if a.cmd == "list-models":
         from .llm import ProviderError, list_models
@@ -87,7 +92,8 @@ def main(argv=None) -> int:
         designs = a.designs or DESIGNS
         out = run_baseline(designs) if a.cmd == "baseline" else run_campaign(
             a.models, designs, samples=a.samples, repair_n=a.repair_cases, do_sva=not a.no_sva,
-            do_repair=not a.no_repair, feedback=a.feedback, resume=Path(a.resume) if a.resume else None)
+            do_repair=not a.no_repair, feedback=a.feedback, resume=Path(a.resume) if a.resume else None,
+            retry_failed=a.retry_failed)
         print((out / "report.md").read_text())
         print(f"results: {out}")
         return 0

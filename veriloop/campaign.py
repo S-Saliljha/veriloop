@@ -86,11 +86,31 @@ def repair_cases(design, n: int) -> list[dict]:
     return held[:n]
 
 
+RETRYABLE = ("PROVIDER_ERROR", "INFRA_ERROR")   # generation statuses caused by infrastructure, not the model
+
+
+def _record_infra(report: dict, dn: str, spec: str, s: int, g: GenResult) -> None:
+    """Add a failed generation to infra_errors once (append-only; never removed)."""
+    entry = {"design": dn, "model": spec, "sample": s, "error": f"{g.status}: {g.error or ''}"[:400]}
+    if entry not in report["infra_errors"]:
+        report["infra_errors"].append(entry)
+
+
 def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: int = 3, repair_n: int = 6,
                  do_sva: bool = True, do_repair: bool = True, temperature: float = 0.3,
-                 feedback: int = 0, resume: Path | None = None) -> Path:
+                 feedback: int = 0, resume: Path | None = None, retry_failed: bool = False) -> Path:
     """Run a campaign.  Progress is saved after every step; ``resume`` continues a
-    crashed campaign in its own folder, skipping finished generations and designs."""
+    crashed campaign in its own folder, skipping finished generations and designs.
+
+    ``retry_failed`` (only with ``resume``) also regenerates samples whose
+    checkpoint has an infrastructure status (PROVIDER_ERROR / INFRA_ERROR).  The
+    failed checkpoint is kept as ``<name>.failed<N>.json`` and its error stays in
+    ``infra_errors``; any design with a changed sample has its held-out kill
+    matrix re-run and its section replaced.  Samples that finished (status OK,
+    NO_PROPERTIES, TOOL_ERROR) are never regenerated.
+    """
+    if retry_failed and not resume:
+        raise ValueError("retry_failed needs resume: it retries samples of an existing campaign")
     out = Path(resume) if resume else _results_dir("campaign")
     cassettes = out / "cassettes"
     gens_dir = out / "gens"
@@ -99,6 +119,11 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
               "feedback_rounds": feedback, "sva": {}, "repair": {}, "infra_errors": []}
     if resume and (out / "results.json").exists():
         old = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        # Resuming with different settings would mix two experiments in one report.
+        for k in ("models", "samples", "feedback_rounds"):
+            if k in old and old[k] != report[k]:
+                raise ValueError(f"--resume settings differ from the campaign's: {k} was {old[k]!r}, "
+                                 f"now {report[k]!r}")
         report["sva"], report["repair"] = old.get("sva", {}), old.get("repair", {})
         report["infra_errors"] = old.get("infra_errors", [])
 
@@ -106,25 +131,40 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
         write_json(out / "results.json", report)
         (out / "report.md").write_text(render_campaign(report), encoding="utf-8")
 
+    def ckpt_path(dn, spec, s):
+        return gens_dir / f"{dn}__{safe_name(spec)}__s{s}.json"
+
+    def needs_retry(ckpt: Path) -> bool:
+        return (retry_failed and ckpt.exists()
+                and json.loads(ckpt.read_text(encoding="utf-8")).get("status") in RETRYABLE)
+
     for dn in designs:
         d = load_design(ROOT / "designs" / dn)
         manifest = load_manifest(d)
-        if do_sva and dn not in report["sva"]:
+        retry_here = any(needs_retry(ckpt_path(dn, spec, s)) for spec in models for s in range(samples))
+        if do_sva and (dn not in report["sva"] or retry_here):
             gens = []
             for spec in models:
                 for s in range(samples):
-                    ckpt = gens_dir / f"{dn}__{safe_name(spec)}__s{s}.json"
-                    if ckpt.exists():
+                    ckpt = ckpt_path(dn, spec, s)
+                    if ckpt.exists() and not needs_retry(ckpt):
                         g = GenResult(**json.loads(ckpt.read_text(encoding="utf-8")))
                     else:
+                        if ckpt.exists():   # failed on infrastructure: keep the evidence, then retry
+                            failed = GenResult(**json.loads(ckpt.read_text(encoding="utf-8")))
+                            _record_infra(report, dn, spec, s, failed)
+                            n = 1
+                            while (keep := ckpt.with_name(f"{ckpt.stem}.failed{n}.json")).exists():
+                                n += 1
+                            ckpt.replace(keep)
                         client = _client(spec, cassettes / f"{dn}__{safe_name(spec)}.jsonl")
                         try:
                             g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=feedback)
                         except Exception as exc:  # noqa: BLE001 - one model's failure must not end the campaign
                             g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
                                           error=f"{type(exc).__name__}: {str(exc)[:300]}")
-                            report["infra_errors"].append({"design": dn, "model": spec, "sample": s,
-                                                           "error": g.error})
+                        if g.status in RETRYABLE:
+                            _record_infra(report, dn, spec, s, g)
                         write_json(ckpt, asdict(g))
                     gens.append((spec, s, g))
                     save()
