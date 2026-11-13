@@ -1,24 +1,319 @@
 {
   "model": "groq:openai/gpt-oss-120b",
   "sample": 2,
-  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222904_gensva_gpt-oss-120b_s2",
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2",
   "prompt_version": "v4",
-  "status": "PROVIDER_ERROR",
-  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n",
-  "proposed": 0,
-  "gate_rejected_first": 0,
-  "gate_fixed": 0,
+  "status": "OK",
+  "error": "",
+  "proposed": 23,
+  "gate_rejected_first": 10,
+  "gate_fixed": 10,
   "gate_dropped": [],
-  "golden_failed": [],
-  "vacuous": [],
+  "golden_failed": [
+    "a_r2_accept",
+    "a_r5_data0",
+    "a_r5_data1",
+    "a_r5_data2",
+    "a_r5_data3",
+    "a_r5_data4",
+    "a_r5_data5",
+    "a_r5_data6",
+    "a_r5_data7",
+    "a_r6_back2back"
+  ],
+  "vacuous": [
+    "c_data_bit0_1"
+  ],
   "tool_errors": [],
-  "kept_asserts": [],
-  "kept_covers": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r1_idle",
+    "a_r3_busy",
+    "a_r4_ignore",
+    "a_r5_start",
+    "a_r5_stop"
+  ],
+  "kept_covers": [
+    "c_reset_idle",
+    "c_idle_tx",
+    "c_accept",
+    "c_back2back",
+    "c_data_bit0_0",
+    "c_stop_bit"
+  ],
   "bounded_only": [],
-  "props_file": "",
-  "usage": [],
-  "requirements": {},
-  "uncovered_requirements": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "queue_time": 0.156849481,
+      "prompt_tokens": 1379,
+      "prompt_time": 0.057467233,
+      "completion_tokens": 5094,
+      "completion_time": 10.574986119,
+      "total_tokens": 6473,
+      "total_time": 10.632453352,
+      "completion_tokens_details": {
+        "reasoning_tokens": 4007
+      },
+      "purpose": "sva_generate",
+      "latency_s": 11.74
+    },
+    {
+      "queue_time": 0.317968412,
+      "prompt_tokens": 1666,
+      "prompt_time": 0.070200405,
+      "completion_tokens": 1561,
+      "completion_time": 3.256886656,
+      "total_tokens": 3227,
+      "total_time": 3.327087061,
+      "completion_tokens_details": {
+        "reasoning_tokens": 857
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 4.16
+    },
+    {
+      "queue_time": 0.282121741,
+      "prompt_tokens": 3362,
+      "prompt_time": 0.167599474,
+      "completion_tokens": 1723,
+      "completion_time": 3.626354188,
+      "total_tokens": 5085,
+      "total_time": 3.793953662,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1206
+      },
+      "purpose": "sva_feedback_1_1",
+      "latency_s": 4.78
+    },
+    {
+      "queue_time": 0.367925868,
+      "prompt_tokens": 4697,
+      "prompt_time": 0.255431963,
+      "completion_tokens": 2000,
+      "completion_time": 4.208702802,
+      "total_tokens": 6697,
+      "total_time": 4.464134765,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1637
+      },
+      "purpose": "sva_feedback_1_2",
+      "latency_s": 17.21
+    },
+    {
+      "queue_time": 0.441923123,
+      "prompt_tokens": 4208,
+      "prompt_time": 0.309461863,
+      "completion_tokens": 1470,
+      "completion_time": 3.10644661,
+      "total_tokens": 5678,
+      "total_time": 3.415908473,
+      "completion_tokens_details": {
+        "reasoning_tokens": 952
+      },
+      "purpose": "sva_feedback_2_1",
+      "latency_s": 29.31
+    },
+    {
+      "queue_time": 0.159586788,
+      "prompt_tokens": 3921,
+      "prompt_time": 0.193867628,
+      "completion_tokens": 1860,
+      "completion_time": 3.8533448249999998,
+      "total_tokens": 5781,
+      "total_time": 4.047212453,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1634
+      },
+      "purpose": "sva_feedback_2_2",
+      "latency_s": 27.63
+    },
+    {
+      "queue_time": 0.370652172,
+      "prompt_tokens": 3939,
+      "prompt_time": 0.37650013,
+      "completion_tokens": 1847,
+      "completion_time": 5.744317219,
+      "total_tokens": 5786,
+      "total_time": 6.120817349,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1520
+      },
+      "purpose": "sva_feedback_3_2",
+      "latency_s": 7.34
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 10,
+      "kept": 2
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R2",
+    "R6"
+  ],
   "untraced_asserts": [],
-  "feedback": {}
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r2_accept",
+          "a_r5_data0",
+          "a_r5_data1",
+          "a_r5_data2",
+          "a_r5_data3"
+        ],
+        "returned": [
+          "a_r2_accept",
+          "a_r5_data0",
+          "a_r5_data1",
+          "a_r5_data2",
+          "a_r5_data3"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r2_accept"
+        ]
+      },
+      {
+        "round": 1,
+        "batch": 2,
+        "sent": [
+          "a_r5_data4",
+          "a_r5_data5",
+          "a_r5_data6",
+          "a_r5_data7",
+          "a_r6_back2back"
+        ],
+        "returned": [
+          "a_r5_data4",
+          "a_r5_data5",
+          "a_r5_data6",
+          "a_r5_data7",
+          "a_r6_back2back"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r6_back2back"
+        ]
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r5_data0",
+          "a_r5_data1",
+          "a_r5_data2",
+          "a_r5_data3",
+          "a_r5_data4"
+        ],
+        "returned": [
+          "a_r5_data0",
+          "a_r5_data1",
+          "a_r5_data2",
+          "a_r5_data3",
+          "a_r5_data4"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 2,
+        "batch": 2,
+        "sent": [
+          "a_r5_data5",
+          "a_r5_data6",
+          "a_r5_data7"
+        ],
+        "returned": [
+          "a_r5_data5",
+          "a_r5_data6",
+          "a_r5_data7"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r5_data0",
+          "a_r5_data1",
+          "a_r5_data2",
+          "a_r5_data3",
+          "a_r5_data4"
+        ],
+        "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8186, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+      },
+      {
+        "round": 3,
+        "batch": 2,
+        "sent": [
+          "a_r5_data5",
+          "a_r5_data6",
+          "a_r5_data7"
+        ],
+        "returned": [
+          "a_r5_data5",
+          "a_r5_data6",
+          "a_r5_data7"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      }
+    ],
+    "recovered": [
+      "a_r2_accept",
+      "a_r6_back2back"
+    ],
+    "still_failing": [
+      "a_r5_data0",
+      "a_r5_data1",
+      "a_r5_data2",
+      "a_r5_data3",
+      "a_r5_data4",
+      "a_r5_data5",
+      "a_r5_data6",
+      "a_r5_data7"
+    ],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r1_idle",
+      "a_r3_busy",
+      "a_r4_ignore",
+      "a_r5_start",
+      "a_r5_stop",
+      "a_r2_accept",
+      "a_r6_back2back"
+    ],
+    "uncovered_requirements": [],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2\\final_feedback.props"
+  }
 }

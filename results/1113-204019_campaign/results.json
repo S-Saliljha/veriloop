@@ -2577,8 +2577,3222 @@
           "sva_only_vs_tb": 0
         }
       ]
+    },
+    "uart_tx": {
+      "heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-014337_campaign",
+      "reference": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "tb": {
+        "killed": 24,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 0.96,
+        "ci95": [
+          0.8045552759497747,
+          0.9929039496133008
+        ]
+      },
+      "samples": [
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 14,
+            "gate_rejected_first": 2,
+            "gate_fixed": 2,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r3_busy_duration",
+              "a_r5_start_bit",
+              "a_r5_data_bit0",
+              "a_r5_data_bit1",
+              "a_r5_data_bit2",
+              "a_r5_data_bit3",
+              "a_r5_data_bit4",
+              "a_r5_data_bit5",
+              "a_r5_data_bit6",
+              "a_r5_data_bit7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_idle",
+              "a_r2_accept",
+              "a_r4_ignored",
+              "a_r1_reset"
+            ],
+            "kept_covers": [],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.371192837,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.096316498,
+                "completion_tokens": 6000,
+                "completion_time": 12.653963927,
+                "total_tokens": 7379,
+                "total_time": 12.750280425,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3107
+                },
+                "purpose": "sva_generate",
+                "latency_s": 14.26
+              },
+              {
+                "queue_time": 0.158711975,
+                "prompt_tokens": 868,
+                "prompt_time": 0.041260523,
+                "completion_tokens": 2093,
+                "completion_time": 4.399015523,
+                "total_tokens": 2961,
+                "total_time": 4.440276046,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1568
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 5.13
+              },
+              {
+                "queue_time": 0.316470534,
+                "prompt_tokens": 4150,
+                "prompt_time": 0.222057359,
+                "completion_tokens": 2250,
+                "completion_time": 4.7242265020000005,
+                "total_tokens": 6400,
+                "total_time": 4.9462838609999995,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1516
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 5.99
+              },
+              {
+                "queue_time": 0.293179458,
+                "prompt_tokens": 4512,
+                "prompt_time": 0.436395764,
+                "completion_tokens": 3116,
+                "completion_time": 6.555753149,
+                "total_tokens": 7628,
+                "total_time": 6.992148913,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2537
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 8.02
+              },
+              {
+                "queue_time": 0.158650652,
+                "prompt_tokens": 4519,
+                "prompt_time": 0.215227374,
+                "completion_tokens": 3018,
+                "completion_time": 6.325470543,
+                "total_tokens": 7537,
+                "total_time": 6.540697917,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2230
+                },
+                "purpose": "sva_feedback_3_1",
+                "latency_s": 7.4
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 9,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R3",
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r3_busy_duration",
+                    "a_r5_start_bit",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2"
+                  ],
+                  "returned": [
+                    "a_r3_busy_duration",
+                    "a_r5_start_bit",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_start_bit"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data_bit3",
+                    "a_r5_data_bit4",
+                    "a_r5_data_bit5",
+                    "a_r5_data_bit6",
+                    "a_r5_data_bit7"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 9135, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r3_busy_duration",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3"
+                  ],
+                  "returned": [
+                    "a_r3_busy_duration",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r3_busy_duration"
+                  ]
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data_bit4",
+                    "a_r5_data_bit5",
+                    "a_r5_data_bit6",
+                    "a_r5_data_bit7"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10032, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3",
+                    "a_r5_data_bit4"
+                  ],
+                  "returned": [
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3",
+                    "a_r5_data_bit4"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data_bit5",
+                    "a_r5_data_bit6",
+                    "a_r5_data_bit7"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8146, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                }
+              ],
+              "recovered": [
+                "a_r5_start_bit",
+                "a_r3_busy_duration"
+              ],
+              "still_failing": [
+                "a_r5_data_bit0",
+                "a_r5_data_bit1",
+                "a_r5_data_bit2",
+                "a_r5_data_bit3",
+                "a_r5_data_bit4",
+                "a_r5_data_bit5",
+                "a_r5_data_bit6",
+                "a_r5_data_bit7"
+              ],
+              "kept_asserts": [
+                "a_r1_idle",
+                "a_r2_accept",
+                "a_r4_ignored",
+                "a_r1_reset",
+                "a_r5_start_bit",
+                "a_r3_busy_duration"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 6,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.24,
+            "ci95": [
+              0.11496157730326725,
+              0.43430059955238565
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "0+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 14,
+            "gate_rejected_first": 2,
+            "gate_fixed": 2,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_data_bit0",
+              "a_r5_data_bit1",
+              "a_r5_data_bit2",
+              "a_r5_data_bit3",
+              "a_r5_data_bit4",
+              "a_r5_data_bit5",
+              "a_r5_data_bit6",
+              "a_r5_data_bit7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_idle",
+              "a_r2_accept",
+              "a_r4_ignored",
+              "a_r1_reset",
+              "a_r5_start_bit",
+              "a_r3_busy_duration"
+            ],
+            "kept_covers": [],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.371192837,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.096316498,
+                "completion_tokens": 6000,
+                "completion_time": 12.653963927,
+                "total_tokens": 7379,
+                "total_time": 12.750280425,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3107
+                },
+                "purpose": "sva_generate",
+                "latency_s": 14.26
+              },
+              {
+                "queue_time": 0.158711975,
+                "prompt_tokens": 868,
+                "prompt_time": 0.041260523,
+                "completion_tokens": 2093,
+                "completion_time": 4.399015523,
+                "total_tokens": 2961,
+                "total_time": 4.440276046,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1568
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 5.13
+              },
+              {
+                "queue_time": 0.316470534,
+                "prompt_tokens": 4150,
+                "prompt_time": 0.222057359,
+                "completion_tokens": 2250,
+                "completion_time": 4.7242265020000005,
+                "total_tokens": 6400,
+                "total_time": 4.9462838609999995,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1516
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 5.99
+              },
+              {
+                "queue_time": 0.293179458,
+                "prompt_tokens": 4512,
+                "prompt_time": 0.436395764,
+                "completion_tokens": 3116,
+                "completion_time": 6.555753149,
+                "total_tokens": 7628,
+                "total_time": 6.992148913,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2537
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 8.02
+              },
+              {
+                "queue_time": 0.158650652,
+                "prompt_tokens": 4519,
+                "prompt_time": 0.215227374,
+                "completion_tokens": 3018,
+                "completion_time": 6.325470543,
+                "total_tokens": 7537,
+                "total_time": 6.540697917,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2230
+                },
+                "purpose": "sva_feedback_3_1",
+                "latency_s": 7.4
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 9,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r3_busy_duration",
+                    "a_r5_start_bit",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2"
+                  ],
+                  "returned": [
+                    "a_r3_busy_duration",
+                    "a_r5_start_bit",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_start_bit"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data_bit3",
+                    "a_r5_data_bit4",
+                    "a_r5_data_bit5",
+                    "a_r5_data_bit6",
+                    "a_r5_data_bit7"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 9135, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r3_busy_duration",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3"
+                  ],
+                  "returned": [
+                    "a_r3_busy_duration",
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r3_busy_duration"
+                  ]
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data_bit4",
+                    "a_r5_data_bit5",
+                    "a_r5_data_bit6",
+                    "a_r5_data_bit7"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10032, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3",
+                    "a_r5_data_bit4"
+                  ],
+                  "returned": [
+                    "a_r5_data_bit0",
+                    "a_r5_data_bit1",
+                    "a_r5_data_bit2",
+                    "a_r5_data_bit3",
+                    "a_r5_data_bit4"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data_bit5",
+                    "a_r5_data_bit6",
+                    "a_r5_data_bit7"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8146, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                }
+              ],
+              "recovered": [
+                "a_r5_start_bit",
+                "a_r3_busy_duration"
+              ],
+              "still_failing": [
+                "a_r5_data_bit0",
+                "a_r5_data_bit1",
+                "a_r5_data_bit2",
+                "a_r5_data_bit3",
+                "a_r5_data_bit4",
+                "a_r5_data_bit5",
+                "a_r5_data_bit6",
+                "a_r5_data_bit7"
+              ],
+              "kept_asserts": [
+                "a_r1_idle",
+                "a_r2_accept",
+                "a_r4_ignored",
+                "a_r1_reset",
+                "a_r5_start_bit",
+                "a_r3_busy_duration"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222539_gensva_gpt-oss-120b_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 25,
+            "gate_rejected_first": 8,
+            "gate_fixed": 8,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore_while_busy",
+              "a_r5_data0",
+              "a_r5_data1",
+              "a_r5_data2",
+              "a_r5_data3",
+              "a_r5_data4",
+              "a_r5_data5",
+              "a_r5_data6",
+              "a_r5_data7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r2_accept_busy_set",
+              "a_r3_busy_duration",
+              "a_r5_start_bit",
+              "a_r5_stop_bit",
+              "a_r6_back2back"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_idle",
+              "c_accept",
+              "c_back2back",
+              "c_data_0x00",
+              "c_data_0xFF",
+              "c_data_0xAA",
+              "c_data_0x55",
+              "c_onehot"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222539_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.050890346,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.054843901,
+                "completion_tokens": 4226,
+                "completion_time": 8.893115341,
+                "total_tokens": 5605,
+                "total_time": 8.947959242,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3171
+                },
+                "purpose": "sva_generate",
+                "latency_s": 9.58
+              },
+              {
+                "queue_time": 0.44090907,
+                "prompt_tokens": 1296,
+                "prompt_time": 0.293924932,
+                "completion_tokens": 970,
+                "completion_time": 2.035692868,
+                "total_tokens": 2266,
+                "total_time": 2.3296178,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 525
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 41.99
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 1
+              }
+            },
+            "uncovered_requirements": [
+              "R4"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_while_busy",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_while_busy",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_while_busy",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                }
+              ],
+              "recovered": [],
+              "still_failing": [
+                "a_r4_ignore_while_busy",
+                "a_r5_data0",
+                "a_r5_data1",
+                "a_r5_data2",
+                "a_r5_data3",
+                "a_r5_data4",
+                "a_r5_data5",
+                "a_r5_data6",
+                "a_r5_data7"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r2_accept_busy_set",
+                "a_r3_busy_duration",
+                "a_r5_start_bit",
+                "a_r5_stop_bit",
+                "a_r6_back2back"
+              ],
+              "uncovered_requirements": [
+                "R4"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222539_gensva_gpt-oss-120b_s1\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "1+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222539_gensva_gpt-oss-120b_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 25,
+            "gate_rejected_first": 8,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore_while_busy",
+              "a_r5_data0",
+              "a_r5_data1",
+              "a_r5_data2",
+              "a_r5_data3",
+              "a_r5_data4",
+              "a_r5_data5",
+              "a_r5_data6",
+              "a_r5_data7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r2_accept_busy_set",
+              "a_r3_busy_duration",
+              "a_r5_start_bit",
+              "a_r5_stop_bit",
+              "a_r6_back2back"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_idle",
+              "c_accept",
+              "c_back2back",
+              "c_data_0x00",
+              "c_data_0xFF",
+              "c_data_0xAA",
+              "c_data_0x55",
+              "c_onehot"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222539_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.050890346,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.054843901,
+                "completion_tokens": 4226,
+                "completion_time": 8.893115341,
+                "total_tokens": 5605,
+                "total_time": 8.947959242,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3171
+                },
+                "purpose": "sva_generate",
+                "latency_s": 9.58
+              },
+              {
+                "queue_time": 0.44090907,
+                "prompt_tokens": 1296,
+                "prompt_time": 0.293924932,
+                "completion_tokens": 970,
+                "completion_time": 2.035692868,
+                "total_tokens": 2266,
+                "total_time": 2.3296178,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 525
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 41.99
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 1
+              }
+            },
+            "uncovered_requirements": [
+              "R4"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_while_busy",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_while_busy",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_while_busy",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "error": "AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+                }
+              ],
+              "recovered": [],
+              "still_failing": [
+                "a_r4_ignore_while_busy",
+                "a_r5_data0",
+                "a_r5_data1",
+                "a_r5_data2",
+                "a_r5_data3",
+                "a_r5_data4",
+                "a_r5_data5",
+                "a_r5_data6",
+                "a_r5_data7"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r2_accept_busy_set",
+                "a_r3_busy_duration",
+                "a_r5_start_bit",
+                "a_r5_stop_bit",
+                "a_r6_back2back"
+              ],
+              "uncovered_requirements": [
+                "R4"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222539_gensva_gpt-oss-120b_s1\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 10,
+            "gate_fixed": 10,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r2_accept",
+              "a_r5_data0",
+              "a_r5_data1",
+              "a_r5_data2",
+              "a_r5_data3",
+              "a_r5_data4",
+              "a_r5_data5",
+              "a_r5_data6",
+              "a_r5_data7",
+              "a_r6_back2back"
+            ],
+            "vacuous": [
+              "c_data_bit0_1"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy",
+              "a_r4_ignore",
+              "a_r5_start",
+              "a_r5_stop"
+            ],
+            "kept_covers": [
+              "c_reset_idle",
+              "c_idle_tx",
+              "c_accept",
+              "c_back2back",
+              "c_data_bit0_0",
+              "c_stop_bit"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.156849481,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.057467233,
+                "completion_tokens": 5094,
+                "completion_time": 10.574986119,
+                "total_tokens": 6473,
+                "total_time": 10.632453352,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 4007
+                },
+                "purpose": "sva_generate",
+                "latency_s": 11.74
+              },
+              {
+                "queue_time": 0.317968412,
+                "prompt_tokens": 1666,
+                "prompt_time": 0.070200405,
+                "completion_tokens": 1561,
+                "completion_time": 3.256886656,
+                "total_tokens": 3227,
+                "total_time": 3.327087061,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 857
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 4.16
+              },
+              {
+                "queue_time": 0.282121741,
+                "prompt_tokens": 3362,
+                "prompt_time": 0.167599474,
+                "completion_tokens": 1723,
+                "completion_time": 3.626354188,
+                "total_tokens": 5085,
+                "total_time": 3.793953662,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1206
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 4.78
+              },
+              {
+                "queue_time": 0.367925868,
+                "prompt_tokens": 4697,
+                "prompt_time": 0.255431963,
+                "completion_tokens": 2000,
+                "completion_time": 4.208702802,
+                "total_tokens": 6697,
+                "total_time": 4.464134765,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1637
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 17.21
+              },
+              {
+                "queue_time": 0.441923123,
+                "prompt_tokens": 4208,
+                "prompt_time": 0.309461863,
+                "completion_tokens": 1470,
+                "completion_time": 3.10644661,
+                "total_tokens": 5678,
+                "total_time": 3.415908473,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 952
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 29.31
+              },
+              {
+                "queue_time": 0.159586788,
+                "prompt_tokens": 3921,
+                "prompt_time": 0.193867628,
+                "completion_tokens": 1860,
+                "completion_time": 3.8533448249999998,
+                "total_tokens": 5781,
+                "total_time": 4.047212453,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1634
+                },
+                "purpose": "sva_feedback_2_2",
+                "latency_s": 27.63
+              },
+              {
+                "queue_time": 0.370652172,
+                "prompt_tokens": 3939,
+                "prompt_time": 0.37650013,
+                "completion_tokens": 1847,
+                "completion_time": 5.744317219,
+                "total_tokens": 5786,
+                "total_time": 6.120817349,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1520
+                },
+                "purpose": "sva_feedback_3_2",
+                "latency_s": 7.34
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r2_accept",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "returned": [
+                    "a_r2_accept",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r2_accept"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7",
+                    "a_r6_back2back"
+                  ],
+                  "returned": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7",
+                    "a_r6_back2back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r6_back2back"
+                  ]
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3",
+                    "a_r5_data4"
+                  ],
+                  "returned": [
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3",
+                    "a_r5_data4"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "returned": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3",
+                    "a_r5_data4"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8186, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "returned": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                }
+              ],
+              "recovered": [
+                "a_r2_accept",
+                "a_r6_back2back"
+              ],
+              "still_failing": [
+                "a_r5_data0",
+                "a_r5_data1",
+                "a_r5_data2",
+                "a_r5_data3",
+                "a_r5_data4",
+                "a_r5_data5",
+                "a_r5_data6",
+                "a_r5_data7"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r3_busy",
+                "a_r4_ignore",
+                "a_r5_start",
+                "a_r5_stop",
+                "a_r2_accept",
+                "a_r6_back2back"
+              ],
+              "uncovered_requirements": [],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "2+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 10,
+            "gate_fixed": 2,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_data0",
+              "a_r5_data1",
+              "a_r5_data2",
+              "a_r5_data3",
+              "a_r5_data4",
+              "a_r5_data5",
+              "a_r5_data6",
+              "a_r5_data7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy",
+              "a_r4_ignore",
+              "a_r5_start",
+              "a_r5_stop",
+              "a_r2_accept",
+              "a_r6_back2back"
+            ],
+            "kept_covers": [
+              "c_reset_idle",
+              "c_idle_tx",
+              "c_accept",
+              "c_back2back",
+              "c_data_bit0_0",
+              "c_stop_bit"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.156849481,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.057467233,
+                "completion_tokens": 5094,
+                "completion_time": 10.574986119,
+                "total_tokens": 6473,
+                "total_time": 10.632453352,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 4007
+                },
+                "purpose": "sva_generate",
+                "latency_s": 11.74
+              },
+              {
+                "queue_time": 0.317968412,
+                "prompt_tokens": 1666,
+                "prompt_time": 0.070200405,
+                "completion_tokens": 1561,
+                "completion_time": 3.256886656,
+                "total_tokens": 3227,
+                "total_time": 3.327087061,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 857
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 4.16
+              },
+              {
+                "queue_time": 0.282121741,
+                "prompt_tokens": 3362,
+                "prompt_time": 0.167599474,
+                "completion_tokens": 1723,
+                "completion_time": 3.626354188,
+                "total_tokens": 5085,
+                "total_time": 3.793953662,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1206
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 4.78
+              },
+              {
+                "queue_time": 0.367925868,
+                "prompt_tokens": 4697,
+                "prompt_time": 0.255431963,
+                "completion_tokens": 2000,
+                "completion_time": 4.208702802,
+                "total_tokens": 6697,
+                "total_time": 4.464134765,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1637
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 17.21
+              },
+              {
+                "queue_time": 0.441923123,
+                "prompt_tokens": 4208,
+                "prompt_time": 0.309461863,
+                "completion_tokens": 1470,
+                "completion_time": 3.10644661,
+                "total_tokens": 5678,
+                "total_time": 3.415908473,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 952
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 29.31
+              },
+              {
+                "queue_time": 0.159586788,
+                "prompt_tokens": 3921,
+                "prompt_time": 0.193867628,
+                "completion_tokens": 1860,
+                "completion_time": 3.8533448249999998,
+                "total_tokens": 5781,
+                "total_time": 4.047212453,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1634
+                },
+                "purpose": "sva_feedback_2_2",
+                "latency_s": 27.63
+              },
+              {
+                "queue_time": 0.370652172,
+                "prompt_tokens": 3939,
+                "prompt_time": 0.37650013,
+                "completion_tokens": 1847,
+                "completion_time": 5.744317219,
+                "total_tokens": 5786,
+                "total_time": 6.120817349,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1520
+                },
+                "purpose": "sva_feedback_3_2",
+                "latency_s": 7.34
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r2_accept",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "returned": [
+                    "a_r2_accept",
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r2_accept"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7",
+                    "a_r6_back2back"
+                  ],
+                  "returned": [
+                    "a_r5_data4",
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7",
+                    "a_r6_back2back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r6_back2back"
+                  ]
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3",
+                    "a_r5_data4"
+                  ],
+                  "returned": [
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3",
+                    "a_r5_data4"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "returned": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_data0",
+                    "a_r5_data1",
+                    "a_r5_data2",
+                    "a_r5_data3",
+                    "a_r5_data4"
+                  ],
+                  "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8186, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "returned": [
+                    "a_r5_data5",
+                    "a_r5_data6",
+                    "a_r5_data7"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                }
+              ],
+              "recovered": [
+                "a_r2_accept",
+                "a_r6_back2back"
+              ],
+              "still_failing": [
+                "a_r5_data0",
+                "a_r5_data1",
+                "a_r5_data2",
+                "a_r5_data3",
+                "a_r5_data4",
+                "a_r5_data5",
+                "a_r5_data6",
+                "a_r5_data7"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r3_busy",
+                "a_r4_ignore",
+                "a_r5_start",
+                "a_r5_stop",
+                "a_r2_accept",
+                "a_r6_back2back"
+              ],
+              "uncovered_requirements": [],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-230943_gensva_gpt-oss-120b_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-231502_gensva_gemma-4-31b-it_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 19,
+            "gate_rejected_first": 12,
+            "gate_fixed": 12,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore_start",
+              "a_r3_busy_end",
+              "a_r5_bit0",
+              "a_r5_bit1",
+              "a_r5_bit2",
+              "a_r5_bit3",
+              "a_r5_bit4",
+              "a_r5_bit5",
+              "a_r5_bit6",
+              "a_r5_bit7",
+              "a_r5_stop_bit",
+              "a_r6_back_to_back"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r5_start_bit"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy",
+              "c_back_to_back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-231502_gensva_gemma-4-31b-it_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 1835,
+                "total_tokens": 3260,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 159.82
+              },
+              {
+                "prompt_tokens": 2548,
+                "completion_tokens": 1316,
+                "total_tokens": 3864,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 138.2
+              },
+              {
+                "prompt_tokens": 3592,
+                "completion_tokens": 1003,
+                "total_tokens": 4595,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 859.41
+              },
+              {
+                "prompt_tokens": 5471,
+                "completion_tokens": 721,
+                "total_tokens": 6192,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 36.5
+              },
+              {
+                "prompt_tokens": 2794,
+                "completion_tokens": 993,
+                "total_tokens": 3787,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_3",
+                "latency_s": 57.33
+              },
+              {
+                "prompt_tokens": 5032,
+                "completion_tokens": 635,
+                "total_tokens": 5667,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 55.14
+              },
+              {
+                "prompt_tokens": 4753,
+                "completion_tokens": 595,
+                "total_tokens": 5348,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_2",
+                "latency_s": 85.17
+              },
+              {
+                "prompt_tokens": 4682,
+                "completion_tokens": 618,
+                "total_tokens": 5300,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_1",
+                "latency_s": 135.42
+              },
+              {
+                "prompt_tokens": 4536,
+                "completion_tokens": 532,
+                "total_tokens": 5068,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_2",
+                "latency_s": 187.8
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R4",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_start",
+                    "a_r3_busy_end",
+                    "a_r5_bit0",
+                    "a_r5_bit1",
+                    "a_r5_bit2"
+                  ],
+                  "returned": [
+                    "a_r3_busy_end",
+                    "a_r5_bit0",
+                    "a_r5_bit1",
+                    "a_r5_bit2"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r3_busy_end",
+                    "a_r5_bit0"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5",
+                    "a_r5_bit6",
+                    "a_r5_bit7"
+                  ],
+                  "returned": [
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5",
+                    "a_r5_bit6",
+                    "a_r5_bit7"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 1,
+                  "batch": 3,
+                  "sent": [
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "returned": [
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "returned": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "returned": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r6_back_to_back"
+                  ]
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "returned": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit"
+                  ],
+                  "returned": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                }
+              ],
+              "recovered": [
+                "a_r3_busy_end",
+                "a_r5_bit0",
+                "a_r6_back_to_back"
+              ],
+              "still_failing": [
+                "a_r5_bit1",
+                "a_r5_bit2",
+                "a_r5_bit3",
+                "a_r5_bit4",
+                "a_r5_bit5",
+                "a_r5_bit6",
+                "a_r5_bit7",
+                "a_r5_stop_bit"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r3_busy_start",
+                "a_r5_start_bit",
+                "a_r3_busy_end",
+                "a_r5_bit0",
+                "a_r6_back_to_back"
+              ],
+              "uncovered_requirements": [
+                "R2",
+                "R4"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-231502_gensva_gemma-4-31b-it_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.28,
+            "ci95": [
+              0.1428367383738157,
+              0.47576971896558296
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "0+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-231502_gensva_gemma-4-31b-it_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 19,
+            "gate_rejected_first": 12,
+            "gate_fixed": 3,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_bit1",
+              "a_r5_bit2",
+              "a_r5_bit3",
+              "a_r5_bit4",
+              "a_r5_bit5",
+              "a_r5_bit6",
+              "a_r5_bit7",
+              "a_r5_stop_bit"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r5_start_bit",
+              "a_r3_busy_end",
+              "a_r5_bit0",
+              "a_r6_back_to_back"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy",
+              "c_back_to_back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-231502_gensva_gemma-4-31b-it_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 1835,
+                "total_tokens": 3260,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 159.82
+              },
+              {
+                "prompt_tokens": 2548,
+                "completion_tokens": 1316,
+                "total_tokens": 3864,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 138.2
+              },
+              {
+                "prompt_tokens": 3592,
+                "completion_tokens": 1003,
+                "total_tokens": 4595,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 859.41
+              },
+              {
+                "prompt_tokens": 5471,
+                "completion_tokens": 721,
+                "total_tokens": 6192,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 36.5
+              },
+              {
+                "prompt_tokens": 2794,
+                "completion_tokens": 993,
+                "total_tokens": 3787,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_3",
+                "latency_s": 57.33
+              },
+              {
+                "prompt_tokens": 5032,
+                "completion_tokens": 635,
+                "total_tokens": 5667,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 55.14
+              },
+              {
+                "prompt_tokens": 4753,
+                "completion_tokens": 595,
+                "total_tokens": 5348,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_2",
+                "latency_s": 85.17
+              },
+              {
+                "prompt_tokens": 4682,
+                "completion_tokens": 618,
+                "total_tokens": 5300,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_1",
+                "latency_s": 135.42
+              },
+              {
+                "prompt_tokens": 4536,
+                "completion_tokens": 532,
+                "total_tokens": 5068,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_2",
+                "latency_s": 187.8
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R4"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_ignore_start",
+                    "a_r3_busy_end",
+                    "a_r5_bit0",
+                    "a_r5_bit1",
+                    "a_r5_bit2"
+                  ],
+                  "returned": [
+                    "a_r3_busy_end",
+                    "a_r5_bit0",
+                    "a_r5_bit1",
+                    "a_r5_bit2"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r3_busy_end",
+                    "a_r5_bit0"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5",
+                    "a_r5_bit6",
+                    "a_r5_bit7"
+                  ],
+                  "returned": [
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5",
+                    "a_r5_bit6",
+                    "a_r5_bit7"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 1,
+                  "batch": 3,
+                  "sent": [
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "returned": [
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "returned": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "returned": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r6_back_to_back"
+                  ]
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "returned": [
+                    "a_r5_bit1",
+                    "a_r5_bit2",
+                    "a_r5_bit3",
+                    "a_r5_bit4",
+                    "a_r5_bit5"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit"
+                  ],
+                  "returned": [
+                    "a_r5_bit6",
+                    "a_r5_bit7",
+                    "a_r5_stop_bit"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                }
+              ],
+              "recovered": [
+                "a_r3_busy_end",
+                "a_r5_bit0",
+                "a_r6_back_to_back"
+              ],
+              "still_failing": [
+                "a_r5_bit1",
+                "a_r5_bit2",
+                "a_r5_bit3",
+                "a_r5_bit4",
+                "a_r5_bit5",
+                "a_r5_bit6",
+                "a_r5_bit7",
+                "a_r5_stop_bit"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r3_busy_start",
+                "a_r5_start_bit",
+                "a_r3_busy_end",
+                "a_r5_bit0",
+                "a_r6_back_to_back"
+              ],
+              "uncovered_requirements": [
+                "R2",
+                "R4"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-231502_gensva_gemma-4-31b-it_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 23,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.92,
+            "ci95": [
+              0.7503348787704218,
+              0.977780066308908
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 1,
+            "run_dir": "",
+            "prompt_version": "v4",
+            "status": "INFRA_ERROR",
+            "error": "SvaSubsetError: duplicate property label 'a_r5_bit0'",
+            "proposed": 0,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [],
+            "kept_covers": [],
+            "bounded_only": [],
+            "props_file": "",
+            "usage": [],
+            "requirements": {},
+            "uncovered_requirements": [],
+            "untraced_asserts": [],
+            "feedback": {}
+          }
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 22,
+            "gate_rejected_first": 16,
+            "gate_fixed": 13,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_bit0_val",
+              "a_r5_bit1_val",
+              "a_r5_bit2_val",
+              "a_r5_bit3_val",
+              "a_r5_bit4_val",
+              "a_r5_bit5_val",
+              "a_r5_bit6_val",
+              "a_r5_bit7_val",
+              "a_r5_stop_bit",
+              "a_r6_back_to_back"
+            ],
+            "vacuous": [
+              "c_back_to_back"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r3_busy_end",
+              "a_r4_ignore",
+              "a_r5_start_bit"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 3511,
+                "total_tokens": 4936,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 772.34
+              },
+              {
+                "prompt_tokens": 4575,
+                "completion_tokens": 3509,
+                "total_tokens": 8084,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 137.18
+              },
+              {
+                "prompt_tokens": 3286,
+                "completion_tokens": 996,
+                "total_tokens": 4282,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 371.89
+              },
+              {
+                "prompt_tokens": 4796,
+                "completion_tokens": 2186,
+                "total_tokens": 6982,
+                "prompt_tokens_details": {
+                  "cached_tokens": 4768
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 399.29
+              },
+              {
+                "prompt_tokens": 4306,
+                "completion_tokens": 576,
+                "total_tokens": 4882,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 111.62
+              },
+              {
+                "prompt_tokens": 4102,
+                "completion_tokens": 2120,
+                "total_tokens": 6222,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_2",
+                "latency_s": 175.58
+              },
+              {
+                "prompt_tokens": 4190,
+                "completion_tokens": 627,
+                "total_tokens": 4817,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_1",
+                "latency_s": 44.53
+              },
+              {
+                "prompt_tokens": 4103,
+                "completion_tokens": 2120,
+                "total_tokens": 6223,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_2",
+                "latency_s": 82.01
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "returned": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "returned": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r6_back_to_back"
+                  ]
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "returned": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "returned": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "returned": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "returned": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                }
+              ],
+              "recovered": [
+                "a_r6_back_to_back"
+              ],
+              "still_failing": [
+                "a_r5_bit0_val",
+                "a_r5_bit1_val",
+                "a_r5_bit2_val",
+                "a_r5_bit3_val",
+                "a_r5_bit4_val",
+                "a_r5_bit5_val",
+                "a_r5_bit6_val",
+                "a_r5_bit7_val",
+                "a_r5_stop_bit"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r3_busy_start",
+                "a_r3_busy_end",
+                "a_r4_ignore",
+                "a_r5_start_bit",
+                "a_r6_back_to_back"
+              ],
+              "uncovered_requirements": [
+                "R2"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "2+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 22,
+            "gate_rejected_first": 16,
+            "gate_fixed": 1,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_bit0_val",
+              "a_r5_bit1_val",
+              "a_r5_bit2_val",
+              "a_r5_bit3_val",
+              "a_r5_bit4_val",
+              "a_r5_bit5_val",
+              "a_r5_bit6_val",
+              "a_r5_bit7_val",
+              "a_r5_stop_bit"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r3_busy_end",
+              "a_r4_ignore",
+              "a_r5_start_bit",
+              "a_r6_back_to_back"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 3511,
+                "total_tokens": 4936,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 772.34
+              },
+              {
+                "prompt_tokens": 4575,
+                "completion_tokens": 3509,
+                "total_tokens": 8084,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 137.18
+              },
+              {
+                "prompt_tokens": 3286,
+                "completion_tokens": 996,
+                "total_tokens": 4282,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 371.89
+              },
+              {
+                "prompt_tokens": 4796,
+                "completion_tokens": 2186,
+                "total_tokens": 6982,
+                "prompt_tokens_details": {
+                  "cached_tokens": 4768
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 399.29
+              },
+              {
+                "prompt_tokens": 4306,
+                "completion_tokens": 576,
+                "total_tokens": 4882,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_1",
+                "latency_s": 111.62
+              },
+              {
+                "prompt_tokens": 4102,
+                "completion_tokens": 2120,
+                "total_tokens": 6222,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2_2",
+                "latency_s": 175.58
+              },
+              {
+                "prompt_tokens": 4190,
+                "completion_tokens": 627,
+                "total_tokens": 4817,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_1",
+                "latency_s": 44.53
+              },
+              {
+                "prompt_tokens": 4103,
+                "completion_tokens": 2120,
+                "total_tokens": 6223,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_3_2",
+                "latency_s": 82.01
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "returned": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "returned": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit",
+                    "a_r6_back_to_back"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r6_back_to_back"
+                  ]
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "returned": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "returned": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "returned": [
+                    "a_r5_bit0_val",
+                    "a_r5_bit1_val",
+                    "a_r5_bit2_val",
+                    "a_r5_bit3_val",
+                    "a_r5_bit4_val"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "returned": [
+                    "a_r5_bit5_val",
+                    "a_r5_bit6_val",
+                    "a_r5_bit7_val",
+                    "a_r5_stop_bit"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                }
+              ],
+              "recovered": [
+                "a_r6_back_to_back"
+              ],
+              "still_failing": [
+                "a_r5_bit0_val",
+                "a_r5_bit1_val",
+                "a_r5_bit2_val",
+                "a_r5_bit3_val",
+                "a_r5_bit4_val",
+                "a_r5_bit5_val",
+                "a_r5_bit6_val",
+                "a_r5_bit7_val",
+                "a_r5_stop_bit"
+              ],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r1_idle",
+                "a_r3_busy_start",
+                "a_r3_busy_end",
+                "a_r4_ignore",
+                "a_r5_start_bit",
+                "a_r6_back_to_back"
+              ],
+              "uncovered_requirements": [
+                "R2"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        }
+      ]
     }
   },
   "repair": {},
-  "infra_errors": []
+  "infra_errors": [
+    {
+      "design": "uart_tx",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 2,
+      "error": "PROVIDER_ERROR: AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "error": "INFRA_ERROR: SvaSubsetError: duplicate property label 'a_r5_bit0'"
+    }
+  ]
 }
