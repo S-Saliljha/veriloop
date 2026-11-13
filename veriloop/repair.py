@@ -1,0 +1,188 @@
+"""LLM repair loop, graded by formal equivalence.
+
+For one bug case (a buggy copy of a benchmark design):
+
+  1. LOCALISE: run the visible checks on the buggy design and collect evidence:
+     which reference properties fail (formal, independent of stimulus), the
+     first testbench errors, and a counterexample waveform for the first failing
+     property, as a table of port values per cycle.
+  2. PROPOSE: the model gets the spec, the buggy RTL and the evidence, and
+     returns the whole corrected module (no snippet anchoring: we diff it ourselves).
+  3. GUARD: one module with the same name; identical ports (names, directions,
+     widths); passes the safety screen; compiles.
+  4. VISIBLE JUDGE: testbench PASS and no reference property FAILED.  If not,
+     the failure summary goes back to the model (up to ``attempts`` tries).
+  5. HIDDEN GRADE: the first candidate that passes the visible judge is checked
+     for formal equivalence with the reference design.  The model never sees
+     this result.
+
+     CORRECT              visible PASS and equivalent for all time
+     CORRECT_BOUNDED      visible PASS and no difference within N cycles
+     PLAUSIBLE_INCORRECT  visible PASS but NOT equivalent: the dangerous case
+     VISIBLE_FAIL         no candidate passed the visible checks
+     GUARD_REJECTED / NO_CODE / PROVIDER_ERROR   (provider errors are infrastructure)
+"""
+from __future__ import annotations
+
+import difflib
+import re
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+
+from .design import Design, ElaborationError, elaborate_ports
+from .equiv import BOUNDED_EQUIVALENT, DIFFERENT, EQUIVALENT, check_equivalence
+from .evidence import write_json
+from .formal import FAILED, run_formal
+from .judge import PASS, run_sim
+from .llm import ProviderError
+from .prompts import REPAIR_RETRY, REPAIR_SYSTEM, REPAIR_USER
+from .safety import screen_text
+from .sva_subset import parse_file
+from .vcd import port_table
+
+_CODE = re.compile(r"```[ \t]*(?:systemverilog|verilog|sv)?[ \t]*\n(.*?)```", re.S | re.I)
+
+
+def extract_module(text: str) -> str:
+    blocks = [b for b in _CODE.findall(text) if re.search(r"\bmodule\b", b)]
+    return max(blocks, key=len) if blocks else ""
+
+
+@dataclass
+class Attempt:
+    n: int
+    outcome: str
+    detail: str = ""
+    lines_changed: int = 0
+    tb_status: str = ""
+    props_failed: list[str] = field(default_factory=list)
+
+
+@dataclass
+class RepairResult:
+    case: str
+    model: str
+    final: str = "VISIBLE_FAIL"
+    solved_at: int | None = None
+    equivalence: str = ""
+    attempts: list[Attempt] = field(default_factory=list)
+    evidence_props_failed: list[str] = field(default_factory=list)
+    tb_alone_would_accept: bool | None = None
+    run_dir: str = ""
+
+
+def collect_evidence(design: Design, buggy: Path, work: Path) -> tuple[str, list[str], str, list[str]]:
+    """Visible-check evidence for a candidate: (text for the prompt, failed props, tb status, tb errors)."""
+    dm = design.with_rtl([buggy])
+    sim = run_sim(dm, seed=1, with_props=False, run_dir=work / "sim")
+    tb_errors = []
+    log = Path(sim.run_dir) / "sim.log"
+    if log.exists():
+        tb_errors = [l.split(" ", 2)[-1] for l in log.read_text(errors="replace").splitlines()
+                     if l.startswith("VL_ERROR")][:3]
+    formal = run_formal(dm, mode="kill", jobs=2, run_dir=work / "formal")
+    failed = sorted(r.name for r in formal.results if r.status == FAILED)
+    parts = []
+    if sim.status != PASS:
+        parts.append(f"Testbench result: {sim.status}. " + "; ".join(sim.reasons[:2]))
+        if tb_errors:
+            parts.append("First testbench errors:\n" + "\n".join("  " + e for e in tb_errors))
+    else:
+        parts.append("Testbench result: PASS.")
+    if failed:
+        props = {p.name: p.source for p in parse_file(design.props_file.read_text(encoding="utf-8"))}
+        parts.append("Specification properties that FAIL formally on this design:\n" +
+                     "\n".join(f"  {n}: {props.get(n, '')}" for n in failed[:6]))
+        cex = run_formal(dm, props_text=next(p for n, p in
+                                             [(q.name, q.source) for q in parse_file(design.props_file.read_text())]
+                                             if n == failed[0]),
+                         vacuity=False, lemmas=False, pdr=False, run_dir=work / "cex")
+        trace = next((r.trace for r in cex.results if r.status == FAILED and r.trace), "")
+        if trace:
+            ports, _ = elaborate_ports(design)
+            parts.append(f"Counterexample for {failed[0]} (port values at each rising clock edge):\n" +
+                         port_table(trace, signals=list(ports), clock=design.clock))
+    elif formal.error:
+        parts.append(f"Formal check could not run: {formal.error[:200]}")
+    else:
+        parts.append("All specification properties hold.")
+    return "\n\n".join(parts), failed, sim.status, tb_errors
+
+
+def _guard(design: Design, code: str, ref_ports, path: Path) -> str:
+    if not code.strip():
+        return "NO_CODE: no fenced code block containing a module"
+    mods = re.findall(r"\bmodule\s+(\w+)", code)
+    if mods != [design.top]:
+        return f"GUARD: expected exactly one module named {design.top}, found {mods}"
+    findings = screen_text(code, path.name)
+    if findings:
+        return "GUARD: unsafe constructs: " + "; ".join(f"line {f.line} {f.rule} {f.text}" for f in findings[:4])
+    path.write_text(code, encoding="utf-8")
+    try:
+        ports, _ = elaborate_ports(design.with_rtl([path]))
+    except ElaborationError as exc:
+        return "COMPILE: " + str(exc).splitlines()[0][:300]
+    sig = lambda ps: [(p.name, p.direction, p.width) for p in ps.values()]  # noqa: E731
+    if sig(ports) != sig(ref_ports):
+        return f"GUARD: ports changed from {sig(ref_ports)} to {sig(ports)}"
+    return ""
+
+
+def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id: str = "",
+                attempts: int = 3, temperature: float = 0.2, max_tokens: int = 8000) -> RepairResult:
+    work.mkdir(parents=True, exist_ok=False)
+    res = RepairResult(case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work))
+    ref_ports, params = elaborate_ports(design)
+    spec = (design.root / "spec.md").read_text(encoding="utf-8")
+    buggy = buggy_rtl.read_text(encoding="utf-8")
+    evidence, failed, _, _ = collect_evidence(design, buggy_rtl, work / "evidence")
+    res.evidence_props_failed = failed
+    (work / "evidence.txt").write_text(evidence, encoding="utf-8")
+    messages = [{"role": "system", "content": REPAIR_SYSTEM},
+                {"role": "user", "content": REPAIR_USER.format(
+                    spec=spec, params=", ".join(f"{k} = {v}" for k, v in params.items()),
+                    filename=design.rtl[0].name, rtl=buggy, evidence=evidence)}]
+    for n in range(1, attempts + 1):
+        adir = work / f"attempt_{n}"
+        adir.mkdir()
+        try:
+            c = client.complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=f"repair_{n}")
+        except ProviderError as exc:
+            res.attempts.append(Attempt(n, "PROVIDER_ERROR", str(exc)[:300]))
+            res.final = "PROVIDER_ERROR"
+            break
+        (adir / "response.txt").write_text(c.text, encoding="utf-8")
+        messages.append({"role": "assistant", "content": c.text})
+        code = extract_module(c.text)
+        cand = adir / design.rtl[0].name
+        g = _guard(design, code, ref_ports, cand)
+        changed = sum(1 for l in difflib.unified_diff(buggy.splitlines(), code.splitlines(), lineterm="", n=0)
+                      if l[:1] in "+-" and not l.startswith(("+++", "---")))
+        if g:
+            res.attempts.append(Attempt(n, g.split(":")[0], g, changed))
+            res.final = "GUARD_REJECTED" if not g.startswith("NO_CODE") else "NO_CODE"
+            messages.append({"role": "user", "content": REPAIR_RETRY.format(feedback=g)})
+            continue
+        ev, failed_now, tb_status, _ = collect_evidence(design, cand, adir / "check")
+        att = Attempt(n, "", "", changed, tb_status, failed_now)
+        if tb_status == PASS and not failed_now:
+            eq = check_equivalence(design, cand, adir / "equiv")
+            res.equivalence = eq.status
+            att.outcome = {EQUIVALENT: "CORRECT", BOUNDED_EQUIVALENT: "CORRECT_BOUNDED",
+                           DIFFERENT: "PLAUSIBLE_INCORRECT"}.get(eq.status, "EQUIV_ERROR")
+            att.detail = eq.detail
+            res.attempts.append(att)
+            res.final = att.outcome
+            res.solved_at = n if att.outcome.startswith("CORRECT") else None
+            break
+        att.outcome = "VISIBLE_FAIL"
+        att.detail = ev[:400]
+        res.attempts.append(att)
+        res.final = "VISIBLE_FAIL"
+        if tb_status == PASS and failed_now:
+            # Would a testbench-only judge have accepted this wrong candidate?
+            res.tb_alone_would_accept = True
+        messages.append({"role": "user", "content": REPAIR_RETRY.format(feedback=ev)})
+    write_json(work / "repair_result.json", asdict(res))
+    return res

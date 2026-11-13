@@ -1,0 +1,46 @@
+// Reference properties for the UART transmitter (VeriLoop SVA subset), CLKS_PER_BIT = 4.
+// Accepted request at edge t  ==  `tx_start && !busy` sampled at t.
+
+// R1: idle line is high
+a_idle_high: assert property (@(posedge clk) disable iff (!rst_n)
+    !busy |-> tx);
+
+// R2/R3: acceptance makes the transmitter busy and starts the start bit
+a_accept: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |=> busy && !tx);
+
+// R5: start bit lasts exactly B = 4 cycles
+a_start_bit: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |=> !tx ##1 !tx ##1 !tx ##1 !tx ##1 busy);
+
+// R5: data bit i is the accepted byte's bit i, for its whole bit period (first and last cycle)
+a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##5 tx == $past(tx_data[0], 5) ##3 tx == $past(tx_data[0], 8));
+a_data_bit1: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##9 tx == $past(tx_data[1], 9) ##3 tx == $past(tx_data[1], 12));
+a_data_bit2: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##13 tx == $past(tx_data[2], 13) ##3 tx == $past(tx_data[2], 16));
+a_data_bit3: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##17 tx == $past(tx_data[3], 17) ##3 tx == $past(tx_data[3], 20));
+a_data_bit4: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##21 tx == $past(tx_data[4], 21) ##3 tx == $past(tx_data[4], 24));
+a_data_bit5: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##25 tx == $past(tx_data[5], 25) ##3 tx == $past(tx_data[5], 28));
+a_data_bit6: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##29 tx == $past(tx_data[6], 29) ##3 tx == $past(tx_data[6], 32));
+a_data_bit7: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##33 tx == $past(tx_data[7], 33) ##3 tx == $past(tx_data[7], 36));
+
+// R5: stop bit, then busy drops after exactly 10*B = 40 busy cycles (R3)
+a_stop_bit: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##37 tx && busy ##3 tx && busy ##1 !busy);
+
+// R4: a request while busy does not restart the frame (the line does not drop into a new start bit)
+a_busy_request_ignored: assert property (@(posedge clk) disable iff (!rst_n)
+    busy && tx && tx_start |=> busy || tx);
+
+// Coverage goals
+c_frame: cover property (@(posedge clk) disable iff (!rst_n) tx_start && !busy ##41 !busy);
+c_start_while_busy: cover property (@(posedge clk) disable iff (!rst_n) busy && tx_start);
+c_back_to_back: cover property (@(posedge clk) disable iff (!rst_n) $fell(busy) && tx_start);
+c_byte_a5: cover property (@(posedge clk) disable iff (!rst_n) tx_start && !busy && tx_data == 8'hA5);

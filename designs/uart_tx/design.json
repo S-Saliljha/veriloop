@@ -1,0 +1,13 @@
+{
+  "name": "uart_tx",
+  "top": "uart_tx",
+  "rtl": ["rtl/uart_tx.sv"],
+  "params": {"CLKS_PER_BIT": 4},
+  "clock": "clk",
+  "reset": {"port": "rst_n", "active_low": true},
+  "tb": {"files": ["tb/uart_tx_tb.sv"], "top": "uart_tx_tb", "min_checks": 1000, "timeout_s": 60},
+  "props": "props/uart_tx.props",
+  "formal": {"depth": 12},
+  "formal_cover_depth": 50,
+  "equiv": {"depth": 48}
+}

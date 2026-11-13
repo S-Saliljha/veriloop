@@ -1,0 +1,2584 @@
+{
+  "models": [
+    "groq:openai/gpt-oss-120b",
+    "nvidia:google/gemma-4-31b-it"
+  ],
+  "designs": [
+    "rr_arbiter",
+    "uart_tx"
+  ],
+  "samples": 3,
+  "repair_cases_per_design": 6,
+  "feedback_rounds": 3,
+  "sva": {
+    "rr_arbiter": {
+      "heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-221531_campaign",
+      "reference": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "tb": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "samples": [
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204019_gensva_gpt-oss-120b_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 21,
+            "gate_rejected_first": 7,
+            "gate_fixed": 7,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r6_starve0",
+              "a_r6_starve1",
+              "a_r6_starve2",
+              "a_r6_starve3"
+            ],
+            "vacuous": [
+              "c_reset_low"
+            ],
+            "tool_errors": [
+              "a_r3_req0",
+              "a_r3_req1",
+              "a_r3_req2",
+              "a_r3_req3"
+            ],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r5_next0",
+              "a_r5_next1",
+              "a_r5_next2",
+              "a_r5_next3",
+              "a_r4_wc_req",
+              "a_r4_wc_idle"
+            ],
+            "kept_covers": [
+              "c_req0_only",
+              "c_req_all",
+              "c_rr_wrap",
+              "c_starve0"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204019_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.160170414,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.05485429,
+                "completion_tokens": 4331,
+                "completion_time": 9.122499912,
+                "total_tokens": 5550,
+                "total_time": 9.177354202,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2879
+                },
+                "purpose": "sva_generate",
+                "latency_s": 10.49
+              },
+              {
+                "queue_time": 0.313860935,
+                "prompt_tokens": 1126,
+                "prompt_time": 0.073153613,
+                "completion_tokens": 2062,
+                "completion_time": 4.316563136,
+                "total_tokens": 3188,
+                "total_time": 4.389716749,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1624
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 5.27
+              },
+              {
+                "queue_time": 0.369942669,
+                "prompt_tokens": 1945,
+                "prompt_time": 0.092851286,
+                "completion_tokens": 2108,
+                "completion_time": 4.458804224,
+                "total_tokens": 4053,
+                "total_time": 4.55165551,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1778
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 29.05
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R3",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve0",
+                    "a_r6_starve1",
+                    "a_r6_starve2",
+                    "a_r6_starve3"
+                  ],
+                  "returned": [],
+                  "gate_rejected": [
+                    "unknown name 'or' in a_r6_starve0 term 4: properties may use only design ports and parameters (internal signals are not visible)",
+                    "unknown name 'or' in a_r6_starve1 term 4: properties may use only design ports and parameters (internal signals are not visible)",
+                    "unknown name 'or' in a_r6_starve2 term 4: properties may use only design ports and parameters (internal signals are not visible)",
+                    "unknown name 'or' in a_r6_starve3 term 4: properties may use only design ports and parameters (internal signals are not visible)"
+                  ]
+                }
+              ],
+              "recovered": [],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_me",
+                "a_r5_next0",
+                "a_r5_next1",
+                "a_r5_next2",
+                "a_r5_next3",
+                "a_r4_wc_req",
+                "a_r4_wc_idle"
+              ],
+              "uncovered_requirements": [
+                "R3",
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204019_gensva_gpt-oss-120b_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "0+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204019_gensva_gpt-oss-120b_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 21,
+            "gate_rejected_first": 7,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [
+              "a_r3_req0",
+              "a_r3_req1",
+              "a_r3_req2",
+              "a_r3_req3"
+            ],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r5_next0",
+              "a_r5_next1",
+              "a_r5_next2",
+              "a_r5_next3",
+              "a_r4_wc_req",
+              "a_r4_wc_idle"
+            ],
+            "kept_covers": [
+              "c_req0_only",
+              "c_req_all",
+              "c_rr_wrap",
+              "c_starve0"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204019_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.160170414,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.05485429,
+                "completion_tokens": 4331,
+                "completion_time": 9.122499912,
+                "total_tokens": 5550,
+                "total_time": 9.177354202,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2879
+                },
+                "purpose": "sva_generate",
+                "latency_s": 10.49
+              },
+              {
+                "queue_time": 0.313860935,
+                "prompt_tokens": 1126,
+                "prompt_time": 0.073153613,
+                "completion_tokens": 2062,
+                "completion_time": 4.316563136,
+                "total_tokens": 3188,
+                "total_time": 4.389716749,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1624
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 5.27
+              },
+              {
+                "queue_time": 0.369942669,
+                "prompt_tokens": 1945,
+                "prompt_time": 0.092851286,
+                "completion_tokens": 2108,
+                "completion_time": 4.458804224,
+                "total_tokens": 4053,
+                "total_time": 4.55165551,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1778
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 29.05
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R3",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve0",
+                    "a_r6_starve1",
+                    "a_r6_starve2",
+                    "a_r6_starve3"
+                  ],
+                  "returned": [],
+                  "gate_rejected": [
+                    "unknown name 'or' in a_r6_starve0 term 4: properties may use only design ports and parameters (internal signals are not visible)",
+                    "unknown name 'or' in a_r6_starve1 term 4: properties may use only design ports and parameters (internal signals are not visible)",
+                    "unknown name 'or' in a_r6_starve2 term 4: properties may use only design ports and parameters (internal signals are not visible)",
+                    "unknown name 'or' in a_r6_starve3 term 4: properties may use only design ports and parameters (internal signals are not visible)"
+                  ]
+                }
+              ],
+              "recovered": [],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_me",
+                "a_r5_next0",
+                "a_r5_next1",
+                "a_r5_next2",
+                "a_r5_next3",
+                "a_r4_wc_req",
+                "a_r4_wc_idle"
+              ],
+              "uncovered_requirements": [
+                "R3",
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204019_gensva_gpt-oss-120b_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204118_gensva_gpt-oss-120b_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_wc1",
+              "a_r4_wc0",
+              "a_r5_order0",
+              "a_r5_order1",
+              "a_r5_order2",
+              "a_r5_order3",
+              "a_r6_starve0",
+              "a_r6_starve1",
+              "a_r6_starve2",
+              "a_r6_starve3"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_gor0",
+              "a_r3_gor1",
+              "a_r3_gor2",
+              "a_r3_gor3"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_me",
+              "c_gor0",
+              "c_wc_req",
+              "c_wc_no_req",
+              "c_rr_seq",
+              "c_starve0"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204118_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.312866004,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.080132891,
+                "completion_tokens": 4033,
+                "completion_time": 8.461346777,
+                "total_tokens": 5252,
+                "total_time": 8.541479668000001,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2761
+                },
+                "purpose": "sva_generate",
+                "latency_s": 9.4
+              },
+              {
+                "queue_time": 0.228170918,
+                "prompt_tokens": 2187,
+                "prompt_time": 0.273608106,
+                "completion_tokens": 2768,
+                "completion_time": 5.7494093809999995,
+                "total_tokens": 4955,
+                "total_time": 6.023017487,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2022
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 38.51
+              },
+              {
+                "queue_time": 0.379815628,
+                "prompt_tokens": 2267,
+                "prompt_time": 0.123466556,
+                "completion_tokens": 2939,
+                "completion_time": 6.191549943,
+                "total_tokens": 5206,
+                "total_time": 6.315016499,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2376
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 28.97
+              },
+              {
+                "queue_time": 0.160276533,
+                "prompt_tokens": 1466,
+                "prompt_time": 0.083631809,
+                "completion_tokens": 1451,
+                "completion_time": 3.049039772,
+                "total_tokens": 2917,
+                "total_time": 3.132671581,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1252
+                },
+                "purpose": "sva_feedback_2",
+                "latency_s": 26.39
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_wc1",
+                    "a_r4_wc0",
+                    "a_r5_order0",
+                    "a_r5_order1",
+                    "a_r5_order2"
+                  ],
+                  "returned": [
+                    "a_r4_wc1",
+                    "a_r4_wc0",
+                    "a_r5_order0",
+                    "a_r5_order1",
+                    "a_r5_order2"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r4_wc1",
+                    "a_r4_wc0",
+                    "a_r5_order0",
+                    "a_r5_order1",
+                    "a_r5_order2"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_order3",
+                    "a_r6_starve0",
+                    "a_r6_starve1",
+                    "a_r6_starve2",
+                    "a_r6_starve3"
+                  ],
+                  "returned": [
+                    "a_r5_order3",
+                    "a_r6_starve0",
+                    "a_r6_starve1",
+                    "a_r6_starve2",
+                    "a_r6_starve3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_order3"
+                  ],
+                  "returned": [
+                    "a_r5_order3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_order3"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r4_wc1",
+                "a_r4_wc0",
+                "a_r5_order0",
+                "a_r5_order1",
+                "a_r5_order2",
+                "a_r5_order3"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_me",
+                "a_r3_gor0",
+                "a_r3_gor1",
+                "a_r3_gor2",
+                "a_r3_gor3",
+                "a_r4_wc1",
+                "a_r4_wc0",
+                "a_r5_order0",
+                "a_r5_order1",
+                "a_r5_order2",
+                "a_r5_order3"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204118_gensva_gpt-oss-120b_s1\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 3,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.25,
+            "ci95": [
+              0.08894003962896138,
+              0.53231033912066
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "1+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204118_gensva_gpt-oss-120b_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 0,
+            "gate_fixed": 6,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_gor0",
+              "a_r3_gor1",
+              "a_r3_gor2",
+              "a_r3_gor3",
+              "a_r4_wc1",
+              "a_r4_wc0",
+              "a_r5_order0",
+              "a_r5_order1",
+              "a_r5_order2",
+              "a_r5_order3"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_me",
+              "c_gor0",
+              "c_wc_req",
+              "c_wc_no_req",
+              "c_rr_seq",
+              "c_starve0"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204118_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.312866004,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.080132891,
+                "completion_tokens": 4033,
+                "completion_time": 8.461346777,
+                "total_tokens": 5252,
+                "total_time": 8.541479668000001,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2761
+                },
+                "purpose": "sva_generate",
+                "latency_s": 9.4
+              },
+              {
+                "queue_time": 0.228170918,
+                "prompt_tokens": 2187,
+                "prompt_time": 0.273608106,
+                "completion_tokens": 2768,
+                "completion_time": 5.7494093809999995,
+                "total_tokens": 4955,
+                "total_time": 6.023017487,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2022
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 38.51
+              },
+              {
+                "queue_time": 0.379815628,
+                "prompt_tokens": 2267,
+                "prompt_time": 0.123466556,
+                "completion_tokens": 2939,
+                "completion_time": 6.191549943,
+                "total_tokens": 5206,
+                "total_time": 6.315016499,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2376
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 28.97
+              },
+              {
+                "queue_time": 0.160276533,
+                "prompt_tokens": 1466,
+                "prompt_time": 0.083631809,
+                "completion_tokens": 1451,
+                "completion_time": 3.049039772,
+                "total_tokens": 2917,
+                "total_time": 3.132671581,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1252
+                },
+                "purpose": "sva_feedback_2",
+                "latency_s": 26.39
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r4_wc1",
+                    "a_r4_wc0",
+                    "a_r5_order0",
+                    "a_r5_order1",
+                    "a_r5_order2"
+                  ],
+                  "returned": [
+                    "a_r4_wc1",
+                    "a_r4_wc0",
+                    "a_r5_order0",
+                    "a_r5_order1",
+                    "a_r5_order2"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r4_wc1",
+                    "a_r4_wc0",
+                    "a_r5_order0",
+                    "a_r5_order1",
+                    "a_r5_order2"
+                  ]
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_order3",
+                    "a_r6_starve0",
+                    "a_r6_starve1",
+                    "a_r6_starve2",
+                    "a_r6_starve3"
+                  ],
+                  "returned": [
+                    "a_r5_order3",
+                    "a_r6_starve0",
+                    "a_r6_starve1",
+                    "a_r6_starve2",
+                    "a_r6_starve3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_order3"
+                  ],
+                  "returned": [
+                    "a_r5_order3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_order3"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r4_wc1",
+                "a_r4_wc0",
+                "a_r5_order0",
+                "a_r5_order1",
+                "a_r5_order2",
+                "a_r5_order3"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_me",
+                "a_r3_gor0",
+                "a_r3_gor1",
+                "a_r3_gor2",
+                "a_r3_gor3",
+                "a_r4_wc1",
+                "a_r4_wc0",
+                "a_r5_order0",
+                "a_r5_order1",
+                "a_r5_order2",
+                "a_r5_order3"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204118_gensva_gpt-oss-120b_s1\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 14,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r6_starve_0",
+              "a_r6_starve_1",
+              "a_r6_starve_2",
+              "a_r6_starve_3"
+            ],
+            "vacuous": [
+              "c_all_req"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_req",
+              "a_r4_work",
+              "a_r5_progress"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_one_req_0",
+              "c_two_req_01",
+              "c_starvation"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.162955272,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.068402225,
+                "completion_tokens": 3746,
+                "completion_time": 7.922137334,
+                "total_tokens": 4965,
+                "total_time": 7.990539559,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2904
+                },
+                "purpose": "sva_generate",
+                "latency_s": 34.82
+              },
+              {
+                "queue_time": 0.290372065,
+                "prompt_tokens": 2073,
+                "prompt_time": 0.170191731,
+                "completion_tokens": 2420,
+                "completion_time": 5.106729365,
+                "total_tokens": 4493,
+                "total_time": 5.276921096,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1983
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 6.14
+              },
+              {
+                "queue_time": 0.155325301,
+                "prompt_tokens": 2320,
+                "prompt_time": 0.142377775,
+                "completion_tokens": 1668,
+                "completion_time": 3.521191247,
+                "total_tokens": 3988,
+                "total_time": 3.663569022,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1298
+                },
+                "purpose": "sva_feedback_2",
+                "latency_s": 40.96
+              },
+              {
+                "queue_time": 0.162793647,
+                "prompt_tokens": 2187,
+                "prompt_time": 0.106865864,
+                "completion_tokens": 1386,
+                "completion_time": 2.907536682,
+                "total_tokens": 3573,
+                "total_time": 3.014402546,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1357
+                },
+                "purpose": "sva_feedback_3",
+                "latency_s": 21.85
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "returned": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "returned": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "returned": [],
+                  "gate_rejected": []
+                }
+              ],
+              "recovered": [],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_me",
+                "a_r3_req",
+                "a_r4_work",
+                "a_r5_progress"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "2+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "groq:openai/gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 14,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_req",
+              "a_r4_work",
+              "a_r5_progress"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_one_req_0",
+              "c_two_req_01",
+              "c_starvation"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.162955272,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.068402225,
+                "completion_tokens": 3746,
+                "completion_time": 7.922137334,
+                "total_tokens": 4965,
+                "total_time": 7.990539559,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2904
+                },
+                "purpose": "sva_generate",
+                "latency_s": 34.82
+              },
+              {
+                "queue_time": 0.290372065,
+                "prompt_tokens": 2073,
+                "prompt_time": 0.170191731,
+                "completion_tokens": 2420,
+                "completion_time": 5.106729365,
+                "total_tokens": 4493,
+                "total_time": 5.276921096,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1983
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 6.14
+              },
+              {
+                "queue_time": 0.155325301,
+                "prompt_tokens": 2320,
+                "prompt_time": 0.142377775,
+                "completion_tokens": 1668,
+                "completion_time": 3.521191247,
+                "total_tokens": 3988,
+                "total_time": 3.663569022,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1298
+                },
+                "purpose": "sva_feedback_2",
+                "latency_s": 40.96
+              },
+              {
+                "queue_time": 0.162793647,
+                "prompt_tokens": 2187,
+                "prompt_time": 0.106865864,
+                "completion_tokens": 1386,
+                "completion_time": 2.907536682,
+                "total_tokens": 3573,
+                "total_time": 3.014402546,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1357
+                },
+                "purpose": "sva_feedback_3",
+                "latency_s": 21.85
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "returned": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "returned": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 3,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_starve_0",
+                    "a_r6_starve_1",
+                    "a_r6_starve_2",
+                    "a_r6_starve_3"
+                  ],
+                  "returned": [],
+                  "gate_rejected": []
+                }
+              ],
+              "recovered": [],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_me",
+                "a_r3_req",
+                "a_r4_work",
+                "a_r5_progress"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 22,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_order_0",
+              "a_r5_order_1",
+              "a_r5_order_2",
+              "a_r5_order_3"
+            ],
+            "vacuous": [],
+            "tool_errors": [
+              "a_r6_starve0",
+              "a_r6_starve1",
+              "a_r6_starve2",
+              "a_r6_starve3"
+            ],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant0",
+              "a_r3_grant1",
+              "a_r3_grant2",
+              "a_r3_grant3",
+              "a_r4_work_cons_active",
+              "a_r4_work_cons_idle"
+            ],
+            "kept_covers": [
+              "c_grant_all",
+              "c_grant_all_1",
+              "c_grant_all_2",
+              "c_grant_all_3",
+              "c_full_req",
+              "c_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1408,
+                "total_tokens": 2642,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 412.65
+              },
+              {
+                "prompt_tokens": 2169,
+                "completion_tokens": 592,
+                "total_tokens": 2761,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 112.51
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_order_0",
+                    "a_r5_order_1",
+                    "a_r5_order_2",
+                    "a_r5_order_3"
+                  ],
+                  "returned": [
+                    "a_r5_order_0",
+                    "a_r5_order_1",
+                    "a_r5_order_2",
+                    "a_r5_order_3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_order_0",
+                    "a_r5_order_1",
+                    "a_r5_order_2",
+                    "a_r5_order_3"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r5_order_0",
+                "a_r5_order_1",
+                "a_r5_order_2",
+                "a_r5_order_3"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_mutex",
+                "a_r3_grant0",
+                "a_r3_grant1",
+                "a_r3_grant2",
+                "a_r3_grant3",
+                "a_r4_work_cons_active",
+                "a_r4_work_cons_idle",
+                "a_r5_order_0",
+                "a_r5_order_1",
+                "a_r5_order_2",
+                "a_r5_order_3"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "0+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 22,
+            "gate_rejected_first": 0,
+            "gate_fixed": 4,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [
+              "a_r6_starve0",
+              "a_r6_starve1",
+              "a_r6_starve2",
+              "a_r6_starve3"
+            ],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant0",
+              "a_r3_grant1",
+              "a_r3_grant2",
+              "a_r3_grant3",
+              "a_r4_work_cons_active",
+              "a_r4_work_cons_idle",
+              "a_r5_order_0",
+              "a_r5_order_1",
+              "a_r5_order_2",
+              "a_r5_order_3"
+            ],
+            "kept_covers": [
+              "c_grant_all",
+              "c_grant_all_1",
+              "c_grant_all_2",
+              "c_grant_all_3",
+              "c_full_req",
+              "c_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1408,
+                "total_tokens": 2642,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 412.65
+              },
+              {
+                "prompt_tokens": 2169,
+                "completion_tokens": 592,
+                "total_tokens": 2761,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 112.51
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_order_0",
+                    "a_r5_order_1",
+                    "a_r5_order_2",
+                    "a_r5_order_3"
+                  ],
+                  "returned": [
+                    "a_r5_order_0",
+                    "a_r5_order_1",
+                    "a_r5_order_2",
+                    "a_r5_order_3"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_order_0",
+                    "a_r5_order_1",
+                    "a_r5_order_2",
+                    "a_r5_order_3"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r5_order_0",
+                "a_r5_order_1",
+                "a_r5_order_2",
+                "a_r5_order_3"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_mutex",
+                "a_r3_grant0",
+                "a_r3_grant1",
+                "a_r3_grant2",
+                "a_r3_grant3",
+                "a_r4_work_cons_active",
+                "a_r4_work_cons_idle",
+                "a_r5_order_0",
+                "a_r5_order_1",
+                "a_r5_order_2",
+                "a_r5_order_3"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205440_gensva_gemma-4-31b-it_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 26,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_prio_0_to_1",
+              "a_r5_prio_1_to_2",
+              "a_r5_prio_2_to_3",
+              "a_r5_prio_3_to_0"
+            ],
+            "vacuous": [],
+            "tool_errors": [
+              "a_r6_starve_0",
+              "a_r6_starve_1",
+              "a_r6_starve_2",
+              "a_r6_starve_3"
+            ],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant_req_0",
+              "a_r3_grant_req_1",
+              "a_r3_grant_req_2",
+              "a_r3_grant_req_3",
+              "a_r4_work_cons_active",
+              "a_r4_work_cons_idle",
+              "a_r5_rr_0",
+              "a_r5_rr_1",
+              "a_r5_rr_2",
+              "a_r5_rr_3"
+            ],
+            "kept_covers": [
+              "c_grant_0",
+              "c_grant_1",
+              "c_grant_2",
+              "c_grant_3",
+              "c_all_req",
+              "c_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205440_gensva_gemma-4-31b-it_s1\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1487,
+                "total_tokens": 2721,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 106.73
+              },
+              {
+                "prompt_tokens": 1976,
+                "completion_tokens": 250,
+                "total_tokens": 2226,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 163.88
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 8,
+                "kept": 4
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_prio_0_to_1",
+                    "a_r5_prio_1_to_2",
+                    "a_r5_prio_2_to_3",
+                    "a_r5_prio_3_to_0"
+                  ],
+                  "returned": [
+                    "a_r5_prio_0_to_1",
+                    "a_r5_prio_1_to_2",
+                    "a_r5_prio_2_to_3",
+                    "a_r5_prio_3_to_0"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_prio_0_to_1",
+                    "a_r5_prio_1_to_2",
+                    "a_r5_prio_2_to_3",
+                    "a_r5_prio_3_to_0"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r5_prio_0_to_1",
+                "a_r5_prio_1_to_2",
+                "a_r5_prio_2_to_3",
+                "a_r5_prio_3_to_0"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_mutex",
+                "a_r3_grant_req_0",
+                "a_r3_grant_req_1",
+                "a_r3_grant_req_2",
+                "a_r3_grant_req_3",
+                "a_r4_work_cons_active",
+                "a_r4_work_cons_idle",
+                "a_r5_rr_0",
+                "a_r5_rr_1",
+                "a_r5_rr_2",
+                "a_r5_rr_3",
+                "a_r5_prio_0_to_1",
+                "a_r5_prio_1_to_2",
+                "a_r5_prio_2_to_3",
+                "a_r5_prio_3_to_0"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205440_gensva_gemma-4-31b-it_s1\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "1+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205440_gensva_gemma-4-31b-it_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 26,
+            "gate_rejected_first": 0,
+            "gate_fixed": 4,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [
+              "a_r6_starve_0",
+              "a_r6_starve_1",
+              "a_r6_starve_2",
+              "a_r6_starve_3"
+            ],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant_req_0",
+              "a_r3_grant_req_1",
+              "a_r3_grant_req_2",
+              "a_r3_grant_req_3",
+              "a_r4_work_cons_active",
+              "a_r4_work_cons_idle",
+              "a_r5_rr_0",
+              "a_r5_rr_1",
+              "a_r5_rr_2",
+              "a_r5_rr_3",
+              "a_r5_prio_0_to_1",
+              "a_r5_prio_1_to_2",
+              "a_r5_prio_2_to_3",
+              "a_r5_prio_3_to_0"
+            ],
+            "kept_covers": [
+              "c_grant_0",
+              "c_grant_1",
+              "c_grant_2",
+              "c_grant_3",
+              "c_all_req",
+              "c_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205440_gensva_gemma-4-31b-it_s1\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1487,
+                "total_tokens": 2721,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 106.73
+              },
+              {
+                "prompt_tokens": 1976,
+                "completion_tokens": 250,
+                "total_tokens": 2226,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1",
+                "latency_s": 163.88
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 8,
+                "kept": 4
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_prio_0_to_1",
+                    "a_r5_prio_1_to_2",
+                    "a_r5_prio_2_to_3",
+                    "a_r5_prio_3_to_0"
+                  ],
+                  "returned": [
+                    "a_r5_prio_0_to_1",
+                    "a_r5_prio_1_to_2",
+                    "a_r5_prio_2_to_3",
+                    "a_r5_prio_3_to_0"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_prio_0_to_1",
+                    "a_r5_prio_1_to_2",
+                    "a_r5_prio_2_to_3",
+                    "a_r5_prio_3_to_0"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r5_prio_0_to_1",
+                "a_r5_prio_1_to_2",
+                "a_r5_prio_2_to_3",
+                "a_r5_prio_3_to_0"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset",
+                "a_r2_mutex",
+                "a_r3_grant_req_0",
+                "a_r3_grant_req_1",
+                "a_r3_grant_req_2",
+                "a_r3_grant_req_3",
+                "a_r4_work_cons_active",
+                "a_r4_work_cons_idle",
+                "a_r5_rr_0",
+                "a_r5_rr_1",
+                "a_r5_rr_2",
+                "a_r5_rr_3",
+                "a_r5_prio_0_to_1",
+                "a_r5_prio_1_to_2",
+                "a_r5_prio_2_to_3",
+                "a_r5_prio_3_to_0"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205440_gensva_gemma-4-31b-it_s1\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205929_gensva_gemma-4-31b-it_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 27,
+            "gate_rejected_first": 13,
+            "gate_fixed": 8,
+            "gate_dropped": [
+              {
+                "text": "a_r6_starve_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |=> (grant[0] ##0 1) || (1 ##1 grant[0]) || (1 ##2 grant[0]) || (1 ##3 grant[0]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_starve_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |=> (grant[0] ##0 1) || (1 ##1 grant[0]) || (1 ##2 grant[0]) || (1 ##3 grant[0]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_1: assert property (@(posedge clk) disable iff (!rst_n) req[1] |=> (grant[1] ##0 1) || (1 ##1 grant[1]) || (1 ##2 grant[1]) || (1 ##3 grant[1]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_1 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_2: assert property (@(posedge clk) disable iff (!rst_n) req[2] |=> (grant[2] ##0 1) || (1 ##1 grant[2]) || (1 ##2 grant[2]) || (1 ##3 grant[2]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_2 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_3: assert property (@(posedge clk) disable iff (!rst_n) req[3] |=> (grant[3] ##0 1) || (1 ##1 grant[3]) || (1 ##2 grant[3]) || (1 ##3 grant[3]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_3 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              }
+            ],
+            "golden_failed": [
+              "a_r6_s0",
+              "a_r5_prio_0",
+              "a_r5_prio_1",
+              "a_r5_prio_2",
+              "a_r5_prio_3",
+              "a_r5_next_0_prio",
+              "a_r5_next_1_prio",
+              "a_r5_next_2_prio",
+              "a_r5_next_3_prio"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset_val",
+              "a_r2_mutex",
+              "a_r3_g0_req0",
+              "a_r3_g1_req1",
+              "a_r3_g2_req2",
+              "a_r3_g3_req3",
+              "a_r4_any_req_any_grant",
+              "a_r4_no_req_no_grant"
+            ],
+            "kept_covers": [
+              "c_grant_0",
+              "c_grant_1",
+              "c_grant_2",
+              "c_grant_3",
+              "c_all_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205929_gensva_gemma-4-31b-it_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1689,
+                "total_tokens": 2923,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 246.38
+              },
+              {
+                "prompt_tokens": 2265,
+                "completion_tokens": 862,
+                "total_tokens": 3127,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 1051.35
+              },
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 344,
+                "total_tokens": 1578,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 54.64
+              },
+              {
+                "prompt_tokens": 2253,
+                "completion_tokens": 324,
+                "total_tokens": 2577,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 854.57
+              },
+              {
+                "prompt_tokens": 1867,
+                "completion_tokens": 1912,
+                "total_tokens": 3779,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 885.67
+              },
+              {
+                "prompt_tokens": 2300,
+                "completion_tokens": 1673,
+                "total_tokens": 3973,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2",
+                "latency_s": 1436.49
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 8,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_s0",
+                    "a_r5_prio_0",
+                    "a_r5_prio_1",
+                    "a_r5_prio_2",
+                    "a_r5_prio_3"
+                  ],
+                  "returned": [
+                    "a_r6_s0"
+                  ],
+                  "gate_rejected": [
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_1 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_2 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_3 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+                  ],
+                  "fixed": []
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "returned": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "returned": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r5_next_0_prio",
+                "a_r5_next_1_prio",
+                "a_r5_next_2_prio",
+                "a_r5_next_3_prio"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset_val",
+                "a_r2_mutex",
+                "a_r3_g0_req0",
+                "a_r3_g1_req1",
+                "a_r3_g2_req2",
+                "a_r3_g3_req3",
+                "a_r4_any_req_any_grant",
+                "a_r4_no_req_no_grant",
+                "a_r5_next_0_prio",
+                "a_r5_next_1_prio",
+                "a_r5_next_2_prio",
+                "a_r5_next_3_prio"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205929_gensva_gemma-4-31b-it_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "2+feedback",
+          "route": "feedback",
+          "gen": {
+            "model": "nvidia:google/gemma-4-31b-it",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205929_gensva_gemma-4-31b-it_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 27,
+            "gate_rejected_first": 13,
+            "gate_fixed": 4,
+            "gate_dropped": [
+              {
+                "text": "a_r6_starve_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |=> (grant[0] ##0 1) || (1 ##1 grant[0]) || (1 ##2 grant[0]) || (1 ##3 grant[0]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_starve_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |=> (grant[0] ##0 1) || (1 ##1 grant[0]) || (1 ##2 grant[0]) || (1 ##3 grant[0]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_1: assert property (@(posedge clk) disable iff (!rst_n) req[1] |=> (grant[1] ##0 1) || (1 ##1 grant[1]) || (1 ##2 grant[1]) || (1 ##3 grant[1]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_1 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_2: assert property (@(posedge clk) disable iff (!rst_n) req[2] |=> (grant[2] ##0 1) || (1 ##1 grant[2]) || (1 ##2 grant[2]) || (1 ##3 grant[2]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_2 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_3: assert property (@(posedge clk) disable iff (!rst_n) req[3] |=> (grant[3] ##0 1) || (1 ##1 grant[3]) || (1 ##2 grant[3]) || (1 ##3 grant[3]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_3 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              }
+            ],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset_val",
+              "a_r2_mutex",
+              "a_r3_g0_req0",
+              "a_r3_g1_req1",
+              "a_r3_g2_req2",
+              "a_r3_g3_req3",
+              "a_r4_any_req_any_grant",
+              "a_r4_no_req_no_grant",
+              "a_r5_next_0_prio",
+              "a_r5_next_1_prio",
+              "a_r5_next_2_prio",
+              "a_r5_next_3_prio"
+            ],
+            "kept_covers": [
+              "c_grant_0",
+              "c_grant_1",
+              "c_grant_2",
+              "c_grant_3",
+              "c_all_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205929_gensva_gemma-4-31b-it_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1689,
+                "total_tokens": 2923,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 246.38
+              },
+              {
+                "prompt_tokens": 2265,
+                "completion_tokens": 862,
+                "total_tokens": 3127,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 1051.35
+              },
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 344,
+                "total_tokens": 1578,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 54.64
+              },
+              {
+                "prompt_tokens": 2253,
+                "completion_tokens": 324,
+                "total_tokens": 2577,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_1",
+                "latency_s": 854.57
+              },
+              {
+                "prompt_tokens": 1867,
+                "completion_tokens": 1912,
+                "total_tokens": 3779,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_1_2",
+                "latency_s": 885.67
+              },
+              {
+                "prompt_tokens": 2300,
+                "completion_tokens": 1673,
+                "total_tokens": 3973,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_feedback_2",
+                "latency_s": 1436.49
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 8,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {
+              "rounds_max": 3,
+              "rounds": [
+                {
+                  "round": 1,
+                  "batch": 1,
+                  "sent": [
+                    "a_r6_s0",
+                    "a_r5_prio_0",
+                    "a_r5_prio_1",
+                    "a_r5_prio_2",
+                    "a_r5_prio_3"
+                  ],
+                  "returned": [
+                    "a_r6_s0"
+                  ],
+                  "gate_rejected": [
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_1 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_2 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+                    "'|->' cannot appear inside a boolean expression (a_r5_prio_3 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+                  ],
+                  "fixed": []
+                },
+                {
+                  "round": 1,
+                  "batch": 2,
+                  "sent": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "returned": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": []
+                },
+                {
+                  "round": 2,
+                  "batch": 1,
+                  "sent": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "returned": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ],
+                  "gate_rejected": [],
+                  "fixed": [
+                    "a_r5_next_0_prio",
+                    "a_r5_next_1_prio",
+                    "a_r5_next_2_prio",
+                    "a_r5_next_3_prio"
+                  ]
+                }
+              ],
+              "recovered": [
+                "a_r5_next_0_prio",
+                "a_r5_next_1_prio",
+                "a_r5_next_2_prio",
+                "a_r5_next_3_prio"
+              ],
+              "still_failing": [],
+              "kept_asserts": [
+                "a_r1_reset_val",
+                "a_r2_mutex",
+                "a_r3_g0_req0",
+                "a_r3_g1_req1",
+                "a_r3_g2_req2",
+                "a_r3_g3_req3",
+                "a_r4_any_req_any_grant",
+                "a_r4_no_req_no_grant",
+                "a_r5_next_0_prio",
+                "a_r5_next_1_prio",
+                "a_r5_next_2_prio",
+                "a_r5_next_3_prio"
+              ],
+              "uncovered_requirements": [
+                "R6"
+              ],
+              "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-205929_gensva_gemma-4-31b-it_s2\\final_feedback.props"
+            }
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        }
+      ]
+    }
+  },
+  "repair": {},
+  "infra_errors": []
+}

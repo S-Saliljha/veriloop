@@ -1,0 +1,51 @@
+// Reference properties for the round-robin arbiter (VeriLoop SVA subset), N = 4.
+
+// R2: mutual exclusion
+a_onehot0: assert property (@(posedge clk) disable iff (!rst_n)
+    $onehot0(grant));
+
+// R3: grant only to a requester that asked at the previous edge
+a_grant_needs_req: assert property (@(posedge clk) disable iff (!rst_n)
+    (grant & ~$past(req)) == 0);
+
+// R4: work conserving, both directions
+a_work_conserving: assert property (@(posedge clk) disable iff (!rst_n)
+    req != 0 |=> grant != 0);
+a_idle_no_grant: assert property (@(posedge clk) disable iff (!rst_n)
+    req == 0 |=> grant == 0);
+
+// R5: after granting i, a different requester wins if one is asking
+a_rotate_0: assert property (@(posedge clk) disable iff (!rst_n)
+    grant[0] && (req & 4'b1110) != 0 |=> !grant[0]);
+a_rotate_1: assert property (@(posedge clk) disable iff (!rst_n)
+    grant[1] && (req & 4'b1101) != 0 |=> !grant[1]);
+a_rotate_2: assert property (@(posedge clk) disable iff (!rst_n)
+    grant[2] && (req & 4'b1011) != 0 |=> !grant[2]);
+a_rotate_3: assert property (@(posedge clk) disable iff (!rst_n)
+    grant[3] && (req & 4'b0111) != 0 |=> !grant[3]);
+
+// R5: the *next* requester in order wins (granted i, i+1 asking -> i+1 granted)
+a_next_in_order_0: assert property (@(posedge clk) disable iff (!rst_n)
+    grant[0] && req[1] |=> grant[1]);
+a_next_in_order_3: assert property (@(posedge clk) disable iff (!rst_n)
+    grant[3] && req[0] |=> grant[0]);
+
+// R6: a request held for N=4 edges is granted within those 4 cycles
+a_no_starve_0: assert property (@(posedge clk) disable iff (!rst_n)
+    req[0] ##1 req[0] ##1 req[0] ##1 req[0] |=> grant[0] || $past(grant[0]) || $past(grant[0], 2) || $past(grant[0], 3));
+a_no_starve_2: assert property (@(posedge clk) disable iff (!rst_n)
+    req[2] ##1 req[2] ##1 req[2] ##1 req[2] |=> grant[2] || $past(grant[2]) || $past(grant[2], 2) || $past(grant[2], 3));
+
+// Coverage goals
+c_all_request: cover property (@(posedge clk) disable iff (!rst_n) req == 4'b1111);
+c_full_rotation: cover property (@(posedge clk) disable iff (!rst_n)
+    grant[0] ##1 grant[1] ##1 grant[2] ##1 grant[3] ##1 grant[0]);
+c_wrap: cover property (@(posedge clk) disable iff (!rst_n) grant[3] ##1 grant[0]);
+
+// ---- v2 additions, after mutation testing exposed two holes (see results/HISTORY.md) ----
+// R1: grant is 0 while reset is active (no 'disable iff': this property is ABOUT reset)
+a_reset_grant_zero: assert property (@(posedge clk)
+    !rst_n |-> grant == 0);
+// R1: after reset, requester 0 has the highest priority (unless reset is asserted again)
+a_reset_priority: assert property (@(posedge clk)
+    $rose(rst_n) && req[0] |=> grant[0] || !rst_n);

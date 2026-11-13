@@ -1,0 +1,22 @@
+// ABLATION: the reference FIFO properties minus the two data-path properties.
+// Shows what a control-only assertion suite misses (the old project's main finding).
+
+
+// R5: count never exceeds DEPTH
+a_count_range: assert property (@(posedge clk) disable iff (!rst_n)
+    count <= DEPTH);
+
+a_full_def: assert property (@(posedge clk) disable iff (!rst_n)
+    full == (count == DEPTH));
+
+a_empty_def: assert property (@(posedge clk) disable iff (!rst_n)
+    empty == (count == 0));
+
+a_count_up: assert property (@(posedge clk) disable iff (!rst_n)
+    (wr_en && !full) && !(rd_en && !empty) |=> count == $past(count) + 1);
+
+a_count_down: assert property (@(posedge clk) disable iff (!rst_n)
+    (rd_en && !empty) && !(wr_en && !full) |=> count == $past(count) - 1);
+
+a_count_hold: assert property (@(posedge clk) disable iff (!rst_n)
+    (wr_en && !full) == (rd_en && !empty) |=> $stable(count));

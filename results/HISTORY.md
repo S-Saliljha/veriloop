@@ -1,0 +1,142 @@
+# Results history
+
+Every change to a reference verification environment is recorded here with
+the reason, so that before/after numbers stay interpretable.
+
+## 2026-11-13: arbiter environment v1 → v2
+
+**v1 baseline** (all 24 valid mutants, run `runs/rr_arbiter/baseline_20261113_045201_01`):
+
+| Detector | Kill rate |
+|---|---|
+| Testbench | 20/24 |
+| Reference properties (formal) | 20/24 |
+| Ablation: safety properties only | 8/24 |
+| Combined | 21/24 |
+
+**What survived and why.** Three mutants survived *both* detectors, and two
+more survived one of them. All of them change reset behaviour:
+
+* `CRP_007`: `grant` resets to `'1` instead of `'0`. The testbench only
+  started checking after reset was released, and every property had
+  `disable iff (!rst_n)`, so nothing looked at outputs *during* reset.
+* `AOR_004`, `CRP_008`, `CRP_009`, `SAH_001`: the round-robin pointer resets
+  to the wrong value, so the first contended grant after reset goes to the
+  wrong requester. No property specified the starting priority (spec R1), and
+  random traffic rarely made several requesters contend on the first cycle.
+
+**Fix (v2).**
+* Properties: `a_reset_grant_zero` (no `disable iff`; it is *about* reset) and
+  `a_reset_priority`. The first draft of `a_reset_priority` failed formally on
+  the reference: the solver re-asserted reset on the next cycle. The property
+  was corrected to allow that; the RTL was not touched.
+* Testbench: checks `grant == 0` during reset and drives all requests at once
+  on the first cycle after reset.
+
+**Caveat.** The v1 escapes included held-out mutants, so the v2 reference
+environment's held-out score is no longer a blind estimate. This affects
+only the hand-written reference. LLM-generated properties never see mutants,
+so their held-out scores remain blind.
+
+## Simulation-only note (FIFO, M1)
+
+The FIFO testbench originally missed the cover `c_empty_after_full` on some
+seeds (random traffic rarely issues 8 reads in a row). A directed fill/drain
+burst every 1,000 cycles was added. 20/20 seeds now reach every cover.
+
+## 2026-11-13: UART baseline, documented gap (not fixed)
+
+Testbench 43/44, reference properties 43/44, combined 44/44. Both escapes are
+reset bugs again: `CRP_001` (`tx` resets low) escapes the testbench, which does
+not check during reset; `SAH_001` (state not reset) escapes the properties,
+which are disabled during reset. Left unfixed on purpose: patching after seeing
+held-out escapes would repeat the arbiter caveat. It is the same lesson as the
+arbiter: reset behaviour needs its own checks.
+
+## 2026-11-13: SVA prompt v1 → v2
+
+First real run (gpt-oss-120b, FIFO, prompt v1): 19 proposed, 2 gate-rejected
+then fixed, 4 removed for contradicting the reference, 8 assertions and 7
+covers kept. All 4 removed properties were checked by hand and are genuinely
+wrong (none points to a spec ambiguity): two ignore the other port in the same
+cycle ("write while full => count unchanged" misses a simultaneous read), one
+states a reset requirement under `disable iff` and so claims "always empty",
+one gets first-word fall-through timing wrong.
+
+v2 changes, decided from those golden failures only (no mutant results seen):
+reset properties may omit `disable iff`; a reminder to consider every other
+input in the same cycle. All LLM campaign results use v2 unless labelled.
+
+First v2 result (gpt-oss-120b, FIFO, 1 sample): the reset property now
+survives (`a_r1_reset` kept), but the model again wrote both "ignored request
+=> count unchanged" properties and the off-by-one fall-through property
+(`$fell(empty) |=> rd_data == $past(wr_data)` should use `|->`). A one-line
+reminder did not fix a stable misconception; the golden check caught it again.
+Held-out kill rate 16/17 (94%, 95% CI 73-99%) vs reference 17/17 (82-100%):
+not distinguishable at n = 17. The FIFO is too easy to separate assertion sets.
+
+## 2026-11-13: first runs on the harder designs (gpt-oss-120b, prompt v2, 1 sample)
+
+| Design | LLM held-out kill rate | Reference | Removed for contradicting the reference |
+|---|---|---|---|
+| rr_arbiter | 7/12 = 58% [32-81%] | 12/12 | 8 of 16 assertions |
+| uart_tx | 21/25 = 84% [65-94%] | 25/25 | 10 of 16 assertions |
+
+Every removed property was checked by hand; all are genuinely wrong:
+arbiter ordering forgot that the same requester can win again when alone;
+"granted within 4 cycles" was written as "granted on the 5th cycle"; UART
+data/stop-bit properties had no implication (`$rose(busy) ##4 ...` asserted on
+every cycle) and the wrong `$past` depth; "ignored while busy" fails on the
+last busy cycle. Pattern: correct safety properties, wrong temporal ones.
+Requirements left with no surviving assertion: arbiter R5, R6; UART R4, R5 (data, stop).
+
+Changes (decided from golden failures, not mutants): grammar rule that a
+multi-cycle assertion needs `|->`/`|=>` (so the mistake is caught at the gate,
+where feedback is allowed); prompt v3 states the rule; requirement-coverage
+reporting per spec requirement.
+
+## 2026-11-13: route B, counterexample feedback (owner's decision)
+
+A second, separately scored route: from the SAME first answer, each property
+that fails on the reference (or is vacuous) is returned to the model with a
+counterexample, as a table of port values per rising clock edge (never the
+RTL), for up to N rounds (`--feedback N`). Corrections pass the same gate and
+golden checks. Route A (no feedback) stays the headline number, because the
+counterexamples let the reference design's behaviour leak into the properties.
+
+## 2026-11-13: first route-B attempt failed on infrastructure, not the model
+
+gpt-oss-120b, prompt v3, `--feedback 3`: every feedback request (and one gate
+fix) was refused by Groq's free tier (HTTP 413, 8,000 tokens per request,
+counting the 6,000-token reply budget), because follow-ups re-sent the whole
+conversation. So route B was never actually exercised; its "0 recovered" is
+not a result. Same-sample scores: arbiter 7/12 (58%), UART 5/25 (20%).
+
+Two other findings:
+* **Sample-to-sample variance is large.** The UART scored 84% one run and 20%
+  the next with the same model and design: this time it read `tx_start` as
+  edge-triggered (`$rose(tx_start)`; the spec says level) and dropped the
+  `##5` delay before the data bits. Single samples are not a measurement;
+  the campaign uses 3 per model.
+* **Gate bug (mine):** `(a ##1 b) |-> c`, a legal parenthesised sequence, was
+  rejected with an unhelpful message, costing the model its R6 properties.
+  Fixed.
+
+Changes (prompt v4): follow-up requests are standalone and short (context + spec
++ at most 5 failing properties, counterexamples limited to the signals the
+property uses), reply budget 4,000 for follow-ups; 413 is reported as
+REQUEST_TOO_LARGE (infrastructure); rate limits wait for the provider's
+"try again in N s" hint. Worst-case feedback request measured at about 6,100 tokens.
+
+## 2026-11-13: first 3-model campaign crashed (infrastructure)
+
+On Groq, route B worked for the first time: feedback rounds 1-3 completed, and
+rate limits were waited out. On NVIDIA, gemma-4-31b-it was very slow (a 3-minute
+timeout, then about 6 minutes for one answer; feedback requests timed out 4
+times). The server then reset the connection, and `ConnectionResetError` was
+not handled, so the whole campaign died and saved nothing.
+
+Fixes: dropped connections are a retryable NETWORK error; NVIDIA timeout is
+10 minutes, with at most 2 timeouts per request; a failing sample is recorded
+as an infrastructure error and the campaign continues; progress is saved after
+every sample and design, and `--resume <folder>` continues a crashed campaign.

@@ -1,0 +1,10 @@
+// ABLATION: only the 'nothing bad happens' properties (mutual exclusion, grant needs request).
+// No liveness-style or ordering properties.
+
+
+// R2: mutual exclusion
+a_onehot0: assert property (@(posedge clk) disable iff (!rst_n)
+    $onehot0(grant));
+
+a_grant_needs_req: assert property (@(posedge clk) disable iff (!rst_n)
+    (grant & ~$past(req)) == 0);

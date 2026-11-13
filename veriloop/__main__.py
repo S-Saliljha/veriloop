@@ -1,0 +1,212 @@
+"""Command line.  Run ``python -m veriloop <command> -h`` for options.
+
+Judges
+  check     <design> [--props F]                 SVA-subset gate only
+  sim       <design> [--rtl F..] [--seed N]      simulation judge
+  formal    <design> [--rtl F..] [--props F]     formal judge
+  equiv     <design> --rtl F                     formal equivalence with the reference
+
+Mutation qualification
+  mutants   <design> --build | --show            generate/filter/split/seal, or list
+  killmatrix <design> [--props F --label L] [--split dev|heldout|all]
+
+LLM experiments (need an API key, see veriloop/llm.py)
+  list-models --provider groq|gemini|nvidia|openrouter [--filter TEXT]
+  gen-sva   <design> --model groq:openai/gpt-oss-120b [--samples N]
+  repair    <design> --model ... --rtl BUGGY.sv
+  xsim-check <design> [--mutants N]              compiled monitors (Icarus) vs native SVA (Vivado XSim)
+  baseline                                        kill matrices for all designs (no API)
+  campaign  --models groq:openai/gpt-oss-120b gemini:gemma-3-27b-it [--samples 3] [--repair-cases 6]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .design import elaborate_ports, load_design
+from .sva_subset import SvaSubsetError, parse_file, validate
+
+
+def _design(a):
+    d = load_design(a.design)
+    if getattr(a, "rtl", None):
+        d = d.with_rtl([Path(p) for p in a.rtl])
+    return d
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="veriloop", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("check"); s.add_argument("design"); s.add_argument("--props")
+    s = sub.add_parser("sim"); s.add_argument("design"); s.add_argument("--rtl", nargs="+"); s.add_argument("--props")
+    s.add_argument("--seed", type=int, default=1); s.add_argument("--no-props", action="store_true")
+    s = sub.add_parser("formal"); s.add_argument("design"); s.add_argument("--rtl", nargs="+"); s.add_argument("--props")
+    s.add_argument("--depth", type=int); s.add_argument("--jobs", type=int, default=2)
+    s.add_argument("--no-lemmas", action="store_true"); s.add_argument("--no-pdr", action="store_true")
+    s = sub.add_parser("equiv"); s.add_argument("design"); s.add_argument("--rtl", required=True)
+    s = sub.add_parser("mutants"); s.add_argument("design"); g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--build", action="store_true"); g.add_argument("--show", action="store_true")
+    s = sub.add_parser("killmatrix"); s.add_argument("design"); s.add_argument("--props"); s.add_argument("--label", default="extra")
+    s.add_argument("--split", default="all", choices=["dev", "heldout", "all"])
+    s = sub.add_parser("gen-sva"); s.add_argument("design"); s.add_argument("--model", required=True)
+    s.add_argument("--samples", type=int, default=1); s.add_argument("--temperature", type=float, default=0.3)
+    s.add_argument("--score", action="store_true", help="score each sample on the held-out mutants right away")
+    s.add_argument("--feedback", type=int, default=0, metavar="N",
+                   help="route B: up to N rounds of counterexample feedback (scored separately)")
+    s = sub.add_parser("repair"); s.add_argument("design"); s.add_argument("--model", required=True)
+    s.add_argument("--rtl", required=True); s.add_argument("--attempts", type=int, default=3)
+    s = sub.add_parser("list-models"); s.add_argument("--provider", required=True)
+    s.add_argument("--filter", default="", help="only show IDs containing this text")
+    s = sub.add_parser("xsim-check"); s.add_argument("design"); s.add_argument("--mutants", type=int, default=15)
+    s.add_argument("--seed", type=int, default=1)
+    s = sub.add_parser("baseline"); s.add_argument("--designs", nargs="+")
+    s = sub.add_parser("campaign"); s.add_argument("--models", nargs="+", required=True)
+    s.add_argument("--designs", nargs="+"); s.add_argument("--samples", type=int, default=3)
+    s.add_argument("--repair-cases", type=int, default=6)
+    s.add_argument("--feedback", type=int, default=0, metavar="N", help="also run route B with N feedback rounds")
+    s.add_argument("--resume", help="continue a crashed campaign in this results folder")
+    s.add_argument("--no-sva", action="store_true"); s.add_argument("--no-repair", action="store_true")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "list-models":
+        from .llm import ProviderError, list_models
+        try:
+            ids = [i for i in list_models(a.provider) if a.filter.lower() in i.lower()]
+        except ProviderError as exc:
+            print(f"PROVIDER_ERROR {exc}")
+            return 2
+        print("\n".join(ids))
+        print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd in ("baseline", "campaign"):
+        from .campaign import DESIGNS, run_baseline, run_campaign
+        designs = a.designs or DESIGNS
+        out = run_baseline(designs) if a.cmd == "baseline" else run_campaign(
+            a.models, designs, samples=a.samples, repair_n=a.repair_cases, do_sva=not a.no_sva,
+            do_repair=not a.no_repair, feedback=a.feedback, resume=Path(a.resume) if a.resume else None)
+        print((out / "report.md").read_text())
+        print(f"results: {out}")
+        return 0
+
+    d = _design(a)
+    props_text = Path(a.props).read_text(encoding="utf-8") if getattr(a, "props", None) else None
+
+    if a.cmd == "xsim-check":
+        from .xsim_check import cross_check
+        cross_check(d, n_mutants=a.mutants, seed=a.seed)
+        return 0
+
+    if a.cmd == "check":
+        ports, params = elaborate_ports(d)
+        try:
+            props = parse_file(props_text if props_text is not None else d.props_file.read_text())
+            for p in props:
+                validate(p, ports, params)
+        except SvaSubsetError as exc:
+            print(f"REJECTED: {exc}")
+            return 2
+        print(f"ACCEPTED: {len(props)} properties")
+        return 0
+
+    if a.cmd == "sim":
+        from .judge import run_sim
+        v = run_sim(d, seed=a.seed, with_props=not a.no_props, props_text=props_text)
+        print(f"{v.status}  ({'; '.join(v.reasons)})")
+        print(f"  checks={v.checks} covers_hit={v.covers_hit} never_triggered={v.never_triggered}")
+        print(f"  evidence: {v.run_dir}")
+        return 0 if v.status == "PASS" else 1
+
+    if a.cmd == "formal":
+        from .formal import run_formal
+        r = run_formal(d, props_text=props_text, depth=a.depth, jobs=a.jobs, lemmas=not a.no_lemmas, pdr=not a.no_pdr)
+        if r.error:
+            print("ERROR:", r.error)
+            return 3
+        for x in r.results:
+            print(f"  {x.kind:8} {x.name:28} {x.status:12} {x.detail}")
+        print(f"  summary: {r.summary()}")
+        print(f"  evidence: {r.run_dir}")
+        return 1 if r.failed() else 0
+
+    if a.cmd == "equiv":
+        from .equiv import check_equivalence
+        from .evidence import new_run_dir
+        base = load_design(a.design)
+        r = check_equivalence(base, Path(a.rtl), new_run_dir("equiv", base.name) / "job")
+        print(f"{r.status}: {r.detail} {r.trace}")
+        return 0 if r.status in ("EQUIVALENT", "BOUNDED_EQUIVALENT") else 1
+
+    if a.cmd == "mutants":
+        from .qualify import build_manifest, load_manifest
+        m = build_manifest(d) if a.build else load_manifest(d)
+        print(json.dumps({k: m[k] for k in ("counts", "split_counts", "heldout_seal")}, indent=1))
+        if a.show:
+            for e in m["mutants"]:
+                print(f"  {e['id']:18} {e['status']:18} {e.get('split', ''):8} L{e['line']}: {e['description']}")
+        return 0
+
+    if a.cmd == "killmatrix":
+        from .qualify import run_kill_matrix
+        det = {"tb": None, "ref_props": d.props_file.read_text(encoding="utf-8")}
+        if props_text:
+            det[a.label] = props_text
+        r = run_kill_matrix(d, det, split=a.split)
+        print((Path(r["run_dir"]) / "kill_matrix.md").read_text().split("## Per mutant")[0])
+        return 0
+
+    from .llm import ChatClient
+    provider, _, model = a.model.partition(":")
+    if a.cmd == "gen-sva":
+        from .evidence import short_model
+        from .gen_sva import generate_sva
+        from .qualify import HELDOUT, run_kill_matrix
+        from .stats import fmt_rate
+        for s in range(a.samples):
+            client = ChatClient(provider, model or None)
+            g = generate_sva(d, client, sample=s, temperature=a.temperature, feedback_rounds=a.feedback)
+            print(f"sample {s}: {g.status} kept={g.kept_asserts} golden_failed={g.golden_failed} "
+                  f"vacuous={g.vacuous} bounded_set_aside={g.bounded_only} gate_dropped={len(g.gate_dropped)}")
+            if g.requirements:
+                print("  requirements with no surviving assertion: "
+                      + (", ".join(g.uncovered_requirements) or "none")
+                      + (f"   (untraced: {len(g.untraced_asserts)})" if g.untraced_asserts else ""))
+            if g.feedback:
+                fb = g.feedback
+                print(f"  feedback route: recovered={fb['recovered']} still_failing={fb['still_failing']} "
+                      f"unchecked requirements: {', '.join(fb['uncovered_requirements']) or 'none'}")
+            print(f"  folder: {g.run_dir}")
+            if g.error:
+                print(f"  error: {g.error}")
+            if a.score and g.status == "OK":
+                label = f"{short_model(client.label)}_s{s}"
+                det = {"tb": None, "ref_props": d.props_file.read_text(encoding="utf-8"),
+                       label: Path(g.props_file).read_text(encoding="utf-8")}
+                if g.feedback:
+                    det[label + "_feedback"] = Path(g.feedback["props_file"]).read_text(encoding="utf-8")
+                km = run_kill_matrix(d, det, split=HELDOUT, label=f"score_{label}", full_attribution=False)
+                sm = km["summary"][HELDOUT]
+                for k in [*det, "combined"]:
+                    print(f"  held-out {k:22} {fmt_rate(sm[k]['killed'], sm[k]['valid'])}")
+        return 0
+    if a.cmd == "repair":
+        from .evidence import new_run_dir
+        from .repair import repair_case
+        base = load_design(a.design)
+        r = repair_case(base, Path(a.rtl), ChatClient(provider, model or None),
+                        new_run_dir("repair", base.name) / "job", attempts=a.attempts)
+        print(f"{r.final} (solved at attempt {r.solved_at}); attempts: {[x.outcome for x in r.attempts]}")
+        print(f"evidence: {r.run_dir}")
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except ValueError as exc:          # e.g. a provider that needs an explicit model
+        print(f"ERROR: {exc}")
+        sys.exit(2)

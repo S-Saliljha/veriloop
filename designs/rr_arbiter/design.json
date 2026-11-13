@@ -1,0 +1,12 @@
+{
+  "name": "rr_arbiter",
+  "top": "rr_arbiter",
+  "rtl": ["rtl/rr_arbiter.sv"],
+  "params": {"N": 4},
+  "clock": "clk",
+  "reset": {"port": "rst_n", "active_low": true},
+  "tb": {"files": ["tb/rr_arbiter_tb.sv"], "top": "rr_arbiter_tb", "min_checks": 1000, "timeout_s": 60},
+  "props": "props/rr_arbiter.props",
+  "formal": {"depth": 12},
+  "equiv": {"depth": 12}
+}

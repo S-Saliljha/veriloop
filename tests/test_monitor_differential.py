@@ -1,0 +1,127 @@
+"""Differential test: compiled monitor (in Icarus) vs. the Python reference semantics.
+
+Random properties are built twice from the same random choices: once as SVA
+subset text (compiled to a monitor and simulated) and once as a RefProperty
+(evaluated in Python).  Both see the same random trace.  The failing clock
+edges must match exactly, property by property.
+"""
+import random
+import re
+import shutil
+import subprocess
+
+import pytest
+
+from veriloop.refsem import RefProperty, RefTerm, failing_edges
+from veriloop.sva_subset import PortInfo, compile_monitor, parse_file
+
+PORTS = {n: PortInfo(n, d, w) for n, d, w in [
+    ("clk", "in", 1), ("rst_n", "in", 1), ("a", "in", 1), ("b", "in", 1), ("x", "in", 4), ("y", "in", 4)]}
+
+
+def _pop(v):
+    return bin(v).count("1")
+
+
+LEAVES = [
+    ("a", lambda t, e: t[e]["a"] == 1, 0),
+    ("!b", lambda t, e: t[e]["b"] == 0, 0),
+    ("a && b", lambda t, e: t[e]["a"] == 1 and t[e]["b"] == 1, 0),
+    ("a || !b", lambda t, e: t[e]["a"] == 1 or t[e]["b"] == 0, 0),
+    ("x == 4'd3", lambda t, e: t[e]["x"] == 3, 0),
+    ("y > x", lambda t, e: t[e]["y"] > t[e]["x"], 0),
+    ("$rose(a)", lambda t, e: t[e]["a"] == 1 and t[e - 1]["a"] == 0, 1),
+    ("$fell(b)", lambda t, e: t[e]["b"] == 0 and t[e - 1]["b"] == 1, 1),
+    ("$stable(x)", lambda t, e: t[e]["x"] == t[e - 1]["x"], 1),
+    ("$changed(y)", lambda t, e: t[e]["y"] != t[e - 1]["y"], 1),
+    ("$past(x, 2) == y", lambda t, e: t[e - 2]["x"] == t[e]["y"], 2),
+    ("$past(a) != b", lambda t, e: t[e - 1]["a"] != t[e]["b"], 1),
+    ("$onehot(x)", lambda t, e: _pop(t[e]["x"]) == 1, 0),
+    ("$onehot0(y)", lambda t, e: _pop(t[e]["y"]) <= 1, 0),
+    ("$rose(x[1])", lambda t, e: (t[e]["x"] >> 1) & 1 == 1 and (t[e - 1]["x"] >> 1) & 1 == 0, 1),
+    ("$past(y[2:1], 3) != x[2:1]", lambda t, e: ((t[e - 3]["y"] >> 1) & 3) != ((t[e]["x"] >> 1) & 3), 3),
+]
+
+
+def _random_seq(rng, start, allow_lead):
+    sv, terms, off = [], [], start
+    n = rng.randint(1, 3)
+    if allow_lead and rng.random() < 0.3:
+        d = rng.randint(1, 3)
+        sv.append(f"##{d}")
+        off += d
+    for k in range(n):
+        if k:
+            d = rng.randint(1, 3)
+            sv.append(f"##{d}")
+            off += d
+        text, fn, lb = rng.choice(LEAVES)
+        sv.append(f"({text})")
+        terms.append(RefTerm(fn, off, lb))
+    return " ".join(sv), terms
+
+
+def _random_property(rng, name):
+    ant_sv, ant = _random_seq(rng, 0, allow_lead=False)
+    kind = rng.choice(["|->", "|=>", None])
+    if kind is None:
+        # the subset only allows a single boolean without an implication
+        text, fn, lb = rng.choice(LEAVES)
+        sv = f"{name}: assert property (@(posedge clk) disable iff (!rst_n) ({text}));"
+        return sv, RefProperty([RefTerm(fn, 0, lb)], [], False, lambda s: s["rst_n"] == 0)
+    last = max(t.offset for t in ant)
+    cons_sv, cons = _random_seq(rng, last + (1 if kind == "|=>" else 0), allow_lead=True)
+    sv = f"{name}: assert property (@(posedge clk) disable iff (!rst_n) {ant_sv} {kind} {cons_sv});"
+    return sv, RefProperty(ant, cons, True, lambda s: s["rst_n"] == 0)
+
+
+def _random_trace(rng, n):
+    tr = []
+    for i in range(n):
+        tr.append({
+            "rst_n": 0 if i < 2 or rng.random() < 0.03 else 1,
+            "a": int(rng.random() < 0.6), "b": int(rng.random() < 0.5),
+            "x": rng.choice([3, 3, 1, 2, 4, 8, 0, rng.randrange(16)]),
+            "y": rng.choice([3, 0, 1, 2, rng.randrange(16)]),
+        })
+    return tr
+
+
+def _simulate(monitor, trace, tmp_path):
+    lines = ["`timescale 1ns/1ns", "module diff_tb;", "  reg clk = 0; reg rst_n, a, b; reg [3:0] x, y;",
+             "  vl_props u (.clk(clk), .rst_n(rst_n), .a(a), .b(b), .x(x), .y(y));", "  initial begin"]
+    for s in trace:
+        lines.append(f"    rst_n={s['rst_n']}; a={s['a']}; b={s['b']}; x={s['x']}; y={s['y']}; #5 clk=1; #5 clk=0;")
+    lines += ["    $finish;", "  end", "endmodule"]
+    (tmp_path / "diff_tb.sv").write_text("\n".join(lines))
+    (tmp_path / "mon.sv").write_text(monitor)
+    exe = tmp_path / "d.vvp"
+    subprocess.run(["iverilog", "-g2012", "-o", str(exe), str(tmp_path / "diff_tb.sv"), str(tmp_path / "mon.sv")],
+                   check=True, capture_output=True, text=True)
+    out = subprocess.run(["vvp", "-n", str(exe)], check=True, capture_output=True, text=True).stdout
+    got: dict[str, list[int]] = {}
+    for m in re.finditer(r"\[VL_SVA_FAIL\] (\w+) t=(\d+)", out):
+        got.setdefault(m.group(1), []).append((int(m.group(2)) - 5) // 10)
+    return got
+
+
+@pytest.mark.skipif(not shutil.which("iverilog"), reason="needs Icarus Verilog")
+@pytest.mark.parametrize("seed", [1, 2, 3, 4, 5])
+def test_monitor_matches_reference_semantics(seed, tmp_path):
+    rng = random.Random(seed)
+    sv_items, refs = [], {}
+    for k in range(30):
+        name = f"p{k}"
+        sv, ref = _random_property(rng, name)
+        sv_items.append(sv)
+        refs[name] = ref
+    props = parse_file("\n".join(sv_items))
+    monitor = compile_monitor(props, PORTS, {})
+    trace = _random_trace(rng, 400)
+    got = _simulate(monitor, trace, tmp_path)
+    total_expected = 0
+    for name, ref in refs.items():
+        expected = failing_edges(ref, trace)
+        total_expected += len(expected)
+        assert got.get(name, []) == expected, f"{name}: {sv_items[int(name[1:])]}"
+    assert total_expected > 20, "the random trace should make plenty of properties fail"

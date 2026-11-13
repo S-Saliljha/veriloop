@@ -1,0 +1,191 @@
+{
+  "model": "groq:openai/gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 14,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r6_starve_0",
+    "a_r6_starve_1",
+    "a_r6_starve_2",
+    "a_r6_starve_3"
+  ],
+  "vacuous": [
+    "c_all_req"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_me",
+    "a_r3_req",
+    "a_r4_work",
+    "a_r5_progress"
+  ],
+  "kept_covers": [
+    "c_reset",
+    "c_one_req_0",
+    "c_two_req_01",
+    "c_starvation"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "queue_time": 0.162955272,
+      "prompt_tokens": 1219,
+      "prompt_time": 0.068402225,
+      "completion_tokens": 3746,
+      "completion_time": 7.922137334,
+      "total_tokens": 4965,
+      "total_time": 7.990539559,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2904
+      },
+      "purpose": "sva_generate",
+      "latency_s": 34.82
+    },
+    {
+      "queue_time": 0.290372065,
+      "prompt_tokens": 2073,
+      "prompt_time": 0.170191731,
+      "completion_tokens": 2420,
+      "completion_time": 5.106729365,
+      "total_tokens": 4493,
+      "total_time": 5.276921096,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1983
+      },
+      "purpose": "sva_feedback_1",
+      "latency_s": 6.14
+    },
+    {
+      "queue_time": 0.155325301,
+      "prompt_tokens": 2320,
+      "prompt_time": 0.142377775,
+      "completion_tokens": 1668,
+      "completion_time": 3.521191247,
+      "total_tokens": 3988,
+      "total_time": 3.663569022,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1298
+      },
+      "purpose": "sva_feedback_2",
+      "latency_s": 40.96
+    },
+    {
+      "queue_time": 0.162793647,
+      "prompt_tokens": 2187,
+      "prompt_time": 0.106865864,
+      "completion_tokens": 1386,
+      "completion_time": 2.907536682,
+      "total_tokens": 3573,
+      "total_time": 3.014402546,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1357
+      },
+      "purpose": "sva_feedback_3",
+      "latency_s": 21.85
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r6_starve_0",
+          "a_r6_starve_1",
+          "a_r6_starve_2",
+          "a_r6_starve_3"
+        ],
+        "returned": [
+          "a_r6_starve_0",
+          "a_r6_starve_1",
+          "a_r6_starve_2",
+          "a_r6_starve_3"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r6_starve_0",
+          "a_r6_starve_1",
+          "a_r6_starve_2",
+          "a_r6_starve_3"
+        ],
+        "returned": [
+          "a_r6_starve_0",
+          "a_r6_starve_1",
+          "a_r6_starve_2",
+          "a_r6_starve_3"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r6_starve_0",
+          "a_r6_starve_1",
+          "a_r6_starve_2",
+          "a_r6_starve_3"
+        ],
+        "returned": [],
+        "gate_rejected": []
+      }
+    ],
+    "recovered": [],
+    "still_failing": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_me",
+      "a_r3_req",
+      "a_r4_work",
+      "a_r5_progress"
+    ],
+    "uncovered_requirements": [
+      "R6"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204331_gensva_gpt-oss-120b_s2\\final_feedback.props"
+  }
+}

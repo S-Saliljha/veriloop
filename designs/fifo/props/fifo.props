@@ -1,0 +1,36 @@
+// Reference properties for the FIFO, written in the VeriLoop SVA subset.
+// Each one names the requirement in spec.md that it checks.
+// Ports and parameters only: no internal signals.
+
+// R5: count never exceeds DEPTH
+a_count_range: assert property (@(posedge clk) disable iff (!rst_n)
+    count <= DEPTH);
+
+// R6: flag definitions
+a_full_def: assert property (@(posedge clk) disable iff (!rst_n)
+    full == (count == DEPTH));
+a_empty_def: assert property (@(posedge clk) disable iff (!rst_n)
+    empty == (count == 0));
+
+// R2+R3+R5: count bookkeeping for the three cases
+a_count_up: assert property (@(posedge clk) disable iff (!rst_n)
+    (wr_en && !full) && !(rd_en && !empty) |=> count == $past(count) + 1);
+a_count_down: assert property (@(posedge clk) disable iff (!rst_n)
+    (rd_en && !empty) && !(wr_en && !full) |=> count == $past(count) - 1);
+a_count_hold: assert property (@(posedge clk) disable iff (!rst_n)
+    (wr_en && !full) == (rd_en && !empty) |=> $stable(count));
+
+// R9: without an accepted read, a non-empty head does not change
+a_head_stable: assert property (@(posedge clk) disable iff (!rst_n)
+    !empty && !rd_en |=> $stable(rd_data));
+
+// R7+R8: a word written into an empty FIFO is visible at the head next cycle
+a_write_empty_visible: assert property (@(posedge clk) disable iff (!rst_n)
+    empty && wr_en |=> !empty && rd_data == $past(wr_data));
+
+// Coverage goals: these must be reachable, otherwise the checks above prove little
+c_full: cover property (@(posedge clk) disable iff (!rst_n) full);
+c_full_then_drain: cover property (@(posedge clk) disable iff (!rst_n) full ##1 !full ##1 !full);
+c_simultaneous: cover property (@(posedge clk) disable iff (!rst_n)
+    wr_en && !full && rd_en && !empty);
+c_empty_after_full: cover property (@(posedge clk) disable iff (!rst_n) full ##8 empty);

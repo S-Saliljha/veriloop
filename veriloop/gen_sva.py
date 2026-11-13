@@ -1,0 +1,389 @@
+"""LLM-generated assertions, judged without trusting the LLM.
+
+Pipeline for one sample (one model, one temperature draw):
+
+  1. prompt with spec + ports + parameters (never RTL, testbench or mutants)
+  2. extract the `sva` code block; split into properties
+  3. GATE: parse and validate each property in the subset; up to ``fix_rounds``
+     rounds where only the gate's error messages go back to the model
+  4. GOLDEN: formally check the accepted set on the reference design.
+     FAILED      -> the property contradicts the reference.  Either the property is
+                    wrong or the reference has a bug.  It is removed and listed for
+                    human review; it is NOT sent back to the model (the old project's
+                    "golden RTL is the oracle" feedback loop is deliberately absent).
+     vacuous     -> antecedent unreachable: removed (it would pass on any design).
+     ERROR       -> removed and counted as a tool problem.
+  5. the surviving set is written out (final.props), ready for scoring.
+
+Route B (``feedback_rounds > 0``), a separate, labelled experiment:
+  starting from the SAME first answer, each property that failed or was
+  vacuous goes back to the model with a counterexample (port values per clock
+  edge on the reference design; never the RTL) and the model may correct it,
+  up to N rounds.  Corrected properties pass the same gate and golden checks.
+  Result: final_feedback.props, scored separately.  Route A stays the headline
+  number because route B lets the reference design's behaviour leak into the
+  properties (through the counterexamples).
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+
+from .design import Design, elaborate_ports
+from .evidence import new_run_dir, short_model, write_json
+from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, PROVEN, REACHED, run_formal
+from .llm import ProviderError
+from .prompts import PROMPT_VERSION, SUBSET_RULES, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_SYSTEM, SVA_USER
+from .sva_subset import SvaSubsetError, history_window, parse_property, split_items, validate
+from .vcd import port_table
+
+_BLOCK = re.compile(r"```[ \t]*(?:sva|systemverilog|verilog|sv)?[ \t]*\n(.*?)```", re.S | re.I)
+
+
+def extract_block(text: str) -> str:
+    """Contents of the first fenced code block, or the whole text if there is none."""
+    blocks = _BLOCK.findall(text)
+    if blocks:
+        return max(blocks, key=len)
+    return text
+
+
+@dataclass
+class GenResult:
+    model: str
+    sample: int
+    run_dir: str
+    prompt_version: str = PROMPT_VERSION
+    status: str = "OK"                      # OK | PROVIDER_ERROR | NO_PROPERTIES
+    error: str = ""
+    proposed: int = 0
+    gate_rejected_first: int = 0
+    gate_fixed: int = 0
+    gate_dropped: list[dict] = field(default_factory=list)
+    golden_failed: list[str] = field(default_factory=list)
+    vacuous: list[str] = field(default_factory=list)
+    tool_errors: list[str] = field(default_factory=list)
+    kept_asserts: list[str] = field(default_factory=list)
+    kept_covers: list[str] = field(default_factory=list)
+    bounded_only: list[str] = field(default_factory=list)
+    props_file: str = ""
+    usage: list[dict] = field(default_factory=list)
+    requirements: dict = field(default_factory=dict)     # "R5": {"proposed": n, "kept": n}
+    uncovered_requirements: list[str] = field(default_factory=list)
+    untraced_asserts: list[str] = field(default_factory=list)
+    feedback: dict = field(default_factory=dict)          # route B, see _feedback_route
+
+
+_REQ_SPEC = re.compile(r"\*\*R(\d+)\b")
+_REQ_LABEL = re.compile(r"^a_r(\d+)(?:_|$)", re.I)
+
+
+def requirement_coverage(spec_text: str, proposed: list[str], kept: list[str]):
+    """Which spec requirements end up with at least one proven, non-vacuous assertion.
+
+    Traceability relies on the label convention the prompt asks for (a_r5_...).
+    Assertions without a requirement number are reported as untraced.
+    """
+    reqs = sorted({f"R{n}" for n in _REQ_SPEC.findall(spec_text)}, key=lambda r: int(r[1:]))
+    table = {r: {"proposed": 0, "kept": 0} for r in reqs}
+    untraced = []
+    for names, key in ((proposed, "proposed"), (kept, "kept")):
+        for n in names:
+            m = _REQ_LABEL.match(n)
+            if m and f"R{int(m.group(1))}" in table:
+                table[f"R{int(m.group(1))}"][key] += 1
+            elif key == "kept":
+                untraced.append(n)
+    uncovered = [r for r, v in table.items() if v["kept"] == 0]
+    return table, uncovered, untraced
+
+
+def _port_table(ports) -> str:
+    return "\n".join(f"  {p.name:12} {p.direction:5} {p.width} bit{'s' if p.width > 1 else ''}"
+                     for p in ports.values())
+
+
+def _gate(items: list[str], ports, params):
+    ok, bad = [], []
+    for it in items:
+        try:
+            p = parse_property(it)
+            validate(p, ports, params)
+            ok.append((p, it))
+        except SvaSubsetError as exc:
+            bad.append((it, str(exc)))
+    return ok, bad
+
+
+def _safe_split(text: str) -> list[str]:
+    try:
+        return split_items(text)
+    except SvaSubsetError:
+        # fall back to splitting on ';' at line ends, so one bad item cannot sink the rest
+        return [x.strip() + ";" for x in re.split(r";\s*\n", text) if x.strip().strip(";")]
+
+
+def generate_sva(design: Design, client, *, sample: int = 0, temperature: float = 0.3,
+                 max_tokens: int = 6000, followup_max_tokens: int = 4000, fix_rounds: int = 2,
+                 feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None) -> GenResult:
+    rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
+    rd.mkdir(parents=True, exist_ok=True)
+    res = GenResult(model=client.label, sample=sample, run_dir=str(rd))
+    ports, params = elaborate_ports(design)
+    spec = (design.root / "spec.md").read_text(encoding="utf-8")
+    user = SVA_USER.format(rules=SUBSET_RULES, top=design.top, clock=design.clock, reset_port=design.reset_port,
+                           reset_level="low" if design.reset_active_low else "high",
+                           reset_active=design.reset_active_expr, ports=_port_table(ports),
+                           params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none", spec=spec)
+    messages = [{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": user}]
+    (rd / "prompt.txt").write_text(SVA_SYSTEM + "\n\n" + user, encoding="utf-8")
+    # Follow-ups are standalone (no conversation history) so that every request
+    # stays small: free tiers limit tokens per request, counting the reply budget.
+    context = SVA_CONTEXT.format(rules=SUBSET_RULES, top=design.top, clock=design.clock,
+                                 reset_port=design.reset_port,
+                                 reset_level="low" if design.reset_active_low else "high",
+                                 reset_active=design.reset_active_expr, ports=_port_table(ports),
+                                 params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none")
+
+    def ask(msgs, purpose, budget=None):
+        c = client.complete(msgs, temperature=temperature, max_tokens=budget or max_tokens, purpose=purpose)
+        res.usage.append(dict(c.usage or {}, purpose=purpose, latency_s=round(c.latency_s, 2)))
+        return c.text
+
+    try:
+        text = ask(messages, "sva_generate")
+    except ProviderError as exc:
+        res.status, res.error = "PROVIDER_ERROR", str(exc)
+        write_json(rd / "gen_result.json", asdict(res))
+        return res
+    (rd / "response_0.txt").write_text(text, encoding="utf-8")
+
+    items = _safe_split(extract_block(text))
+    res.proposed = len(items)
+    accepted, rejected = _gate(items, ports, params)
+    res.gate_rejected_first = len(rejected)
+    for rnd in range(1, fix_rounds + 1):
+        if not rejected:
+            break
+        errs = "\n\n".join(f"Property:\n{it.strip()}\nError: {err}" for it, err in rejected)
+        fix_msgs = [{"role": "system", "content": SVA_SYSTEM},
+                    {"role": "user", "content": SVA_FIX.format(context=context, errors=errs)}]
+        try:
+            fix_text = ask(fix_msgs, f"sva_fix_{rnd}", followup_max_tokens)
+        except ProviderError as exc:
+            res.error = f"fix round {rnd}: {exc}"
+            break
+        (rd / f"response_{rnd}.txt").write_text(fix_text, encoding="utf-8")
+        ok2, bad2 = _gate(_safe_split(extract_block(fix_text)), ports, params)
+        res.gate_fixed += len(ok2)
+        accepted += ok2
+        rejected = bad2
+    res.gate_dropped = [{"text": it.strip()[:300], "error": err} for it, err in rejected]
+
+    # de-duplicate labels (keep the first)
+    seen, uniq = set(), []
+    for p, it in accepted:
+        if p.name in seen:
+            continue
+        seen.add(p.name)
+        uniq.append((p, it))
+    if not uniq:
+        res.status = "NO_PROPERTIES"
+        write_json(rd / "gen_result.json", asdict(res))
+        return res
+
+    gated_text = "\n\n".join(it.strip() for _, it in uniq) + "\n"
+    (rd / "gated.props").write_text(gated_text, encoding="utf-8")
+    verdict = _classify(design, uniq, rd / "golden_formal")
+    if "error" in verdict:
+        res.status, res.error = "TOOL_ERROR", verdict["error"]
+        write_json(rd / "gen_result.json", asdict(res))
+        return res
+    keep = verdict["keep"]
+    res.kept_asserts = [p.name for p, _ in keep if p.kind == "assert"]
+    res.kept_covers = [p.name for p, _ in keep if p.kind == "cover"]
+    res.golden_failed = [p.name for p, _ in verdict["failed"]]
+    res.vacuous = [p.name for p, _ in verdict["vacuous"]]
+    res.bounded_only = [p.name for p, _ in verdict["bounded"]]
+    res.tool_errors = [p.name for p, _ in verdict["errors"]]
+    res.gate_dropped += [{"text": it.strip()[:300], "error": "assume properties are not accepted from the model"}
+                         for _, it in verdict["assumes"]]
+    proposed_asserts = [p.name for p, _ in uniq if p.kind == "assert"]
+    res.requirements, res.uncovered_requirements, res.untraced_asserts = requirement_coverage(
+        spec, proposed_asserts, res.kept_asserts)
+    _write_props(rd / "final.props", keep, f"{client.label} (sample {sample}); kept after gate + golden formal")
+    res.props_file = str(rd / "final.props")
+    if not res.kept_asserts:
+        res.status = "NO_PROPERTIES"
+
+    # ---- Route B: counterexample feedback (same first answer, then up to N repair rounds)
+    if feedback_rounds > 0:
+        fb = _feedback_route(design, client, lambda m, p: ask(m, p, followup_max_tokens), context, verdict,
+                             ports, params, rd, feedback_rounds, spec, proposed_asserts, sample, feedback_batch)
+        res.feedback = fb
+    write_json(rd / "gen_result.json", asdict(res))
+    return res
+
+
+def _write_props(path: Path, items, note: str) -> None:
+    path.write_text(f"// Generated by {note}\n\n" + "\n\n".join(it.strip() for _, it in items) + "\n",
+                    encoding="utf-8")
+
+
+def _classify(design: Design, items, run_dir: Path) -> dict:
+    """Formally check items on the reference and sort them (see module docstring, step 4)."""
+    text = "\n\n".join(it.strip() for _, it in items) + "\n"
+    formal = run_formal(design, props_text=text, run_dir=run_dir)
+    if formal.error:
+        return {"error": formal.error}
+    status = {(r.kind, r.name): r for r in formal.results}
+    out = {k: [] for k in ("keep", "failed", "vacuous", "bounded", "errors", "assumes")}
+    for p, it in items:
+        if p.kind == "assert":
+            st = status.get(("assert", p.name))
+            vac = status.get(("vacuity", p.name))
+            if st is None or st.status == ERROR or (vac and vac.status == ERROR):
+                out["errors"].append((p, it))
+            elif st.status == FAILED:
+                out["failed"].append((p, it))
+            elif vac is not None and vac.status == NOT_REACHED:
+                out["vacuous"].append((p, it))
+            elif st.status == BOUNDED:
+                # Not proven on the reference: it might be false beyond the checked
+                # depth.  Scoring it could count bogus kills, so it is set aside.
+                out["bounded"].append((p, it))
+            else:
+                out["keep"].append((p, it))
+        elif p.kind == "cover":
+            st = status.get(("cover", p.name))
+            (out["keep"] if st and st.status == REACHED else out["vacuous"]).append((p, it))
+        else:  # assume: environment constraints from the model are not trusted
+            out["assumes"].append((p, it))
+    return out
+
+
+def counterexample_text(design: Design, prop_text: str, ports, params, work: Path) -> str:
+    """Port values per clock edge for a short trace on which the property fails (reference design)."""
+    p = parse_property(prop_text)
+    depth = max(design.formal_depth, history_window(p, ports, params) + 4)
+    rep = run_formal(design, props_text=prop_text, vacuity=False, lemmas=False, pdr=False, depth=depth,
+                     run_dir=work)
+    trace = next((r.trace for r in rep.results if r.status == FAILED and r.trace), "")
+    if not trace:
+        return "(a proof engine showed it can fail, but no short trace was found within the search depth)"
+    used = {t.text for term in p.terms for t in term.tokens if t.kind == "id" and t.text in ports}
+    used |= {t.text for t in (p.disable or []) if t.kind == "id" and t.text in ports}
+    used.add(design.reset_port)
+    used.add(design.clock)          # needed to pick rising edges; dropped from the table
+    return port_table(trace, signals=sorted(used), max_rows=min(64, depth + 2), clock=design.clock)
+
+
+def _feedback_route(design, client, ask, context, verdict, ports, params, rd, rounds, spec, proposed, sample,
+                    batch=5):
+    """Route B: give the model the counterexamples for its failing properties; repeat.
+
+    Each request is standalone (spec + context + at most ``batch`` failing
+    properties with their counterexamples), so no request grows with the
+    conversation.
+    """
+    keep = list(verdict["keep"])
+    todo = [(p, it, "fails") for p, it in verdict["failed"]] + \
+           [(p, it, "vacuous") for p, it in verdict["vacuous"] if p.kind == "assert"]
+    log = []
+    recovered, still = [], [p.name for p, _, _ in todo]
+    for rnd in range(1, rounds + 1):
+        if not todo:
+            break
+        next_todo = []
+        for b in range(0, len(todo), max(1, batch)):
+            chunk = todo[b:b + batch]
+            parts = []
+            for p, it, why in chunk:
+                if why == "fails":
+                    cex = counterexample_text(design, it, ports, params,
+                                              rd / f"feedback_{rnd}" / f"cex_{p.name}")
+                    parts.append(f"Property:\n{it.strip()}\nIt FAILS on a design that meets the specification. "
+                                 f"Counterexample (values sampled at each rising clock edge, from reset):\n{cex}")
+                else:
+                    parts.append(f"Property:\n{it.strip()}\nIt is VACUOUS: its trigger (the part before |-> "
+                                 f"or |=>) can never happen, so it checks nothing.")
+            msgs = [{"role": "system", "content": SVA_SYSTEM},
+                    {"role": "user", "content": SVA_CEX.format(context=context, spec=spec,
+                                                               items="\n\n".join(parts))}]
+            tag = f"{rnd}" if len(todo) <= batch else f"{rnd}_{b // batch + 1}"
+            entry = {"round": rnd, "batch": b // batch + 1, "sent": [p.name for p, _, _ in chunk]}
+            try:
+                reply = ask(msgs, f"sva_feedback_{tag}")
+            except ProviderError as exc:
+                entry["error"] = str(exc)
+                log.append(entry)
+                next_todo += chunk          # not attempted: still failing
+                continue
+            (rd / f"feedback_{tag}_response.txt").write_text(reply, encoding="utf-8")
+            ok, bad = _gate(_safe_split(extract_block(reply)), ports, params)
+            wanted = {p.name for p, _, _ in chunk}
+            ok = [(p, it) for p, it in ok if p.name in wanted and p.kind == "assert"]
+            entry.update(returned=[p.name for p, _ in ok], gate_rejected=[err for _, err in bad])
+            if not ok:
+                log.append(entry)
+                continue                    # dropped or unparseable: given up on
+            v = _classify(design, ok, rd / f"feedback_{tag}" / "golden_formal")
+            if "error" in v:
+                entry["error"] = v["error"]
+                log.append(entry)
+                continue
+            keep += v["keep"]
+            fixed = [p.name for p, _ in v["keep"]]
+            recovered += fixed
+            entry["fixed"] = fixed
+            log.append(entry)
+            next_todo += [(p, it, "fails") for p, it in v["failed"]] + \
+                         [(p, it, "vacuous") for p, it in v["vacuous"]]
+        todo = next_todo
+        still = [p.name for p, _, _ in todo]
+    kept_asserts = [p.name for p, _ in keep if p.kind == "assert"]
+    req, uncovered, _ = requirement_coverage(spec, proposed, kept_asserts)
+    path = rd / "final_feedback.props"
+    _write_props(path, keep, f"{client.label} (sample {sample}); + counterexample feedback, {rounds} round(s) max")
+    return {"rounds_max": rounds, "rounds": log, "recovered": recovered, "still_failing": still,
+            "kept_asserts": kept_asserts, "uncovered_requirements": uncovered, "props_file": str(path)}
+    status = {(r.kind, r.name): r for r in formal.results}
+    keep = []
+    for p, it in uniq:
+        if p.kind == "assert":
+            st = status.get(("assert", p.name))
+            vac = status.get(("vacuity", p.name))
+            if st is None or st.status == ERROR or (vac and vac.status == ERROR):
+                res.tool_errors.append(p.name)
+            elif st.status == FAILED:
+                res.golden_failed.append(p.name)
+            elif vac is not None and vac.status == NOT_REACHED:
+                res.vacuous.append(p.name)
+            elif st.status == BOUNDED:
+                # Not proven on the reference: it might be false beyond the checked
+                # depth.  Scoring it could count bogus kills, so it is set aside.
+                res.bounded_only.append(p.name)
+            else:
+                keep.append(it)
+                res.kept_asserts.append(p.name)
+        elif p.kind == "cover":
+            st = status.get(("cover", p.name))
+            if st and st.status == REACHED:
+                keep.append(it)
+                res.kept_covers.append(p.name)
+            else:
+                res.vacuous.append(p.name)
+        else:  # assume: environment constraints from the LLM are not trusted
+            res.gate_dropped.append({"text": it.strip()[:300], "error": "assume properties are not accepted from the model"})
+    proposed_asserts = [p.name for p, _ in uniq if p.kind == "assert"]
+    res.requirements, res.uncovered_requirements, res.untraced_asserts = requirement_coverage(
+        spec, proposed_asserts, res.kept_asserts)
+    final = "// Generated by " + client.label + f" (sample {sample}); kept after gate + golden formal\n\n" + \
+        "\n\n".join(x.strip() for x in keep) + "\n"
+    (rd / "final.props").write_text(final, encoding="utf-8")
+    res.props_file = str(rd / "final.props")
+    if not res.kept_asserts:
+        res.status = "NO_PROPERTIES"
+    write_json(rd / "gen_result.json", asdict(res))
+    return res

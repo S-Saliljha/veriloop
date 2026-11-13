@@ -1,0 +1,18 @@
+// ABLATION: the reference UART properties minus the eight data-bit properties.
+
+
+// R1: idle line is high
+a_idle_high: assert property (@(posedge clk) disable iff (!rst_n)
+    !busy |-> tx);
+
+a_accept: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |=> busy && !tx);
+
+a_start_bit: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |=> !tx ##1 !tx ##1 !tx ##1 !tx ##1 busy);
+
+a_stop_bit: assert property (@(posedge clk) disable iff (!rst_n)
+    tx_start && !busy |-> ##37 tx && busy ##3 tx && busy ##1 !busy);
+
+a_busy_request_ignored: assert property (@(posedge clk) disable iff (!rst_n)
+    busy && tx && tx_start |=> busy || tx);

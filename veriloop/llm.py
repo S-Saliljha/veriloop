@@ -1,0 +1,248 @@
+"""LLM access: one small client for any OpenAI-compatible chat endpoint.
+
+Presets (pass ``--provider``; override the model with ``--model``):
+
+  groq    https://api.groq.com/openai/v1                     key: GROQ_API_KEY
+          e.g. openai/gpt-oss-120b
+  gemini  https://generativelanguage.googleapis.com/v1beta/openai   key: GEMINI_API_KEY
+          e.g. gemma-3-27b-it  (Google serves Gemma through the Gemini API)
+  ollama  http://localhost:11434/v1                          no key (local models, e.g. gemma3:27b)
+  openrouter https://openrouter.ai/api/v1                    key: OPENROUTER_API_KEY
+  nvidia  https://integrate.api.nvidia.com/v1                key: NVIDIA_API_KEY (starts with nvapi-)
+          one key, many models: run `python -m veriloop list-models --provider nvidia`
+
+Design rules (lessons from the earlier projects):
+
+* Every call is recorded to a *cassette* (JSON lines): the request without the
+  key, the raw response text, the HTTP status, timing and token usage.  A run
+  can be re-scored later from its cassette with no API access
+  (``ReplayClient``), and nothing the model said is ever lost.
+* Failures are classified with a typed code (RATE_LIMIT, AUTH, BAD_REQUEST,
+  SERVER, NETWORK, TIMEOUT, BAD_RESPONSE) and a sanitised message, never a
+  bare exception class.  Provider failures are infrastructure failures and are
+  reported separately from model failures.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.client
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+
+PRESETS = {
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "openai/gpt-oss-120b"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemma-3-27b-it"),
+    "ollama": ("http://localhost:11434/v1", None, "gemma3:27b"),
+    "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "google/gemma-3-27b-it"),
+    "nvidia": ("https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY", None),
+}
+
+
+def list_models(provider: str) -> list[str]:
+    """Model IDs the provider offers to this key (GET /models)."""
+    url, env, _ = PRESETS[provider]
+    key = os.environ.get(env, "") if env else ""
+    if env and not key:
+        raise ProviderError("AUTH", f"environment variable {env} is not set")
+    headers = {"User-Agent": "veriloop/1.0"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"{url}/models", headers=headers), timeout=60) as r:
+            data = json.loads(r.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        raise ProviderError("AUTH" if exc.code in (401, 403) else "BAD_REQUEST", f"HTTP {exc.code}", exc.code)
+    except urllib.error.URLError as exc:
+        raise ProviderError("NETWORK", _sanitise(str(exc.reason), key))
+    return sorted(m.get("id", "") for m in data.get("data", []) if m.get("id"))
+
+
+class ProviderError(RuntimeError):
+    def __init__(self, code: str, message: str, http_status: int | None = None):
+        super().__init__(f"{code}: {message}")
+        self.code, self.message, self.http_status = code, message, http_status
+
+
+@dataclass
+class Completion:
+    text: str
+    model: str
+    usage: dict = field(default_factory=dict)
+    latency_s: float = 0.0
+    attempts: int = 1
+
+
+def _request_key(messages, model, temperature, max_tokens) -> str:
+    blob = json.dumps({"m": messages, "model": model, "t": temperature, "n": max_tokens}, sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def _retry_after(header: str | None, body: str) -> float | None:
+    """Seconds to wait, from a Retry-After header or a 'try again in 12.3s' message."""
+    import re as _re
+    if header:
+        try:
+            return float(header)
+        except ValueError:
+            pass
+    m = _re.search(r"try again in (?:(\d+)m)?([\d.]+)s", body or "")
+    if m:
+        return 60 * int(m.group(1) or 0) + float(m.group(2))
+    return None
+
+
+def _sanitise(text: str, secret: str | None) -> str:
+    text = text or ""
+    if secret:
+        text = text.replace(secret, "***")
+    return text[:500]
+
+
+class ChatClient:
+    """Minimal OpenAI-compatible chat client with recording, retries and typed errors."""
+
+    def __init__(self, provider: str = "groq", model: str | None = None, *, base_url: str | None = None,
+                 api_key_env: str | None = None, cassette: Path | None = None, max_retries: int = 6,
+                 timeout_s: int | None = None):
+        if provider not in PRESETS and not base_url:
+            raise ValueError(f"unknown provider {provider!r}; use one of {sorted(PRESETS)} or pass base_url")
+        p_url, p_env, p_model = PRESETS.get(provider, (base_url, api_key_env, model))
+        self.provider = provider
+        self.base_url = (base_url or p_url).rstrip("/")
+        self.key_env = api_key_env if api_key_env is not None else p_env
+        self.model = model or p_model
+        if not self.model:
+            raise ValueError(f"provider {provider!r} needs an explicit model, e.g. --model {provider}:<model-id>; "
+                             f"see `python -m veriloop list-models --provider {provider}`")
+        self.cassette = Path(cassette) if cassette else None
+        self.max_retries = max_retries
+        # NVIDIA's free tier queues requests for minutes; others answer in seconds
+        self.timeout_s = timeout_s or (600 if provider == "nvidia" else 180)
+
+    @property
+    def label(self) -> str:
+        return f"{self.provider}:{self.model}"
+
+    def _record(self, entry: dict) -> None:
+        if self.cassette:
+            self.cassette.parent.mkdir(parents=True, exist_ok=True)
+            with self.cassette.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(entry) + "\n")
+
+    def complete(self, messages: list[dict], *, temperature: float = 0.2, max_tokens: int = 4000,
+                 purpose: str = "") -> Completion:
+        key = os.environ.get(self.key_env, "") if self.key_env else ""
+        if self.key_env and not key:
+            raise ProviderError("AUTH", f"environment variable {self.key_env} is not set")
+        body = {"model": self.model, "messages": messages, "temperature": temperature,
+                "max_tokens": max_tokens}
+        data = json.dumps(body).encode()
+        headers = {"Content-Type": "application/json", "User-Agent": "veriloop/1.0"}
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
+        rkey = _request_key(messages, self.model, temperature, max_tokens)
+        t0 = time.perf_counter()
+        last_err: ProviderError | None = None
+        timeouts = 0
+        for attempt in range(1, self.max_retries + 1):
+            status, raw, wait_hint = None, "", None
+            try:
+                req = urllib.request.Request(f"{self.base_url}/chat/completions", data=data, headers=headers)
+                with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                    status = resp.status
+                    raw = resp.read(4_000_000).decode("utf-8", errors="replace")
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+                raw = exc.read(20_000).decode("utf-8", errors="replace") if exc.fp else ""
+                code = ("RATE_LIMIT" if status == 429 else "AUTH" if status in (401, 403)
+                        else "REQUEST_TOO_LARGE" if status == 413
+                        else "SERVER" if status >= 500 else "BAD_REQUEST")
+                last_err = ProviderError(code, f"HTTP {status}: {_sanitise(raw, key)}", status)
+                wait_hint = _retry_after(exc.headers.get("retry-after") if exc.headers else None, raw)
+            except urllib.error.URLError as exc:
+                last_err = ProviderError("NETWORK", _sanitise(str(exc.reason), key))
+            except TimeoutError:
+                last_err = ProviderError("TIMEOUT", f"no response within {self.timeout_s}s")
+            except (ConnectionError, OSError, http.client.HTTPException) as exc:
+                # dropped/reset connections, truncated replies: transient, retry
+                last_err = ProviderError("NETWORK", f"{type(exc).__name__}: {_sanitise(str(exc), key)}")
+            else:
+                try:
+                    payload = json.loads(raw)
+                    text = payload["choices"][0]["message"].get("content") or ""
+                except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
+                    last_err = ProviderError("BAD_RESPONSE", f"{type(exc).__name__}: {_sanitise(raw, key)[:200]}", status)
+                else:
+                    latency = time.perf_counter() - t0
+                    self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
+                                  "request": body, "status": status, "response_raw": raw, "text": text,
+                                  "usage": payload.get("usage", {}), "latency_s": round(latency, 3),
+                                  "attempt": attempt, "ok": True})
+                    if not text.strip():
+                        raise ProviderError("BAD_RESPONSE", "empty completion text", status)
+                    return Completion(text, payload.get("model", self.model), payload.get("usage", {}),
+                                      latency, attempt)
+            self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
+                          "status": status, "error_code": last_err.code, "error": last_err.message,
+                          "attempt": attempt, "ok": False})
+            if last_err.code in ("AUTH", "BAD_REQUEST", "REQUEST_TOO_LARGE"):
+                break
+            if last_err.code == "TIMEOUT":
+                timeouts += 1
+                if timeouts >= 2:          # a queue this slow will not clear by waiting longer
+                    break
+            if last_err.code == "RATE_LIMIT":
+                # tokens-per-minute limits: wait as long as the provider asks (at least 10 s)
+                time.sleep(min(90, max(10.0, wait_hint or 0) + 1))
+            else:
+                time.sleep(min(60, 2 ** attempt))
+        raise last_err  # type: ignore[misc]
+
+
+class ReplayClient:
+    """Answers from a recorded cassette instead of the network (offline re-scoring and tests)."""
+
+    def __init__(self, cassette: Path, label: str = "replay"):
+        self.entries = [json.loads(l) for l in Path(cassette).read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.entries = [e for e in self.entries if e.get("ok")]
+        self.by_key: dict[str, list[dict]] = {}
+        for e in self.entries:
+            self.by_key.setdefault(e["key"], []).append(e)
+        self.model = self.entries[0]["model"] if self.entries else "replay"
+        self._label = label
+
+    @property
+    def label(self) -> str:
+        return f"replay:{self.model}"
+
+    def complete(self, messages, *, temperature=0.2, max_tokens=4000, purpose=""):
+        k = _request_key(messages, self.model, temperature, max_tokens)
+        if not self.by_key.get(k):
+            raise ProviderError("REPLAY_MISS", f"no recorded response for this request ({purpose})")
+        e = self.by_key[k].pop(0)
+        return Completion(e["text"], e["model"], e.get("usage", {}), e.get("latency_s", 0.0))
+
+
+class ScriptedClient:
+    """Returns pre-written answers in order. For tests only; never used to report results."""
+
+    def __init__(self, answers: list[str], label: str = "scripted:test"):
+        self.answers = list(answers)
+        self.calls: list[list[dict]] = []
+        self.model = label
+        self._label = label
+
+    @property
+    def label(self) -> str:
+        return self._label
+
+    def complete(self, messages, *, temperature=0.2, max_tokens=4000, purpose=""):
+        self.calls.append([dict(m) for m in messages])
+        if not self.answers:
+            raise ProviderError("REPLAY_MISS", "scripted client ran out of answers")
+        return Completion(self.answers.pop(0), self.model)

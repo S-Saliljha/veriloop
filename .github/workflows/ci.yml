@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Yosys, SymbiYosys, Icarus Verilog and solvers in one bundle
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - run: pip install -r requirements.txt
+      - name: Unit, differential and end-to-end tests
+        run: python -m pytest -q
+      - name: Judges on every benchmark
+        run: |
+          for d in fifo rr_arbiter uart_tx; do
+            python -m veriloop check designs/$d
+            python -m veriloop sim designs/$d --seed 7
+          done
