@@ -67,3 +67,26 @@ def test_repair_cases_never_use_held_out_mutants():
     for dn in ("fifo", "rr_arbiter", "uart_tx"):
         cases = repair_cases(load_design(ROOT / "designs" / dn), 50)
         assert cases and all(c["split"] == "dev" and c["status"] == "VALID" for c in cases), dn
+
+
+UART = ROOT / "designs" / "uart_tx"
+
+
+@needs_tools
+def test_difference_only_through_reset_is_graded_reset_only(tmp_path):
+    """uart_tx's spec never states busy during reset (spec_notes.md).  A fix that differs from
+    the reference only there is neither correct nor incorrect: RESET_ONLY_DIFFERENCE."""
+    design = load_design(UART)
+    reference = (UART / "rtl" / "uart_tx.sv").read_text()
+    buggy_text = reference.replace("                            state <= S_STOP;\n",
+                                   "                            state <= S_IDLE;\n")     # stop bit skipped
+    assert buggy_text != reference
+    buggy = tmp_path / "buggy" / "uart_tx.sv"
+    buggy.parent.mkdir()
+    buggy.write_text(buggy_text)
+    reset_only = reference.replace("assign busy = (state != S_IDLE);", "assign busy = (state != S_IDLE) || !rst_n;")
+    assert reset_only != reference
+    r = repair_case(design, buggy, ScriptedClient([_code(reset_only)]), tmp_path / "rep", attempts=1)
+    assert [a.outcome for a in r.attempts] == ["RESET_ONLY_DIFFERENCE"], r.attempts
+    assert r.equivalence == "DIFFERENT" and r.equivalence_reset_held in ("EQUIVALENT", "BOUNDED_EQUIVALENT")
+    assert r.solved_at is None                          # not counted as solved

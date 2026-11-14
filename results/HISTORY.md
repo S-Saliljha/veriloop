@@ -433,3 +433,35 @@ repairs the count but reads `mem[wptr]` instead of `mem[rptr]`. The weakened jud
 (control-only properties, no testbench) accepts that fix, equivalence grades it
 DIFFERENT, and the full judge rejects it. Which weakened judge each design uses for
 real (P4b c) is not decided yet; it will be frozen before any run.
+
+## 2026-11-14: realistic bugs reviewed and fixed before freezing; RESET_ONLY_DIFFERENCE grade
+
+**Realistic bugs (P4b b).** The reviewer checked the 19 drafts against the reference.
+Fixed before freezing:
+- `RB_ARB_3` was an exact duplicate of dev mutant `ROR_001_L22` (loop bound `<=` -> `<`).
+  It is replaced by a wrong wrap-around (`% (N - 1)` instead of `% N`, 3 lines).
+  `bugs-check` now rejects any bug identical to a manifest mutant (whitespace- and
+  line-ending-insensitive).
+- The stored `lines_changed` was wrong for three bugs (18/37/51 instead of 1/2/1). My count
+  compared lines by position, so a line inserted or deleted made every later line count, and
+  the files had CRLF endings while the reference is LF. The size is now measured with a real
+  diff on LF text, and the files are LF.
+- "(multi-line)" labels were removed; two were wrong. Repair results will be split by the
+  measured size: 13 single-line and 6 multi-line bugs.
+- Freeze hashes are computed on LF-normalised text, so a checkout with different line
+  endings does not look like tampering. The reference RTL bytes are unchanged (the mutant seal
+  depends on them).
+
+**Judge gaps found by the bugs are NOT patched** (reviewer ruling). `RB_ARB_4` is missed by
+the reference properties, and `RB_UART_6` by the testbench; the full judge catches both.
+Patching after seeing these bugs would make the reference environment's held-out score
+non-blind again (as with the arbiter v2 caveat), and would remove holes the weakened-judge
+runs are meant to expose. They are tracked in `docs/JUDGE_ESCAPES.md`.
+
+**RESET_ONLY_DIFFERENCE (all designs).** uart_tx's spec never states `busy` during reset, or
+what a reset in the middle of a frame does, and equivalence compares both. Instead of changing
+the spec, which is a prompt input and would split past and future campaigns, a repair candidate
+graded DIFFERENT gets a second check with `rst_n` held high after the initial reset. If it is
+equivalent there, it is graded `RESET_ONLY_DIFFERENCE`, a separate bucket for a hand check. The
+sealed mutant manifest is unchanged; mutant `SAH_001_L25` (state not reset) sits in this gap and
+stays valid.

@@ -1,5 +1,5 @@
 {
- "status": "DRAFT: not frozen, not hashed, not shown to any model; awaiting reviewer check",
+ "status": "FROZEN: hashed on LF-normalised text; do not edit. Write a new bug set instead.",
  "reference_rtl": "rtl/rr_arbiter.sv",
  "bugs": [
   {
@@ -7,42 +7,58 @@
    "category": "forgotten reset",
    "description": "The round-robin pointer is not reset, so the first grant after reset does not start at requester 0 (R1).",
    "file": "bugs/RB_ARB_1.sv",
-   "lines_changed": 7
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "b23b5098805aed6a59a9230a59fea333eb5aa17b0532c8bc2ed92c7a15b3bd16"
   },
   {
    "id": "RB_ARB_2",
-   "category": "wrong priority (multi-line)",
+   "category": "wrong priority",
    "description": "The search starts at the last winner instead of the next requester, so a winner that keeps requesting keeps winning.",
    "file": "bugs/RB_ARB_2.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "81451adc9d51c725f239702b8058362140f7e9cb9a68ed1a83a636156572569d"
   },
   {
    "id": "RB_ARB_3",
-   "category": "off-by-one",
-   "description": "The search loop stops one short and never reconsiders the last winner, so a lone repeat request is not granted (R4).",
+   "category": "wrong wrap-around",
+   "description": "The wrap-around uses the wrong modulus (N-1 instead of N), so the search never reaches the last requester, which starves (R6).",
    "file": "bugs/RB_ARB_3.sv",
-   "lines_changed": 1
+   "lines_changed": 3,
+   "size": "multi-line",
+   "sha256": "6fc9556c24d579a372251e95afacac23287d378b211e7f58f9594b81ac1a14a0"
   },
   {
    "id": "RB_ARB_4",
    "category": "state update when idle",
    "description": "The pointer advances even when nothing is granted (R5 says the priority order does not change).",
    "file": "bugs/RB_ARB_4.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "f7eab5bb90b3f82bda3c6a9a58482b6200cb6559ac904b4c05f5f9be45102913"
   },
   {
    "id": "RB_ARB_5",
-   "category": "wrong timing (multi-line)",
+   "category": "wrong timing",
    "description": "The grant is combinational from the current requests instead of registered from the previous edge (R3).",
    "file": "bugs/RB_ARB_5.sv",
-   "lines_changed": 6
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256": "422f39f93c337152016aa8665fcaeb97924d29c85d70f87b0ebaadf1774d100e"
   },
   {
    "id": "RB_ARB_6",
-   "category": "missing rotation (multi-line)",
+   "category": "missing rotation",
    "description": "A requester that is granted keeps the grant for as long as it keeps requesting (no rotation, starvation R6).",
    "file": "bugs/RB_ARB_6.sv",
-   "lines_changed": 9
+   "lines_changed": 6,
+   "size": "multi-line",
+   "sha256": "a294a33ca54bab10ec8d051cf4babae54f0ae90687e5b15158343e9a9897b629"
   }
- ]
+ ],
+ "reference_sha256_lf": "9532369cdd5432bd4280e9d33fdf23fcedc259e95d85ed0141745d0c6eb50de6",
+ "seal": "5b78a08cb16f99ab8761ea0f898fb68d2e757b1d5f32c0882190a2e7bd4539ea",
+ "frozen_at": "2026-11-14 23:18",
+ "frozen_check": "runs/rr_arbiter/1114-231626_bugcheck/bugcheck.json"
 }

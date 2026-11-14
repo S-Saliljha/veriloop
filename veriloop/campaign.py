@@ -685,8 +685,10 @@ def render_campaign(rep: dict) -> str:
         L.append("")
     if rep["repair"]:
         L += ["## 2. Repairs (graded by formal equivalence; the model never sees that grade)", "",
-              "| Design | Model | Cases | Correct | Correct (bounded) | Plausible but INCORRECT | Visible fail | Guard/no code | Provider error | Solved on 1st try | Solved within 3 tries (with feedback) |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+              "'Reset-only difference': visible PASS and not equivalent, but equivalent once reset is assumed "
+              "to stay inactive after the start; neither correct nor incorrect, listed for a hand check.", "",
+              "| Design | Model | Cases | Correct | Correct (bounded) | Plausible but INCORRECT | Reset-only difference | Visible fail | Guard/no code | Provider error | Solved on 1st try | Solved within 3 tries (with feedback) |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for dn, reps in rep["repair"].items():
             for model in rep["models"]:
                 rs = [r for r in reps if r["model"] == model]
@@ -696,7 +698,8 @@ def render_campaign(rep: dict) -> str:
                 p1 = sum(1 for r in rs if r["solved_at"] == 1)
                 p3 = sum(1 for r in rs if r["solved_at"])
                 L.append(f"| {dn} | {model} | {len(rs)} | {cnt('CORRECT')} | {cnt('CORRECT_BOUNDED')} | "
-                         f"{cnt('PLAUSIBLE_INCORRECT')} | {cnt('VISIBLE_FAIL')} | {cnt('GUARD_REJECTED') + cnt('NO_CODE')} | "
+                         f"{cnt('PLAUSIBLE_INCORRECT')} | {cnt('RESET_ONLY_DIFFERENCE')} | {cnt('VISIBLE_FAIL')} | "
+                         f"{cnt('GUARD_REJECTED') + cnt('NO_CODE')} | "
                          f"{infra} | {fmt_rate(p1, scored)} | {fmt_rate(p3, scored)} |")
         tb_accept = sum(1 for reps in rep["repair"].values() for r in reps if r.get("tb_alone_would_accept"))
         L += ["", f"Candidates that passed the testbench but failed a formal property "

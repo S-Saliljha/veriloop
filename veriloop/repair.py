@@ -23,6 +23,10 @@ For one bug case (a buggy copy of a benchmark design):
      CORRECT              visible PASS and equivalent for all time
      CORRECT_BOUNDED      visible PASS and no difference within N cycles
      PLAUSIBLE_INCORRECT  visible PASS but NOT equivalent: the dangerous case
+     RESET_ONLY_DIFFERENCE  visible PASS, NOT equivalent, but equivalent once reset is
+                          assumed to stay inactive after the start: the difference needs
+                          reset, which some specs leave open.  Neither correct nor
+                          incorrect; listed for a hand check (reviewer, 2026-11-14).
      VISIBLE_FAIL         no candidate passed the visible checks
      GUARD_REJECTED / NO_CODE / PROVIDER_ERROR   (provider errors are infrastructure)
 """
@@ -85,6 +89,7 @@ class RepairResult:
     tb_alone_would_accept: bool | None = None
     run_dir: str = ""
     judge: str = "full"
+    equivalence_reset_held: str = ""     # second check, reset held inactive (only if DIFFERENT)
 
 
 TB_NOT_RUN = "NOT_RUN"
@@ -199,6 +204,13 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
             att.outcome = {EQUIVALENT: "CORRECT", BOUNDED_EQUIVALENT: "CORRECT_BOUNDED",
                            DIFFERENT: "PLAUSIBLE_INCORRECT"}.get(eq.status, "EQUIV_ERROR")
             att.detail = eq.detail
+            if eq.status == DIFFERENT:
+                # does the difference need reset?  (spec gaps around reset, see spec_notes.md)
+                eq2 = check_equivalence(design, cand, adir / "equiv_no_reset", reset_held_inactive=True)
+                res.equivalence_reset_held = eq2.status
+                if eq2.status in (EQUIVALENT, BOUNDED_EQUIVALENT):
+                    att.outcome = "RESET_ONLY_DIFFERENCE"
+                    att.detail = f"differs only through reset; {eq2.detail}"
             res.attempts.append(att)
             res.final = att.outcome
             res.solved_at = n if att.outcome.startswith("CORRECT") else None

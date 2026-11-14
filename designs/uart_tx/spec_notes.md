@@ -24,3 +24,16 @@ decide:**
 
 Mutant `SAH_001_L25` ("state not reset") already sits in exactly this gap; it is counted
 as a valid, non-equivalent mutant today.
+
+## Reset-only differences (uniform rule for all designs, reviewer ruling 2026-11-14 22:45)
+
+Every repair candidate graded DIFFERENT gets a second equivalence check with the
+assumption "after the initial reset, `rst_n` stays high". If it is EQUIVALENT (or
+BOUNDED_EQUIVALENT) there, the difference needs reset, and the grade is
+**RESET_ONLY_DIFFERENCE**: a separate bucket, counted as neither CORRECT nor
+PLAUSIBLE_INCORRECT, listed for a hand check. The spec is not changed (it is a prompt
+input for the SVA campaigns).
+
+For uart_tx this rule covers the two reset gaps above (`busy` during reset, reset in the
+middle of a frame). The sealed mutant manifest is unchanged; `SAH_001_L25` (state not
+reset) sits in this gap and stays a valid mutant.

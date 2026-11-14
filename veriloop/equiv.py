@@ -58,7 +58,7 @@ def _rewrite_ids(expr: str, ports, prefix: str) -> str:
     return " ".join(out)
 
 
-def miter_text(design: Design, ports, cand_module: str) -> str:
+def miter_text(design: Design, ports, cand_module: str, reset_held_inactive: bool = False) -> str:
     ins = [p for p in ports.values() if p.direction == "in"]
     outs = [p for p in ports.values() if p.direction != "in"]
     care = (design.extra.get("equiv") or {}).get("care", {})
@@ -72,6 +72,10 @@ def miter_text(design: Design, ports, cand_module: str) -> str:
     ovs = f"#({ov}) " if ov else ""
     conn_r = ", ".join(f".{p.name}({p.name})" for p in ins) + ", " + ", ".join(f".{p.name}(r_{p.name})" for p in outs)
     conn_c = ", ".join(f".{p.name}({p.name})" for p in ins) + ", " + ", ".join(f".{p.name}(c_{p.name})" for p in outs)
+    # reset_held_inactive: after the initial reset, reset never comes back.  Used to tell a
+    # difference that needs reset (unspecified by some specs) from a real one.
+    hold = (f"    always @(*) if (!vl_init) assume (!({design.reset_active_expr}));\n"
+            if reset_held_inactive else "")
     checks = []
     for p in outs:
         cond = care.get(p.name)
@@ -86,7 +90,7 @@ def miter_text(design: Design, ports, cand_module: str) -> str:
     reg vl_init = 1'b1;
     always @(posedge {design.clock}) vl_init <= 1'b0;
     always @(*) if (vl_init) assume ({design.reset_active_expr});
-    always @(posedge {design.clock}) begin
+{hold}    always @(posedge {design.clock}) begin
         if (!vl_init) begin
 {chr(10).join(checks)}
         end
@@ -96,7 +100,8 @@ endmodule
 
 
 def check_equivalence(design: Design, candidate_rtl: Path, work_dir: Path, *, depth: int | None = None,
-                      timeout: int = 300, engine: str = "z3", ports=None) -> EquivResult:
+                      timeout: int = 300, engine: str = "z3", ports=None,
+                      reset_held_inactive: bool = False) -> EquivResult:
     """Is ``candidate_rtl`` (same top module name) equivalent to the design's reference RTL?"""
     if not shutil.which("sby"):
         return EquivResult(ERROR, "sby not found")
@@ -112,7 +117,7 @@ def check_equivalence(design: Design, candidate_rtl: Path, work_dir: Path, *, de
     cand_path = work_dir / "candidate.sv"
     cand_path.write_text(cand_text, encoding="utf-8")
     top_path = work_dir / "vl_miter.sv"
-    top_path.write_text(miter_text(design, ports, cand_name), encoding="utf-8")
+    top_path.write_text(miter_text(design, ports, cand_name, reset_held_inactive), encoding="utf-8")
     files = [*design.rtl, cand_path, top_path]
     # 1. PDR/IC3: complete in both directions (a proof or a distinguishing trace),
     #    and far faster than unrolling two copies of a memory for many cycles.

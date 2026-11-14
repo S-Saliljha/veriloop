@@ -19,10 +19,10 @@ module rr_arbiter #(
         next_grant = '0;
         next_idx   = last;
         found      = 1'b0;
-        for (int k = 1; k < N; k++) begin
-            if (!found && req[(last + k) % N]) begin
-                next_grant[(last + k) % N] = 1'b1;
-                next_idx = IW'((last + k) % N);
+        for (int k = 1; k <= N; k++) begin
+            if (!found && req[(last + k) % (N - 1)]) begin
+                next_grant[(last + k) % (N - 1)] = 1'b1;
+                next_idx = IW'((last + k) % (N - 1));
                 found    = 1'b1;
             end
         end

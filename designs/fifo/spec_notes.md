@@ -15,3 +15,12 @@ and every output is compared on every rising edge, including while reset is held
 **Verdict: equivalence is a fair grade.** The one freedom in the spec (`rd_data` while
 empty) is excluded by the care condition; nothing else is left for the reference to
 decide one way.
+
+## Reset-only differences (uniform rule for all designs, reviewer ruling 2026-11-14 22:45)
+
+Every repair candidate graded DIFFERENT gets a second equivalence check with the
+assumption "after the initial reset, `rst_n` stays high". If it is EQUIVALENT (or
+BOUNDED_EQUIVALENT) there, the difference needs reset, and the grade is
+**RESET_ONLY_DIFFERENCE**: a separate bucket, counted as neither CORRECT nor
+PLAUSIBLE_INCORRECT, listed for a hand check. The spec is not changed (it is a prompt
+input for the SVA campaigns).

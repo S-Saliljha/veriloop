@@ -719,3 +719,61 @@ Every draft compiles with the same ports, is caught by the FULL visible judge, a
 **Dead end:** my first patch to `bugs.py` (via a bash heredoc) turned `\n` into real newlines inside two string literals (syntax error). Fixed with Edit before anything ran.
 **For the reviewer:** the 19 drafts (list in the 21:55 entry) are ready for checking. **Not frozen.** Also: RB_ARB_4 and RB_UART_6 show judge gaps. Do not fix the judge from them without a ruling.
 **Started:** full suite (background).
+
+### 2026-11-14 22:19 IST: full suite 103 passed; committed P4b (b) drafts + bugs-check + escape log
+
+**Command:** `python -m pytest -q`: 103 passed, 521 s.
+**Commit (from git log):** `918f8b3 P4b (b): 19 DRAFT realistic bugs, bugs-check, judge-escape log`.
+**Waiting on:** the reviewer to check the 19 drafts before freezing; a ruling on the two judge gaps (RB_ARB_4, RB_UART_6) and the two uart_tx spec reset gaps. Then P4b (c).
+
+### 2026-11-14 23:15 IST: 22:45 review applied: RB_ARB_3 replaced, measured sizes, LF hashing, duplicate check, freeze tool, RESET_ONLY_DIFFERENCE (uncommitted; not frozen yet)
+
+**Read:** NEXT_STEPS 22:45, the review of the 19 drafts.
+**Bug fixes (scratchpad generator `draft_bugs.py`, regenerated):**
+- **RB_ARB_3 replaced.** The old one (loop bound `<=` -> `<`) duplicated dev mutant ROR_001_L22. The new one is a wrong wrap-around: `% (N - 1)` instead of `% N` in all three places, 3 lines.
+- **lines_changed recomputed with a real diff on LF text.** The cause was two bugs of mine: the old count compared lines by position, so every line after an insertion or deletion counted as changed (stored 18/37/51 for RB_FIFO_1/RB_UART_3/RB_UART_6; real 1/2/1); and the files were CRLF because Python's text mode on Windows writes CRLF.
+  - Files are now written LF, like the reference; 0 CRLF files left.
+  - The reference RTL bytes are untouched.
+- **Labels:** "(multi-line)" removed from all categories. A measured `lines_changed` and `size` field replace it. 13 single-line; 6 multi-line: RB_ARB_3 (3), RB_ARB_5 (2), RB_ARB_6 (6), RB_UART_1 (2), RB_UART_3 (2), RB_UART_4 (2). RB_FIFO_6 and RB_ARB_2 were mislabelled; both are 1 line.
+
+**Code (`veriloop/bugs.py`):**
+- `lf_text` / `lf_sha256`: hashes on LF-normalised text.
+- `duplicate_of_mutant`: whitespace- and line-ending-insensitive comparison with every manifest mutant applied to the reference. It flags the old RB_ARB_3 as ROR_001_L22; none of the 19 current bugs is a duplicate. A duplicate is not a fair case.
+- `verify_frozen`, `seal_of`.
+- `freeze_bugs` + CLI `bugs-freeze <design>`: runs the check, refuses on any unfair case, and writes per-bug sha256, reference_sha256_lf, seal, frozen_at and the check report. Once frozen, `bugs-check` verifies the hashes first.
+
+**RESET_ONLY_DIFFERENCE (22:45 ruling, option 2 automated):**
+- `equiv.check_equivalence(reset_held_inactive=True)` adds `assume(!(reset_active))` after the first cycle.
+- In `repair.py`, a DIFFERENT candidate gets this second check; if EQUIVALENT or BOUNDED_EQUIVALENT there, its grade is `RESET_ONLY_DIFFERENCE` (not solved, not incorrect). New `RepairResult.equivalence_reset_held`.
+- The campaign repair table has a new column.
+
+**Tests:**
+- New: uart_tx candidate with `busy = (state != S_IDLE) || !rst_n` gives RESET_ONLY_DIFFERENCE.
+- New: duplicate detected despite an extra space and CRLF.
+- New: LF hash ignores line endings.
+- `python -m pytest -q tests/test_repair_judges.py tests/test_bugs.py`: 8 passed, 213 s.
+
+**Dead ends:** two more heredoc escaping errors (a generator patch that wrote nothing, and `\n` inside an f-string in `equiv.py`). Both fixed with the editor. From now on I edit code with the editor, not heredocs.
+**Interrupted:** my previous turn ended right after the tests, before this entry. The owner said "Try again".
+**Next:** spec_notes (uniform reset rule) + HISTORY; `bugs-freeze` x3; full suite; commit.
+
+### 2026-11-14 23:29 IST: realistic bugs FROZEN (19/19 fair); spec_notes reset rule; HISTORY entry
+
+**Command:** `python -m veriloop bugs-freeze designs/<d>` for all three (each re-runs the full check first).
+
+| Design | Fair | Seal (first 16) | Check report |
+|---|---|---|---|
+| fifo | 6/6 | `44e2726273a943b4` | `runs/fifo/1114-231530_bugcheck` |
+| rr_arbiter | 6/6 | `5b78a08cb16f99ab` | `runs/rr_arbiter/1114-231626_bugcheck` |
+| uart_tx | 7/7 | `b6d60c2591b5e143` | `runs/uart_tx/1114-231812_bugcheck` |
+
+- The new RB_ARB_3 is caught by the testbench and 5 properties.
+- Escapes are unchanged (RB_ARB_4 by properties, RB_UART_6 by the testbench), logged again for these runs.
+- `verify_frozen`: no problems on all three.
+
+**Files touched:**
+- `designs/*/spec_notes.md`: uniform RESET_ONLY_DIFFERENCE rule; uart_tx also notes SAH_001_L25.
+- `results/HISTORY.md`: realistic-bug fixes + no judge patch + RESET_ONLY_DIFFERENCE.
+- `designs/*/bugs/bugs.json` (frozen).
+
+**Next:** full suite, then commit. After that, P4b (c): choose and freeze the weakened judge per design (proposal for the reviewer first).

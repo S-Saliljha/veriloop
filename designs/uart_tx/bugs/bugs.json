@@ -1,55 +1,73 @@
 {
- "status": "DRAFT: not frozen, not hashed, not shown to any model; awaiting reviewer check",
+ "status": "FROZEN: hashed on LF-normalised text; do not edit. Write a new bug set instead.",
  "reference_rtl": "rtl/uart_tx.sv",
  "bugs": [
   {
    "id": "RB_UART_1",
-   "category": "wrong bit order (multi-line)",
+   "category": "wrong bit order",
    "description": "Data bits are sent most significant first.",
    "file": "bugs/RB_UART_1.sv",
-   "lines_changed": 2
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256": "e980280f6dd5639661b46ad90dbdf9125dc440743ea965578b3c8b1367612861"
   },
   {
    "id": "RB_UART_2",
    "category": "missing state transition",
    "description": "After the last data bit the FSM returns to idle and skips the stop bit.",
    "file": "bugs/RB_UART_2.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "9d8e6331fab1c738c2de46765b0e8f2822a792e6d4107f608f9a7cd604cf0b7e"
   },
   {
    "id": "RB_UART_3",
    "category": "request not ignored while busy",
    "description": "A request while busy re-latches the byte, changing the frame in progress (R4).",
    "file": "bugs/RB_UART_3.sv",
-   "lines_changed": 37
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256": "3f62d28ed03403730eb2023a71096e3dab3b93ff938c1c5ba91ed0d3f469681d"
   },
   {
    "id": "RB_UART_4",
-   "category": "byte not latched (multi-line)",
+   "category": "byte not latched",
    "description": "The data bits are taken from tx_data live instead of the byte latched at acceptance (R2).",
    "file": "bugs/RB_UART_4.sv",
-   "lines_changed": 2
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256": "d74d55abe7c7ccdc50ed85f0d1951138cca018993f7584b5aee73e36348ebafc"
   },
   {
    "id": "RB_UART_5",
    "category": "off-by-one",
    "description": "The stop bit is one cycle short, so busy falls one edge early (R3).",
    "file": "bugs/RB_UART_5.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "9730a2c674e150563e83be9daeb66f2cf15b15344de0ff6a686be56964b55aa1"
   },
   {
    "id": "RB_UART_6",
    "category": "forgotten reset",
    "description": "tx is not driven high in reset (R1).",
    "file": "bugs/RB_UART_6.sv",
-   "lines_changed": 51
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "4c05008b25e74f9fab3bc3b8b86f55f607950a3ff8f0567915b4becafb546ab4"
   },
   {
    "id": "RB_UART_7",
    "category": "early ready",
    "description": "busy drops during the last stop-bit cycle, but a request there is still ignored (R2: a request with busy 0 must be accepted).",
    "file": "bugs/RB_UART_7.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "564999a8e6e9e4263583e521804e4df77549baa5d5e8081eca0550a4470de46d"
   }
- ]
+ ],
+ "reference_sha256_lf": "0f4fc63c957bf9c969da23ff08b9126e0575e9564e4e026a5e7490af035cc79d",
+ "seal": "b6d60c2591b5e143728023f47cdc5c7663c1696406ad09e05a62f84f4b3cfd96",
+ "frozen_at": "2026-11-14 23:29",
+ "frozen_check": "runs/uart_tx/1114-231812_bugcheck/bugcheck.json"
 }

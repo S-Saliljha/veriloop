@@ -1,5 +1,5 @@
 {
- "status": "DRAFT: not frozen, not hashed, not shown to any model; awaiting reviewer check",
+ "status": "FROZEN: hashed on LF-normalised text; do not edit. Write a new bug set instead.",
  "reference_rtl": "rtl/fifo.sv",
  "bugs": [
   {
@@ -7,42 +7,58 @@
    "category": "forgotten reset",
    "description": "The read pointer is not reset (only the write pointer and count are).",
    "file": "bugs/RB_FIFO_1.sv",
-   "lines_changed": 18
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "cfce7d97334a1cfbc2d932d2058207d9278e8a8e5e939a1a12f104f973e05783"
   },
   {
    "id": "RB_FIFO_2",
    "category": "condition ignoring one input",
    "description": "A read is accepted without checking empty (underflow).",
    "file": "bugs/RB_FIFO_2.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "d4581ec0286e936cbdd8d6b7c29dfab1de12f1ab90482c170f7041dce930e773"
   },
   {
    "id": "RB_FIFO_3",
    "category": "spec misreading",
    "description": "A write while full is accepted when a read happens on the same edge (R4 forbids it).",
    "file": "bugs/RB_FIFO_3.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "9ef61d540a7bfe2b805ca0cd15123a33d1ddd159dfcd5ce51a62bb7a94412095"
   },
   {
    "id": "RB_FIFO_4",
    "category": "wrong enable",
    "description": "The memory is written on every write request, even when the write is not accepted (a write while full overwrites the head).",
    "file": "bugs/RB_FIFO_4.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "9b7530892320d6b4aed214848d11a61fec05f71c038a1e4361d90382f945fe99"
   },
   {
    "id": "RB_FIFO_5",
    "category": "off-by-one",
    "description": "The FIFO reports full one word early, and so never stores DEPTH words.",
    "file": "bugs/RB_FIFO_5.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "2b41a98ab7fcb82b69b288452fdcf6338a5b175379033bf8fd688e0d7e6d0185"
   },
   {
    "id": "RB_FIFO_6",
-   "category": "wrong timing (multi-line)",
+   "category": "wrong timing",
    "description": "rd_data is registered, so it lags the head by one cycle (not first-word fall-through, R8).",
    "file": "bugs/RB_FIFO_6.sv",
-   "lines_changed": 1
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "9f6186d96cffcd2cddaae1e7bdd03e3f924f7a7042a97dae4dee69692b47c846"
   }
- ]
+ ],
+ "reference_sha256_lf": "4d3c54b5562b7e95cbdf8924eecf5e005f8f289ff322bc195f0d7943e3f4eb1b",
+ "seal": "44e2726273a943b4b03ae7a91a3e992c6696efebd77c98253158f0230f8b8872",
+ "frozen_at": "2026-11-14 23:16",
+ "frozen_check": "runs/fifo/1114-231530_bugcheck/bugcheck.json"
 }
