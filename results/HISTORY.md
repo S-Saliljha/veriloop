@@ -413,3 +413,23 @@ them (attribution was off). The reviewer attributes them to the R5 data-bit
 properties, which is consistent with the mutations. This is why every good uart_tx
 sample stops at 21/25: the wrong `$past` depth in the R5 data-bit properties costs
 exactly these four mutants.
+
+## 2026-11-14: repair cases come from the dev split (P4b a); configurable visible judge
+
+**Why.** Repair cases were drawn from the held-out mutants. A repair prompt shows the
+buggy RTL, so every held-out mutant used as a repair case would end up in a prompt and a
+cassette and would no longer be sealed. The repair score doesn't need unseen mutants: it
+is graded by equivalence, which the model never sees. **No repair campaign has been run,**
+so no held-out mutant has been exposed and no number changes.
+
+**Change.** `campaign.repair_cases` draws VALID dev mutants, in the same fixed hash order.
+A test checks that no held-out mutant is ever returned.
+
+**Also (P4b d, groundwork for c).** The repair loop's visible judge is now a parameter
+(`repair.VisibleJudge`: a property set, plus whether the testbench runs); the default is
+the full judge used so far. An offline test produces PLAUSIBLE_INCORRECT for the first
+time. It uses a FIFO bug where the count never decreases, and a scripted "fix" that
+repairs the count but reads `mem[wptr]` instead of `mem[rptr]`. The weakened judge
+(control-only properties, no testbench) accepts that fix, equivalence grades it
+DIFFERENT, and the full judge rejects it. Which weakened judge each design uses for
+real (P4b c) is not decided yet; it will be frozen before any run.

@@ -8,7 +8,8 @@ Results go to ``results/<kind>_<timestamp>/`` (small, meant to be committed):
 
 Scoring rules:
   * LLM-generated properties are scored on the HELD-OUT mutants only.
-  * Repair cases are drawn from held-out mutants, deterministically (by hash).
+  * Repair cases are drawn from DEV mutants, deterministically (by hash).  Held-out
+    mutants never appear in a prompt or a cassette (2026-11-14, P4b a).
   * Provider failures are reported as infrastructure, not as model failures.
 """
 from __future__ import annotations
@@ -27,7 +28,7 @@ from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
 from .formal import KILL_PDR_TIMEOUT
 from .llm import ChatClient, Completion, ProviderError, ReplayClient
 from .mutate import Mutant
-from .qualify import HELDOUT, load_manifest, run_kill_matrix
+from .qualify import DEV, HELDOUT, load_manifest, run_kill_matrix
 from .repair import repair_case
 from .stats import fmt_rate, wilson
 
@@ -82,10 +83,15 @@ def _client(spec: str, cassette: Path) -> ChatClient:
 
 
 def repair_cases(design, n: int) -> list[dict]:
+    """Repair cases: n DEV mutants, in a fixed hash order.
+
+    Never held-out: a repair prompt shows the buggy RTL, so a held-out mutant used here
+    would be in a prompt and a cassette, and no longer sealed.  The repair score does
+    not need unseen mutants; it is graded by equivalence, which the model never sees."""
     m = load_manifest(design)
-    held = [e for e in m["mutants"] if e.get("split") == HELDOUT]
-    held.sort(key=lambda e: hashlib.sha256(("repair" + e["sha256"]).encode()).hexdigest())
-    return held[:n]
+    dev = [e for e in m["mutants"] if e.get("split") == DEV and e.get("status") == "VALID"]
+    dev.sort(key=lambda e: hashlib.sha256(("repair" + e["sha256"]).encode()).hexdigest())
+    return dev[:n]
 
 
 RETRYABLE = ("PROVIDER_ERROR", "INFRA_ERROR")   # generation statuses caused by infrastructure, not the model

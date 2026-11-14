@@ -615,3 +615,40 @@ Then item 4 (small repair campaign). Phase 2 stays locked until items 0-3 are re
 **Command:** `python -m pytest -q`: **98 passed**, 0 failed, 541 s.
 **Commit:** see the next `git log` entry ("replay: enforce label-set rule; kill-mode timing").
 **Open:** nothing from the 11:35 or 12:05 rulings. Next in the queue: item 4 (small repair campaign). Phase 2 is locked until the reviewer signs off items 0-3.
+
+### 2026-11-14 21:43 IST: read NEXT_STEPS 21:30 (old item 4 cancelled; P4b first); P4b (a) and (d) done (uncommitted)
+
+**Read:** NEXT_STEPS 21:30.
+- New rule: quote commit hashes only from `git log`. Noted: my summary at 21:05 quoted `fc4a06f`; the real commit is `d542fde`.
+- Queue: P4b (a, d, e, then b for review before freezing, then c) -> P5 on three designs -> freeze v1 -> Phase 2.
+
+**(a) Files touched:**
+- `veriloop/campaign.py`: `repair_cases` now draws VALID DEV mutants (same hash order); docstring and module note updated.
+- New repair cases: fifo SAC_003_L28, CRP_011_L41, CRP_010_L41, AOR_004_L41, LOR_001_L23, ROR_001_L26; rr_arbiter CRP_005_L24, LOR_001_L23, LND_001_L23, SAH_003_L37, ROR_001_L22, SAH_001_L34; uart_tx SAH_002_L35, AOR_004_L62, ROR_003_L52, CRP_006_L37, AOR_005_L70, ROR_004_L54.
+- HISTORY entry. No repair campaign has run, so no held-out mutant was exposed.
+
+**(d) Files touched:**
+- `veriloop/repair.py`: new `VisibleJudge` (name, props_text or None for the reference properties, testbench on/off), `FULL_JUDGE` (default, unchanged behaviour) and `visible_pass()`. `collect_evidence` and `repair_case` take `judge`; the tb status is `NOT_RUN` when the testbench is off; `RepairResult.judge` added.
+- `tests/test_repair_judges.py` (new), 3 tests:
+  - weak judge (fifo control_only, no tb) + scripted fix reading `mem[wptr]` gives **PLAUSIBLE_INCORRECT**, equivalence DIFFERENT;
+  - the full judge rejects the same fix (VISIBLE_FAIL);
+  - repair_cases never returns held-out mutants.
+
+**Dead end:** first test run, 1 failed. `collect_evidence` still returned `sim.status` when the testbench was skipped (UnboundLocalError). Fixed to `tb_status`.
+**Command:** `python -m pytest -q tests/test_repair_judges.py tests/test_llm_pipelines.py -k "judge or held_out or repair_loop"`: 4 passed, 48 s.
+**Next:** (e) equivalence-as-grade review per design.
+
+### 2026-11-14 21:45 IST: P4b (e) equivalence-as-grade review written (designs/*/spec_notes.md, new; uncommitted)
+
+**Method:** read each `spec.md`, the reference RTL, `design.json` care conditions and `equiv.miter_text`. The miter forces reset only on the first cycle; afterwards `rst_n` and all inputs are free, and every output is compared on every edge, including during reset.
+**Verdicts:**
+- **fifo:** fair. The only freedom (`rd_data` while empty, R8) is covered by the care condition `rd_data: !empty`; reset forces `empty` = 1, so that is covered too.
+- **rr_arbiter:** fair, `grant` determined at every edge (R1, R3, R4, R5); async reset is stated, so a sync-reset candidate is correctly different.
+- **uart_tx:** fair except **two reset gaps** that the reference resolves conventionally and the spec never states:
+  - (1) `busy` while reset is low;
+  - (2) behaviour after a reset in the middle of a frame (abort or resume).
+
+  Equivalence compares both. **Reviewer to decide:** state them in `spec.md` R1 (a spec change, so a HISTORY entry; spec.md is a prompt input), or keep the spec and flag reset-only distinguishing traces for hand check. Mutant `SAH_001_L25` sits in this gap.
+
+**Files:** `designs/{fifo,rr_arbiter,uart_tx}/spec_notes.md` (new; no code reads them, so they reach no prompt).
+**Started:** full suite (background).

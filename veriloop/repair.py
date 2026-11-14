@@ -12,6 +12,10 @@ For one bug case (a buggy copy of a benchmark design):
      widths); passes the safety screen; compiles.
   4. VISIBLE JUDGE: testbench PASS and no reference property FAILED.  If not,
      the failure summary goes back to the model (up to ``attempts`` tries).
+     The judge is configurable (``VisibleJudge``): the full judge uses the
+     testbench and all reference properties; a weakened one uses a smaller
+     property set and may leave the testbench out.  A weaker judge is what makes
+     PLAUSIBLE_INCORRECT possible, and measuring how often it happens is the point.
   5. HIDDEN GRADE: the first candidate that passes the visible judge is checked
      for formal equivalence with the reference design.  The model never sees
      this result.
@@ -49,6 +53,17 @@ def extract_module(text: str) -> str:
 
 
 @dataclass
+class VisibleJudge:
+    """What the model's candidate must pass before it is graded by equivalence."""
+    name: str = "full"
+    props_text: str | None = None      # None: the design's reference properties
+    testbench: bool = True             # run the design's testbench too
+
+
+FULL_JUDGE = VisibleJudge()
+
+
+@dataclass
 class Attempt:
     n: int
     outcome: str
@@ -69,33 +84,40 @@ class RepairResult:
     evidence_props_failed: list[str] = field(default_factory=list)
     tb_alone_would_accept: bool | None = None
     run_dir: str = ""
+    judge: str = "full"
 
 
-def collect_evidence(design: Design, buggy: Path, work: Path) -> tuple[str, list[str], str, list[str]]:
-    """Visible-check evidence for a candidate: (text for the prompt, failed props, tb status, tb errors)."""
+TB_NOT_RUN = "NOT_RUN"
+
+
+def collect_evidence(design: Design, buggy: Path, work: Path,
+                     judge: VisibleJudge = FULL_JUDGE) -> tuple[str, list[str], str, list[str]]:
+    """Visible-check evidence for a candidate: (text for the prompt, failed props, tb status, tb errors).
+
+    The testbench status is ``NOT_RUN`` when the judge leaves the testbench out."""
     dm = design.with_rtl([buggy])
-    sim = run_sim(dm, seed=1, with_props=False, run_dir=work / "sim")
-    tb_errors = []
-    log = Path(sim.run_dir) / "sim.log"
-    if log.exists():
-        tb_errors = [l.split(" ", 2)[-1] for l in log.read_text(errors="replace").splitlines()
-                     if l.startswith("VL_ERROR")][:3]
-    formal = run_formal(dm, mode="kill", jobs=2, run_dir=work / "formal")
+    props_text = judge.props_text if judge.props_text is not None else design.props_file.read_text(encoding="utf-8")
+    tb_status, tb_errors, parts = TB_NOT_RUN, [], []
+    if judge.testbench:
+        sim = run_sim(dm, seed=1, with_props=False, run_dir=work / "sim")
+        tb_status = sim.status
+        log = Path(sim.run_dir) / "sim.log"
+        if log.exists():
+            tb_errors = [l.split(" ", 2)[-1] for l in log.read_text(errors="replace").splitlines()
+                         if l.startswith("VL_ERROR")][:3]
+        if sim.status != PASS:
+            parts.append(f"Testbench result: {sim.status}. " + "; ".join(sim.reasons[:2]))
+            if tb_errors:
+                parts.append("First testbench errors:\n" + "\n".join("  " + e for e in tb_errors))
+        else:
+            parts.append("Testbench result: PASS.")
+    formal = run_formal(dm, props_text=props_text, mode="kill", jobs=2, run_dir=work / "formal")
     failed = sorted(r.name for r in formal.results if r.status == FAILED)
-    parts = []
-    if sim.status != PASS:
-        parts.append(f"Testbench result: {sim.status}. " + "; ".join(sim.reasons[:2]))
-        if tb_errors:
-            parts.append("First testbench errors:\n" + "\n".join("  " + e for e in tb_errors))
-    else:
-        parts.append("Testbench result: PASS.")
     if failed:
-        props = {p.name: p.source for p in parse_file(design.props_file.read_text(encoding="utf-8"))}
+        props = {p.name: p.source for p in parse_file(props_text)}
         parts.append("Specification properties that FAIL formally on this design:\n" +
                      "\n".join(f"  {n}: {props.get(n, '')}" for n in failed[:6]))
-        cex = run_formal(dm, props_text=next(p for n, p in
-                                             [(q.name, q.source) for q in parse_file(design.props_file.read_text())]
-                                             if n == failed[0]),
+        cex = run_formal(dm, props_text=props[failed[0]],
                          vacuity=False, lemmas=False, pdr=False, run_dir=work / "cex")
         trace = next((r.trace for r in cex.results if r.status == FAILED and r.trace), "")
         if trace:
@@ -106,7 +128,7 @@ def collect_evidence(design: Design, buggy: Path, work: Path) -> tuple[str, list
         parts.append(f"Formal check could not run: {formal.error[:200]}")
     else:
         parts.append("All specification properties hold.")
-    return "\n\n".join(parts), failed, sim.status, tb_errors
+    return "\n\n".join(parts), failed, tb_status, tb_errors
 
 
 def _guard(design: Design, code: str, ref_ports, path: Path) -> str:
@@ -129,14 +151,19 @@ def _guard(design: Design, code: str, ref_ports, path: Path) -> str:
     return ""
 
 
+def visible_pass(judge: VisibleJudge, tb_status: str, failed: list[str]) -> bool:
+    return (not judge.testbench or tb_status == PASS) and not failed
+
+
 def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id: str = "",
-                attempts: int = 3, temperature: float = 0.2, max_tokens: int = 8000) -> RepairResult:
+                attempts: int = 3, temperature: float = 0.2, max_tokens: int = 8000,
+                judge: VisibleJudge = FULL_JUDGE) -> RepairResult:
     work.mkdir(parents=True, exist_ok=False)
-    res = RepairResult(case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work))
+    res = RepairResult(case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work), judge=judge.name)
     ref_ports, params = elaborate_ports(design)
     spec = (design.root / "spec.md").read_text(encoding="utf-8")
     buggy = buggy_rtl.read_text(encoding="utf-8")
-    evidence, failed, _, _ = collect_evidence(design, buggy_rtl, work / "evidence")
+    evidence, failed, _, _ = collect_evidence(design, buggy_rtl, work / "evidence", judge)
     res.evidence_props_failed = failed
     (work / "evidence.txt").write_text(evidence, encoding="utf-8")
     messages = [{"role": "system", "content": REPAIR_SYSTEM},
@@ -164,9 +191,9 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
             res.final = "GUARD_REJECTED" if not g.startswith("NO_CODE") else "NO_CODE"
             messages.append({"role": "user", "content": REPAIR_RETRY.format(feedback=g)})
             continue
-        ev, failed_now, tb_status, _ = collect_evidence(design, cand, adir / "check")
+        ev, failed_now, tb_status, _ = collect_evidence(design, cand, adir / "check", judge)
         att = Attempt(n, "", "", changed, tb_status, failed_now)
-        if tb_status == PASS and not failed_now:
+        if visible_pass(judge, tb_status, failed_now):
             eq = check_equivalence(design, cand, adir / "equiv")
             res.equivalence = eq.status
             att.outcome = {EQUIVALENT: "CORRECT", BOUNDED_EQUIVALENT: "CORRECT_BOUNDED",
