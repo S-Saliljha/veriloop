@@ -574,3 +574,44 @@ Any difference gets mutant IDs and an explanation before anything else.
 
 **12:05 "done when", all met:** golden simulation passes on all three; xsim-check 48/48, 0 false alarms; the X regression test and the full suite pass (92); baseline logged.
 **Files touched:** `docs/ITERATIONS.md`.
+
+### 2026-11-14 12:40 IST: committed the 12:05 ruling in three parts
+
+**Commits:**
+- `69b5d3b`: monitor X semantics (simulation branch) + X regression test.
+- `2297ec7`: testbench reset race fix (all three) + HISTORY (X/race, `$past` addendum) + ITERATIONS + WORKLOG.
+- `4f2cee8`: `results/1114-122014_baseline` (key scan: 0 hits).
+
+**State:** working tree clean except `docs/NEXT_STEPS.md` (the reviewer's) and this entry.
+**Still open (11:35 ruling, "do after this"):**
+1. Enforce the label-set comparison before reusing a recorded fix answer in `replay_route_a`.
+2. Kill-mode timing and near-limit counts in the kill-matrix report.
+
+Then item 4 (small repair campaign). Phase 2 stays locked until items 0-3 are reviewed.
+
+### 2026-11-14 20:56 IST: owner said "Yes, do them": replay label-set rule enforced; kill-mode timing (11:35 ruling) (uncommitted)
+
+**Read first:** NEXT_STEPS (no change since 12:05).
+**Files touched:**
+- `veriloop/campaign.py`:
+  - new `rejected_labels(fix_request)`;
+  - `_RouteAReplay` rewritten. Per gate-fix round it logs one case: `exact` (recording used), `same_set` (same rejected-label multiset, new message text: recorded answer reused and re-judged), `set_differs` or `no_recording` (no recorded answer used; `new_only` lists the newly rejected properties);
+  - replay records store `fix_rounds` and the report lists the case per round; the "three reasons" note now states the rule;
+  - `_section` keeps `kill_timing`, and the campaign report gets a "Mutant (kill) checks" line (near limit, PDR fall-backs, survived after fall-back).
+- `veriloop/qualify.py`:
+  - each formal detector cell gets `timing` {checks, max_wall_s, near_limit, pdr_fell_back};
+  - new `timing_summary()` in `kill_matrix.json` (`timing`) and a "Timing (formal kill checks)" table in `kill_matrix.md`.
+- `tests/test_replay_and_timing.py` (new): 6 tests (label extraction, the four replay cases, timing summary).
+
+**Checks:**
+- `rejected_labels` on all 12 recorded fix requests in `results/1113-204019_campaign/cassettes`: labels found as expected. One unlabelled item, starting with a stray code fence, is keyed by its normalised text; repeated labels are compared as multisets.
+- `python -m pytest -q tests/test_replay_and_timing.py`: 6 passed.
+
+**Effect:** none on committed numbers. Rescore `1114-102431` already met the rule (no recorded answer was reused), and the timing fields only appear in new kill matrices.
+**Started:** full suite (background).
+
+### 2026-11-14 21:05 IST: full suite 98 passed; committing the replay rule + kill-mode timing
+
+**Command:** `python -m pytest -q`: **98 passed**, 0 failed, 541 s.
+**Commit:** see the next `git log` entry ("replay: enforce label-set rule; kill-mode timing").
+**Open:** nothing from the 11:35 or 12:05 rulings. Next in the queue: item 4 (small repair campaign). Phase 2 is locked until the reviewer signs off items 0-3.

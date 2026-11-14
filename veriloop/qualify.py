@@ -211,7 +211,14 @@ def run_kill_matrix(design: Design, detectors: dict[str, str | None], *, split: 
                     outcome = "INVALID"      # an unanswered property might have caught it
                 else:
                     outcome = "SURVIVED"
-                row["detectors"][name] = {"outcome": outcome, "killed_by": failed, "errors": errors}
+                # Timing: kill mode falls back from PDR to bounded checking when PDR hits its limit,
+                # so a busy machine could turn a kill into a miss.  Record it, per check.
+                pdr_cut = sorted({c["name"] for c in r.checks if c["engine"] == "abc pdr" and c["status"] == "TIMEOUT"})
+                row["detectors"][name] = {"outcome": outcome, "killed_by": failed, "errors": errors,
+                                          "timing": {"checks": len(r.checks),
+                                                     "max_wall_s": max((c["wall_s"] for c in r.checks), default=0.0),
+                                                     "near_limit": sorted({c["name"] for c in r.near_limit()}),
+                                                     "pdr_fell_back": pdr_cut}}
         return row
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
@@ -221,10 +228,26 @@ def run_kill_matrix(design: Design, detectors: dict[str, str | None], *, split: 
     result = {"design": design.name, "split": split, "heldout_seal": manifest["heldout_seal"],
               "manifest_counts": manifest["counts"], "detectors": list(detectors),
               "detector_inputs": {k: (sha256_text(v) if v else "testbench") for k, v in detectors.items()},
-              "summary": summary, "rows": rows, "run_dir": str(rd)}
+              "summary": summary, "timing": timing_summary(rows, list(detectors)), "rows": rows, "run_dir": str(rd)}
     write_json(rd / "kill_matrix.json", result)
     (rd / "kill_matrix.md").write_text(render_markdown(result), encoding="utf-8")
     return result
+
+
+def timing_summary(rows: list[dict], detectors: list[str]) -> dict:
+    """Per formal detector: checks near their time limit, PDR fall-backs, and the mutants
+    that SURVIVED after a fall-back (a kill a quieter machine might have found)."""
+    out = {}
+    for d in detectors:
+        ts = [(r["id"], r["detectors"][d]) for r in rows if "timing" in r["detectors"][d]]
+        if not ts:
+            continue
+        out[d] = {"near_limit_checks": sum(len(x["timing"]["near_limit"]) for _, x in ts),
+                  "pdr_fell_back": sum(len(x["timing"]["pdr_fell_back"]) for _, x in ts),
+                  "survived_after_fallback": [m for m, x in ts if x["timing"]["pdr_fell_back"]
+                                              and x["outcome"] == "SURVIVED"],
+                  "max_wall_s": max(x["timing"]["max_wall_s"] for _, x in ts)}
+    return out
 
 
 def summarise(rows: list[dict], detectors: list[str]) -> dict:
@@ -260,6 +283,16 @@ def render_markdown(result: dict) -> str:
         lines.append("|---|---|---|")
         for d, v in s.items():
             lines.append(f"| {d} | {fmt_rate(v['killed'], v['valid'])} | {v.get('invalid', '-')} |")
+        lines.append("")
+    if result.get("timing"):
+        lines += ["## Timing (formal kill checks)", "",
+                  "Kill mode falls back from PDR to bounded checking when PDR hits its time limit; a mutant "
+                  "that survives after a fall-back might be a kill on a quieter machine.", "",
+                  "| Detector | Checks within 2x of their limit | PDR fell back to bounded | Survived after fall-back | Slowest check (s) |",
+                  "|---|---|---|---|---|"]
+        for d, t in result["timing"].items():
+            lines.append(f"| {d} | {t['near_limit_checks']} | {t['pdr_fell_back']} | "
+                         f"{', '.join(t['survived_after_fallback']) or 'none'} | {t['max_wall_s']:.1f} |")
         lines.append("")
     lines.append("## Per mutant")
     lines.append("")

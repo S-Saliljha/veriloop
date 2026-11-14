@@ -147,7 +147,8 @@ def _section(manifest, km, gens) -> dict:
                                           and r["detectors"]["tb"]["outcome"] != "KILLED")
         per.append(entry)
     return {"heldout_seal": manifest["heldout_seal"], "kill_matrix": km["run_dir"],
-            "reference": km["summary"][HELDOUT]["ref_props"], "tb": km["summary"][HELDOUT]["tb"], "samples": per}
+            "reference": km["summary"][HELDOUT]["ref_props"], "tb": km["summary"][HELDOUT]["tb"], "samples": per,
+            "kill_timing": km.get("timing", {})}
 
 
 def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path:
@@ -221,31 +222,65 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
     return out
 
 
-class _RouteAReplay(ReplayClient):
-    """Replays one sample's recorded route-A answers.
+def rejected_labels(fix_request: str) -> list[str]:
+    """Labels of the properties listed in a gate-fix request (``Property:`` ... ``Error:`` blocks).
 
-    A gate-fix request can differ from the recording when the gate now rejects
-    more properties.  The model's recorded answer to that fix round is then
-    reused (it answers the properties the old gate rejected); properties only the
-    new gate rejects get no fix round of their own.  Every reuse is logged.
+    An item without a label is keyed by its whitespace-normalised text."""
+    out = []
+    for item in re.findall(r"Property:\n(.*?)\nError: ", fix_request, re.S):
+        body = re.sub(r"//[^\n]*|/\*.*?\*/", " ", item, flags=re.S)
+        m = re.match(r"\s*(\w+)\s*:\s*(?:assert|assume|cover)\b", body)
+        out.append(m.group(1) if m else " ".join(body.split()))
+    return out
+
+
+class _RouteAReplay(ReplayClient):
+    """Replays one sample's recorded route-A answers (rule of the 2026-11-14 11:35 review).
+
+    A gate-fix request contains the gate's messages, so it can differ from the
+    recording after a gate change.  Per fix round:
+
+    * ``exact``: the request is identical; the recorded answer is used.
+    * ``same_set``: the set of rejected labels is identical (only the message text
+      changed); the recorded answer is reused and re-judged with the new code.
+    * ``set_differs`` / ``no_recording``: no recorded answer is used for that round.
+      The properties only the new gate rejects are listed in ``new_only``; they count
+      as gate-rejected with no fix round.
+
+    Every round's case is logged in ``rounds``.
     """
 
     def __init__(self, cassette: Path):
         super().__init__(cassette)
-        self.reused: list[str] = []
+        self.rounds: list[dict] = []
 
     def complete(self, messages, *, temperature=0.2, max_tokens=4000, purpose=""):
-        try:
+        if not purpose.startswith("sva_fix_"):
             return super().complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=purpose)
+        now = rejected_labels(messages[-1]["content"])
+        try:
+            c = super().complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=purpose)
+            self.rounds.append({"round": purpose, "case": "exact", "rejected": now})
+            return c
         except ProviderError:
-            if purpose.startswith("sva_fix_"):
-                for lst in self.by_key.values():
-                    hit = next((e for e in lst if e.get("purpose") == purpose), None)
-                    if hit:
-                        lst.remove(hit)
-                        self.reused.append(purpose)
-                        return Completion(hit["text"], hit["model"], hit.get("usage", {}), hit.get("latency_s", 0.0))
-            raise
+            pass
+        hit, owner = None, None
+        for lst in self.by_key.values():
+            hit = next((e for e in lst if e.get("purpose") == purpose), None)
+            if hit:
+                owner = lst
+                break
+        if hit is None:
+            self.rounds.append({"round": purpose, "case": "no_recording", "rejected": now, "new_only": now})
+            raise ProviderError("REPLAY_MISS", f"no recorded answer for {purpose}")
+        before = rejected_labels((hit.get("request") or {}).get("messages", [{}])[-1].get("content", ""))
+        if sorted(before) == sorted(now):
+            owner.remove(hit)
+            self.rounds.append({"round": purpose, "case": "same_set", "rejected": now})
+            return Completion(hit["text"], hit["model"], hit.get("usage", {}), hit.get("latency_s", 0.0))
+        self.rounds.append({"round": purpose, "case": "set_differs", "rejected": now, "recorded": before,
+                            "new_only": sorted(set(now) - set(before))})
+        raise ProviderError("REPLAY_MISS", f"{purpose}: the rejected set differs from the recording")
 
 
 def _norm(text: str) -> str:
@@ -345,7 +380,7 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
                     g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
                                   error=f"{type(exc).__name__}: {str(exc)[:300]}")
                 rec.update(now=g.status, error=(g.error or "")[:200], run_dir=g.run_dir, cassette_lines=len(answers),
-                           fix_answers_reused=client.reused)
+                           fix_rounds=client.rounds)
                 report["replayed"].append(rec)
                 write_json(out / "gens" / name, asdict(g))
                 gens.append((spec, s, g))
@@ -493,12 +528,17 @@ def render_campaign(rep: dict) -> str:
               "Numbers differ from the original campaign for three reasons: (1) route-B accounting (route B "
               "only, see the source folder); (2) the gate/compiler fix (`->` now compiles; sequences mixed into "
               "`||`/`&&` are now rejected at the gate); (3) the golden PDR time limit, 120 s -> 600 s. "
-              "Properties the new gate rejects would have had a gate-fix request of their own; it is not in "
-              "the recording, so they count as gate-rejected with no fix round. Where a fix request changed for "
-              "that reason, the model's recorded answer to that round was reused.", ""]
+              "Gate-fix rounds: a recorded answer is used only if the round's set of rejected labels is "
+              "identical to the recording ('exact', or 'same_set' when only the message text changed; the answer "
+              "is re-judged with the new code). If the set differs, or nothing was recorded, no answer is used "
+              "for that round, and the properties only the new gate rejects count as gate-rejected with no fix "
+              "round.", ""]
         for r in rep.get("replayed", []):
-            reuse = f"; recorded fix answer reused for {', '.join(r['fix_answers_reused'])}" \
-                if r.get("fix_answers_reused") else ""
+            reuse = "".join(f"; {x['round']}: {x['case']}"
+                            + (f" (no fix round for {', '.join(x['new_only'])})" if x.get("new_only") else "")
+                            for x in r.get("fix_rounds") or [])
+            if r.get("fix_answers_reused"):          # folders written before the label-set rule
+                reuse += f"; recorded fix answer reused for {', '.join(r['fix_answers_reused'])}"
             err = f"; {r['error'][:120]}" if r.get("error") else ""
             L.append(f"- {r['design']} / {r['model']} / s{r['sample']}: {r['was']} -> {r['now']}{reuse}{err}")
         L.append("")
@@ -621,6 +661,17 @@ def render_campaign(rep: dict) -> str:
                 near.append(f"{dn}: not recorded (samples generated before timing was recorded)")
         L += ["Golden checks finishing within 2x of their time limit (a verdict a busier machine could flip): "
               + "; ".join(near), ""]
+        kt = []
+        for dn, v in rep["sva"].items():
+            t = v.get("kill_timing")
+            if t is None:
+                kt.append(f"{dn}: not recorded")
+                continue
+            surv = sorted({m for x in t.values() for m in x["survived_after_fallback"]})
+            kt.append(f"{dn}: {sum(x['near_limit_checks'] for x in t.values())} near limit, "
+                      f"{sum(x['pdr_fell_back'] for x in t.values())} PDR fall-backs"
+                      + (f", survived after fall-back: {', '.join(surv)}" if surv else ""))
+        L += ["Mutant (kill) checks: " + "; ".join(kt), ""]
     if rep.get("infra_errors"):
         L += ["## Infrastructure errors (not counted against any model)", ""]
         L += [f"- {e['design']} / {e['model']} / {e.get('sample', e.get('case'))}: {e['error'][:160]}"
