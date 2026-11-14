@@ -1,0 +1,422 @@
+{
+  "fifo": {
+    "manifest_counts": {
+      "VALID": 33,
+      "EQUIVALENT": 0,
+      "LIKELY_EQUIVALENT": 0,
+      "STILLBORN": 2,
+      "EQUIV_ERROR": 0
+    },
+    "split_counts": {
+      "dev": 16,
+      "heldout": 17
+    },
+    "heldout_seal": "ec904d074a892e2456da1f87dd759c39711fc35f202c1e357e5ab88ec6a618ea",
+    "summary": {
+      "dev": {
+        "tb": {
+          "killed": 16,
+          "valid": 16,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8063865817272802,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 16,
+          "valid": 16,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8063865817272802,
+            1.0
+          ]
+        },
+        "ablation_control_only": {
+          "killed": 12,
+          "valid": 16,
+          "invalid": 0,
+          "rate": 0.75,
+          "ci95": [
+            0.5050123107060135,
+            0.8981809801576265
+          ]
+        },
+        "combined": {
+          "killed": 16,
+          "valid": 16,
+          "rate": 1.0,
+          "ci95": [
+            0.8063865817272802,
+            1.0
+          ]
+        }
+      },
+      "heldout": {
+        "tb": {
+          "killed": 17,
+          "valid": 17,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8156763396284354,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 17,
+          "valid": 17,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8156763396284354,
+            1.0
+          ]
+        },
+        "ablation_control_only": {
+          "killed": 8,
+          "valid": 17,
+          "invalid": 0,
+          "rate": 0.47058823529411764,
+          "ci95": [
+            0.26164801196088106,
+            0.6903710268845051
+          ]
+        },
+        "combined": {
+          "killed": 17,
+          "valid": 17,
+          "rate": 1.0,
+          "ci95": [
+            0.8156763396284354,
+            1.0
+          ]
+        }
+      },
+      "all": {
+        "tb": {
+          "killed": 33,
+          "valid": 33,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8957265699643882,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 33,
+          "valid": 33,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8957265699643882,
+            1.0
+          ]
+        },
+        "ablation_control_only": {
+          "killed": 20,
+          "valid": 33,
+          "invalid": 0,
+          "rate": 0.6060606060606061,
+          "ci95": [
+            0.4368314280651038,
+            0.7531711776849179
+          ]
+        },
+        "combined": {
+          "killed": 33,
+          "valid": 33,
+          "rate": 1.0,
+          "ci95": [
+            0.8957265699643882,
+            1.0
+          ]
+        }
+      }
+    },
+    "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\fifo\\1114-122014_baseline"
+  },
+  "rr_arbiter": {
+    "manifest_counts": {
+      "VALID": 24,
+      "EQUIVALENT": 2,
+      "LIKELY_EQUIVALENT": 0,
+      "STILLBORN": 2,
+      "EQUIV_ERROR": 0
+    },
+    "split_counts": {
+      "dev": 12,
+      "heldout": 12
+    },
+    "heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+    "summary": {
+      "dev": {
+        "tb": {
+          "killed": 12,
+          "valid": 12,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 12,
+          "valid": 12,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ]
+        },
+        "ablation_safety_only": {
+          "killed": 5,
+          "valid": 12,
+          "invalid": 0,
+          "rate": 0.4166666666666667,
+          "ci95": [
+            0.19325746190524656,
+            0.6804926643446272
+          ]
+        },
+        "combined": {
+          "killed": 12,
+          "valid": 12,
+          "rate": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ]
+        }
+      },
+      "heldout": {
+        "tb": {
+          "killed": 12,
+          "valid": 12,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 12,
+          "valid": 12,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ]
+        },
+        "ablation_safety_only": {
+          "killed": 3,
+          "valid": 12,
+          "invalid": 0,
+          "rate": 0.25,
+          "ci95": [
+            0.08894003962896138,
+            0.53231033912066
+          ]
+        },
+        "combined": {
+          "killed": 12,
+          "valid": 12,
+          "rate": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ]
+        }
+      },
+      "all": {
+        "tb": {
+          "killed": 24,
+          "valid": 24,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8620194241710247,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 24,
+          "valid": 24,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8620194241710247,
+            1.0
+          ]
+        },
+        "ablation_safety_only": {
+          "killed": 8,
+          "valid": 24,
+          "invalid": 0,
+          "rate": 0.3333333333333333,
+          "ci95": [
+            0.17971978688379642,
+            0.5329404050591954
+          ]
+        },
+        "combined": {
+          "killed": 24,
+          "valid": 24,
+          "rate": 1.0,
+          "ci95": [
+            0.8620194241710247,
+            1.0
+          ]
+        }
+      }
+    },
+    "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-122153_baseline"
+  },
+  "uart_tx": {
+    "manifest_counts": {
+      "VALID": 44,
+      "EQUIVALENT": 4,
+      "LIKELY_EQUIVALENT": 0,
+      "STILLBORN": 2,
+      "EQUIV_ERROR": 0
+    },
+    "split_counts": {
+      "dev": 19,
+      "heldout": 25
+    },
+    "heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+    "summary": {
+      "dev": {
+        "tb": {
+          "killed": 19,
+          "valid": 19,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8318156346315496,
+            1.0
+          ]
+        },
+        "ref_props": {
+          "killed": 18,
+          "valid": 19,
+          "invalid": 0,
+          "rate": 0.9473684210526315,
+          "ci95": [
+            0.7536078466345479,
+            0.99064824750947
+          ]
+        },
+        "ablation_no_data": {
+          "killed": 16,
+          "valid": 19,
+          "invalid": 0,
+          "rate": 0.8421052631578947,
+          "ci95": [
+            0.6243407235682331,
+            0.9447962896007217
+          ]
+        },
+        "combined": {
+          "killed": 19,
+          "valid": 19,
+          "rate": 1.0,
+          "ci95": [
+            0.8318156346315496,
+            1.0
+          ]
+        }
+      },
+      "heldout": {
+        "tb": {
+          "killed": 24,
+          "valid": 25,
+          "invalid": 0,
+          "rate": 0.96,
+          "ci95": [
+            0.8045552759497747,
+            0.9929039496133008
+          ]
+        },
+        "ref_props": {
+          "killed": 25,
+          "valid": 25,
+          "invalid": 0,
+          "rate": 1.0,
+          "ci95": [
+            0.8668035060468213,
+            1.0
+          ]
+        },
+        "ablation_no_data": {
+          "killed": 21,
+          "valid": 25,
+          "invalid": 0,
+          "rate": 0.84,
+          "ci95": [
+            0.6534598601976183,
+            0.9359665239142201
+          ]
+        },
+        "combined": {
+          "killed": 25,
+          "valid": 25,
+          "rate": 1.0,
+          "ci95": [
+            0.8668035060468213,
+            1.0
+          ]
+        }
+      },
+      "all": {
+        "tb": {
+          "killed": 43,
+          "valid": 44,
+          "invalid": 0,
+          "rate": 0.9772727272727273,
+          "ci95": [
+            0.8819202086846235,
+            0.9959768516143629
+          ]
+        },
+        "ref_props": {
+          "killed": 43,
+          "valid": 44,
+          "invalid": 0,
+          "rate": 0.9772727272727273,
+          "ci95": [
+            0.8819202086846235,
+            0.9959768516143629
+          ]
+        },
+        "ablation_no_data": {
+          "killed": 37,
+          "valid": 44,
+          "invalid": 0,
+          "rate": 0.8409090909090909,
+          "ci95": [
+            0.7063350943621745,
+            0.920734234422816
+          ]
+        },
+        "combined": {
+          "killed": 44,
+          "valid": 44,
+          "rate": 1.0,
+          "ci95": [
+            0.9197016822179859,
+            0.9999999999999999
+          ]
+        }
+      }
+    },
+    "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-122300_baseline"
+  }
+}
