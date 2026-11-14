@@ -244,3 +244,30 @@ Golden checks within 2x of their limit: 0. Route B was not re-run (counterexampl
 | **Total** | **48** | **48** | **47** | **0** | **1** | |
 
 **The one disagreement is explained, not fixed.** Native SVA counts an X (unknown) value as a failure, and `$stable`/`$rose`/`$fell` use 4-state case equality. In simulation, the compiled monitor lets X pass silently. In fifo `ROR_002_L27`, `rd_data` reads unwritten (never reset) memory, which is X, and `$stable(rd_data)` fails in XSim at the X -> value step but not in the monitor. A minimal experiment confirmed all three cases (X boolean, `$stable`, `$rose`). The direction is safe: the monitor can miss a failure but never invents one. Formal is 2-state, so every formal verdict and kill rate is unaffected. The fix is a judge change, for the reviewer to decide (proposal in WORKLOG).
+
+### 2026-11-14: X handling in the simulation monitor + testbench reset race fixed; xsim-check 48/48; baseline re-run identical
+
+**Changed:**
+- Monitor, simulation branch: SVA X semantics (a term counts only if `=== 1'b1`; case equality in `$stable`/`$changed`/`$rose`/`$fell`).
+- All three testbenches: `rst_n` declared 1, driven 0 at 1 ns (no time-0 race).
+- Reason and evidence in HISTORY.
+
+**Commands:**
+```
+python -m veriloop sim designs/<d>                         # golden: PASS on all three (5427 / 4003 / 6000 checks)
+python -m veriloop xsim-check designs/<d> --mutants 15     # 16/16 identical on each design
+python -m pytest -q                                        # 92 passed
+python -m veriloop baseline                                # results/1114-122014_baseline
+```
+
+**xsim-check:** 48/48 identical, 0 false alarms, 0 XSim-only. Folders: `runs/{fifo/1114-120559,rr_arbiter/1114-120734,uart_tx/1114-120916}_xsimcheck`.
+
+**Baseline** (`results/1114-122014_baseline`), all valid mutants, identical to `results/baseline_20261113_045912` in every detector x split count:
+
+| Design | Testbench | Reference properties | Ablation |
+|---|---|---|---|
+| fifo | 33/33 = 100% [90-100%] | 33/33 = 100% [90-100%] | control_only 20/33 = 61% [44-75%] |
+| rr_arbiter | 24/24 = 100% [86-100%] | 24/24 = 100% [86-100%] | safety_only 8/24 = 33% [18-53%] |
+| uart_tx | 43/44 = 98% [88-100%] | 43/44 = 98% [88-100%] | no_data 37/44 = 84% [71-92%] |
+
+The escapes are the documented ones: uart_tx testbench misses `CRP_001_L26`, reference properties miss `SAH_001_L25`. The old baseline's per-mutant kill matrices are not on this machine (they were written under /home/claude), so the comparison is per split and per detector, plus the IDs of the escaped mutants.

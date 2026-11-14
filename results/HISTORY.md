@@ -359,3 +359,57 @@ folder was not edited (rule 2).
 sample was replayed". Every sample was replayed and both kill matrices were re-run, so the
 sentence is wrong for that folder. Fixed in the renderer, and the folder was left as written.
 Golden checks within 2x of their time limit: 0 on both designs.
+
+## 2026-11-14: X handling in the simulation monitor, and a time-0 reset race in the testbenches
+
+**How it was found.** `xsim-check` runs the reference properties two ways: as our
+compiled monitors in Icarus, and as native SVA in Vivado XSim (golden RTL plus
+15 mutants per design, same testbench and seed). First run: 47 of 48 cases identical,
+0 false alarms, 1 "XSim only" (fifo `ROR_002_L27`, `a_head_stable`).
+
+**Monitor bug (simulation only).** SVA treats a boolean that evaluates to X as
+false, and `$stable`/`$changed`/`$rose`/`$fell` compare sampled values with case
+equality. In simulation, our monitor used `==` and `if (guard && !ok)`, so any X
+passed silently. In the fifo case, the memory is not reset (spec R1), so `rd_data`
+was X until written, and the X -> value step was a real `$stable` failure that only
+XSim reported. Fix, in the simulation branch only:
+- each term counts only if `=== 1'b1` (an X antecedent does not trigger; an X
+  consequent fails);
+- the sampled-value functions use `===`/`!==`.
+
+The formal branch is unchanged: formal is 2-state, so no formal verdict and no kill
+rate changed. A regression test pins six X probes to the failures XSim reports.
+
+**The fix exposed an environment bug: a time-0 reset race.**
+- All three testbenches started reset with a declaration initializer
+  (`logic rst_n = 0`), and the designs reset asynchronously (`negedge rst_n`).
+- XSim turns the time-0 X -> 0 on the design's `rst_n` port into a negedge and
+  resets at time 0. Icarus does not, so the arbiter's `grant` was X until the first
+  clock edge (5 ns). This was shown with the same small design in both simulators.
+- The reference property `a_reset_grant_zero` (`!rst_n |-> grant == 0`, deliberately
+  without `disable iff`) therefore sampled X at 5 ns in Icarus. Before the X fix,
+  that passed silently. After it, the golden arbiter simulation failed, so it showed
+  up as a false alarm in all 16 arbiter cases.
+- The testbench's own reset check was not affected. It uses `grant !== '0` at the
+  falling edges (10, 20, 30 ns), after the first rising edge has already cleared
+  `grant`. The silent pass was in the property at the first sampled edge only.
+
+**Testbench change (allowed by rule 1: found from a false alarm on the golden RTL,
+not from mutants).** All three testbenches declare `rst_n = 1` and drive `rst_n = 0`
+at 1 ns, before the first clock edge, so every simulator sees a real edge. The reset
+release is unchanged (third falling edge, 30 ns). Golden simulation passes on all
+three designs, with the same check counts as before (5427, 4003, 6000). Mutant
+manifests and seals are untouched: they hash only the RTL and the mutants.
+
+## 2026-11-14: addendum to the `$past`-depth finding, the four data-bit mutants no sample kills
+
+The reviewer quantified the finding from rescore `1114-102431`
+(`runs/uart_tx/1114-103641_rescore/kill_matrix.json`). Exactly 4 held-out mutants
+are killed by **no** LLM sample (0 of 6): `SAH_005_L46`, `CRP_010_L46`,
+`AOR_003_L59`, `CRP_017_L59` (checked against the kill matrix). All four corrupt
+the data bits sent (`tx <= shreg[...]`). The reference properties and the testbench
+both kill all four. That kill matrix does not record which reference property killed
+them (attribution was off). The reviewer attributes them to the R5 data-bit
+properties, which is consistent with the mutations. This is why every good uart_tx
+sample stops at 21/25: the wrong `$past` depth in the R5 data-bit properties costs
+exactly these four mutants.

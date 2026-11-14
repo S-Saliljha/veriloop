@@ -486,3 +486,91 @@ So 1114-102431 conforms to the rule. The code does not enforce it yet (the fallb
 1. The X-semantics fix in the monitor's simulation branch (proposal in the entry above).
 2. Enforce the 11:35 replay rule in code: compare the gate-rejected label sets before reusing a recorded fix answer.
 3. Kill-mode timing and near-limit count in the kill-matrix report (11:35 ruling).
+
+### 2026-11-14 11:47 IST: owner said "Fix it now": monitor's simulation branch now handles X like native SVA (uncommitted)
+
+**Read first:** NEXT_STEPS (no change since 11:35). The owner decided directly, so I didn't wait for a reviewer ruling.
+**Files touched:**
+- `veriloop/sva_subset.py`, simulation branch only (`ifndef FORMAL`):
+  - each term counts only if `=== 1'b1` (X antecedent: no trigger; X consequent: fail), used by the assert check, the cover hit and the trigger probe (new wires `_ok4`, `_hit4`, `_trig4`);
+  - `$stable`/`$changed` now use `===`/`!==`;
+  - `$rose` = `h0 === 1 && h1 !== 1`; `$fell` = `h0 === 0 && h1 !== 0` (term wires get an ifdef FORMAL/else pair only where they differ);
+  - the FORMAL branch is unchanged; docstring updated.
+- `tests/test_monitor_differential.py`: new `test_monitor_handles_x_like_native_sva`. Six probes, with expected failures pinned from XSim (X boolean, X antecedent, $stable, $changed, $rose, $fell).
+
+**Evidence:** scratchpad `xprobe/run.py`, extended to 6 probes. Icarus (new monitor) and XSim (native) give the same 11 failures at the same times. Before the fix, the monitor gave 0.
+**Commands:** `python -m pytest -q tests/test_monitor_differential.py tests/test_gate_corpus.py tests/test_sva_subset.py`: 49 passed (the Yosys sweep still reads every monitor).
+**Effect on numbers:** none on formal (every kill rate is formal). Simulation with properties is used by the repair judge and by xsim-check. No repair campaign has run yet, so no committed number changes.
+**Next:** re-run xsim-check on all three designs, then the full suite, then HISTORY + commit.
+
+### 2026-11-14 11:55 IST: X fix re-checked with xsim-check: fifo and uart_tx now 16/16, but rr_arbiter has a false alarm in EVERY case (time-0 reset race); fix NOT committed
+
+**Command:** `python -m veriloop xsim-check designs/<d> --mutants 15` for all three (background).
+
+| Design | Result | Folder |
+|---|---|---|
+| fifo | 16/16 identical (the X case is fixed) | `runs/fifo/1114-114717_xsimcheck` |
+| uart_tx | 16/16 identical | `runs/uart_tx/1114-115046_xsimcheck` |
+| rr_arbiter | **0/16 identical**: `a_reset_grant_zero` (`!rst_n |-> grant == 0`, no disable iff) fails in Icarus at t = 5 ns in every case, golden included | `runs/rr_arbiter/1114-114902_xsimcheck` |
+
+**Root cause (scratchpad `t0probe/`): a simulator difference at time 0, not the monitor.**
+- The testbenches start reset with a declaration initializer (`logic rst_n = 0`, in all three tbs), and the arbiter's reset is asynchronous (`negedge rst_n`).
+- With the design in its own module, XSim turns the time-0 X -> 0 on the `rst_n` port into a negedge, so the reset runs at time 0 and `grant` = 0000 at 4 ns. Icarus does not, so `grant` = xxxx until the first clock edge at 5 ns (probe `t2.sv`, the same structure run in both).
+- At the 5 ns edge, Icarus therefore really has `grant` = X during reset, and under SVA rules the property fails. XSim with the assertion in the same module as the flop also fails at 5 ns (probe `t1.sv`). Only the port structure makes XSim reset at time 0.
+- Before the fix, this X passed silently in Icarus. So the reference testbench's R1-during-reset check at the first edge never really checked anything in Icarus.
+
+**Consequence:** `python -m veriloop sim designs/rr_arbiter` (golden, with reference properties) now **FAILS** (a_reset_grant_zero x1); fifo and uart_tx PASS. Golden simulation is a gate in the pipeline (repair judge), so the fix must not be committed alone.
+**Options (owner to decide):**
+- (A) Remove the time-0 race in the testbenches. Start `rst_n = 1` and drive it to 0 at #1, before the first clock edge, so every simulator sees a real negedge. This is an environment change: HISTORY entry, then re-run the baseline to confirm testbench kill rates are unchanged.
+- (B) Revert the X fix, keep the documented difference, and fix the testbench race separately.
+
+**State:** the X fix and its test are in the working tree, uncommitted. The full suite has not been run with it.
+
+### 2026-11-14 12:05 IST: 12:05 ruling: keep the X fix, fix the testbench reset race in all three testbenches (uncommitted)
+
+**Read:** NEXT_STEPS 12:05. Keep the X fix; testbench fix as option 1; baseline re-run for all three; three commits. Also a correction to my 11:57 entry, and the 4 uncaught data-bit mutant IDs for the `$past` finding.
+**Correction verified:** the arbiter testbench's reset check is `if (grant !== '0)` at the negedges (10/20/30 ns), so it does catch X. Its first check is after the 5 ns posedge, where the reset branch has already cleared `grant`. The silent pass was in the PROPERTY at the first sampled edge (5 ns), not in the testbench check. My 11:57 wording ("the testbench's check never really checked anything") was wrong.
+**Files touched:** `designs/{fifo,rr_arbiter,uart_tx}/tb/*_tb.sv`: `rst_n` declared 1, and `#1 rst_n = 0;` at the start of the stimulus initial block, with a comment explaining why. The reset release is unchanged (3rd negedge, 30 ns), so the reset covers the same posedges (5/15/25 ns).
+**Check:** `python -m veriloop sim designs/<d>` (golden + reference properties): fifo PASS 5427 checks, rr_arbiter PASS 4003, uart_tx PASS 6000. Check counts are the same as before.
+**Seals:** the manifests hash only the reference RTL and the mutants (`qualify.py:133-166`); testbench hashes go only into per-run evidence. Manifests and seals are untouched.
+**Next, in sequence (no parallel load):** xsim-check x3, then the full suite, then `python -m veriloop baseline`.
+
+### 2026-11-14 12:11 IST: xsim-check after the X fix + testbench race fix: 48/48 identical, 0 false alarms
+
+**Command:** `python -m veriloop xsim-check designs/<d> --mutants 15` for all three.
+**Result:**
+
+| Design | Identical | Folder |
+|---|---|---|
+| fifo | 16/16 | `runs/fifo/1114-120559_xsimcheck` |
+| rr_arbiter | 16/16 | `runs/rr_arbiter/1114-120734_xsimcheck` |
+| uart_tx | 16/16 | `runs/uart_tx/1114-120916_xsimcheck` |
+
+0 false alarms, 0 XSim-only.
+**Also:** `results/HISTORY.md` gets two entries: X handling + reset race; the `$past` addendum with the 4 mutant IDs. The IDs were verified against `runs/uart_tx/1114-103641_rescore/kill_matrix.json`. The testbench also kills all four, and attribution to the data-bit properties is the reviewer's, not measured (attribution off), as the entry says.
+**Next:** full suite, then the baseline.
+
+### 2026-11-14 12:20 IST: full suite 92 passed; baseline re-run started
+
+**Command:** `python -m pytest -q`: **92 passed**, 0 failed, 504 s. This includes the X regression test, the differential test and the gate sweep.
+**Started (background, nothing else running):** `python -m veriloop baseline`, all three designs, all valid mutants, testbench + reference properties + ablation.
+**Expected:** identical to `results/baseline_20261113_045912`:
+
+| Design | Testbench | Reference properties | Ablation |
+|---|---|---|---|
+| fifo | 33/33 | 33/33 | 20/33 |
+| rr_arbiter | 24/24 | 24/24 | 8/24 |
+| uart_tx | 43/44 | 43/44 | 37/44 |
+
+Any difference gets mutant IDs and an explanation before anything else.
+
+### 2026-11-14 12:40 IST: baseline re-run identical (results/1114-122014_baseline); committing in three parts
+
+**Command:** `python -m veriloop baseline`, exit 0, nothing else running.
+**Outcome:**
+- Every detector x split (dev / heldout / all) count is equal to `results/baseline_20261113_045912` on all three designs.
+- Escapes: uart_tx testbench `CRP_001_L26`, uart_tx reference properties `SAH_001_L25` (both documented in HISTORY on 2026-11-13); none on fifo or rr_arbiter.
+- The old run's kill matrices point to /home/claude/... (another machine), so a row-by-row comparison was not possible.
+
+**12:05 "done when", all met:** golden simulation passes on all three; xsim-check 48/48, 0 false alarms; the X regression test and the full suite pass (92); baseline logged.
+**Files touched:** `docs/ITERATIONS.md`.

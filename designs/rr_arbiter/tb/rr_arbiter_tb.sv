@@ -6,7 +6,7 @@ module rr_arbiter_tb;
     localparam int N = 4;
     localparam int CYCLES = 4000;
 
-    logic clk = 0, rst_n = 0;
+    logic clk = 0, rst_n = 1;   // driven to 0 at 1 ns; see the initial block
     logic [N-1:0] req = '0;
     wire  [N-1:0] grant;
 
@@ -35,6 +35,11 @@ module rr_arbiter_tb;
     endtask
 
     initial begin
+        // Assert reset with a real 1 -> 0 edge at 1 ns, before the first clock edge (5 ns).
+        // Never rely on a time-0 value counting as a negedge: simulators disagree (XSim
+        // resets the async flops at time 0, Icarus does not), so the outputs were X at the
+        // first edge in Icarus only (found by xsim-check, 2026-11-14).
+        #1 rst_n = 0;
         for (i = 0; i < N; i = i + 1) wait_cnt[i] = 0;
         if (!$value$plusargs("NONCE=%h", nonce)) nonce = 64'h0;
         if (!$value$plusargs("SEED=%d", seed)) seed = 1;
