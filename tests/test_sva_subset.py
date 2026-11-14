@@ -54,7 +54,7 @@ def test_cover_sequence():
     ("p: assert property (@(posedge clk) a |-> dut.secret);", "hierarchical references"),
     ("p: assert property (@(posedge clk) a |-> internal_sig);", "unknown name"),
     ("p: assert property (@(posedge clk) a |-> ##[1:3] b);", "ranged delays"),
-    ("p: assert property (@(posedge clk) a |-> s_eventually b);", "unknown name"),
+    ("p: assert property (@(posedge clk) a |-> s_eventually b);", "sequence/property operator"),   # since item 0: named, with the allowed idiom
     ("p: assert property (@(posedge clk) a |-> b |-> a);", "only one implication"),
     ("p: assert property (@(posedge clk) $rose(x) |-> b);", "only allowed on 1-bit"),
     ("p: assert property (@(posedge clk) a |-> ##65 b);", "exceeds the limit"),

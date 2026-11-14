@@ -77,6 +77,9 @@ def main(argv=None) -> int:
     s.add_argument("--replay", nargs=4, action="append", default=[], metavar=("DESIGN", "MODEL", "SAMPLE", "LINES"),
                    help="regenerate one sample from its recorded answers: cassette lines START-END (0-based, "
                         "inclusive) of cassettes/<design>__<model>.jsonl")
+    s.add_argument("--route-a-all", action="store_true",
+                   help="replay route A of EVERY sample with the current gate and judge (CAMPAIGN must be a "
+                        "rescore folder; route B is not re-run)")
     a = ap.parse_args(argv)
     if a.cmd == "campaign" and a.retry_failed and not a.resume:
         ap.error("--retry-failed needs --resume <campaign folder>")
@@ -93,7 +96,14 @@ def main(argv=None) -> int:
         return 0
 
     if a.cmd == "rescore":
-        from .campaign import rescore_campaign
+        from .campaign import replay_route_a, rescore_campaign
+        if a.route_a_all:
+            if a.replay:
+                ap.error("--route-a-all replays every sample; it does not take --replay")
+            out = replay_route_a(Path(a.campaign))
+            print((out / "report.md").read_text(encoding="utf-8"))
+            print(f"results: {out}")
+            return 0
         replays = []
         for dn, spec, smp, lines in a.replay:
             start, _, end = lines.partition("-")

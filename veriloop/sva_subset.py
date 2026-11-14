@@ -24,6 +24,10 @@ Grammar (whitespace and // comments ignored)::
     BOOL   := expression over ports, parameters, literals and the sampled
               functions $past(PORT[,INT]) $rose(PORT) $fell(PORT)
               $stable(PORT) $changed(PORT), plus $onehot(e) $onehot0(e).
+              Logical implication (a -> b) and equivalence (a <-> b) are
+              allowed inside parentheses; they compile to (!(a) || (b)) and
+              ((!(a)) == (!(b))).  Each BOOL must be a complete expression:
+              '||', '&&', '|' ... join booleans, never sequences.
 
 Semantics of the compiled monitor
 ---------------------------------
@@ -54,8 +58,17 @@ ALLOWED_OPS = {
     "(", ")", "[", "]", ":", "?", ",",
     "!", "~", "&", "|", "^", "~&", "~|", "~^", "^~",
     "&&", "||", "==", "!=", "===", "!==", "<", "<=", ">", ">=",
-    "+", "-", "*", "<<", ">>", "{", "}",
+    "+", "-", "*", "<<", ">>", "{", "}", "->", "<->",
 }
+UNARY_OPS = {"!", "~", "&", "|", "^", "~&", "~|", "~^", "^~", "-", "+"}
+BINARY_OPS = {"&&", "||", "==", "!=", "===", "!==", "<", "<=", ">", ">=", "+", "-", "*", "<<", ">>",
+              "&", "|", "^", "~^", "^~", "?", ":"}
+SEQUENCE_WORDS = {"or", "and", "intersect", "throughout", "within", "first_match", "until", "s_until",
+                  "eventually", "s_eventually", "nexttime", "always", "implies", "not"}
+WITHIN_IDIOM = ("To say 'within N cycles', hold the trigger and look back with $past, e.g. "
+                "`req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`")
+SEQUENCE_OPS_MSG = ("Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within "
+                    "are not in the subset. " + WITHIN_IDIOM)
 
 _TOKEN_RE = re.compile(r"""
     (?P<ws>\s+|//[^\n]*|/\*.*?\*/)
@@ -65,7 +78,7 @@ _TOKEN_RE = re.compile(r"""
   | (?P<num>\d*'[sS]?[bBoOdDhH][0-9a-fA-F_xXzZ?]+|'[01xXzZ]|\d[\d_]*)
   | (?P<sys>\$[A-Za-z_][A-Za-z0-9_]*)
   | (?P<id>[A-Za-z_][A-Za-z0-9_]*)
-  | (?P<op>===|!==|==|!=|<=|>=|&&|\|\||<<|>>|~&|~\||~\^|\^~|[()\[\]:?,!~&|^<>+\-*{};@.=])
+  | (?P<op><->|->|===|!==|==|!=|<=|>=|&&|\|\||<<|>>|~&|~\||~\^|\^~|[()\[\]:?,!~&|^<>+\-*{};@.=])
 """, re.X | re.S)
 
 
@@ -175,6 +188,135 @@ def _unwrap_sequence(toks):
     return toks
 
 
+_PAIRS = {"(": ")", "[": "]", "{": "}"}
+
+
+def _matching_bracket(toks, i):
+    """Index of the bracket closing the one at toks[i] ('(', '[' or '{')."""
+    depth = 0
+    for j in range(i, len(toks)):
+        if toks[j].text in _PAIRS:
+            depth += 1
+        elif toks[j].text in _PAIRS.values():
+            depth -= 1
+            if depth == 0:
+                return j
+    raise SvaSubsetError("unbalanced brackets")
+
+
+def _split_on(toks, sep):
+    """Split a token list at depth-0 tokens whose text is ``sep``."""
+    parts, cur, depth = [], [], 0
+    for t in toks:
+        if t.text in _PAIRS:
+            depth += 1
+        elif t.text in _PAIRS.values():
+            depth -= 1
+        if depth == 0 and t.text == sep:
+            parts.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    parts.append(cur)
+    return parts
+
+
+def _desugar_implication(toks, top=True):
+    """Boolean ``a -> b`` / ``a <-> b`` (SystemVerilog logical implication / equivalence)
+    into ``(!(a) || (b))`` / ``((!(a)) == (!(b)))``, which every tool reads.
+
+    They have the lowest precedence and associate to the right.  The subset
+    requires them inside parentheses, so that their extent is never in doubt.
+    """
+    out, k = [], 0
+    while k < len(toks):
+        t = toks[k]
+        if t.text in _PAIRS:
+            close = _matching_bracket(toks, k)
+            out += [t, *_desugar_implication(toks[k + 1:close], top=False), toks[close]]
+            k = close + 1
+        else:
+            out.append(t)
+            k += 1
+    for i, t in enumerate(out):        # brackets are folded already: any '->' left is at depth 0
+        if not (t.kind == "op" and t.text in ("->", "<->")):
+            continue
+        if top:
+            raise SvaSubsetError(f"logical {'implication' if t.text == '->' else 'equivalence'} '{t.text}' must "
+                                 f"be inside parentheses, e.g. (a {t.text} b); for a property-level "
+                                 f"implication use |-> or |=>")
+        a, b = out[:i], _desugar_implication(out[i + 1:], top=False)
+        if not a or not b:
+            raise SvaSubsetError(f"'{t.text}' needs an expression on both sides")
+
+        def op(x):
+            return Tok("op", x, t.pos)
+        if t.text == "->":
+            return [op("("), op("!"), op("("), *a, op(")"), op("||"), op("("), *b, op(")"), op(")")]
+        return [op("("), op("("), op("!"), op("("), *a, op(")"), op(")"), op("=="),
+                op("("), op("!"), op("("), *b, op(")"), op(")"), op(")")]
+    return out
+
+
+def _check_expression(toks, where):
+    """Raise unless ``toks`` is one complete expression (operand, operator, operand ...).
+
+    The gate promises that everything it accepts compiles.  A dangling
+    operator (``g ||``) or two operands in a row must be caught here, not by Yosys.
+    """
+    if not toks:
+        raise SvaSubsetError(f"empty expression in {where}")
+    expect_operand, k, ternary = True, 0, 0
+    while k < len(toks):
+        t = toks[k]
+        if not expect_operand:
+            if t.kind == "op" and t.text in BINARY_OPS:
+                ternary += (t.text == "?") - (t.text == ":")
+                expect_operand = True
+                k += 1
+                continue
+            raise SvaSubsetError(f"missing operator between {toks[k - 1].text!r} and {t.text!r} in {where}")
+        if t.kind == "op" and t.text in UNARY_OPS:
+            k += 1
+            continue
+        if t.kind in ("id", "num"):
+            k += 1
+        elif t.kind == "sys":
+            if k + 1 >= len(toks) or toks[k + 1].text != "(":
+                raise SvaSubsetError(f"{t.text} needs '(' in {where}")
+            close = _matching_bracket(toks, k + 1)
+            if t.text in COMBINATIONAL_FUNCS:
+                _check_expression(toks[k + 2:close], where)
+            k = close + 1
+        elif t.text == "(":
+            close = _matching_bracket(toks, k)
+            _check_expression(toks[k + 1:close], where)
+            k = close + 1
+        elif t.text == "{":
+            close = _matching_bracket(toks, k)
+            for part in _split_on(toks[k + 1:close], ","):
+                if len(part) >= 2 and part[1].text == "{" and _matching_bracket(part, 1) == len(part) - 1:
+                    _check_expression(part[:1], where)                       # replication {N{...}}
+                    for sub in _split_on(part[2:-1], ","):
+                        _check_expression(sub, where)
+                else:
+                    _check_expression(part, where)
+            k = close + 1
+        else:
+            extra = f". {SEQUENCE_OPS_MSG}" if t.kind == "delay" else ""
+            raise SvaSubsetError(f"expected a value but found {t.text!r} in {where}{extra}")
+        while k < len(toks) and toks[k].text == "[":                         # bit / part selects
+            close = _matching_bracket(toks, k)
+            for sub in _split_on(toks[k + 1:close], ":"):
+                _check_expression(sub, where)
+            k = close + 1
+        expect_operand = False
+    if expect_operand:
+        raise SvaSubsetError(f"expression ends with the operator {toks[-1].text!r} in {where}")
+    if ternary:
+        raise SvaSubsetError(f"unmatched '?' / ':' in {where}")
+
+
 def _parse_sequence(toks, start_offset, allow_leading_delay):
     """Parse ``[##N] b {##N b}`` into Terms with absolute offsets."""
     toks = _unwrap_sequence(toks)
@@ -185,20 +327,27 @@ def _parse_sequence(toks, start_offset, allow_leading_delay):
             # part begins with the integer that followed '##'
             if not part or part[0].kind != "num" or not part[0].text.isdigit():
                 if part and part[0].text == "[":
-                    raise SvaSubsetError("ranged delays like ##[a:b] are not in the subset; use a fixed ##N")
+                    raise SvaSubsetError("ranged delays like ##[a:b] are not in the subset; use a fixed ##N. "
+                                         + WITHIN_IDIOM)
                 raise SvaSubsetError("'##' must be followed by a plain integer")
             n = int(part[0].text)
             if n > MAX_DELAY:
                 raise SvaSubsetError(f"delay ##{n} exceeds the limit of {MAX_DELAY}")
             offset += n
             part = part[1:]
+        if part and idx < len(parts) - 1 and part[-1].kind == "op" and part[-1].text in BINARY_OPS | UNARY_OPS:
+            raise SvaSubsetError(f"'{part[-1].text}' before '##' mixes a sequence into a boolean expression: "
+                                 f"'{part[-1].text}' joins boolean expressions, not sequences. " + SEQUENCE_OPS_MSG)
+        if part and idx > 0 and part[0].kind == "op" and part[0].text in BINARY_OPS - UNARY_OPS:
+            raise SvaSubsetError(f"'{part[0].text}' after '##N' mixes a sequence into a boolean expression. "
+                                 + SEQUENCE_OPS_MSG)
         if not part:
             if idx == 0 and len(parts) > 1:
                 if not allow_leading_delay:
                     raise SvaSubsetError("a sequence may start with ##N only in a consequent")
                 continue
             raise SvaSubsetError("empty boolean expression in sequence")
-        terms.append(Term(part, offset))
+        terms.append(Term(_desugar_implication(part), offset))
     if not terms:
         raise SvaSubsetError("empty sequence")
     return terms
@@ -242,6 +391,7 @@ def parse_property(text: str, default_name: str = "p") -> Property:
         disable = inner[j + 1:dclose]
         if not disable:
             raise SvaSubsetError("empty 'disable iff' condition")
+        disable = _desugar_implication(disable)
         j = dclose + 1
 
     body = inner[j:]
@@ -352,6 +502,9 @@ def _analyse_bool(tokens, ports, params, where) -> list[SampledUse]:
                                      f"properties may use only design ports and parameters")
             if t.text in KEYWORDS:
                 raise SvaSubsetError(f"keyword {t.text!r} cannot appear inside an expression ({where})")
+            if t.text in SEQUENCE_WORDS and t.text not in ports and t.text not in params:
+                raise SvaSubsetError(f"'{t.text}' is a sequence/property operator and is not in the subset "
+                                     f"({where}). " + SEQUENCE_OPS_MSG)
             if t.text not in ports and t.text not in params:
                 raise SvaSubsetError(f"unknown name {t.text!r} in {where}: properties may use only design "
                                      f"ports and parameters (internal signals are not visible)")
@@ -415,8 +568,10 @@ def validate(prop: Property, ports: dict[str, PortInfo], params: dict[str, int])
         if any(t.kind == "sys" for t in prop.disable):
             raise SvaSubsetError("system functions are not allowed in 'disable iff'")
         _analyse_bool(prop.disable, ports, params, "disable iff")
+        _check_expression(prop.disable, "disable iff")
     for n, term in enumerate(prop.terms):
         _analyse_bool(term.tokens, ports, params, f"{prop.name} term {n}")
+        _check_expression(term.tokens, f"{prop.name} term {n}")
     if history_window(prop, ports, params) > MAX_WINDOW:
         raise SvaSubsetError(f"{prop.name}: history window exceeds {MAX_WINDOW} cycles")
     if prop.kind in ("assert", "assume") and prop.implication is None and len(prop.terms) > 1:

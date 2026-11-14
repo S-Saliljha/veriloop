@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from veriloop.design import elaborate_ports, load_design
-from veriloop.sva_subset import SvaSubsetError, compile_monitor, parse_property, split_items, validate
+from veriloop.sva_subset import PortInfo, SvaSubsetError, compile_monitor, parse_property, split_items, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "tests" / "data" / "gate_corpus"
@@ -52,6 +52,41 @@ def gate_corpus(dn: str):
         p.name = f"c{k}_{p.name}"          # labels repeat across samples; make them unique
         accepted.append(p)
     return accepted, rejected, ports, params
+
+
+ARB = {n: PortInfo(n, "in", w) for n, w in [("clk", 1), ("rst_n", 1), ("req", 4), ("grant", 4)]}
+
+
+def _gate_msg(text):
+    try:
+        validate(parse_property(text), ARB, {})
+    except SvaSubsetError as exc:
+        return str(exc)
+    return None
+
+
+@pytest.mark.parametrize("body", [
+    "req[0] |-> ##1 grant[0] || ##2 grant[0]",               # Gemma rr_arbiter s0/s1 R6
+    "req[0] |=> (grant[0] || ##1 grant[0])",                 # parenthesised: unwrapped, same mistake
+    "(req[0] && ##1 req[0]) |=> grant[0]",
+    "(req[0] && !$past(req[0])) |-> (grant[0] | ##1 grant[0])",
+    "req[0] |=> grant[0] or grant[1]",
+])
+def test_gate_rejects_sequences_mixed_into_boolean_operators_and_teaches_the_idiom(body):
+    msg = _gate_msg(f"a: assert property (@(posedge clk) disable iff (!rst_n) {body});")
+    assert msg and "##[m:n]" in msg and "$past(g,2)" in msg, msg
+
+
+def test_gate_accepts_logical_implication_in_parentheses_only():
+    assert _gate_msg("a: assert property (@(posedge clk) disable iff (!rst_n) (grant[0] -> $past(req[0])));") is None
+    assert _gate_msg("a: assert property (@(posedge clk) disable iff (!rst_n) (req[0] <-> grant[0]));") is None
+    msg = _gate_msg("a: assert property (@(posedge clk) disable iff (!rst_n) grant[0] -> req[0]);")
+    assert msg and "inside parentheses" in msg
+
+
+@pytest.mark.parametrize("body", ["grant[0] grant[1]", "(grant[0] ||)", "req[0] ? grant[0]", "!"])
+def test_gate_rejects_incomplete_expressions(body):
+    assert _gate_msg(f"a: assert property (@(posedge clk) disable iff (!rst_n) {body});")
 
 
 @pytest.mark.skipif(not shutil.which("yosys"), reason="needs Yosys")

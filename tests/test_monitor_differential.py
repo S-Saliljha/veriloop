@@ -40,6 +40,12 @@ LEAVES = [
     ("$onehot0(y)", lambda t, e: _pop(t[e]["y"]) <= 1, 0),
     ("$rose(x[1])", lambda t, e: (t[e]["x"] >> 1) & 1 == 1 and (t[e - 1]["x"] >> 1) & 1 == 0, 1),
     ("$past(y[2:1], 3) != x[2:1]", lambda t, e: ((t[e - 3]["y"] >> 1) & 3) != ((t[e]["x"] >> 1) & 3), 3),
+    # logical implication / equivalence (compiled to !(a) || (b) and (!(a)) == (!(b)))
+    ("(a -> b)", lambda t, e: t[e]["a"] == 0 or t[e]["b"] == 1, 0),
+    ("(!b -> $past(a))", lambda t, e: t[e]["b"] == 1 or t[e - 1]["a"] == 1, 1),
+    ("(x == 4'd3 <-> $rose(a))", lambda t, e: (t[e]["x"] == 3) == (t[e]["a"] == 1 and t[e - 1]["a"] == 0), 1),
+    ("(y <-> x)", lambda t, e: (t[e]["y"] != 0) == (t[e]["x"] != 0), 0),
+    ("(a -> b -> x[0])", lambda t, e: t[e]["a"] == 0 or t[e]["b"] == 0 or t[e]["x"] & 1 == 1, 0),
 ]
 
 

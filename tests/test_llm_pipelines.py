@@ -200,6 +200,68 @@ def test_report_leaves_incomplete_route_b_samples_out_of_the_pooled_rate():
     assert "| d | m | 1+feedback | 1 | 0 | 0 | 0 | 1 | 0 | all_infra |" in md
 
 
+def test_report_shows_partial_infra_samples_as_lower_bounds_never_pooled():
+    from veriloop.campaign import render_campaign
+
+    def gen(fb):
+        return {"status": "OK", "proposed": 2, "gate_rejected_first": 0, "gate_fixed": 0, "golden_failed": [],
+                "vacuous": [], "kept_asserts": ["x"], "gate_dropped": [], "uncovered_requirements": [],
+                "feedback": fb}
+    ok_fb = _fb([{"round": 1, "batch": 1, "sent": ["a"], "returned": ["a"], "fixed": ["a"]}], still=[], recovered=["a"])
+    part_fb = _fb([{"round": 1, "batch": 1, "sent": ["a"], "returned": ["a"], "fixed": ["a"]},
+                   {"round": 1, "batch": 2, "sent": ["b"], "error": "REQUEST_TOO_LARGE: HTTP 413"}],
+                  still=["b"], recovered=["a"])
+    rep = {"models": ["m"], "samples": 2, "repair": {}, "infra_errors": [], "sva": {"d": {
+        "reference": {"killed": 4, "valid": 4}, "tb": {"killed": 4, "valid": 4}, "samples": [
+            {"model": "m", "sample": "0+feedback", "route": "feedback", "gen": gen(ok_fb),
+             "heldout": {"killed": 3, "valid": 4}},
+            {"model": "m", "sample": "1+feedback", "route": "feedback", "gen": gen(part_fb),
+             "heldout": {"killed": 2, "valid": 4}}]}}}
+    md = render_campaign(rep).splitlines()
+    pooled = next(l for l in md if l.startswith("| d | m (+feedback) |"))
+    assert "3/4" in pooled and "| 1 |" in pooled                  # only the complete sample is pooled
+    lower = next(l for l in md if l.startswith("| d | m (+feedback), s1 |"))
+    assert "lower bound 2/4" in lower and "1 feedback request(s) lost" in lower and "not pooled" in lower
+
+
+def test_set_aside_keeps_its_reason():
+    from veriloop.gen_sva import feedback_summary
+    s = feedback_summary(_fb([{"round": 1, "batch": 1, "sent": ["a", "b", "c"], "returned": ["a", "b", "c"],
+                               "fixed": [], "set_aside": ["a", "b"],
+                               "set_aside_reason": {"a": "bounded", "b": "tool_error"}}], still=["c"]))
+    assert s["set_aside_reasons"] == {"a": "bounded", "b": "tool_error"}
+    s = feedback_summary(_fb([{"round": 1, "batch": 1, "sent": ["a"], "returned": ["a"], "error": "sby crashed"}],
+                             still=[]))
+    assert s["set_aside_reasons"] == {"a": "tool_error"}
+
+
+def test_golden_pdr_limit_is_generous_and_kill_limit_unchanged():
+    from veriloop.formal import GOLDEN_PDR_TIMEOUT, KILL_PDR_TIMEOUT, FormalReport
+    assert GOLDEN_PDR_TIMEOUT == 600 and KILL_PDR_TIMEOUT == 120
+    r = FormalReport("d", "x", checks=[
+        {"name": "p", "kind": "assert", "job": "j", "engine": "abc pdr", "limit_s": 120, "wall_s": 120.3, "status": "TIMEOUT"},
+        {"name": "q", "kind": "assert", "job": "j", "engine": "z3", "limit_s": 300, "wall_s": 151.0, "status": "PASS"},
+        {"name": "r", "kind": "assert", "job": "j", "engine": "z3", "limit_s": 300, "wall_s": 20.0, "status": "PASS"}])
+    assert [c["name"] for c in r.near_limit()] == ["p", "q"]
+
+
+def test_pdr_job_cut_off_by_its_time_limit_is_detected(tmp_path):
+    from veriloop.campaign import _pdr_timed_out
+    gf = tmp_path / "golden_formal"
+    (gf / "assert_a_pdr" / "sby").mkdir(parents=True)                    # killed: no sby.log written
+    (gf / "assert_b_pdr" / "sby").mkdir(parents=True)
+    (gf / "assert_b_pdr" / "sby" / "sby.log").write_text("DONE (PASS, rc=0)")
+    assert _pdr_timed_out(str(tmp_path)) == {"a"}
+
+
+def test_route_a_replay_report_does_not_claim_kill_rates_were_carried_over():
+    from veriloop.campaign import render_campaign
+    rep = {"models": ["m"], "samples": 1, "repair": {}, "infra_errors": [], "sva": {},
+           "rescored_from": "x", "route_a_replay": True, "replayed": [], "changes": []}
+    md = render_campaign(rep)
+    assert "carried over" not in md and "three reasons" in md
+
+
 def _fb(rounds, still, recovered=()):
     return {"rounds": rounds, "still_failing": list(still), "recovered": list(recovered)}
 

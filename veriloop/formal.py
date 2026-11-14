@@ -59,6 +59,17 @@ class FormalReport:
     run_dir: str
     results: list[PropResult] = field(default_factory=list)
     error: str = ""
+    # every check that ran, in every pass (results keep only the final verdict per property):
+    # {name, kind, job, engine, limit_s, wall_s, status}
+    checks: list[dict] = field(default_factory=list)
+
+    def near_limit(self, factor: float = 2.0) -> list[dict]:
+        """Checks that used more than 1/factor of their time limit (or hit it).
+
+        A verdict reached close to the limit could flip on a busier machine, so
+        it is reported instead of passing silently.
+        """
+        return [c for c in self.checks if c["wall_s"] * factor >= c["limit_s"]]
 
     def by_name(self) -> dict[str, PropResult]:
         return {r.name: r for r in self.results}
@@ -124,6 +135,15 @@ async2sync
 
 _DONE = re.compile(r"DONE \((\w+), rc=(\d+)\)")
 
+# PDR time limits.  Golden (prove-mode) checks decide whether a model's property
+# is kept, so a limit that a busy machine can overrun makes the verdict depend on
+# CPU load: on 2026-11-14 a PDR proof finished in 120.3 s against a 120 s limit and
+# the property was set aside.  A PDR proof is sound however long it takes, so the
+# golden limit is generous.  The kill-mode limit is part of the mutant-equivalence
+# budget of the sealed manifest and is left unchanged.
+GOLDEN_PDR_TIMEOUT = 600
+KILL_PDR_TIMEOUT = 120
+
 
 def _run_job(job_dir: Path, mode: str, depth: int, files: list[Path], timeout: int, engine: str):
     job_dir.mkdir(parents=True, exist_ok=False)
@@ -164,7 +184,7 @@ def _error_line(log: str) -> str:
 def run_formal(design: Design, *, props_text: str | None = None, depth: int | None = None,
                cover_depth: int | None = None, jobs: int = 4, timeout: int = 300,
                engine: str = "z3", vacuity: bool = True, lemmas: bool = True, pdr: bool = True,
-               pdr_timeout: int = 120, mode: str = "prove", first_kill: bool = False,
+               pdr_timeout: int | None = None, mode: str = "prove", first_kill: bool = False,
                run_dir: Path | None = None, label: str = "formal") -> FormalReport:
     """Run the formal judge.
 
@@ -174,6 +194,8 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
     first with PDR (complete: either a failure or a proof), falling back to
     bounded model checking if PDR times out.  No covers, no vacuity.
     """
+    if pdr_timeout is None:
+        pdr_timeout = KILL_PDR_TIMEOUT if mode == "kill" else GOLDEN_PDR_TIMEOUT
     rd = run_dir or new_run_dir(label, design.name)
     rd.mkdir(parents=True, exist_ok=True)
     report = FormalReport(design=design.name, run_dir=str(rd))
@@ -240,6 +262,8 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         files = [*design.rtl, top_path, mon_path]
         to = pdr_timeout if eng == "abc pdr" else timeout
         status, log, wall = _run_job(job / "sby", smode, d, files, to, eng)
+        report.checks.append({"name": name, "kind": kind, "job": job.name, "engine": eng, "limit_s": to,
+                              "wall_s": round(wall, 2), "status": status})
         trace = _find_trace(job / "sby")
         if status == "TIMEOUT":
             return PropResult(name, kind, ERROR, f"timeout after {to}s", wall_s=wall)

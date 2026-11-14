@@ -253,3 +253,160 @@ The entry above is headed 09:20 IST by mistake; it was written at 08:59 IST (sys
 **Not run yet:** the sweep (yosys load would compete with the rescore's kill matrix, see the PDR timeout race at 08:59).
 
 **Waiting on:** `1114-084821_rescore` (uart_tx kill matrix, 8 of 25 mutants at 09:00).
+
+### 2026-11-14 09:08 IST: committed route-B work (2b99906) and gate corpus (73203e4)
+
+**Owner asked:** commit the working tree changes.
+**Commits:**
+- `2b99906` route B: four-outcome accounting, duplicate-label fix, offline rescore. Contents: `veriloop/{gen_sva,campaign,__main__}.py`, `tests/test_llm_pipelines.py`, CLAUDE.md, HISTORY.md, ITERATIONS.md, WORKLOG.md. Suite at that state: 71 passed.
+- `73203e4` gate sweep: corpus + `tests/test_gate_corpus.py`. **Not run yet**; expected to fail until the item-0 fix.
+
+**Left out on purpose:**
+- `results/1114-084821_rescore/`: still running (no report.md yet). To be committed alone when it finishes, as the reviewer ruled.
+- `docs/NEXT_STEPS.md`: the reviewer's file, stays untracked.
+
+**This entry** is uncommitted (written after the commits).
+
+### 2026-11-14 09:37 IST: read the 09:15 rulings; planned the time-limit change (no edits yet)
+
+**Commands (read-only):** read `docs/NEXT_STEPS.md` and `veriloop/formal.py` (limits), and checked the rescore's progress.
+**Finding:** `run_formal(pdr_timeout=120)` is shared by golden prove mode (pass 3) and kill mode (`qualify.py:201`, `repair.py:83`). The plan is two constants: golden 600 s, kill 120 s (unchanged, as ruled). Final results keep only the last pass's timing, so I'll add a per-check record of {name, pass, engine, limit_s, wall_s, status} to the formal evidence.
+**Waiting on:** `1114-084821_rescore`, at mutant 19 of 25 of the uart_tx kill matrix (09:37). Slower than the original 43 min; CPU was shared with my scratch replay and the test suite earlier.
+**Order once it finishes:**
+1. Commit the rescore folder.
+2. Sweep test before the fix, to get the "before" count.
+3. Time-limit change, timing evidence and the near-limit line.
+4. Set-aside reason, plus the lower-bound rows.
+5. Item-0 gate/compiler fix and sweep after the fix.
+6. Item-0 rescore with route-A replay of all samples and the per-reason breakdown.
+7. HISTORY and commits.
+
+### 2026-11-14 09:58 IST: rescore 1114-084821 finished and committed (06eb8af); ITERATIONS entry
+
+**Command (background since 08:48):** `python -m veriloop rescore results\1113-204019_campaign --replay uart_tx nvidia:google/gemma-4-31b-it 1 45-55`. Exit 0.
+**Outcome:**
+- Gemma uart_tx s1: route A recovered (21/25), route B all_infra.
+- Unchanged uart_tx samples reproduced exactly in the re-run kill matrix.
+- Gemma uart_tx route A is now 49/75 = 65% [54-75%] (n = 3). The other route-A pools are unchanged.
+- Route-B pools are in ITERATIONS.
+
+**Checked first:** key scan of the folder, 0 hits.
+**Commit:** 06eb8af (the folder only).
+**Files touched:** `docs/ITERATIONS.md`, `docs/WORKLOG.md` (uncommitted).
+**Next:** sweep test before the fix.
+
+### 2026-11-14 09:59 IST: sweep BEFORE the fix: 24 of 660 gate-accepted properties cannot compile
+
+**Command:** `. C:\oss-cad-suite\oss-cad-suite\environment.ps1; python -m pytest -q tests/test_gate_corpus.py`: 1 failed (rr_arbiter), 2 passed, 14 s. A bisect script listed the failing properties.
+**Counts:**
+- fifo: 0 of 47.
+- **rr_arbiter: 24 of 278.**
+- uart_tx: 0 of 335.
+- **Total: 24 of 660.**
+
+**The 24, by shape:**
+- 4 use `->` (`(grant[i] -> $past(req[i]))`, gpt-oss R3).
+- 20 mix `||`, `|` or `&&` with `##` (R6 "within N cycles" attempts). Three shapes:
+  - unparenthesised: `req |-> ##1 g || ##2 g`;
+  - parenthesised consequent: `|=> (g || ##1 g)` and `(g | ##1 g | ...)`;
+  - parenthesised antecedent: `(req && ##1 req && ...) |=> g`.
+
+**New detail vs the review:** a parenthesised sequence like `(g || ##1 g)` is also accepted, because `_unwrap_sequence` strips the outer parentheses whenever they contain a `##`. The reviewer's rejected example `(##1 a) || (##2 a)` differs: there, each `##` sits inside its own parentheses.
+**Fix plan:** a well-formedness check on every term and on disable iff (an operand/operator state machine), which catches all three shapes, with teaching messages.
+
+### 2026-11-14 10:04 IST: golden PDR limit 600 s, per-check timing, set-aside reasons, lower-bound rows (09:15 rulings; uncommitted)
+
+**Files touched:**
+- `veriloop/formal.py`:
+  - `GOLDEN_PDR_TIMEOUT = 600`, `KILL_PDR_TIMEOUT = 120`. `run_formal(pdr_timeout=None)` picks by mode, so kill mode (qualify, repair) is unchanged. Golden prove mode now also covers `qualify.py:55` (the reference's own golden check) and the `formal` CLI.
+  - `FormalReport.checks` records every check that ran in every pass: name, kind, job, engine, limit_s, wall_s, status.
+  - `FormalReport.near_limit()` lists checks with wall_s >= limit_s / 2.
+- `veriloop/gen_sva.py`:
+  - `GenResult.near_limit_checks` (route A); route-B round entries get `set_aside_reason` {name: bounded | tool_error}; `fb["near_limit_checks"]`.
+  - `feedback_summary` adds `set_aside_reasons` (old logs: tool_error if the batch errored, otherwise "unrecorded (older log)") and `requests_lost`.
+- `veriloop/campaign.py`:
+  - +feedback rows split set_aside into bounded_only / tool_errors by reason, with `infra` on its own.
+  - Route-B table shows the reasons.
+  - Pooled table: (a) complete samples pooled; (b) one "lower bound … (n feedback request(s) lost)" row per partial_infra sample, never pooled; (c) all_infra/crashed listed as excluded.
+  - New line: "Golden checks finishing within 2x of their time limit", per design, or "not recorded" for older samples.
+- `tests/test_llm_pipelines.py`: 3 new tests (lower-bound row, set-aside reason, limits + near_limit rule).
+
+**Command:** `python -m pytest -q tests/test_llm_pipelines.py`: 19 passed, 192 s.
+**Not done yet:** HISTORY entry for the limit change (comes with item 0's HISTORY entry); full suite.
+
+### 2026-11-14 10:07 IST: item-0 gate/compiler fix; sweep AFTER the fix: 0 of 638 accepted properties uncompilable
+
+**Files touched:**
+- `veriloop/sva_subset.py`:
+  - `->` and `<->` are now tokens. Inside parentheses, `_desugar_implication` rewrites them to `(!(a) || (b))` and `((!(a)) == (!(b)))` (right-associative, lowest precedence). At term top level they are rejected with "must be inside parentheses".
+  - New `_check_expression` (operand/operator state machine; handles calls, concat/replication, bit selects, ternary) runs on every term and on disable iff.
+  - `_parse_sequence` rejects a part ending in an operator before `##`, or starting with a binary operator after `##N`. The message teaches: "##[m:n] and or/and/intersect/throughout/within are not in the subset", plus the hold-and-look-back idiom.
+  - Sequence words (or, and, intersect ...) used as names get the same message, and the ranged-delay message now includes the idiom.
+- `veriloop/refsem.py`: docstring only (leaves are Python callables, so `->`/`<->` live in the test's leaf table).
+- `tests/test_monitor_differential.py`: 5 new leaves with `->` / `<->`.
+- `tests/test_gate_corpus.py`: 10 new gate-message tests (sequence mixing in 5 shapes, `->` only in parentheses, incomplete expressions).
+- Scratchpad: `patch_subset.py` (applied the edit), `spot.py`.
+
+**Commands:**
+- `python -m pytest -q tests/test_gate_corpus.py`: 3 passed (the sweep).
+- `python -m pytest -q tests/test_gate_corpus.py tests/test_monitor_differential.py`: 18 passed.
+
+**Sweep, before vs after:**
+
+| | Before | After |
+|---|---|---|
+| fifo | 0 of 47 uncompilable | 47 accepted, 0 uncompilable |
+| rr_arbiter | 24 of 278 uncompilable | 258 accepted (20 now rejected, all the sequence-mixing R6 ones), 0 uncompilable |
+| uart_tx | 0 of 335 uncompilable | 335 accepted, 0 uncompilable |
+
+The 4 `->` properties (gpt-oss R3) are now accepted and compile. No other corpus property changed status.
+**Started:** full test suite (background).
+**Next:** item-0 rescore (route-A replay of all 12 samples, new gate + 600 s golden PDR limit), with a per-reason breakdown.
+
+### 2026-11-14 10:09 IST: item-0 rescore tooling: `rescore --route-a-all` (uncommitted, not run yet)
+
+**Files touched:**
+- `veriloop/campaign.py`: new `replay_route_a(src)`, `_RouteAReplay`, `_route_a_answers`, `_prop_status`, `_pdr_over`.
+  - It reads gens from a rescore folder and cassettes from the campaign named in its `rescored_from`.
+  - Each sample's recorded answers are picked by matching the `response_*.txt` files in its run folder.
+  - It replays route A (feedback 0) with the current gate and judge and re-runs both kill matrices.
+  - A changed gate-fix request reuses the recorded answer to that round (logged as `fix_answers_reused`). Properties only the new gate rejects get no fix round (as ruled).
+  - Every assertion whose status changed is classified:
+    - gate/compiler fix: now gate-rejected, or was tool_error;
+    - time limit: was bounded or tool_error, and the new PDR check took > 120 s;
+    - other (run-to-run difference).
+  - The report gets a "three reasons" note, the replay list and the per-property change table.
+- `veriloop/__main__.py`: `rescore <folder> --route-a-all`.
+
+**Check (read-only):** answers found for all 12 samples. Gemma rr_arbiter s0/s1 recorded no gate-fix round, so their newly rejected R6 properties will be gate-rejected with no fix round.
+**Waiting on:** the full test suite (background, started after the gate fix). The rescore starts only if the suite passes.
+
+### 2026-11-14 10:24 IST: full suite 86 passed / 1 failed (message wording); fixed; item-0 rescore started
+
+**Command:** `python -m pytest -q` (background, 969 s): **86 passed, 1 failed**.
+**The failure:** `tests/test_sva_subset.py::test_rejections_are_specific[... s_eventually b ...]`. It expected "unknown name"; the gate now says "'s_eventually' is a sequence/property operator and is not in the subset" (item-0 message change). The property is still rejected.
+**Fix:** `tests/test_sva_subset.py:57`, expected text is now "sequence/property operator". `python -m pytest -q tests/test_sva_subset.py`: 30 passed. Suite total: 87 passed, counting the 86 from the full run on unchanged code; only the test's expected text changed since then.
+**Started (background):** `python -m veriloop rescore results\1114-084821_rescore --route-a-all`, API keys removed from the process. It writes a new `results/<time>_rescore/` folder.
+**No `veriloop/` edits until it finishes.**
+
+### 2026-11-14 11:19 IST: item-0 rescore finished (results/1114-102431_rescore): no route-A kill rate changed; classifier and wording fixes
+
+**Command (background):** `python -m veriloop rescore results\1114-084821_rescore --route-a-all`, exit 0.
+**Outcome:**
+- All 12 samples replayed OK.
+- Gemma rr s0/s1: `fix round 1: REPLAY_MISS` (no recorded fix round), as expected and ruled.
+- Route-A pools are identical to before (table in ITERATIONS).
+- 13 status changes: 12 gate fix, 1 time limit.
+- Near-limit checks: 0.
+
+**Two mistakes in that folder's report (folder left untouched, rule 2):**
+1. Gemma uart s1 `a_r3_busy_duration` is labelled "other", but it is the time limit. Its PDR job was cut off at 120 s in both earlier runs (no `sby.log`), and passed in 118.2 s now.
+2. The "kill rates carried over unless replayed" sentence is wrong for a full route-A replay.
+
+**Fixes (code):**
+- `campaign._pdr_timed_out` detects cut-off PDR jobs in the previous run, and the classifier uses it.
+- `render_campaign` omits the "carried over" line for route-A replays.
+- 2 new tests; the 7 related tests pass.
+
+**Files touched:** `veriloop/campaign.py`, `tests/test_llm_pipelines.py`, `results/HISTORY.md` (time-limit and gate-bug entries), `docs/ITERATIONS.md`.
+**Started:** full suite (background), before committing item 0.

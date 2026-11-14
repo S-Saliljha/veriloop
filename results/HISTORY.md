@@ -261,3 +261,101 @@ The finding comes from golden (reference) failures, so a prompt fix is allowed
 in principle. It is **not** made during this campaign: a prompt v5 would need a new,
 separately labelled campaign, and the reviewer will decide whether it is worth
 the API time.
+
+## 2026-11-14: golden PDR time limit 120 s -> 600 s (environment change)
+
+**Why.** Whether a correct property was kept depended on how busy the machine was.
+Example: Gemma uart_tx s1 in campaign `1113-204019`. k-induction did not close
+on `a_r3_busy_end`, so the judge escalated to PDR, which proved it in **120.3 s**
+(`runs/uart_tx/1114-002201_gensva_gemma-4-31b-it_s1/golden_formal/assert_a_r3_busy_end_pdr/sby/job/engine_0/logfile.txt`).
+The limit was 120 s, so the Python side recorded a timeout and the property was set
+aside as "bounded". Replayed on a quieter machine, the same check finished in time
+and the property was kept.
+
+The bias is not neutral: a property set aside leaves the kept set, so the
+sample's kill rate can only go down. Raising the limit cannot create a false
+result. A PDR proof is a proof however long it takes, so a longer limit can only turn
+set-asides into proofs or failures.
+
+**Change.**
+- Golden (prove-mode) PDR limit: 600 s (`formal.GOLDEN_PDR_TIMEOUT`).
+- Kill-mode PDR limit: unchanged at 120 s (`formal.KILL_PDR_TIMEOUT`). It is part of
+  the mutant-equivalence budget behind the sealed manifest, so it is not touched.
+- Every formal check now records its engine, time limit and elapsed time in the
+  run's `evidence.json` (`FormalReport.checks`). Reports count the golden checks
+  that used more than half their limit, so a verdict near the limit is visible.
+
+**Effect.** Route-A numbers from runs before this change could be slightly low
+for samples whose properties needed PDR for more than 120 s. The item-0 rescore
+re-checks every sample with the new limit and attributes each status change to its
+cause (see the next entries).
+
+Also found while investigating, **not fixed**: counterexample traces are not
+reproducible run to run (z3 returned a different base-case trace for the same
+property). Route-B requests contain those traces, so route B cannot in general be
+replayed from a cassette. Route-A requests contain no formal output, so route-A
+replay is unaffected.
+
+## 2026-11-14: gate/compiler bug, the gate accepted properties the compiler could not compile (fixed)
+
+Found from formal-tool errors on the reference, not from mutants, so rule 1 is
+not touched. The contract that broke: **everything the gate accepts must compile.**
+
+- **`->` (boolean implication).** This is legal SystemVerilog, but it was not a token: the
+  compiler emitted `grant [ 0 ] - > (...)` and Yosys failed. Affected: gpt-oss rr_arbiter
+  s0, `a_r3_req0..3` = `(grant[i] -> $past(req[i]))`. These are correct R3 properties, and they
+  were lost as "tool errors". Now `(a -> b)` compiles to `(!(a) || (b))` and `(a <-> b)` to
+  `((!(a)) == (!(b)))`. Both must be inside parentheses, and both are covered by the
+  differential test against the Python reference semantics.
+- **Sequences mixed into `||` / `&&` / `|`.** Example: `req |-> ##1 g || ##2 g`, or
+  `(g || ##1 g)`. This is not legal SVA (sequences join with `or`). The parser split at each
+  `##` and kept `g ||` as a term, and nothing checked that a term was a complete
+  expression. A parenthesised sequence slipped through too, because the parser strips the
+  outer parentheses of a sequence. Now every term and every `disable iff` must be one
+  complete expression. The gate message names `##[m:n]` and sequence `or` as outside the
+  subset and teaches the idiom:
+  `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`.
+
+**Sweep** (`tests/test_gate_corpus.py`, the 660 distinct properties the gate accepted in
+`runs/`): before, **24 of 660** could not compile (all rr_arbiter: 4 `->`, 20 mixed
+sequences); after, **0**. Those 20 are now rejected at the gate, the 4 are accepted, and
+no other property changed status.
+
+**Re-score** (`results/1114-102431_rescore`): route A of all 12 samples replayed from
+the cassettes with the new gate and the 600 s golden PDR limit, with no API calls.
+Gemma rr_arbiter s0/s1 recorded no gate-fix round, so their R6 properties, now rejected,
+count as gate-rejected with no fix round.
+
+| Route A, held-out | Before (`1114-084821_rescore`) | After (`1114-102431_rescore`) |
+|---|---|---|
+| rr_arbiter gpt-oss-120b | 21/36 = 58% [42-73%] | 21/36 = 58% [42-73%] |
+| rr_arbiter gemma-4-31b-it | 21/36 = 58% [42-73%] | 21/36 = 58% [42-73%] |
+| uart_tx gpt-oss-120b | 48/75 = 64% [53-74%] | 48/75 = 64% [53-74%] |
+| uart_tx gemma-4-31b-it | 49/75 = 65% [54-75%] | 49/75 = 65% [54-75%] |
+
+**No kill rate changed.**
+- gpt-oss rr_arbiter s0 now keeps its 4 R3 properties: kept asserts 8 -> 12, and R3 leaves the
+  "requirements left unchecked" list. They kill no held-out mutant that its other
+  properties missed, so it stays 9/12.
+- The Gemma R6 properties were never scored before (tool errors), and now are gate-rejected.
+
+So the R6 blind spot is the model's: every R6 attempt in this campaign is either
+wrong on the reference or not legal SVA.
+
+**Status changes, by cause:**
+
+| Cause | Properties |
+|---|---|
+| gate/compiler fix | 12 |
+| time limit | 1 |
+
+The time-limit case: Gemma uart_tx s1 `a_r3_busy_duration`, bounded -> kept. Its PDR job was
+cut off at 120 s in both earlier runs (job folder with no `sby.log`) and passed in 118 s
+this time. The report labels it "other (run-to-run difference)": the classifier only looked
+at the new run's PDR time. It now also detects a cut-off job in the previous run. The
+folder was not edited (rule 2).
+
+**Report-wording bug in that folder:** report.md says kill rates were "carried over unless a
+sample was replayed". Every sample was replayed and both kill matrices were re-run, so the
+sentence is wrong for that folder. Fixed in the renderer, and the folder was left as written.
+Golden checks within 2x of their time limit: 0 on both designs.

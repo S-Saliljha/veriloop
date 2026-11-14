@@ -11,7 +11,9 @@ the two disagree.
 
 Leaves are supplied as Python callables ``f(trace, edge) -> bool`` because this
 module does not parse SystemVerilog expressions; the test builds each leaf
-twice, once as SV text and once as a callable.
+twice, once as SV text and once as a callable.  That includes boolean logical
+implication ``(a -> b)`` = ``not a or b`` and equivalence ``(a <-> b)`` =
+``bool(a) == bool(b)``, whose translation the compiler does itself.
 """
 from __future__ import annotations
 

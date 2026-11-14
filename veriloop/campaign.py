@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as _dt
 import hashlib
 import json
+import re
 import shutil
 from dataclasses import asdict
 from pathlib import Path
@@ -23,7 +24,8 @@ from pathlib import Path
 from .design import load_design
 from .evidence import safe_name, write_json
 from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
-from .llm import ChatClient, ReplayClient
+from .formal import KILL_PDR_TIMEOUT
+from .llm import ChatClient, Completion, ProviderError, ReplayClient
 from .mutate import Mutant
 from .qualify import HELDOUT, load_manifest, run_kill_matrix
 from .repair import repair_case
@@ -119,7 +121,10 @@ def _arms(gens) -> list[tuple]:
             gd["golden_failed"] = by["still_failing"]
             gd["dropped"] = by["dropped"]
             gd["vacuous"] = []
-            gd["tool_errors"], gd["bounded_only"] = by["infra"], by["set_aside"]
+            why = fbs["set_aside_reasons"]
+            gd["infra"] = by["infra"]
+            gd["bounded_only"] = [n for n in by["set_aside"] if why.get(n) == "bounded"]
+            gd["tool_errors"] = [n for n in by["set_aside"] if why.get(n) != "bounded"]
             gd["gate_fixed"] = len(by["recovered"])
             gd["route_b_status"] = fbs["route_b_status"]
             gd["uncovered_requirements"] = g.feedback["uncovered_requirements"]
@@ -212,6 +217,158 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
             report["sva"][dn] = dict(sec, samples=per)
         write_json(out / "results.json", report)
     write_json(out / "results.json", report)
+    (out / "report.md").write_text(render_campaign(report), encoding="utf-8")
+    return out
+
+
+class _RouteAReplay(ReplayClient):
+    """Replays one sample's recorded route-A answers.
+
+    A gate-fix request can differ from the recording when the gate now rejects
+    more properties.  The model's recorded answer to that fix round is then
+    reused (it answers the properties the old gate rejected); properties only the
+    new gate rejects get no fix round of their own.  Every reuse is logged.
+    """
+
+    def __init__(self, cassette: Path):
+        super().__init__(cassette)
+        self.reused: list[str] = []
+
+    def complete(self, messages, *, temperature=0.2, max_tokens=4000, purpose=""):
+        try:
+            return super().complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=purpose)
+        except ProviderError:
+            if purpose.startswith("sva_fix_"):
+                for lst in self.by_key.values():
+                    hit = next((e for e in lst if e.get("purpose") == purpose), None)
+                    if hit:
+                        lst.remove(hit)
+                        self.reused.append(purpose)
+                        return Completion(hit["text"], hit["model"], hit.get("usage", {}), hit.get("latency_s", 0.0))
+            raise
+
+
+def _norm(text: str) -> str:
+    return text.replace("\r\n", "\n").strip()
+
+
+def _route_a_answers(cassette: Path, run_dir: Path) -> list[str] | None:
+    """Cassette lines holding this sample's route-A answers, found by matching the
+    response files in its run folder (cassettes interleave samples and retries)."""
+    lines = cassette.read_text(encoding="utf-8").splitlines()
+    entries = [(i, json.loads(l)) for i, l in enumerate(lines) if l.strip()]
+    picked = []
+    for f in sorted(run_dir.glob("response_*.txt")):
+        n = f.stem.split("_")[1]
+        purpose = "sva_generate" if n == "0" else f"sva_fix_{n}"
+        want = _norm(f.read_text(encoding="utf-8"))
+        i = next((i for i, e in entries if e.get("ok") and e.get("purpose") == purpose and _norm(e["text"]) == want),
+                 None)
+        if i is None:
+            return None
+        picked.append(lines[i])
+    return picked or None
+
+
+def _prop_status(g: GenResult) -> dict[str, str]:
+    """Route-A status of every named assertion of a sample."""
+    st = {}
+    for d in g.gate_dropped:
+        m = re.match(r"\s*(?://[^\n]*\n\s*)*(\w+)\s*:", d.get("text", ""))
+        if m:
+            st[m.group(1)] = "gate_rejected"
+    for key, lst in (("tool_error", g.tool_errors), ("bounded", g.bounded_only), ("vacuous", g.vacuous),
+                     ("fails_reference", g.golden_failed), ("kept", g.kept_asserts)):
+        for n in lst:
+            st[n] = key
+    return st
+
+
+def _pdr_over(run_dir: str, limit: float) -> set[str]:
+    """Assertions whose golden PDR check ran longer than ``limit`` seconds in this run."""
+    ev = Path(run_dir) / "golden_formal" / "evidence.json"
+    if not ev.exists():
+        return set()
+    checks = json.loads(ev.read_text(encoding="utf-8")).get("report", {}).get("checks", [])
+    return {c["name"] for c in checks if c.get("engine") == "abc pdr" and c.get("wall_s", 0) > limit}
+
+
+def _pdr_timed_out(run_dir: str) -> set[str]:
+    """Assertions whose golden PDR job in this run was cut off by its time limit (job folder, no sby.log)."""
+    gf = Path(run_dir) / "golden_formal"
+    if not run_dir or not gf.is_dir():
+        return set()
+    return {d.name[len("assert_"):-len("_pdr")] for d in gf.glob("assert_*_pdr")
+            if not (d / "sby" / "sby.log").exists()}
+
+
+def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
+    """Re-score route A of every sample of a re-scored campaign, by cassette replay, with the
+    current gate and judge.  No API calls.  Writes a NEW results folder.
+
+    ``src`` is a rescore folder (its ``rescored_from`` names the campaign whose cassettes are
+    used).  Route B is not re-run: its requests contain counterexample traces, which are not
+    reproducible run to run, so they cannot be replayed.
+    """
+    src = Path(src)
+    old = json.loads((src / "results.json").read_text(encoding="utf-8"))
+    campaign = ROOT / "results" / old.get("rescored_from", src.name)
+    out = _results_dir("rescore")
+    (out / "gens").mkdir()
+    report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design") if k in old}
+    report.update(feedback_rounds=0, rescored_from=src.name, route_a_replay=True, replayed=[], changes=[],
+                  sva={}, repair=old.get("repair", {}), infra_errors=list(old.get("infra_errors", [])))
+    for dn in old.get("sva", {}):
+        d = load_design(ROOT / "designs" / dn)
+        manifest = load_manifest(d)
+        gens = []
+        for spec in report["models"]:
+            for s in range(report["samples"]):
+                name = f"{dn}__{safe_name(spec)}__s{s}.json"
+                prev = GenResult(**json.loads((src / "gens" / name).read_text(encoding="utf-8")))
+                rec = {"design": dn, "model": spec, "sample": s, "was": prev.status}
+                answers = _route_a_answers(campaign / "cassettes" / f"{dn}__{safe_name(spec)}.jsonl",
+                                           Path(prev.run_dir)) if prev.run_dir else None
+                if not answers:
+                    rec.update(now="not replayed", error="recorded answers not found; previous result kept")
+                    report["replayed"].append(rec)
+                    write_json(out / "gens" / name, asdict(prev))
+                    gens.append((spec, s, prev))
+                    continue
+                sub = out / "replay" / name.replace(".json", ".jsonl")
+                sub.parent.mkdir(exist_ok=True)
+                sub.write_text("\n".join(answers) + "\n", encoding="utf-8")
+                client = _RouteAReplay(sub)
+                try:
+                    g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=0)
+                except Exception as exc:  # noqa: BLE001
+                    g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
+                                  error=f"{type(exc).__name__}: {str(exc)[:300]}")
+                rec.update(now=g.status, error=(g.error or "")[:200], run_dir=g.run_dir, cassette_lines=len(answers),
+                           fix_answers_reused=client.reused)
+                report["replayed"].append(rec)
+                write_json(out / "gens" / name, asdict(g))
+                gens.append((spec, s, g))
+                # why did each assertion's status change?
+                before, after = _prop_status(prev), _prop_status(g)
+                # time limit: PDR now needed longer than the old limit, or the previous run's PDR job was cut off
+                slow = (_pdr_over(g.run_dir, KILL_PDR_TIMEOUT) if g.run_dir else set()) | _pdr_timed_out(prev.run_dir)
+                for n in sorted(set(before) | set(after)):
+                    a, b = before.get(n, "absent"), after.get(n, "absent")
+                    if a == b:
+                        continue
+                    if b == "gate_rejected" or a == "tool_error":
+                        why = "gate/compiler fix"
+                    elif a in ("bounded", "tool_error") and n in slow:
+                        why = "time limit (old 120 s PDR limit cut the check off)"
+                    else:
+                        why = "other (run-to-run difference)"
+                    report["changes"].append({"design": dn, "model": spec, "sample": s, "property": n,
+                                              "before": a, "after": b, "reason": why})
+                write_json(out / "results.json", report)
+        km = run_kill_matrix(d, _detectors(d, gens), split=HELDOUT, label="rescore", full_attribution=False)
+        report["sva"][dn] = _section(manifest, km, gens)
+        write_json(out / "results.json", report)
     (out / "report.md").write_text(render_campaign(report), encoding="utf-8")
     return out
 
@@ -325,10 +482,38 @@ def render_campaign(rep: dict) -> str:
     L = ["# LLM campaign", "", f"Models: {', '.join(rep['models'])}  ",
          f"Samples per model per design: {rep['samples']}  ",
          "All LLM-property scores are on the sealed held-out mutants.", ""]
-    if rep.get("rescored_from"):
+    if rep.get("rescored_from") and not rep.get("route_a_replay"):
         L += [f"Re-scored offline (no API calls) from `results/{rep['rescored_from']}` with the current "
               "accounting. Held-out kill rates are carried over unless a sample was replayed below.", ""]
-    if rep.get("replayed"):
+    if rep.get("route_a_replay"):
+        L += ["**Route A of every sample was regenerated by replaying the model's own recorded answers** "
+              "with the current gate and judge (no API calls, nothing re-drawn). Route B is not re-run "
+              "(its requests contain counterexample traces, which differ run to run); see the source folder "
+              "for route B.", "",
+              "Numbers differ from the original campaign for three reasons: (1) route-B accounting (route B "
+              "only, see the source folder); (2) the gate/compiler fix (`->` now compiles; sequences mixed into "
+              "`||`/`&&` are now rejected at the gate); (3) the golden PDR time limit, 120 s -> 600 s. "
+              "Properties the new gate rejects would have had a gate-fix request of their own; it is not in "
+              "the recording, so they count as gate-rejected with no fix round. Where a fix request changed for "
+              "that reason, the model's recorded answer to that round was reused.", ""]
+        for r in rep.get("replayed", []):
+            reuse = f"; recorded fix answer reused for {', '.join(r['fix_answers_reused'])}" \
+                if r.get("fix_answers_reused") else ""
+            err = f"; {r['error'][:120]}" if r.get("error") else ""
+            L.append(f"- {r['design']} / {r['model']} / s{r['sample']}: {r['was']} -> {r['now']}{reuse}{err}")
+        L.append("")
+        ch = rep.get("changes", [])
+        L += ["### What changed in route A, property by property", ""]
+        if ch:
+            reasons = sorted({c["reason"] for c in ch})
+            L.append("By reason: " + "; ".join(f"{r}: {sum(1 for c in ch if c['reason'] == r)}" for r in reasons))
+            L += ["", "| Design | Model | Sample | Property | Before | After | Reason |", "|---|---|---|---|---|---|---|"]
+            L += [f"| {c['design']} | {c['model']} | {c['sample']} | {c['property']} | {c['before']} | "
+                  f"{c['after']} | {c['reason']} |" for c in ch]
+        else:
+            L.append("No assertion changed status.")
+        L.append("")
+    elif rep.get("replayed"):
         L += ["Samples regenerated by replaying the model's own recorded answers (cassette), not re-drawn:", ""]
         L += [f"- {r['design']} / {r['model']} / sample {r['sample']} (cassette lines {r['cassette_lines']}): "
               f"was {r['was'][:100]}; now {r['now']}{(': ' + r['error'][:100]) if r['error'] else ''}"
@@ -378,37 +563,64 @@ def render_campaign(rep: dict) -> str:
         if fb_rows:
             L += ["### Route B (counterexample feedback): outcome of every property sent back", "",
                   "Each property that failed on the reference (or was vacuous) in route A gets exactly one "
-                  "outcome. Only 'still failing' counts against the model. A sample whose feedback requests did "
-                  "not all get an answer (status not 'complete') is left out of the pooled route-B rate.", "",
+                  "outcome. Only 'still failing' counts against the model. 'Set aside' gives the reason: bounded "
+                  "(proven only to a depth, rule 6) or tool error (our infrastructure, rule 5). Route B only adds "
+                  "properties to route A's set, so a sample that lost some feedback requests ('partial_infra') "
+                  "has a valid LOWER BOUND as its route-B rate; it is shown on its own row, never pooled. "
+                  "'all_infra' and 'crashed' samples are excluded.", "",
                   "| Design | Model | Sample | Sent back | Recovered | Still failing | Dropped | Infra | Set aside | Route-B status |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
             for dn, e, fbs in fb_rows:
                 by = fbs["by_outcome"]
                 err = e["gen"]["feedback"].get("error")
+                why = list(fbs["set_aside_reasons"].values())
+                aside = str(len(by["set_aside"]))
+                if why:
+                    aside += " (" + ", ".join(f"{why.count(r)} {r}" for r in sorted(set(why))) + ")"
                 L.append(f"| {dn} | {e['model']} | {e['sample']} | {len(fbs['outcomes'])} | {len(by['recovered'])} | "
                          f"{len(by['still_failing'])} | {len(by['dropped'])} | {len(by['infra'])} | "
-                         f"{len(by['set_aside'])} | {fbs['route_b_status']}"
+                         f"{aside} | {fbs['route_b_status']}"
                          f"{(': ' + err[:80]) if err else ''} |")
             L.append("")
         L += ["### Pooled held-out kill rate per model", "",
-              "| Design | Model | Pooled | Samples pooled | Left out (route B incomplete) |", "|---|---|---|---|---|"]
+              "Route A is the headline. '+feedback' pools only samples whose route B is complete; partial-infra "
+              "samples follow as lower bounds, one row each.", "",
+              "| Design | Model | Pooled | Samples pooled | Excluded |", "|---|---|---|---|---|"]
         for dn, v in rep["sva"].items():
             for model in rep["models"]:
                 for route in ("plain", "feedback"):
                     es = [e for e in v["samples"] if e["model"] == model and e.get("route", "plain") == route]
-                    if route == "feedback":
-                        out_ = [e for e in es if fb_of(e) and fb_of(e)["route_b_status"] not in POOLABLE_ROUTE_B]
-                        es = [e for e in es if e not in out_]
-                    else:
-                        out_ = []
-                    hs = [e["heldout"] for e in es if e.get("heldout")]
-                    left = ", ".join(f"s{e['sample'].split('+')[0]} ({fb_of(e)['route_b_status']})" for e in out_)
-                    if not hs and not out_:
+                    if not es:
                         continue
+                    status = {id(e): (fb_of(e)["route_b_status"] if fb_of(e) else "complete") for e in es}
+                    full = [e for e in es if route == "plain" or status[id(e)] in POOLABLE_ROUTE_B]
+                    lower = [e for e in es if route == "feedback" and status[id(e)] == "partial_infra"]
+                    excl = [e for e in es if e not in full and e not in lower]
+                    hs = [e["heldout"] for e in full if e.get("heldout")]
                     k, n = sum(h["killed"] for h in hs), sum(h["valid"] for h in hs)
-                    L.append(f"| {dn} | {model}{' (+feedback)' if route == 'feedback' else ''} | "
-                             f"{fmt_rate(k, n) if hs else 'none poolable'} | {len(hs)} | {left or '-'} |")
+                    name = f"{model}{' (+feedback)' if route == 'feedback' else ''}"
+                    excluded = ", ".join(f"s{e['sample'].split('+')[0]} ({status[id(e)]})" for e in excl) or "-"
+                    L.append(f"| {dn} | {name} | {fmt_rate(k, n) if hs else 'none poolable'} | {len(hs)} | "
+                             f"{excluded} |")
+                    for e in lower:
+                        h = e.get("heldout")
+                        lost = fb_of(e)["requests_lost"]
+                        L.append(f"| {dn} | {name}, s{e['sample'].split('+')[0]} | "
+                                 f"{('lower bound ' + _rate(h)) if h else '-'} ({lost} feedback request(s) lost) | "
+                                 f"not pooled | - |")
         L.append("")
+        near = []
+        for dn, v in rep["sva"].items():
+            rec = [e for e in v["samples"] if e.get("route", "plain") == "plain"]
+            if rec and all("near_limit_checks" in e["gen"] for e in rec):
+                cs = [c for e in rec for c in e["gen"]["near_limit_checks"]
+                      + (e["gen"].get("feedback") or {}).get("near_limit_checks", [])]
+                near.append(f"{dn}: {len(cs)}" + (" (" + ", ".join(sorted({c['name'] for c in cs}))[:300] + ")"
+                                                  if cs else ""))
+            else:
+                near.append(f"{dn}: not recorded (samples generated before timing was recorded)")
+        L += ["Golden checks finishing within 2x of their time limit (a verdict a busier machine could flip): "
+              + "; ".join(near), ""]
     if rep.get("infra_errors"):
         L += ["## Infrastructure errors (not counted against any model)", ""]
         L += [f"- {e['design']} / {e['model']} / {e.get('sample', e.get('case'))}: {e['error'][:160]}"

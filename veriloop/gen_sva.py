@@ -73,6 +73,7 @@ class GenResult:
     uncovered_requirements: list[str] = field(default_factory=list)
     untraced_asserts: list[str] = field(default_factory=list)
     feedback: dict = field(default_factory=dict)          # route B, see _feedback_route
+    near_limit_checks: list[dict] = field(default_factory=list)   # golden checks that used > 1/2 their time limit
 
 
 _REQ_SPEC = re.compile(r"\*\*R(\d+)\b")
@@ -203,6 +204,7 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
         write_json(rd / "gen_result.json", asdict(res))
         return res
     keep = verdict["keep"]
+    res.near_limit_checks = [dict(c, where="route A") for c in verdict["near_limit"]]
     res.kept_asserts = [p.name for p, _ in keep if p.kind == "assert"]
     res.kept_covers = [p.name for p, _ in keep if p.kind == "cover"]
     res.golden_failed = [p.name for p, _ in verdict["failed"]]
@@ -250,6 +252,7 @@ def _classify(design: Design, items, run_dir: Path) -> dict:
         return {"error": formal.error}
     status = {(r.kind, r.name): r for r in formal.results}
     out = {k: [] for k in ("keep", "failed", "vacuous", "bounded", "errors", "assumes")}
+    out["near_limit"] = formal.near_limit()
     for p, it in items:
         if p.kind == "assert":
             st = status.get(("assert", p.name))
@@ -301,7 +304,7 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
     keep = list(verdict["keep"])
     todo = [(p, it, "fails") for p, it in verdict["failed"]] + \
            [(p, it, "vacuous") for p, it in verdict["vacuous"] if p.kind == "assert"]
-    log = []
+    log, near = [], []
     entered = [p.name for p, _, _ in todo]
     recovered, still = [], list(entered)
     for rnd in range(1, rounds + 1):
@@ -359,8 +362,12 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             fixed = [p.name for p, _ in v["keep"]]
             recovered += fixed
             entry["fixed"] = fixed
-            # proven only to a bound, or the formal tool failed on it: not scored, not retried
+            # proven only to a bound (rule 6), or the formal tool failed on it (rule 5): not scored,
+            # not retried; the reason is kept because the two mean different things
             entry["set_aside"] = [p.name for p, _ in v["bounded"] + v["errors"]]
+            entry["set_aside_reason"] = {**{p.name: "bounded" for p, _ in v["bounded"]},
+                                         **{p.name: "tool_error" for p, _ in v["errors"]}}
+            near += [dict(c, where=f"route B {tag}") for c in v["near_limit"]]
             log.append(entry)
             next_todo += [(p, it, "fails") for p, it in v["failed"]] + \
                          [(p, it, "vacuous") for p, it in v["vacuous"]]
@@ -370,7 +377,7 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
     req, uncovered, _ = requirement_coverage(spec, proposed, kept_asserts)
     path = rd / "final_feedback.props"
     _write_props(path, keep, f"{client.label} (sample {sample}); + counterexample feedback, {rounds} round(s) max")
-    fb = {"rounds_max": rounds, "rounds": log, "entered": entered, "recovered": recovered, "still_failing": still,
+    fb = {"rounds_max": rounds, "rounds": log, "entered": entered, "near_limit_checks": near, "recovered": recovered, "still_failing": still,
           "kept_asserts": kept_asserts, "uncovered_requirements": uncovered, "props_file": str(path)}
     fb.update(feedback_summary(fb))
     return fb
@@ -437,7 +444,22 @@ def feedback_summary(fb: dict) -> dict:
         status = "partial_infra"
     else:
         status = "complete"
-    return {"outcomes": oc, "by_outcome": by, "route_b_status": status}
+    # why each set-aside property was set aside: 'bounded' (rule 6) or 'tool_error' (rule 5).
+    # Logs written before 2026-11-14 did not say, except when the whole batch hit a tool error.
+    reasons = {}
+    for e in fb.get("rounds", []):
+        for n in e.get("sent", []):
+            if oc.get(n) != "set_aside" or e.get("returned") is None or n not in e.get("returned", []):
+                continue
+            if "set_aside_reason" in e:
+                reasons[n] = e["set_aside_reason"].get(n, reasons.get(n, "unknown"))
+            elif "error" in e:
+                reasons[n] = "tool_error"
+            else:
+                reasons[n] = "unrecorded (older log)"
+    lost = sum(1 for e in fb.get("rounds", []) if e.get("returned") is None)
+    return {"outcomes": oc, "by_outcome": by, "route_b_status": status,
+            "set_aside_reasons": reasons, "requests_lost": lost}
 
 
 POOLABLE_ROUTE_B = ("complete", "nothing_sent")

@@ -170,3 +170,63 @@ errors rather than wrong properties.
 
 **Route B:** not quoted (CLAUDE.md Workflow 3). The `+feedback` rows in this
 folder's report.md were rendered by the old code and use the pre-fix accounting.
+
+### 2026-11-14: rescore 1114-084821, route-B accounting (no API calls)
+
+**Changed:** route-B outcomes (recovered / still_failing / dropped / infra / set_aside), duplicate-label fix, route-B crash keeps route A, `rescore` command (commit 2b99906). Tests: 71 passed.
+**Command:**
+```
+python -m veriloop rescore results\1113-204019_campaign --replay uart_tx nvidia:google/gemma-4-31b-it 1 45-55
+```
+(API keys removed from the process environment.)
+**Folder:** `results/1114-084821_rescore/` (commit 06eb8af). The uart_tx kill matrix was re-run (`runs/uart_tx/1114-085212_rescore`) and reproduced every unchanged sample exactly.
+
+**Route A, held-out (headline):**
+
+| Design | Model | Pooled | Per sample |
+|---|---|---|---|
+| uart_tx | gpt-oss-120b | 48/75 = 64% [53-74%] | 24%, 84%, 84% |
+| uart_tx | gemma-4-31b-it | 49/75 = 65% [54-75%] (n = 3 now) | 28%, 84% (s1, replayed), 84% |
+| rr_arbiter | gpt-oss-120b | 21/36 = 58% [42-73%] | 75%, 25%, 75% |
+| rr_arbiter | gemma-4-31b-it | 21/36 = 58% [42-73%] | 58%, 58%, 58% |
+
+**Route B (+feedback), complete samples only** (partial_infra and all_infra left out at the time of this run; the reviewer has since ruled that partial-infra samples are shown as lower bounds, which the next rescore will do):
+
+| Design | Model | Pooled | Left out |
+|---|---|---|---|
+| rr_arbiter | gpt-oss-120b | 27/36 = 75% [59-86%] | none |
+| rr_arbiter | gemma-4-31b-it | 27/36 = 75% [59-86%] | none |
+| uart_tx | gpt-oss-120b | none poolable | s0, s2 partial_infra (3 and 5 props lost to 413); s1 all_infra (401) |
+| uart_tx | gemma-4-31b-it | 44/50 = 88% [76-94%] (n = 2) | s1 all_infra (replay could not reproduce the feedback requests) |
+
+Route-B outcome counts per sample are in the folder's report.md. This rescore does not include the item-0 gate fix or the PDR time-limit change; those come in the next one.
+
+### 2026-11-14: item 0, gate/compiler fix + golden PDR limit 600 s; rescore 1114-102431 (route A, no API calls)
+
+**Changed:**
+- Gate/compiler: `->` and `<->` translated; every term must be a complete expression; sequences mixed into boolean operators are rejected with a teaching message.
+- Golden PDR limit 120 -> 600 s (kill mode unchanged); per-check timing in the evidence.
+- Set-aside reasons; partial-infra route-B samples shown as lower bounds.
+
+**Sweep:** 24 of 660 gate-accepted properties uncompilable before, 0 after (`tests/test_gate_corpus.py`).
+**Commands:**
+```
+python -m pytest -q tests/test_gate_corpus.py            # before: 1 failed (rr_arbiter, 24 props); after: 3 passed
+python -m veriloop rescore results\1114-084821_rescore --route-a-all
+```
+**Folder:** `results/1114-102431_rescore/` (both kill matrices re-run).
+
+**Route A, held-out (headline), unchanged by the fixes:**
+
+| Design | Model | Pooled | Per sample |
+|---|---|---|---|
+| rr_arbiter | gpt-oss-120b | 21/36 = 58% [42-73%] | 75%, 25%, 75% |
+| rr_arbiter | gemma-4-31b-it | 21/36 = 58% [42-73%] | 58%, 58%, 58% |
+| uart_tx | gpt-oss-120b | 48/75 = 64% [53-74%] | 24%, 84%, 84% |
+| uart_tx | gemma-4-31b-it | 49/75 = 65% [54-75%] | 28%, 84%, 84% |
+
+**Status changes:**
+- 12 from the gate/compiler fix: gpt-oss rr s0 R3 x4, tool_error -> kept; Gemma rr s0 and s1 R6 x4 each, tool_error -> gate_rejected.
+- 1 from the time limit: Gemma uart s1 `a_r3_busy_duration`, bounded -> kept. It is labelled "other" in the report; see the HISTORY entry.
+
+Golden checks within 2x of their limit: 0. Route B was not re-run (counterexample traces are not reproducible); route B stays as in `1114-084821_rescore`, with partial-infra samples as lower bounds from now on.
