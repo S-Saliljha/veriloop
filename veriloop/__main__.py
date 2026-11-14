@@ -85,6 +85,9 @@ def main(argv=None) -> int:
     s.add_argument("--route-a-all", action="store_true",
                    help="replay route A of EVERY sample with the current gate and judge (CAMPAIGN must be a "
                         "rescore folder; route B is not re-run)")
+    s = sub.add_parser("repair-plan", help="eligibility of repair cases under the full and weak judges (no API), "
+                                           "then freeze designs/<d>/repair_plan.json")
+    s.add_argument("design")
     a = ap.parse_args(argv)
     if a.cmd == "campaign" and a.retry_failed and not a.resume:
         ap.error("--retry-failed needs --resume <campaign folder>")
@@ -98,6 +101,11 @@ def main(argv=None) -> int:
             return 2
         print("\n".join(ids))
         print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd == "repair-plan":
+        from .repair_plan import build_plan
+        print(f"plan: {build_plan(load_design(a.design))}")
         return 0
 
     if a.cmd == "bugs-freeze":

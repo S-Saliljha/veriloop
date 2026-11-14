@@ -271,3 +271,19 @@ python -m veriloop baseline                                # results/1114-122014
 | uart_tx | 43/44 = 98% [88-100%] | 43/44 = 98% [88-100%] | no_data 37/44 = 84% [71-92%] |
 
 The escapes are the documented ones: uart_tx testbench misses `CRP_001_L26`, reference properties miss `SAH_001_L25`. The old baseline's per-mutant kill matrices are not on this machine (they were written under /home/claude), so the comparison is per split and per detector, plus the IDs of the escaped mutants.
+
+### 2026-11-15: repair plan frozen (P4b c): eligibility of every repair case under the full and weak judges (no API)
+
+**Judges:** `full` = testbench + all reference properties; `weak_ablation` = the design's ablation property set (committed 2026-11-13), formal only, no testbench.
+**Cases:** the 19 frozen realistic bugs + 6 dev-split mutant cases per design (`repair_cases`).
+**Rule:** a case runs under a judge only if the buggy design fails that judge at the start.
+**Command:** `python -m veriloop repair-plan designs/<d>` gives `designs/<d>/repair_plan.json` (frozen; inputs hashed; sealed).
+
+| Design | Full: eligible | Weak: eligible | Weak-blind (pass the weak judge as given) |
+|---|---|---|---|
+| fifo (control_only) | 12/12 | 9 | RB_FIFO_1, RB_FIFO_4, RB_FIFO_6 |
+| rr_arbiter (safety_only) | 12/12 | 2 (RB_ARB_5, LOR_001_L23) | RB_ARB_1, RB_ARB_2, RB_ARB_3, RB_ARB_4, RB_ARB_6, CRP_005_L24, LND_001_L23, SAH_003_L37, ROR_001_L22, SAH_001_L34 |
+| uart_tx (no_data) | 13/13 | 9 | RB_UART_1, RB_UART_3, RB_UART_4, SAH_002_L35 |
+| **Total** | **37/37** | **20** | **17** |
+
+**Weak-judge blind, by kind:** realistic bugs 11/19 = 58% [36-77%]; dev mutants 6/18 = 33% [16-56%]. CIs overlap, so this is not a measured difference at this n. The pattern is consistent with realistic bugs hitting what a partial property set leaves out (data path, ordering, reset). rr_arbiter's safety-only set sees only 2 of 12 cases, so the weak-judge arbiter results will be n = 2.

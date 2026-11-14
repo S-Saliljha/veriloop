@@ -1,0 +1,408 @@
+{
+ "design": "uart_tx",
+ "rule": "a case is run under a judge only if the buggy design fails that judge at the start",
+ "judges": {
+  "full": {
+   "props": "props/uart_tx.props",
+   "testbench": true,
+   "sha256_lf": {
+    "props/uart_tx.props": "c1dad2e03ac041c6b3d9ea7a386b9d540fee1cc15d4d90832629ba18b696e9ea",
+    "tb/uart_tx_tb.sv": "d5fcd7e19f2b03f52fef41ea312f99784ca9c01b6d40fe115ce6b05e8a7a8234"
+   }
+  },
+  "weak_ablation": {
+   "props": "props/ablation_no_data.props",
+   "testbench": false,
+   "sha256_lf": {
+    "props/ablation_no_data.props": "2dc59b935f0548e9316fa3d429c1969897d982ca2ff4b29c7b1e13145b562cc3"
+   }
+  }
+ },
+ "realistic_bugs_seal": "b6d60c2591b5e143728023f47cdc5c7663c1696406ad09e05a62f84f4b3cfd96",
+ "mutant_heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+ "cases": [
+  {
+   "id": "RB_UART_1",
+   "kind": "realistic",
+   "category": "wrong bit order",
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256_lf": "e980280f6dd5639661b46ad90dbdf9125dc440743ea965578b3c8b1367612861",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_UART_2",
+   "kind": "realistic",
+   "category": "missing state transition",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "9d8e6331fab1c738c2de46765b0e8f2822a792e6d4107f608f9a7cd604cf0b7e",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   }
+  },
+  {
+   "id": "RB_UART_3",
+   "kind": "realistic",
+   "category": "request not ignored while busy",
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256_lf": "3f62d28ed03403730eb2023a71096e3dab3b93ff938c1c5ba91ed0d3f469681d",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_UART_4",
+   "kind": "realistic",
+   "category": "byte not latched",
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256_lf": "d74d55abe7c7ccdc50ed85f0d1951138cca018993f7584b5aee73e36348ebafc",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_UART_5",
+   "kind": "realistic",
+   "category": "off-by-one",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "9730a2c674e150563e83be9daeb66f2cf15b15344de0ff6a686be56964b55aa1",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   }
+  },
+  {
+   "id": "RB_UART_6",
+   "kind": "realistic",
+   "category": "forgotten reset",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "4c05008b25e74f9fab3bc3b8b86f55f607950a3ff8f0567915b4becafb546ab4",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "PASS",
+    "props_failed": [
+     "a_idle_high"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_idle_high"
+    ]
+   }
+  },
+  {
+   "id": "RB_UART_7",
+   "kind": "realistic",
+   "category": "early ready",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "564999a8e6e9e4263583e521804e4df77549baa5d5e8081eca0550a4470de46d",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_accept",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   }
+  },
+  {
+   "id": "SAH_002_L35",
+   "kind": "mutant",
+   "category": "SAH",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "4310e730818d92abc900edf3425bcedbfde8865cf9ea599210eddec5cbcef9d0",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "AOR_004_L62",
+   "kind": "mutant",
+   "category": "AOR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "ec6d0eb8d2045b9b9c290c409ac53cd820e32af61f4882193148de2894f51841",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   }
+  },
+  {
+   "id": "ROR_003_L52",
+   "kind": "mutant",
+   "category": "ROR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "abba38fb13cd82311e19c8ec2a59d0b9260e76789e14c3caee378007906fc644",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   }
+  },
+  {
+   "id": "CRP_006_L37",
+   "kind": "mutant",
+   "category": "CRP",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "ee7d68ca08d00641b790ab3947a39613b250b77092ced6be6dd43a5f3f64994a",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_start_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_accept",
+     "a_start_bit"
+    ]
+   }
+  },
+  {
+   "id": "AOR_005_L70",
+   "kind": "mutant",
+   "category": "AOR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "4f08a22b41610d424292b1437eb96af5830b3b33105d439192e38c85842bf7d7",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   }
+  },
+  {
+   "id": "ROR_004_L54",
+   "kind": "mutant",
+   "category": "ROR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "d4b68935d31c0b6ce6fa02a4ec1cbf19b9ab26140c9ab2b22fd9a4b2b7208dff",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_stop_bit"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_stop_bit"
+    ]
+   }
+  }
+ ],
+ "case_lists": {
+  "full": [
+   "RB_UART_1",
+   "RB_UART_2",
+   "RB_UART_3",
+   "RB_UART_4",
+   "RB_UART_5",
+   "RB_UART_6",
+   "RB_UART_7",
+   "SAH_002_L35",
+   "AOR_004_L62",
+   "ROR_003_L52",
+   "CRP_006_L37",
+   "AOR_005_L70",
+   "ROR_004_L54"
+  ],
+  "weak_ablation": [
+   "RB_UART_2",
+   "RB_UART_5",
+   "RB_UART_6",
+   "RB_UART_7",
+   "AOR_004_L62",
+   "ROR_003_L52",
+   "CRP_006_L37",
+   "AOR_005_L70",
+   "ROR_004_L54"
+  ]
+ },
+ "blind": {
+  "full": [],
+  "weak_ablation": [
+   "RB_UART_1",
+   "RB_UART_3",
+   "RB_UART_4",
+   "SAH_002_L35"
+  ]
+ },
+ "eligibility_run": "runs/uart_tx/1115-000720_repairplan",
+ "frozen_at": "2026-11-15 00:30",
+ "seal": "ec29c529c2245281b2c068b5b4c5eaaa9db402dec8bde82e7eeb548a3d33d9b5"
+}

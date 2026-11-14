@@ -777,3 +777,58 @@ Every draft compiles with the same ports, is caught by the FULL visible judge, a
 - `designs/*/bugs/bugs.json` (frozen).
 
 **Next:** full suite, then commit. After that, P4b (c): choose and freeze the weakened judge per design (proposal for the reviewer first).
+
+### 2026-11-14 23:42 IST: full suite 106 passed; committed the frozen bugs + RESET_ONLY_DIFFERENCE
+
+**Command:** `python -m pytest -q`: 106 passed, 758 s.
+**Commit (from git log):** `53fc5cd P4b (b) frozen: 19 realistic bugs; duplicate check; RESET_ONLY_DIFFERENCE`.
+**Next:** P4b (c), propose a frozen weakened judge per design for the reviewer.
+
+### 2026-11-15 00:01 IST: P4b (c) ruling read; repair-plan tool built (uncommitted); eligibility run starting
+
+**Read:** NEXT_STEPS 00:05.
+- Weak judge = the existing ablation set, formal only, no testbench, named `weak_ablation` (fifo control_only, rr_arbiter safety_only, uart_tx no_data).
+- Eligibility rule: run a case under a judge only if it fails that judge at the start.
+- Freeze the judges and case lists before any API call.
+- P5 shape: 19 bugs + 6 dev mutants per design, both judges, 2 models, 1 run x 3 attempts per case.
+
+**Files touched:**
+- `veriloop/repair_plan.py` (new):
+  - `judges` and `judge_files` (props file, testbench flag, LF sha256 of every input, POSIX paths);
+  - `cases` (frozen realistic bugs, verified against their seal, + `repair_cases(design, 6)` dev mutants, with measured size);
+  - `build_plan` runs `collect_evidence` under each judge (no API), records fails_at_start, and writes a frozen `designs/<d>/repair_plan.json` (case lists per judge, blind lists, input hashes, bug seal, mutant held-out seal, plan seal). It refuses to overwrite an existing plan.
+- `veriloop/__main__.py`: `repair-plan <design>`.
+
+**Starting (background):** `python -m veriloop repair-plan designs/<d>` for all three. No `veriloop/` edits while it runs.
+
+### 2026-11-15 00:31 IST: repair plans frozen for all three designs (eligibility table in ITERATIONS); plan test added
+
+**Command:** `python -m veriloop repair-plan designs/<d>` x3 (no API).
+**Outcome:**
+- Full judge: 37/37 eligible.
+- weak_ablation: 20 eligible (fifo 9, rr_arbiter 2, uart_tx 9); 17 weak-blind.
+- Weak-blind by kind: realistic 11/19, mutants 6/18.
+- Plan seals: fifo `e7de908023ba8904`, rr_arbiter `2730b6d6ebc67f73`, uart_tx `ec29c529c2245281`.
+- Evidence: `runs/<d>/*_repairplan/eligibility.json`.
+
+**Files touched:**
+- `designs/*/repair_plan.json` (new, frozen).
+- `tests/test_repair_plan.py` (new): each plan's input hashes, bug seal, mutant seal and plan seal still match; weak judge has no testbench; 3 passed.
+- `docs/ITERATIONS.md`.
+
+**Note for the reviewer:** the rr_arbiter weak judge sees only 2 cases (RB_ARB_5, LOR_001_L23), so its weak-judge result will have n = 2.
+**Next:** commit; then build the P5 runner (plan-driven, checkpoint and resume per case) and give the owner the command and a time estimate.
+
+### 2026-11-15 00:41 IST: read the 01:05 URGENT finding (truncated answer scored as a model failure); verified independently, nothing edited yet
+
+**Read:** NEXT_STEPS 01:05, in two parts. (1) The urgent truncation finding and its six steps. (2) The 00:45 ruling: plans approved; the repair reply budget is one value for both models, TRUNCATED is infrastructure.
+**Verified (read-only):** scanned `finish_reason` in `response_raw` of every successful reply in `results/*/cassettes`: **93 replies, exactly 1 not "stop"**: `uart_tx__groq_openai_gpt-oss-120b.jsonl` line 0, `sva_generate`, finish_reason `length`, 6000 of 6000 completion tokens, 3107 of them reasoning. This is the gpt-oss uart_tx s0 answer, the sample scored 6/25 = 24%. It matches the reviewer exactly.
+**Plan:** (1) `llm.py` records finish_reason; TRUNCATED is typed infrastructure; (2) gen_sva/repair statuses; (3) rescore detects truncation from old cassettes; (4) budgets and provider check; (5) HISTORY; (6) check older one-off runs. Order: commit the approved plans first.
+**Held:** no `veriloop/` edits while the background full suite (started after the plan freeze) is still running.
+
+### 2026-11-15 00:43 IST: truncation finding: items 4 and 6 checked read-only (no code edits yet)
+
+**Item 6 (older one-off runs):** no raw replies exist under `runs/` (0 cassettes), but all 91 gensva `gen_result.json` record completion tokens per call. Only two `sva_generate` answers reached the 6000 budget: `runs/uart_tx/1113-222120_gensva_gpt-oss-120b_s0` (the campaign's s0) and `1114-102916_gensva_gpt-oss-120b_s0` (its replay, the same answer). The early uart_tx one-offs behind HISTORY's "84% then 20%" used 4730 (v2, 84%) and 4539 / 4595 (v3, 20%) completion tokens, so they were **not** cut off. The 20% run was a real model misreading (`tx_start` as edge-triggered). Caveat: inferred from token counts, because `finish_reason` was not recorded then; a reply that stops below its budget did not hit the limit. The budget default is 6000 since the v1.10 baseline commit, and the early runs used > 4000 tokens, so it was at least 4730 then.
+**Item 4 (provider check):** `python -m veriloop list-models --provider nvidia --filter gpt-oss` gives only `openai/gpt-oss-20b` (1 model); gpt-oss-120b is **not** on NVIDIA. gpt-oss-20b is a different model and cannot stand in for it. So by the reviewer's fallback: gpt-oss-120b stays on Groq, Gemma on NVIDIA, one shared reply budget, and every truncation is counted and reported. (NVIDIA key loaded into the process only; nothing printed or written.)
+**Also relevant to the budget:** on Groq's free tier a request's prompt + reply budget must fit 8000 tokens. Measuring the real repair prompts comes after the code change.
+**Held:** background full suite still running; no `veriloop/` edits yet. Next: commit the approved plans, then implement TRUNCATED (llm, gen_sva, repair, campaign, rescore) + tests.

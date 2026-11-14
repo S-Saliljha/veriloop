@@ -1,0 +1,354 @@
+{
+ "design": "rr_arbiter",
+ "rule": "a case is run under a judge only if the buggy design fails that judge at the start",
+ "judges": {
+  "full": {
+   "props": "props/rr_arbiter.props",
+   "testbench": true,
+   "sha256_lf": {
+    "props/rr_arbiter.props": "ac211c8c80a7c17378827b65929aef4a05fbec0e5ddf0ca82ce9bd497bf62329",
+    "tb/rr_arbiter_tb.sv": "0b76d5b35ef7b2edf777bc06d7165b568a809a99c745d81e5fbe3fc269693282"
+   }
+  },
+  "weak_ablation": {
+   "props": "props/ablation_safety_only.props",
+   "testbench": false,
+   "sha256_lf": {
+    "props/ablation_safety_only.props": "2ba500b4aec5f54c9e5d8ba73e76b377b49a7772fe7acad5f0a2ead5b931c472"
+   }
+  }
+ },
+ "realistic_bugs_seal": "5b78a08cb16f99ab8761ea0f898fb68d2e757b1d5f32c0882190a2e7bd4539ea",
+ "mutant_heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+ "cases": [
+  {
+   "id": "RB_ARB_1",
+   "kind": "realistic",
+   "category": "forgotten reset",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "b23b5098805aed6a59a9230a59fea333eb5aa17b0532c8bc2ed92c7a15b3bd16",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_reset_priority"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_ARB_2",
+   "kind": "realistic",
+   "category": "wrong priority",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "81451adc9d51c725f239702b8058362140f7e9cb9a68ed1a83a636156572569d",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_next_in_order_0",
+     "a_next_in_order_3",
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_reset_priority",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2",
+     "a_rotate_3"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_ARB_3",
+   "kind": "realistic",
+   "category": "wrong wrap-around",
+   "lines_changed": 3,
+   "size": "multi-line",
+   "sha256_lf": "6fc9556c24d579a372251e95afacac23287d378b211e7f58f9594b81ac1a14a0",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_reset_priority",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2",
+     "a_work_conserving"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_ARB_4",
+   "kind": "realistic",
+   "category": "state update when idle",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "f7eab5bb90b3f82bda3c6a9a58482b6200cb6559ac904b4c05f5f9be45102913",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": []
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_ARB_5",
+   "kind": "realistic",
+   "category": "wrong timing",
+   "lines_changed": 2,
+   "size": "multi-line",
+   "sha256_lf": "422f39f93c337152016aa8665fcaeb97924d29c85d70f87b0ebaadf1774d100e",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_grant_needs_req",
+     "a_idle_no_grant",
+     "a_next_in_order_0",
+     "a_next_in_order_3",
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_reset_priority",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2",
+     "a_rotate_3",
+     "a_work_conserving"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_grant_needs_req"
+    ]
+   }
+  },
+  {
+   "id": "RB_ARB_6",
+   "kind": "realistic",
+   "category": "missing rotation",
+   "lines_changed": 6,
+   "size": "multi-line",
+   "sha256_lf": "a294a33ca54bab10ec8d051cf4babae54f0ae90687e5b15158343e9a9897b629",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_next_in_order_0",
+     "a_next_in_order_3",
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2",
+     "a_rotate_3"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "CRP_005_L24",
+   "kind": "mutant",
+   "category": "CRP",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "0fc320a66b3f725328341106e109cf22e4570676a8ae59a9f0df70f55c693db0",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_reset_priority",
+     "a_work_conserving"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "LOR_001_L23",
+   "kind": "mutant",
+   "category": "LOR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "ac70ab3465cca86d1a868450a47d1dca11938feecf341ee0358cfba2cf67185e",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_grant_needs_req",
+     "a_idle_no_grant",
+     "a_onehot0",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2",
+     "a_rotate_3"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_grant_needs_req",
+     "a_onehot0"
+    ]
+   }
+  },
+  {
+   "id": "LND_001_L23",
+   "kind": "mutant",
+   "category": "LND",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "e84a36caa9092f77b6957ae22d4653a70e460f2f35e116628cd648c85515d47c",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_reset_priority",
+     "a_work_conserving"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "SAH_003_L37",
+   "kind": "mutant",
+   "category": "SAH",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "7e84ac52379dbef394c8994be7b0bd4cb6e4608ae5559c9c4259da51643e48d5",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_next_in_order_0",
+     "a_no_starve_2",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "ROR_001_L22",
+   "kind": "mutant",
+   "category": "ROR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "0a17a8ebdefc4d66802479ed5d2f5c4e0b4072f082724f2b1a63fa82938a0b73",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_work_conserving"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "SAH_001_L34",
+   "kind": "mutant",
+   "category": "SAH",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "643cbc5ef13d2b36a5529b496e3d8cf70ef53b0dac93558b379242dfc3c57695",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_reset_priority"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  }
+ ],
+ "case_lists": {
+  "full": [
+   "RB_ARB_1",
+   "RB_ARB_2",
+   "RB_ARB_3",
+   "RB_ARB_4",
+   "RB_ARB_5",
+   "RB_ARB_6",
+   "CRP_005_L24",
+   "LOR_001_L23",
+   "LND_001_L23",
+   "SAH_003_L37",
+   "ROR_001_L22",
+   "SAH_001_L34"
+  ],
+  "weak_ablation": [
+   "RB_ARB_5",
+   "LOR_001_L23"
+  ]
+ },
+ "blind": {
+  "full": [],
+  "weak_ablation": [
+   "RB_ARB_1",
+   "RB_ARB_2",
+   "RB_ARB_3",
+   "RB_ARB_4",
+   "RB_ARB_6",
+   "CRP_005_L24",
+   "LND_001_L23",
+   "SAH_003_L37",
+   "ROR_001_L22",
+   "SAH_001_L34"
+  ]
+ },
+ "eligibility_run": "runs/rr_arbiter/1115-000418_repairplan",
+ "frozen_at": "2026-11-15 00:07",
+ "seal": "2730b6d6ebc67f731d97f1594ce62acf115aafc9adcb1571323458924a983b6a"
+}

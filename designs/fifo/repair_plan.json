@@ -1,0 +1,350 @@
+{
+ "design": "fifo",
+ "rule": "a case is run under a judge only if the buggy design fails that judge at the start",
+ "judges": {
+  "full": {
+   "props": "props/fifo.props",
+   "testbench": true,
+   "sha256_lf": {
+    "props/fifo.props": "76a1e41a035b7f19943da23834044e7d8d19602ae6a45173d3d590454e1d6fa4",
+    "tb/fifo_tb.sv": "39831ac5e99aef0924e64510903eb87d135f3546251ec613eb05954c84eae137"
+   }
+  },
+  "weak_ablation": {
+   "props": "props/ablation_control_only.props",
+   "testbench": false,
+   "sha256_lf": {
+    "props/ablation_control_only.props": "9da902477eeb5c95ee510d57b975670e530f594668e212f34e9306cbac75d7b1"
+   }
+  }
+ },
+ "realistic_bugs_seal": "44e2726273a943b4b03ae7a91a3e992c6696efebd77c98253158f0230f8b8872",
+ "mutant_heldout_seal": "ec904d074a892e2456da1f87dd759c39711fc35f202c1e357e5ab88ec6a618ea",
+ "cases": [
+  {
+   "id": "RB_FIFO_1",
+   "kind": "realistic",
+   "category": "forgotten reset",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "cfce7d97334a1cfbc2d932d2058207d9278e8a8e5e939a1a12f104f973e05783",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_head_stable",
+     "a_write_empty_visible"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_FIFO_2",
+   "kind": "realistic",
+   "category": "condition ignoring one input",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "d4581ec0286e936cbdd8d6b7c29dfab1de12f1ab90482c170f7041dce930e773",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_hold",
+     "a_count_range",
+     "a_count_up",
+     "a_write_empty_visible"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_hold",
+     "a_count_range",
+     "a_count_up"
+    ]
+   }
+  },
+  {
+   "id": "RB_FIFO_3",
+   "kind": "realistic",
+   "category": "spec misreading",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "9ef61d540a7bfe2b805ca0cd15123a33d1ddd159dfcd5ce51a62bb7a94412095",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_down"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_down"
+    ]
+   }
+  },
+  {
+   "id": "RB_FIFO_4",
+   "kind": "realistic",
+   "category": "wrong enable",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "9b7530892320d6b4aed214848d11a61fec05f71c038a1e4361d90382f945fe99",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_head_stable"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "RB_FIFO_5",
+   "kind": "realistic",
+   "category": "off-by-one",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "2b41a98ab7fcb82b69b288452fdcf6338a5b175379033bf8fd688e0d7e6d0185",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_full_def"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_full_def"
+    ]
+   }
+  },
+  {
+   "id": "RB_FIFO_6",
+   "kind": "realistic",
+   "category": "wrong timing",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256_lf": "9f6186d96cffcd2cddaae1e7bdd03e3f924f7a7042a97dae4dee69692b47c846",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_head_stable",
+     "a_write_empty_visible"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": false,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  },
+  {
+   "id": "SAC_003_L28",
+   "kind": "mutant",
+   "category": "SAC",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "3fb950e7d483c83cb2f02590a3e9bc19b393e822c3ae2dbfa4723a41fa6a710b",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_down",
+     "a_count_up",
+     "a_empty_def",
+     "a_full_def"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_down",
+     "a_count_up",
+     "a_empty_def",
+     "a_full_def"
+    ]
+   }
+  },
+  {
+   "id": "CRP_011_L41",
+   "kind": "mutant",
+   "category": "CRP",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "fb68207397dde2f3aa1fcf25d0415a4f53a37dabe2b2a0b9d19ccb8748237944",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_down",
+     "a_head_stable"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_down"
+    ]
+   }
+  },
+  {
+   "id": "CRP_010_L41",
+   "kind": "mutant",
+   "category": "CRP",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "a7fb7c92912244401c573721f6b016318efd023d557eb1e38e3acf23f97f5217",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_down",
+     "a_head_stable"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_down"
+    ]
+   }
+  },
+  {
+   "id": "AOR_004_L41",
+   "kind": "mutant",
+   "category": "AOR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "4a1b5a127a635aced0bb2ce23237222b8a52f7e18f08fac103660b86e1779b16",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_down",
+     "a_count_range",
+     "a_count_up",
+     "a_head_stable",
+     "a_write_empty_visible"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_down",
+     "a_count_range",
+     "a_count_up"
+    ]
+   }
+  },
+  {
+   "id": "LOR_001_L23",
+   "kind": "mutant",
+   "category": "LOR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "bd12ac603c2af068988d22105fea5800820f709e2cf624b96338b369ca823dae",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_down",
+     "a_count_hold",
+     "a_count_range",
+     "a_count_up",
+     "a_head_stable"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_count_down",
+     "a_count_hold",
+     "a_count_range",
+     "a_count_up"
+    ]
+   }
+  },
+  {
+   "id": "ROR_001_L26",
+   "kind": "mutant",
+   "category": "ROR",
+   "lines_changed": 1,
+   "size": "single-line",
+   "sha256": "3b8498f3a74978e636076bc395acd3fdf6f9b1ede0254ce751b20d1a2682bbc9",
+   "full": {
+    "fails_at_start": true,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_full_def",
+     "a_write_empty_visible"
+    ]
+   },
+   "weak_ablation": {
+    "fails_at_start": true,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_full_def"
+    ]
+   }
+  }
+ ],
+ "case_lists": {
+  "full": [
+   "RB_FIFO_1",
+   "RB_FIFO_2",
+   "RB_FIFO_3",
+   "RB_FIFO_4",
+   "RB_FIFO_5",
+   "RB_FIFO_6",
+   "SAC_003_L28",
+   "CRP_011_L41",
+   "CRP_010_L41",
+   "AOR_004_L41",
+   "LOR_001_L23",
+   "ROR_001_L26"
+  ],
+  "weak_ablation": [
+   "RB_FIFO_2",
+   "RB_FIFO_3",
+   "RB_FIFO_5",
+   "SAC_003_L28",
+   "CRP_011_L41",
+   "CRP_010_L41",
+   "AOR_004_L41",
+   "LOR_001_L23",
+   "ROR_001_L26"
+  ]
+ },
+ "blind": {
+  "full": [],
+  "weak_ablation": [
+   "RB_FIFO_1",
+   "RB_FIFO_4",
+   "RB_FIFO_6"
+  ]
+ },
+ "eligibility_run": "runs/fifo/1115-000132_repairplan",
+ "frozen_at": "2026-11-15 00:04",
+ "seal": "e7de908023ba890463a13c0de8c23e6dd00310e63f7ababeb529f590734a593d"
+}
