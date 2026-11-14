@@ -1,0 +1,267 @@
+{
+  "model": "groq:openai/gpt-oss-120b",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 14,
+  "gate_rejected_first": 2,
+  "gate_fixed": 2,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r3_busy_duration",
+    "a_r5_start_bit",
+    "a_r5_data_bit0",
+    "a_r5_data_bit1",
+    "a_r5_data_bit2",
+    "a_r5_data_bit3",
+    "a_r5_data_bit4",
+    "a_r5_data_bit5",
+    "a_r5_data_bit6",
+    "a_r5_data_bit7"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_idle",
+    "a_r2_accept",
+    "a_r4_ignored",
+    "a_r1_reset"
+  ],
+  "kept_covers": [],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0\\final.props",
+  "usage": [
+    {
+      "queue_time": 0.371192837,
+      "prompt_tokens": 1379,
+      "prompt_time": 0.096316498,
+      "completion_tokens": 6000,
+      "completion_time": 12.653963927,
+      "total_tokens": 7379,
+      "total_time": 12.750280425,
+      "completion_tokens_details": {
+        "reasoning_tokens": 3107
+      },
+      "purpose": "sva_generate",
+      "latency_s": 14.26
+    },
+    {
+      "queue_time": 0.158711975,
+      "prompt_tokens": 868,
+      "prompt_time": 0.041260523,
+      "completion_tokens": 2093,
+      "completion_time": 4.399015523,
+      "total_tokens": 2961,
+      "total_time": 4.440276046,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1568
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 5.13
+    },
+    {
+      "queue_time": 0.316470534,
+      "prompt_tokens": 4150,
+      "prompt_time": 0.222057359,
+      "completion_tokens": 2250,
+      "completion_time": 4.7242265020000005,
+      "total_tokens": 6400,
+      "total_time": 4.9462838609999995,
+      "completion_tokens_details": {
+        "reasoning_tokens": 1516
+      },
+      "purpose": "sva_feedback_1_1",
+      "latency_s": 5.99
+    },
+    {
+      "queue_time": 0.293179458,
+      "prompt_tokens": 4512,
+      "prompt_time": 0.436395764,
+      "completion_tokens": 3116,
+      "completion_time": 6.555753149,
+      "total_tokens": 7628,
+      "total_time": 6.992148913,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2537
+      },
+      "purpose": "sva_feedback_2_1",
+      "latency_s": 8.02
+    },
+    {
+      "queue_time": 0.158650652,
+      "prompt_tokens": 4519,
+      "prompt_time": 0.215227374,
+      "completion_tokens": 3018,
+      "completion_time": 6.325470543,
+      "total_tokens": 7537,
+      "total_time": 6.540697917,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2230
+      },
+      "purpose": "sva_feedback_3_1",
+      "latency_s": 7.4
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 9,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R3",
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r3_busy_duration",
+          "a_r5_start_bit",
+          "a_r5_data_bit0",
+          "a_r5_data_bit1",
+          "a_r5_data_bit2"
+        ],
+        "returned": [
+          "a_r3_busy_duration",
+          "a_r5_start_bit",
+          "a_r5_data_bit0",
+          "a_r5_data_bit1",
+          "a_r5_data_bit2"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r5_start_bit"
+        ]
+      },
+      {
+        "round": 1,
+        "batch": 2,
+        "sent": [
+          "a_r5_data_bit3",
+          "a_r5_data_bit4",
+          "a_r5_data_bit5",
+          "a_r5_data_bit6",
+          "a_r5_data_bit7"
+        ],
+        "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 9135, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r3_busy_duration",
+          "a_r5_data_bit0",
+          "a_r5_data_bit1",
+          "a_r5_data_bit2",
+          "a_r5_data_bit3"
+        ],
+        "returned": [
+          "a_r3_busy_duration",
+          "a_r5_data_bit0",
+          "a_r5_data_bit1",
+          "a_r5_data_bit2",
+          "a_r5_data_bit3"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r3_busy_duration"
+        ]
+      },
+      {
+        "round": 2,
+        "batch": 2,
+        "sent": [
+          "a_r5_data_bit4",
+          "a_r5_data_bit5",
+          "a_r5_data_bit6",
+          "a_r5_data_bit7"
+        ],
+        "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 10032, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r5_data_bit0",
+          "a_r5_data_bit1",
+          "a_r5_data_bit2",
+          "a_r5_data_bit3",
+          "a_r5_data_bit4"
+        ],
+        "returned": [
+          "a_r5_data_bit0",
+          "a_r5_data_bit1",
+          "a_r5_data_bit2",
+          "a_r5_data_bit3",
+          "a_r5_data_bit4"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 3,
+        "batch": 2,
+        "sent": [
+          "a_r5_data_bit5",
+          "a_r5_data_bit6",
+          "a_r5_data_bit7"
+        ],
+        "error": "REQUEST_TOO_LARGE: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8146, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+      }
+    ],
+    "recovered": [
+      "a_r5_start_bit",
+      "a_r3_busy_duration"
+    ],
+    "still_failing": [
+      "a_r5_data_bit0",
+      "a_r5_data_bit1",
+      "a_r5_data_bit2",
+      "a_r5_data_bit3",
+      "a_r5_data_bit4",
+      "a_r5_data_bit5",
+      "a_r5_data_bit6",
+      "a_r5_data_bit7"
+    ],
+    "kept_asserts": [
+      "a_r1_idle",
+      "a_r2_accept",
+      "a_r4_ignored",
+      "a_r1_reset",
+      "a_r5_start_bit",
+      "a_r3_busy_duration"
+    ],
+    "uncovered_requirements": [
+      "R6"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1113-222120_gensva_gpt-oss-120b_s0\\final_feedback.props"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "model": "nvidia:google/gemma-4-31b-it",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 22,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r5_order_0",
+    "a_r5_order_1",
+    "a_r5_order_2",
+    "a_r5_order_3"
+  ],
+  "vacuous": [],
+  "tool_errors": [
+    "a_r6_starve0",
+    "a_r6_starve1",
+    "a_r6_starve2",
+    "a_r6_starve3"
+  ],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_mutex",
+    "a_r3_grant0",
+    "a_r3_grant1",
+    "a_r3_grant2",
+    "a_r3_grant3",
+    "a_r4_work_cons_active",
+    "a_r4_work_cons_idle"
+  ],
+  "kept_covers": [
+    "c_grant_all",
+    "c_grant_all_1",
+    "c_grant_all_2",
+    "c_grant_all_3",
+    "c_full_req",
+    "c_no_req"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1234,
+      "completion_tokens": 1408,
+      "total_tokens": 2642,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_generate",
+      "latency_s": 412.65
+    },
+    {
+      "prompt_tokens": 2169,
+      "completion_tokens": 592,
+      "total_tokens": 2761,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_1",
+      "latency_s": 112.51
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r5_order_0",
+          "a_r5_order_1",
+          "a_r5_order_2",
+          "a_r5_order_3"
+        ],
+        "returned": [
+          "a_r5_order_0",
+          "a_r5_order_1",
+          "a_r5_order_2",
+          "a_r5_order_3"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r5_order_0",
+          "a_r5_order_1",
+          "a_r5_order_2",
+          "a_r5_order_3"
+        ]
+      }
+    ],
+    "recovered": [
+      "a_r5_order_0",
+      "a_r5_order_1",
+      "a_r5_order_2",
+      "a_r5_order_3"
+    ],
+    "still_failing": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_mutex",
+      "a_r3_grant0",
+      "a_r3_grant1",
+      "a_r3_grant2",
+      "a_r3_grant3",
+      "a_r4_work_cons_active",
+      "a_r4_work_cons_idle",
+      "a_r5_order_0",
+      "a_r5_order_1",
+      "a_r5_order_2",
+      "a_r5_order_3"
+    ],
+    "uncovered_requirements": [
+      "R6"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1113-204538_gensva_gemma-4-31b-it_s0\\final_feedback.props"
+  }
+}

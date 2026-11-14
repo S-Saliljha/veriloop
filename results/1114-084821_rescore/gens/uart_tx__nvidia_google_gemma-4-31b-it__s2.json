@@ -1,0 +1,329 @@
+{
+  "model": "nvidia:google/gemma-4-31b-it",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 22,
+  "gate_rejected_first": 16,
+  "gate_fixed": 13,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r5_bit0_val",
+    "a_r5_bit1_val",
+    "a_r5_bit2_val",
+    "a_r5_bit3_val",
+    "a_r5_bit4_val",
+    "a_r5_bit5_val",
+    "a_r5_bit6_val",
+    "a_r5_bit7_val",
+    "a_r5_stop_bit",
+    "a_r6_back_to_back"
+  ],
+  "vacuous": [
+    "c_back_to_back"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r1_idle",
+    "a_r3_busy_start",
+    "a_r3_busy_end",
+    "a_r4_ignore",
+    "a_r5_start_bit"
+  ],
+  "kept_covers": [
+    "c_tx_start_idle",
+    "c_tx_start_busy"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1425,
+      "completion_tokens": 3511,
+      "total_tokens": 4936,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_generate",
+      "latency_s": 772.34
+    },
+    {
+      "prompt_tokens": 4575,
+      "completion_tokens": 3509,
+      "total_tokens": 8084,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 137.18
+    },
+    {
+      "prompt_tokens": 3286,
+      "completion_tokens": 996,
+      "total_tokens": 4282,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_1_1",
+      "latency_s": 371.89
+    },
+    {
+      "prompt_tokens": 4796,
+      "completion_tokens": 2186,
+      "total_tokens": 6982,
+      "prompt_tokens_details": {
+        "cached_tokens": 4768
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_1_2",
+      "latency_s": 399.29
+    },
+    {
+      "prompt_tokens": 4306,
+      "completion_tokens": 576,
+      "total_tokens": 4882,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_2_1",
+      "latency_s": 111.62
+    },
+    {
+      "prompt_tokens": 4102,
+      "completion_tokens": 2120,
+      "total_tokens": 6222,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_2_2",
+      "latency_s": 175.58
+    },
+    {
+      "prompt_tokens": 4190,
+      "completion_tokens": 627,
+      "total_tokens": 4817,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_3_1",
+      "latency_s": 44.53
+    },
+    {
+      "prompt_tokens": 4103,
+      "completion_tokens": 2120,
+      "total_tokens": 6223,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_feedback_3_2",
+      "latency_s": 82.01
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R3": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 10,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R2",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r5_bit0_val",
+          "a_r5_bit1_val",
+          "a_r5_bit2_val",
+          "a_r5_bit3_val",
+          "a_r5_bit4_val"
+        ],
+        "returned": [
+          "a_r5_bit0_val",
+          "a_r5_bit1_val",
+          "a_r5_bit2_val",
+          "a_r5_bit3_val",
+          "a_r5_bit4_val"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 1,
+        "batch": 2,
+        "sent": [
+          "a_r5_bit5_val",
+          "a_r5_bit6_val",
+          "a_r5_bit7_val",
+          "a_r5_stop_bit",
+          "a_r6_back_to_back"
+        ],
+        "returned": [
+          "a_r5_bit5_val",
+          "a_r5_bit6_val",
+          "a_r5_bit7_val",
+          "a_r5_stop_bit",
+          "a_r6_back_to_back"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r6_back_to_back"
+        ]
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r5_bit0_val",
+          "a_r5_bit1_val",
+          "a_r5_bit2_val",
+          "a_r5_bit3_val",
+          "a_r5_bit4_val"
+        ],
+        "returned": [
+          "a_r5_bit0_val",
+          "a_r5_bit1_val",
+          "a_r5_bit2_val",
+          "a_r5_bit3_val",
+          "a_r5_bit4_val"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 2,
+        "batch": 2,
+        "sent": [
+          "a_r5_bit5_val",
+          "a_r5_bit6_val",
+          "a_r5_bit7_val",
+          "a_r5_stop_bit"
+        ],
+        "returned": [
+          "a_r5_bit5_val",
+          "a_r5_bit6_val",
+          "a_r5_bit7_val",
+          "a_r5_stop_bit"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r5_bit0_val",
+          "a_r5_bit1_val",
+          "a_r5_bit2_val",
+          "a_r5_bit3_val",
+          "a_r5_bit4_val"
+        ],
+        "returned": [
+          "a_r5_bit0_val",
+          "a_r5_bit1_val",
+          "a_r5_bit2_val",
+          "a_r5_bit3_val",
+          "a_r5_bit4_val"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      },
+      {
+        "round": 3,
+        "batch": 2,
+        "sent": [
+          "a_r5_bit5_val",
+          "a_r5_bit6_val",
+          "a_r5_bit7_val",
+          "a_r5_stop_bit"
+        ],
+        "returned": [
+          "a_r5_bit5_val",
+          "a_r5_bit6_val",
+          "a_r5_bit7_val",
+          "a_r5_stop_bit"
+        ],
+        "gate_rejected": [],
+        "fixed": []
+      }
+    ],
+    "recovered": [
+      "a_r6_back_to_back"
+    ],
+    "still_failing": [
+      "a_r5_bit0_val",
+      "a_r5_bit1_val",
+      "a_r5_bit2_val",
+      "a_r5_bit3_val",
+      "a_r5_bit4_val",
+      "a_r5_bit5_val",
+      "a_r5_bit6_val",
+      "a_r5_bit7_val",
+      "a_r5_stop_bit"
+    ],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r1_idle",
+      "a_r3_busy_start",
+      "a_r3_busy_end",
+      "a_r4_ignore",
+      "a_r5_start_bit",
+      "a_r6_back_to_back"
+    ],
+    "uncovered_requirements": [
+      "R2"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-010513_gensva_gemma-4-31b-it_s2\\final_feedback.props"
+  }
+}
