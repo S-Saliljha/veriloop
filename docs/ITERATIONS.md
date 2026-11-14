@@ -230,3 +230,17 @@ python -m veriloop rescore results\1114-084821_rescore --route-a-all
 - 1 from the time limit: Gemma uart s1 `a_r3_busy_duration`, bounded -> kept. It is labelled "other" in the report; see the HISTORY entry.
 
 Golden checks within 2x of their limit: 0. Route B was not re-run (counterexample traces are not reproducible); route B stays as in `1114-084821_rescore`, with partial-infra samples as lower bounds from now on.
+
+### 2026-11-14: item 3, xsim-check: compiled monitors (Icarus) vs native SVA (Vivado XSim 2026.1)
+
+**Changed first:** `veriloop/xsim_check.py`. Vivado's Windows tools are .bat wrappers, and cmd.exe split `-testplusarg SEED=1` at '=', so every XSim run failed (XSIM_ERROR). Fixed by quoting such arguments (`_bat_safe`, 2 tests).
+**Command:** `python -m veriloop xsim-check designs/<d> --mutants 15` for fifo, rr_arbiter, uart_tx (reference properties, seed 1; golden + 15 valid mutants each).
+
+| Design | Cases | XSim ran | Identical | False alarms (monitor fails, SVA passes) | XSim only | Folder |
+|---|---|---|---|---|---|---|
+| fifo | 16 | 16 | 15 | 0 | 1 (`ROR_002_L27`) | `runs/fifo/1114-113738_xsimcheck` |
+| rr_arbiter | 16 | 16 | 16 | 0 | 0 | `runs/rr_arbiter/1114-113938_xsimcheck` |
+| uart_tx | 16 | 16 | 16 | 0 | 0 | `runs/uart_tx/1114-114132_xsimcheck` |
+| **Total** | **48** | **48** | **47** | **0** | **1** | |
+
+**The one disagreement is explained, not fixed.** Native SVA counts an X (unknown) value as a failure, and `$stable`/`$rose`/`$fell` use 4-state case equality. In simulation, the compiled monitor lets X pass silently. In fifo `ROR_002_L27`, `rd_data` reads unwritten (never reset) memory, which is X, and `$stable(rd_data)` fails in XSim at the X -> value step but not in the monitor. A minimal experiment confirmed all three cases (X boolean, `$stable`, `$rose`). The direction is safe: the monitor can miss a failure but never invents one. Formal is 2-state, so every formal verdict and kill rate is unaffected. The fix is a judge change, for the reviewer to decide (proposal in WORKLOG).

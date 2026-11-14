@@ -410,3 +410,79 @@ The 4 `->` properties (gpt-oss R3) are now accepted and compile. No other corpus
 
 **Files touched:** `veriloop/campaign.py`, `tests/test_llm_pipelines.py`, `results/HISTORY.md` (time-limit and gate-bug entries), `docs/ITERATIONS.md`.
 **Started:** full suite (background), before committing item 0.
+
+### 2026-11-14 11:28 IST: full suite 89 passed; item 0 committed (b07f14e) and rescore folder committed (16c020b)
+
+**Command:** `python -m pytest -q` (background): **89 passed**, 0 failed, 504 s.
+**Commits:**
+- `b07f14e` item 0: gate/compiler fix, golden PDR limit 600 s + per-check timing, set-aside reasons, lower-bound rows, `rescore --route-a-all`, tests and docs.
+- `16c020b` `results/1114-102431_rescore` only (key scan: 0 hits).
+
+**Dead end:** the first attempt at the 16c020b commit failed. The double quotes in the PowerShell here-string message broke argument passing (git read part of the message as a pathspec). Re-done with `git commit -F <file>`. Nothing was lost; the folder stayed staged.
+**State:** working tree clean except `docs/NEXT_STEPS.md` (the reviewer's, untracked) and this entry.
+**Next in the reviewer's queue:** item 3 (`xsim-check`, needs Vivado; the owner may run it), item 4 (small repair campaign).
+
+### 2026-11-14 11:35 IST: owner said "Yes, run it" (xsim-check, item 3); read the 11:35 rulings; replay-rule compliance check
+
+**Read:** NEXT_STEPS 11:35. New rulings:
+- **Gate-fix replay:** reuse a recorded fix answer only if the round's gate-rejected label set is identical. Otherwise count the newly rejected properties as "gate-rejected, no fix round", and log per sample which case applied.
+- **Kill-mode timing:** record elapsed time for kill-mode checks too, and show a near-limit count in the kill-matrix report.
+- Phase 2 is locked until items 0-3 are done.
+
+**Check (read-only)** of `results/1114-102431_rescore/results.json`: `fix_answers_reused` is empty for all 12 samples, so the purpose fallback never fired.
+- **Identical set (exact request match, recorded fix answers re-judged):** rr gpt s0 (1 fix round), rr gemma s2 (2), all six uart_tx samples (1 each). The other two rr samples had no fix round.
+- **Set differs, no recording:** rr gemma s0 and s1. Their newly rejected R6 properties (4 each, listed in the report's change table) count as gate-rejected with no fix round.
+
+So 1114-102431 conforms to the rule. The code does not enforce it yet (the fallback reuses by purpose without comparing sets); I'll fix that after xsim.
+**Tools:** Vivado 2026.1 at `C:\AMDDesignTools\2026.1\Vivado\bin` (xvlog/xelab/xsim on PATH).
+**Starting (background):** `python -m veriloop xsim-check designs/<d> --mutants 15` for fifo, rr_arbiter, uart_tx, in sequence. No `veriloop/` edits until it finishes.
+
+### 2026-11-14 11:37 IST: xsim-check first attempt failed (XSIM_ERROR, our command line); fixed; restarting
+
+**Dead end:** `xsim-check designs/fifo` gave `golden icarus=[] xsim=XSIM_ERROR` (run folder `runs/fifo/1114-113559_xsimcheck`, abandoned). xvlog and xelab passed; xsim printed "Expected a switch but found 0" and its usage text.
+**Cause:** on Windows, Vivado's tools are .bat wrappers, and cmd.exe splits arguments at '='. So `-testplusarg NONCE=0123456789abcdef` reached xsim as two arguments.
+**Confirmed** in the scratchpad (`xsim_args.py`): unquoted gives the usage error; `"SEED=1"` runs (exit 0, plusarg seen).
+**Fix:** `veriloop/xsim_check.py`, new `_bat_safe()`. It quotes arguments containing '=' when the tool is a .bat; real executables (Linux) are untouched. New `tests/test_xsim_args.py`: 2 passed.
+**Stopped:** the background task (it would have given XSIM_ERROR for every case). No Vivado processes left.
+**Restarting:** xsim-check for fifo, rr_arbiter, uart_tx (--mutants 15), in the background.
+
+### 2026-11-14 11:40 IST: xsim-check fifo done: 15/16 identical, 0 false alarms, 1 XSim-only, explained as an X-handling difference
+
+**Run:** `runs/fifo/1114-113738_xsimcheck/xsim_check.json` (golden + 15 mutants, seed 1).
+**Result:** 16 cases. 15 identical. 0 false alarms (monitor fails, native SVA does not). 1 "XSim only": `ROR_002_L27`, `a_head_stable`, one failure at t = 65 ns.
+**Not the documented reset gap.** Reset is released at 30 ns and the clock period is 10 ns. The attempt judged at 65 ns has a 1-cycle history window, which reset left 3 edges earlier.
+**Cause:** the fifo memory is not reset (spec R1), so `rd_data = mem[rptr]` is X until written. The mutant inverts `empty`, so `a_head_stable` (`!empty && !rd_en |=> $stable(rd_data)`) is armed from the start.
+- Native SVA (LRM): sampled-value functions compare with case equality, so X -> value is a change and the assertion fails. A boolean that evaluates to X counts as false.
+- Our monitor emits `h0 == h1` and `if (guard && !ok)`. With X, `ok` is X and `if (X)` does not fire, so the monitor passes silently.
+
+**Confirmed by a minimal experiment** (scratchpad `xprobe/run.py`; d is X then 5, b is X then 1):
+
+| Probe | Icarus monitor | XSim native |
+|---|---|---|
+| `1 |-> d == 5` | no failure | fails at 25, 35, 45, 55 ns |
+| `1 |=> $stable(d)` | no failure | fails at 65 ns |
+| `$rose(b) |-> 0` | no failure | fails at 65 ns |
+
+**Direction:** the monitor can miss, but never raises a false alarm. Formal (Yosys) is 2-state, so the formal judge and every kill rate are unaffected. It matters only for simulation verdicts.
+**Not fixed.** A change to the monitor's simulation semantics is a judge change: reviewer to rule. Proposed fix, simulation branch only:
+- each term counts only if `=== 1'b1` (X counts as false, as in SVA);
+- `$stable`/`$changed` use `===`/`!==`;
+- `$rose` = `h0 === 1 && h1 !== 1`; `$fell` = `h0 === 0 && h1 !== 0`;
+- add X leaves to the differential test;
+- re-run xsim-check.
+
+**Still running:** rr_arbiter (4/4 identical so far), then uart_tx.
+
+### 2026-11-14 11:43 IST: xsim-check finished on all three designs: 47/48 identical, 0 false alarms
+
+**Results:**
+- fifo: 15/16 identical (1 XSim-only, the X case).
+- rr_arbiter: 16/16 identical.
+- uart_tx: 16/16 identical.
+- Total: 0 false alarms. Table in ITERATIONS.
+
+**Files touched:** `docs/ITERATIONS.md` (item-3 entry); earlier this turn `veriloop/xsim_check.py` and `tests/test_xsim_args.py`.
+**Open, for reviewer/owner:**
+1. The X-semantics fix in the monitor's simulation branch (proposal in the entry above).
+2. Enforce the 11:35 replay rule in code: compare the gate-rejected label sets before reusing a recorded fix answer.
+3. Kill-mode timing and near-limit count in the kill-matrix report (11:35 ruling).

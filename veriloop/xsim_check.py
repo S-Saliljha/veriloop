@@ -59,6 +59,15 @@ def _tool(name: str) -> str | None:
     return shutil.which(name) or shutil.which(name + ".bat")
 
 
+def _bat_safe(cmd: list[str]) -> list[str]:
+    """On Windows, Vivado's tools are .bat wrappers, and cmd.exe splits arguments at '='.
+    `-testplusarg SEED=1` then reaches xsim as `SEED` and `1`, and xsim stops with
+    "Expected a switch but found 1".  Quoting the argument keeps it whole."""
+    if not cmd[0].lower().endswith(".bat"):
+        return cmd
+    return [cmd[0]] + [f'"{a}"' if "=" in a and not a.startswith('"') else a for a in cmd[1:]]
+
+
 def run_xsim(design: Design, rtl: list[Path], work: Path, props_text: str, seed: int = 1, timeout: int = 300) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     (work / "vl_props.sv").write_text(native_checker(design, props_text), encoding="utf-8")
@@ -76,7 +85,7 @@ def run_xsim(design: Design, rtl: list[Path], work: Path, props_text: str, seed:
     log = ""
     for i, cmd in enumerate(steps):
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=work)
+            r = subprocess.run(_bat_safe(cmd), capture_output=True, text=True, timeout=timeout, cwd=work)
         except subprocess.TimeoutExpired:
             return {"status": "TIMEOUT", "fails": []}
         log += r.stdout + r.stderr
