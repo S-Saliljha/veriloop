@@ -42,6 +42,11 @@ functions look back).  That is slightly weaker than SVA immediately after
 reset: SVA lets ``$past`` look into the reset period, we skip those attempts.
 It can miss a bug in the first few cycles after reset.  It never reports a
 false failure because of reset.
+
+Unknown values (simulation only; formal is 2-state): as in SVA, a term holds
+only if it is exactly 1, so an X antecedent does not trigger a check and an X
+consequent fails it; $stable/$changed/$rose/$fell compare with case equality,
+so X -> 5 is a change and X -> 1 a rise.  Checked against Vivado XSim.
 """
 from __future__ import annotations
 
@@ -594,11 +599,15 @@ def history_window(prop: Property, ports, params) -> int:
 
 
 # ----------------------------------------------------------------- compilation
-def _rewrite_term(term: Term, hist) -> str:
+def _rewrite_term(term: Term, hist, four_state: bool = False) -> str:
     """Expression text with sampled functions replaced by history registers.
 
     ``hist(port, n)`` returns the name of the register holding port's value n
     cycles before the term is evaluated (n == 0 means the live port).
+
+    ``four_state`` (simulation only): sampled-value functions compare with case
+    equality, as the SVA standard defines them, so X -> value counts as a change
+    and X -> 1 as a rise.  Formal is 2-state, where both forms are the same.
     """
     toks, out, k = term.tokens, [], 0
     while k < len(toks):
@@ -616,6 +625,14 @@ def _rewrite_term(term: Term, hist) -> str:
                 return f"{hist(port, d)}{sel}"
             if t.text == "$past":
                 out.append(f"({h(n)})")
+            elif four_state and t.text == "$rose":
+                out.append(f"(({h(0)} === 1'b1) && ({h(1)} !== 1'b1))")
+            elif four_state and t.text == "$fell":
+                out.append(f"(({h(0)} === 1'b0) && ({h(1)} !== 1'b0))")
+            elif four_state and t.text == "$stable":
+                out.append(f"({h(0)} === {h(1)})")
+            elif four_state:  # $changed
+                out.append(f"({h(0)} !== {h(1)})")
             elif t.text == "$rose":
                 out.append(f"({h(0)} && !{h(1)})")
             elif t.text == "$fell":
@@ -628,7 +645,7 @@ def _rewrite_term(term: Term, hist) -> str:
             continue
         if t.kind == "sys" and t.text in COMBINATIONAL_FUNCS:
             close = _matching_paren(toks, k + 1)
-            inner = _rewrite_term(Term(toks[k + 2:close], term.offset), hist)
+            inner = _rewrite_term(Term(toks[k + 2:close], term.offset), hist, four_state)
             if t.text == "$onehot":
                 out.append(f"((({inner}) != 0) && ((({inner}) & (({inner}) - 1'b1)) == 0))")
             else:
@@ -719,8 +736,13 @@ def compile_monitor(props: list[Property], ports: dict[str, PortInfo], params: d
         refs = []
         for n, t in enumerate(p.terms):
             expr = _rewrite_term(t, hist)
+            expr4 = _rewrite_term(t, hist, four_state=True)
             w = f"vl_{pid}_t{n}"
-            lines.append(f"    wire {w} = ({expr});")
+            if expr4 == expr:
+                lines.append(f"    wire {w} = ({expr});")
+            else:                           # simulation: SVA's 4-state sampled-value functions
+                lines += ["`ifdef FORMAL", f"    wire {w} = ({expr});", "`else",
+                          f"    wire {w} = ({expr4});", "`endif"]
             shift = L - t.offset
             for s in range(1, shift + 1):
                 lines.append(f"    reg {w}_d{s} = 1'b0;")
@@ -734,6 +756,11 @@ def compile_monitor(props: list[Property], ports: dict[str, PortInfo], params: d
         n_ant = len(p.antecedent)
         ant = " && ".join(refs[:n_ant]) or "1'b1"
         cons = " && ".join(refs[n_ant:])
+        # Simulation: a term holds only if it is exactly 1.  SVA treats a boolean that
+        # evaluates to X or Z as false, so an X antecedent does not trigger the check
+        # and an X consequent fails it (formal is 2-state: no X).
+        ant4 = " && ".join(f"({r} === 1'b1)" for r in refs[:n_ant]) or "1'b1"
+        cons4 = " && ".join(f"({r} === 1'b1)" for r in refs[n_ant:])
         guard = f"!({p.disable_text}) && ({ages[p.disable_text]} >= 8'd{H})"
         lines.append(f"    wire vl_{pid}_guard = {guard};")
         if p.kind == "cover":
@@ -742,8 +769,9 @@ def compile_monitor(props: list[Property], ports: dict[str, PortInfo], params: d
             lines.append("`ifdef FORMAL")
             lines.append(f"    always @(posedge {clk}) {pid}: cover (vl_{pid}_hit);")
             lines.append("`else")
+            lines.append(f"    wire vl_{pid}_hit4 = vl_{pid}_guard && ({ant4});")
             lines.append(f"    reg vl_{pid}_seen = 0;")
-            lines.append(f"    always @(posedge {clk}) if (vl_{pid}_hit && !vl_{pid}_seen) begin "
+            lines.append(f"    always @(posedge {clk}) if (vl_{pid}_hit4 && !vl_{pid}_seen) begin "
                          f"vl_{pid}_seen <= 1; $display(\"[VL_COVER_HIT] {p.name} t=%0t\", $time); end")
             lines.append("`endif")
             continue
@@ -754,7 +782,9 @@ def compile_monitor(props: list[Property], ports: dict[str, PortInfo], params: d
         stmt = "assert" if p.kind == "assert" else "assume"
         lines.append(f"    always @(posedge {clk}) if (vl_{pid}_guard) {pid}: {stmt} (vl_{pid}_ok);")
         lines.append("`else")
-        lines.append(f"    always @(posedge {clk}) if (vl_{pid}_guard && !vl_{pid}_ok) begin "
+        ok4 = f"(!({ant4}) || ({cons4}))" if p.implication else f"({ant4})"
+        lines.append(f"    wire vl_{pid}_ok4 = {ok4};")
+        lines.append(f"    always @(posedge {clk}) if (vl_{pid}_guard && !vl_{pid}_ok4) begin "
                      f"vl_fail_count = vl_fail_count + 1; $display(\"[{tag}] {p.name} t=%0t\", $time); end")
         lines.append("`endif")
         if p.implication:
@@ -765,8 +795,9 @@ def compile_monitor(props: list[Property], ports: dict[str, PortInfo], params: d
             lines.append(f"    always @(posedge {clk}) {pid}__trigger: cover (vl_{pid}_trig);")
             lines.append("`endif")
             lines.append("`else")
+            lines.append(f"    wire vl_{pid}_trig4 = vl_{pid}_guard && ({ant4});")
             lines.append(f"    reg vl_{pid}_trig_seen = 0;")
-            lines.append(f"    always @(posedge {clk}) if (vl_{pid}_trig && !vl_{pid}_trig_seen) begin "
+            lines.append(f"    always @(posedge {clk}) if (vl_{pid}_trig4 && !vl_{pid}_trig_seen) begin "
                          f"vl_{pid}_trig_seen <= 1; $display(\"[VL_TRIGGERED] {p.name} t=%0t\", $time); end")
             lines.append("`endif")
     lines.append("endmodule")

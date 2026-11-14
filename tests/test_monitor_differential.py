@@ -131,3 +131,49 @@ def test_monitor_matches_reference_semantics(seed, tmp_path):
         total_expected += len(expected)
         assert got.get(name, []) == expected, f"{name}: {sv_items[int(name[1:])]}"
     assert total_expected > 20, "the random trace should make plenty of properties fail"
+
+
+X_PROPS = """
+p_stable:  assert property (@(posedge clk) disable iff (!rst_n) 1'b1 |=> $stable(d));
+p_rose:    assert property (@(posedge clk) disable iff (!rst_n) $rose(b) |-> 1'b0);
+p_x_cons:  assert property (@(posedge clk) disable iff (!rst_n) 1'b1 |-> d == 8'd5);
+p_x_ant:   assert property (@(posedge clk) disable iff (!rst_n) d == 8'd5 |-> 1'b0);
+p_fell:    assert property (@(posedge clk) disable iff (!rst_n) $fell(b) |-> 1'b0);
+p_changed: assert property (@(posedge clk) disable iff (!rst_n) 1'b1 |=> !$changed(d));
+"""
+# Failures reported by Vivado XSim 2026.1 running the same properties as native SVA on the
+# same stimulus (2026-11-14): d and b are X until 60 ns, then d = 5 and b = 1.
+X_EXPECTED = {
+    "p_x_cons": [25, 35, 45, 55],     # X in a consequent fails (SVA: X/Z boolean is false)
+    "p_x_ant": [65, 75, 85, 95],      # X in an antecedent does NOT trigger the check
+    "p_stable": [65],                 # X -> 5 is a change (case equality)
+    "p_changed": [65],
+    "p_rose": [65],                   # X -> 1 is a rise
+}                                     # p_fell: X -> 1 is not a fall, so never
+
+
+@pytest.mark.skipif(not shutil.which("iverilog"), reason="needs Icarus Verilog")
+def test_monitor_handles_x_like_native_sva(tmp_path):
+    """The compiled monitor must treat X as SVA does in simulation (found by xsim-check, fifo ROR_002_L27)."""
+    ports = {n: PortInfo(n, "in", w) for n, w in [("clk", 1), ("rst_n", 1), ("d", 8), ("b", 1)]}
+    (tmp_path / "mon.sv").write_text(compile_monitor(parse_file(X_PROPS), ports, {}))
+    (tmp_path / "tb.sv").write_text("""`timescale 1ns/1ns
+module tb;
+  reg clk = 0, rst_n = 0; reg [7:0] d; reg b;
+  always #5 clk = ~clk;
+  vl_props u (.clk(clk), .rst_n(rst_n), .d(d), .b(b));
+  initial begin
+    repeat (2) @(negedge clk); rst_n = 1;
+    repeat (4) @(negedge clk); d = 8'd5; b = 1'b1;
+    repeat (4) @(negedge clk); $finish;
+  end
+endmodule
+""")
+    exe = tmp_path / "x.vvp"
+    subprocess.run(["iverilog", "-g2012", "-o", str(exe), str(tmp_path / "tb.sv"), str(tmp_path / "mon.sv")],
+                   check=True, capture_output=True, text=True)
+    out = subprocess.run(["vvp", "-n", str(exe)], check=True, capture_output=True, text=True).stdout
+    got: dict[str, list[int]] = {}
+    for m in re.finditer(r"\[VL_SVA_FAIL\] (\w+) t=(\d+)", out):
+        got.setdefault(m.group(1), []).append(int(m.group(2)))
+    assert got == X_EXPECTED
