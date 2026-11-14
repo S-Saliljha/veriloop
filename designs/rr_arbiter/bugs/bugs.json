@@ -1,0 +1,48 @@
+{
+ "status": "DRAFT: not frozen, not hashed, not shown to any model; awaiting reviewer check",
+ "reference_rtl": "rtl/rr_arbiter.sv",
+ "bugs": [
+  {
+   "id": "RB_ARB_1",
+   "category": "forgotten reset",
+   "description": "The round-robin pointer is not reset, so the first grant after reset does not start at requester 0 (R1).",
+   "file": "bugs/RB_ARB_1.sv",
+   "lines_changed": 7
+  },
+  {
+   "id": "RB_ARB_2",
+   "category": "wrong priority (multi-line)",
+   "description": "The search starts at the last winner instead of the next requester, so a winner that keeps requesting keeps winning.",
+   "file": "bugs/RB_ARB_2.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_ARB_3",
+   "category": "off-by-one",
+   "description": "The search loop stops one short and never reconsiders the last winner, so a lone repeat request is not granted (R4).",
+   "file": "bugs/RB_ARB_3.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_ARB_4",
+   "category": "state update when idle",
+   "description": "The pointer advances even when nothing is granted (R5 says the priority order does not change).",
+   "file": "bugs/RB_ARB_4.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_ARB_5",
+   "category": "wrong timing (multi-line)",
+   "description": "The grant is combinational from the current requests instead of registered from the previous edge (R3).",
+   "file": "bugs/RB_ARB_5.sv",
+   "lines_changed": 6
+  },
+  {
+   "id": "RB_ARB_6",
+   "category": "missing rotation (multi-line)",
+   "description": "A requester that is granted keeps the grant for as long as it keeps requesting (no rotation, starvation R6).",
+   "file": "bugs/RB_ARB_6.sv",
+   "lines_changed": 9
+  }
+ ]
+}

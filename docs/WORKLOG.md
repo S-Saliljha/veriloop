@@ -652,3 +652,70 @@ Then item 4 (small repair campaign). Phase 2 stays locked until items 0-3 are re
 
 **Files:** `designs/{fifo,rr_arbiter,uart_tx}/spec_notes.md` (new; no code reads them, so they reach no prompt).
 **Started:** full suite (background).
+
+### 2026-11-14 21:54 IST: full suite 101 passed; committed P4b (a, d, e)
+
+**Command:** `python -m pytest -q`: 101 passed, 526 s.
+**Commit (from git log):** `3ba92d5`.
+**Next:** P4b (b), draft realistic bugs and log them for the reviewer before freezing.
+
+### 2026-11-14 21:55 IST: P4b (b) DRAFT realistic bugs written (19); checker added; check running (uncommitted, NOT frozen)
+
+**Files touched:**
+- `designs/{fifo,rr_arbiter,uart_tx}/bugs/*.sv` + `bugs.json` (new), status "DRAFT: not frozen, not hashed, not shown to any model". Each file is a full copy of the reference RTL with exact text replacements (scratchpad `draft_bugs.py`, each replacement asserted to apply once).
+- `veriloop/bugs.py` (new): `check_bug` / `check_bugs`. Fair case = compiles with the same ports, the FULL visible judge catches it (tb fails or a reference property fails), and equivalence is DIFFERENT.
+- `veriloop/__main__.py`: `bugs-check <design>`.
+
+**The 19 drafts:**
+
+fifo:
+- RB_FIFO_1 rptr not reset.
+- RB_FIFO_2 read accepted without checking empty.
+- RB_FIFO_3 write while full accepted if a read happens on the same edge (R4).
+- RB_FIFO_4 mem written on wr_en, not on an accepted write (overwrites the head when full).
+- RB_FIFO_5 full one word early.
+- RB_FIFO_6 rd_data registered (not first-word fall-through).
+
+rr_arbiter:
+- RB_ARB_1 pointer not reset.
+- RB_ARB_2 search starts at the last winner.
+- RB_ARB_3 loop one short (a lone repeat request is never granted).
+- RB_ARB_4 pointer advances when idle.
+- RB_ARB_5 grant combinational, not registered.
+- RB_ARB_6 the holder keeps the grant while it requests (no rotation).
+
+uart_tx:
+- RB_UART_1 MSB first.
+- RB_UART_2 stop bit skipped.
+- RB_UART_3 request while busy re-latches the byte.
+- RB_UART_4 tx_data used live, not latched.
+- RB_UART_5 stop bit one cycle short.
+- RB_UART_6 tx not reset high.
+- RB_UART_7 busy drops in the last stop cycle, but the request is still ignored.
+
+**Running (background):** `python -m veriloop bugs-check designs/<d>` for all three.
+
+### 2026-11-14 22:09 IST: draft bugs checked: 19/19 fair cases; owner asked to log judge escapes: docs/JUDGE_ESCAPES.md added (uncommitted)
+
+**Bug check:** `python -m veriloop bugs-check designs/<d>`:
+
+| Design | Fair | Report |
+|---|---|---|
+| fifo | 6/6 | `runs/fifo/1114-215546_bugcheck` |
+| rr_arbiter | 6/6 | `runs/rr_arbiter/1114-215641_bugcheck` |
+| uart_tx | 7/7 | `runs/uart_tx/1114-215752_bugcheck` |
+
+Every draft compiles with the same ports, is caught by the FULL visible judge, and is DIFFERENT from the reference.
+**Two single-detector escapes:**
+- **RB_ARB_4** (pointer advances when idle): testbench catches it; **0 reference properties fail**. No property states R5's "when nothing is granted, the priority order does not change".
+- **RB_UART_6** (tx not reset high): properties catch it (1); **testbench PASSES**. This is the same blind spot as mutant CRP_001_L26 (the testbench does not check during reset).
+
+**Owner's request:** log every bug missed by the judge, testbench or properties, for analysing the agent.
+- `veriloop/bugs.py`: `check_bug` now records `tb_caught` / `props_caught`. New `escapes()` and `log_escapes(report)`; `check_bugs` appends escapes automatically.
+- `docs/JUDGE_ESCAPES.md` (new, append-only): one row per escape with time, design, bug, category, missed by, caught by, equivalence and evidence folder. It has a hand-written section above the table with the two baseline mutant escapes (CRP_001_L26 testbench, SAH_001_L25 properties).
+- `python -m veriloop bugs-check --log-only <bugcheck.json>` backfills from an existing report. Backfilled the three reports: 2 rows. A re-run adds 0 (deduplicated per run).
+- `tests/test_bugs.py` (new): 2 tests, passed.
+
+**Dead end:** my first patch to `bugs.py` (via a bash heredoc) turned `\n` into real newlines inside two string literals (syntax error). Fixed with Edit before anything ran.
+**For the reviewer:** the 19 drafts (list in the 21:55 entry) are ready for checking. **Not frozen.** Also: RB_ARB_4 and RB_UART_6 show judge gaps. Do not fix the judge from them without a ruling.
+**Started:** full suite (background).

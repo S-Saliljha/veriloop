@@ -1,0 +1,55 @@
+{
+ "status": "DRAFT: not frozen, not hashed, not shown to any model; awaiting reviewer check",
+ "reference_rtl": "rtl/uart_tx.sv",
+ "bugs": [
+  {
+   "id": "RB_UART_1",
+   "category": "wrong bit order (multi-line)",
+   "description": "Data bits are sent most significant first.",
+   "file": "bugs/RB_UART_1.sv",
+   "lines_changed": 2
+  },
+  {
+   "id": "RB_UART_2",
+   "category": "missing state transition",
+   "description": "After the last data bit the FSM returns to idle and skips the stop bit.",
+   "file": "bugs/RB_UART_2.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_UART_3",
+   "category": "request not ignored while busy",
+   "description": "A request while busy re-latches the byte, changing the frame in progress (R4).",
+   "file": "bugs/RB_UART_3.sv",
+   "lines_changed": 37
+  },
+  {
+   "id": "RB_UART_4",
+   "category": "byte not latched (multi-line)",
+   "description": "The data bits are taken from tx_data live instead of the byte latched at acceptance (R2).",
+   "file": "bugs/RB_UART_4.sv",
+   "lines_changed": 2
+  },
+  {
+   "id": "RB_UART_5",
+   "category": "off-by-one",
+   "description": "The stop bit is one cycle short, so busy falls one edge early (R3).",
+   "file": "bugs/RB_UART_5.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_UART_6",
+   "category": "forgotten reset",
+   "description": "tx is not driven high in reset (R1).",
+   "file": "bugs/RB_UART_6.sv",
+   "lines_changed": 51
+  },
+  {
+   "id": "RB_UART_7",
+   "category": "early ready",
+   "description": "busy drops during the last stop-bit cycle, but a request there is still ignored (R2: a request with busy 0 must be accepted).",
+   "file": "bugs/RB_UART_7.sv",
+   "lines_changed": 1
+  }
+ ]
+}

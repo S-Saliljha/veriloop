@@ -1,0 +1,48 @@
+{
+ "status": "DRAFT: not frozen, not hashed, not shown to any model; awaiting reviewer check",
+ "reference_rtl": "rtl/fifo.sv",
+ "bugs": [
+  {
+   "id": "RB_FIFO_1",
+   "category": "forgotten reset",
+   "description": "The read pointer is not reset (only the write pointer and count are).",
+   "file": "bugs/RB_FIFO_1.sv",
+   "lines_changed": 18
+  },
+  {
+   "id": "RB_FIFO_2",
+   "category": "condition ignoring one input",
+   "description": "A read is accepted without checking empty (underflow).",
+   "file": "bugs/RB_FIFO_2.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_FIFO_3",
+   "category": "spec misreading",
+   "description": "A write while full is accepted when a read happens on the same edge (R4 forbids it).",
+   "file": "bugs/RB_FIFO_3.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_FIFO_4",
+   "category": "wrong enable",
+   "description": "The memory is written on every write request, even when the write is not accepted (a write while full overwrites the head).",
+   "file": "bugs/RB_FIFO_4.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_FIFO_5",
+   "category": "off-by-one",
+   "description": "The FIFO reports full one word early, and so never stores DEPTH words.",
+   "file": "bugs/RB_FIFO_5.sv",
+   "lines_changed": 1
+  },
+  {
+   "id": "RB_FIFO_6",
+   "category": "wrong timing (multi-line)",
+   "description": "rd_data is registered, so it lags the head by one cycle (not first-word fall-through, R8).",
+   "file": "bugs/RB_FIFO_6.sv",
+   "lines_changed": 1
+  }
+ ]
+}

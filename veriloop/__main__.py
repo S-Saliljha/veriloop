@@ -63,6 +63,9 @@ def main(argv=None) -> int:
     s = sub.add_parser("xsim-check"); s.add_argument("design"); s.add_argument("--mutants", type=int, default=15)
     s.add_argument("--seed", type=int, default=1)
     s = sub.add_parser("baseline"); s.add_argument("--designs", nargs="+")
+    s = sub.add_parser("bugs-check", help="check the hand-written realistic bugs of a design (P4b b)")
+    s.add_argument("design", help="design folder, or with --log-only a bugcheck.json report")
+    s.add_argument("--log-only", action="store_true", help="only append an existing report's escapes to docs/JUDGE_ESCAPES.md")
     s = sub.add_parser("campaign"); s.add_argument("--models", nargs="+", required=True)
     s.add_argument("--designs", nargs="+"); s.add_argument("--samples", type=int, default=3)
     s.add_argument("--repair-cases", type=int, default=6)
@@ -93,6 +96,14 @@ def main(argv=None) -> int:
             return 2
         print("\n".join(ids))
         print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd == "bugs-check":
+        from .bugs import ESCAPES, check_bugs, log_escapes
+        if a.log_only:
+            print(f"judge escapes logged to {ESCAPES.name}: {log_escapes(Path(a.design))}")
+        else:
+            check_bugs(load_design(a.design))
         return 0
 
     if a.cmd == "rescore":
