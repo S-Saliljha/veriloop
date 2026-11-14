@@ -30,7 +30,7 @@ by mutation testing on sealed held-out mutants. Start with `README.md`,
 ## Environment (owner's machine)
 Windows, VS Code terminal (PowerShell), project at
 `C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop`. Load the tools first:
-`. C:\oss-cad-suite\environment.ps1` (Yosys, SymbiYosys, Icarus, z3).
+`. C:\oss-cad-suite\oss-cad-suite\environment.ps1` (Yosys, SymbiYosys, Icarus, z3).
 Python 3.15 with pyslang. Vivado XSim is available for `xsim-check`.
 Windows forbids `:` in folder names: use `evidence.safe_name()` for any path
 built from model or detector names.
@@ -47,6 +47,36 @@ python -m veriloop xsim-check designs/<d> --mutants 15               # monitor c
 Providers: `groq` (GROQ_API_KEY; free tier 8k tokens/request), `nvidia`
 (NVIDIA_API_KEY, nvapi-...; slow queue; some listed models return 404),
 `gemini`, `ollama`, `openrouter`.
+
+## Workflow
+1. **Log every change and run in `docs/ITERATIONS.md`.** After each code,
+   prompt or environment change, and after each campaign or experiment run,
+   append an entry under "Iteration log" with: date, what changed, the exact
+   command(s) run, the results folder (`results/<time>_<kind>/` or `runs/...`),
+   and the headline numbers (held-out kill rates with CIs, test counts,
+   infrastructure errors). Append only; never rewrite earlier entries.
+2. **`docs/NEXT_STEPS.md` belongs to the reviewer.** A separate reviewer
+   session writes plans and corrections there. Read it at the start of every
+   task and follow it (it ranks below these rules and the user's own words).
+   Never edit it. If it is missing or conflicts with the task, say so.
+3. **No route-B numbers until the feedback accounting is fixed.** Do not quote,
+   summarise or put on the résumé any route-B (`+feedback`) number until the
+   issue logged in `results/HISTORY.md` (2026-11-13, `--retry-failed` entry)
+   is fixed: feedback requests that failed on infrastructure (413/401) are
+   counted as "contradict reference", and properties the model dropped or
+   broke during feedback are left out of that count. Route-A numbers are not
+   affected.
+
+4. **Work log (owner's standing rule, 2026-11-14).** At the start of every
+   message from the owner, read `docs/NEXT_STEPS.md` and `docs/WORKLOG.md`
+   (create WORKLOG.md if missing). After every change, before replying, append
+   one entry to `docs/WORKLOG.md`. A change is any code edit, test run,
+   campaign or command run, commit, or results produced. Format:
+   `### <YYYY-MM-DD HH:MM IST>: <one-line summary>`, then files touched, exact
+   commands, outcome (pass/fail counts, results folder, numbers), commit hash,
+   and anything half-done or uncertain. Append only; log failed attempts and
+   dead ends too. WORKLOG.md is the raw diary the reviewer reads every turn;
+   ITERATIONS.md stays the tidy record of runs and their numbers.
 
 ## Open items (as of 2026-11-13)
 - 3-model SVA campaign on rr_arbiter + uart_tx (gpt-oss-120b, gemma-4-31b-it; Nemotron 3 Super returned 404).

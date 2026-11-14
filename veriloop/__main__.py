@@ -72,6 +72,11 @@ def main(argv=None) -> int:
                    help="with --resume: regenerate samples that failed on infrastructure "
                         "(PROVIDER_ERROR / INFRA_ERROR) and rescore their designs")
     s.add_argument("--no-sva", action="store_true"); s.add_argument("--no-repair", action="store_true")
+    s = sub.add_parser("rescore", help="re-score a finished campaign into a new folder (no API calls)")
+    s.add_argument("campaign", help="results folder of the finished campaign")
+    s.add_argument("--replay", nargs=4, action="append", default=[], metavar=("DESIGN", "MODEL", "SAMPLE", "LINES"),
+                   help="regenerate one sample from its recorded answers: cassette lines START-END (0-based, "
+                        "inclusive) of cassettes/<design>__<model>.jsonl")
     a = ap.parse_args(argv)
     if a.cmd == "campaign" and a.retry_failed and not a.resume:
         ap.error("--retry-failed needs --resume <campaign folder>")
@@ -85,6 +90,17 @@ def main(argv=None) -> int:
             return 2
         print("\n".join(ids))
         print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd == "rescore":
+        from .campaign import rescore_campaign
+        replays = []
+        for dn, spec, smp, lines in a.replay:
+            start, _, end = lines.partition("-")
+            replays.append((dn, spec, int(smp), int(start), int(end or start)))
+        out = rescore_campaign(Path(a.campaign), replays)
+        print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
         return 0
 
     if a.cmd in ("baseline", "campaign"):
@@ -182,8 +198,13 @@ def main(argv=None) -> int:
                       + (f"   (untraced: {len(g.untraced_asserts)})" if g.untraced_asserts else ""))
             if g.feedback:
                 fb = g.feedback
-                print(f"  feedback route: recovered={fb['recovered']} still_failing={fb['still_failing']} "
+                by = fb["by_outcome"]
+                print(f"  feedback route ({fb['route_b_status']}): recovered={by['recovered']} "
+                      f"still_failing={by['still_failing']} dropped={by['dropped']} infra={by['infra']} "
+                      f"set_aside={by['set_aside']} "
                       f"unchecked requirements: {', '.join(fb['uncovered_requirements']) or 'none'}")
+                if fb.get("error"):
+                    print(f"  feedback route error (tool, not the model): {fb['error']}")
             print(f"  folder: {g.run_dir}")
             if g.error:
                 print(f"  error: {g.error}")

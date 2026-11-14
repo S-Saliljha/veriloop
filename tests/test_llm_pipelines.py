@@ -122,6 +122,7 @@ def test_feedback_route_repairs_from_counterexample(tmp_path):
     assert r.kept_asserts == ["a_r6_full"] and r.golden_failed == ["a_r5_wrong"]
     fb = r.feedback
     assert fb["recovered"] == ["a_r5_wrong"] and fb["still_failing"] == []
+    assert fb["outcomes"] == {"a_r5_wrong": "recovered"} and fb["route_b_status"] == "complete"
     assert sorted(fb["kept_asserts"]) == ["a_r5_wrong", "a_r6_full"]
     assert "a_r5_wrong" in Path(fb["props_file"]).read_text()
     assert "a_r5_wrong" not in Path(r.props_file).read_text()
@@ -129,6 +130,131 @@ def test_feedback_route_repairs_from_counterexample(tmp_path):
     assert "Counterexample" in prompt and "cycle |" in prompt      # a real port-value table
     for leak in ("always_ff", "wptr", "mem["):
         assert leak not in prompt, leak
+
+
+class _RefusesFeedback(ScriptedClient):
+    """Answers the first request, then the provider refuses every feedback request (like a revoked key)."""
+
+    def complete(self, messages, *, temperature=0.2, max_tokens=4000, purpose=""):
+        if purpose.startswith("sva_feedback"):
+            self.calls.append([dict(m) for m in messages])
+            raise ProviderError("AUTH", "HTTP 401: invalid key", 401)
+        return super().complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=purpose)
+
+
+@needs_tools
+def test_feedback_provider_error_is_infra_not_a_model_failure(tmp_path):
+    client = _RefusesFeedback([FB_FIRST])
+    r = generate_sva(load_design(FIFO), client, feedback_rounds=2, run_dir=tmp_path / "g")
+    assert r.status == "OK" and r.kept_asserts == ["a_r6_full"]          # route A unaffected
+    fb = r.feedback
+    assert fb["outcomes"] == {"a_r5_wrong": "infra"}
+    assert fb["by_outcome"]["still_failing"] == [] and fb["route_b_status"] == "all_infra"
+    assert len(client.calls) >= 2                                       # it really asked, twice
+
+
+@needs_tools
+def test_feedback_reply_with_a_repeated_label_keeps_the_first(tmp_path):
+    """Gemma uart_tx s1 (campaign 1113-204019) repeated a label in a feedback reply; the
+    property compiler refused the batch and the whole sample, route A included, was lost."""
+    dup = ("```sva\n"
+           "a_r5_wrong: assert property (@(posedge clk) disable iff (!rst_n) rd_en && !empty && !wr_en && count == 1 |=> empty);\n"
+           "a_r5_wrong: assert property (@(posedge clk) disable iff (!rst_n) rd_en |=> empty);\n```")
+    r = generate_sva(load_design(FIFO), ScriptedClient([FB_FIRST, dup]), feedback_rounds=1, run_dir=tmp_path / "g")
+    assert r.status == "OK"
+    assert r.feedback["outcomes"] == {"a_r5_wrong": "recovered"}
+    assert r.feedback["rounds"][0]["duplicates_ignored"] == 1
+
+
+@needs_tools
+def test_route_b_crash_keeps_route_a(tmp_path, monkeypatch):
+    import veriloop.gen_sva as gs
+
+    def boom(*a, **k):
+        raise RuntimeError("bug in route B")
+    monkeypatch.setattr(gs, "_feedback_route", boom)
+    r = generate_sva(load_design(FIFO), ScriptedClient([FB_FIRST]), feedback_rounds=2, run_dir=tmp_path / "g")
+    assert r.status == "OK" and r.kept_asserts == ["a_r6_full"] and r.props_file
+    assert r.feedback["route_b_status"] == "crashed" and r.feedback["outcomes"] == {"a_r5_wrong": "infra"}
+    assert r.feedback["props_file"] == "" and "bug in route B" in r.feedback["error"]
+
+
+def test_report_leaves_incomplete_route_b_samples_out_of_the_pooled_rate():
+    from veriloop.campaign import render_campaign
+
+    def gen(fb):
+        return {"status": "OK", "proposed": 2, "gate_rejected_first": 0, "gate_fixed": 0, "golden_failed": [],
+                "vacuous": [], "kept_asserts": ["x"], "gate_dropped": [], "uncovered_requirements": [],
+                "feedback": fb}
+    ok_fb = _fb([{"round": 1, "batch": 1, "sent": ["a"], "returned": ["a"], "fixed": ["a"]}], still=[], recovered=["a"])
+    infra_fb = _fb([{"round": 1, "batch": 1, "sent": ["a"], "error": "AUTH: HTTP 401"}], still=["a"])
+    h = {"killed": 3, "valid": 4}
+    rep = {"models": ["m"], "samples": 2, "repair": {}, "infra_errors": [], "sva": {"d": {
+        "reference": h, "tb": h, "samples": [
+            {"model": "m", "sample": "0+feedback", "route": "feedback", "gen": gen(ok_fb), "heldout": h},
+            {"model": "m", "sample": "1+feedback", "route": "feedback", "gen": gen(infra_fb),
+             "heldout": {"killed": 0, "valid": 4}}]}}}
+    md = render_campaign(rep)
+    pooled = next(l for l in md.splitlines() if l.startswith("| d | m (+feedback)"))
+    assert "3/4" in pooled and "s1 (all_infra)" in pooled
+    assert "| d | m | 1+feedback | 1 | 0 | 0 | 0 | 1 | 0 | all_infra |" in md
+
+
+def _fb(rounds, still, recovered=()):
+    return {"rounds": rounds, "still_failing": list(still), "recovered": list(recovered)}
+
+
+def test_feedback_outcomes_keep_dropped_properties_apart():
+    """Round logs shaped like campaign 1113-204019 (old log format, no 'set_aside' key)."""
+    from veriloop.gen_sva import feedback_summary
+    # every correction gate-rejected (rr_arbiter gpt-oss s0): the old code reported 0 still failing
+    s = feedback_summary(_fb([{"round": 1, "batch": 1, "sent": ["a", "b"], "returned": [],
+                               "gate_rejected": ["unknown name 'or'", "unknown name 'or'"]}], still=[]))
+    by = s["by_outcome"]
+    assert by["dropped"] == ["a", "b"] and by["still_failing"] == [] and by["infra"] == []
+    # failing for two rounds, then nothing returned in round 3 (gpt-oss s2)
+    s = feedback_summary(_fb([{"round": r, "batch": 1, "sent": ["a"], "returned": ["a"], "fixed": []}
+                              for r in (1, 2)] +
+                             [{"round": 3, "batch": 1, "sent": ["a"], "returned": [], "gate_rejected": []}],
+                             still=[]))
+    assert s["outcomes"] == {"a": "dropped"}
+    # partial reply: one returned but neither failed nor fixed (bounded), four gate-rejected,
+    # another batch fixed in round 2 (gemma s2)
+    s = feedback_summary(_fb([
+        {"round": 1, "batch": 1, "sent": ["x", "p0", "p1"], "returned": ["x"], "fixed": []},
+        {"round": 1, "batch": 2, "sent": ["n0"], "returned": ["n0"], "fixed": []},
+        {"round": 2, "batch": 1, "sent": ["n0"], "returned": ["n0"], "fixed": ["n0"]}], still=[], recovered=["n0"]))
+    assert s["outcomes"] == {"x": "set_aside", "p0": "dropped", "p1": "dropped", "n0": "recovered"}
+    assert sorted(s["by_outcome"]["dropped"]) == ["p0", "p1"] and s["route_b_status"] == "complete"
+
+
+def test_feedback_outcomes_never_count_provider_errors_against_the_model():
+    from veriloop.gen_sva import feedback_summary
+    auth = "AUTH: HTTP 401: invalid key"
+    # every request refused (uart_tx gpt-oss s1): the old code reported all of them as contradicting
+    s = feedback_summary(_fb([{"round": r, "batch": 1, "sent": ["a", "b"], "error": auth} for r in (1, 2, 3)],
+                             still=["a", "b"]))
+    assert s["by_outcome"]["infra"] == ["a", "b"] and s["by_outcome"]["still_failing"] == []
+    assert s["route_b_status"] == "all_infra"
+    # a 413 on one batch, a genuine failure in the other, then the 413 batch gets through and fails
+    s = feedback_summary(_fb([
+        {"round": 1, "batch": 1, "sent": ["a"], "returned": ["a"], "fixed": []},
+        {"round": 1, "batch": 2, "sent": ["b", "c"], "error": "REQUEST_TOO_LARGE: HTTP 413"},
+        {"round": 2, "batch": 1, "sent": ["a", "b"], "returned": ["a", "b"], "fixed": []},
+        {"round": 2, "batch": 2, "sent": ["c"], "error": "REQUEST_TOO_LARGE: HTTP 413"}], still=["a", "b", "c"]))
+    assert s["outcomes"] == {"a": "still_failing", "b": "still_failing", "c": "infra"}
+    assert s["route_b_status"] == "partial_infra"
+    # formal tool error on the corrections: set aside, not a model failure
+    s = feedback_summary(_fb([{"round": 1, "batch": 1, "sent": ["a"], "returned": ["a"], "error": "sby crashed"}],
+                             still=[]))
+    assert s["outcomes"] == {"a": "set_aside"}
+
+
+def test_feedback_outcomes_new_log_format_marks_set_aside_explicitly():
+    from veriloop.gen_sva import feedback_summary
+    s = feedback_summary(_fb([{"round": 1, "batch": 1, "sent": ["a", "b", "c"], "returned": ["a", "b", "c"],
+                               "fixed": ["a"], "set_aside": ["b"]}], still=["c"], recovered=["a"]))
+    assert s["outcomes"] == {"a": "recovered", "b": "set_aside", "c": "still_failing"}
 
 
 def test_connection_reset_is_a_retryable_network_error(monkeypatch, tmp_path):

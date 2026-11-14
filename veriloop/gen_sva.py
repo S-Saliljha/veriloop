@@ -221,8 +221,17 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
 
     # ---- Route B: counterexample feedback (same first answer, then up to N repair rounds)
     if feedback_rounds > 0:
-        fb = _feedback_route(design, client, lambda m, p: ask(m, p, followup_max_tokens), context, verdict,
-                             ports, params, rd, feedback_rounds, spec, proposed_asserts, sample, feedback_batch)
+        try:
+            fb = _feedback_route(design, client, lambda m, p: ask(m, p, followup_max_tokens), context, verdict,
+                                 ports, params, rd, feedback_rounds, spec, proposed_asserts, sample, feedback_batch)
+        except Exception as exc:  # noqa: BLE001 - a route-B failure must never discard the finished route A
+            entered = [p.name for p, _ in verdict["failed"]] + \
+                      [p.name for p, _ in verdict["vacuous"] if p.kind == "assert"]
+            fb = {"rounds_max": feedback_rounds, "rounds": [], "entered": entered, "recovered": [],
+                  "still_failing": [], "kept_asserts": list(res.kept_asserts),
+                  "uncovered_requirements": list(res.uncovered_requirements), "props_file": "",
+                  "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+            fb.update(feedback_summary(fb))
         res.feedback = fb
     write_json(rd / "gen_result.json", asdict(res))
     return res
@@ -293,7 +302,8 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
     todo = [(p, it, "fails") for p, it in verdict["failed"]] + \
            [(p, it, "vacuous") for p, it in verdict["vacuous"] if p.kind == "assert"]
     log = []
-    recovered, still = [], [p.name for p, _, _ in todo]
+    entered = [p.name for p, _, _ in todo]
+    recovered, still = [], list(entered)
     for rnd in range(1, rounds + 1):
         if not todo:
             break
@@ -326,6 +336,16 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             ok, bad = _gate(_safe_split(extract_block(reply)), ports, params)
             wanted = {p.name for p, _, _ in chunk}
             ok = [(p, it) for p, it in ok if p.name in wanted and p.kind == "assert"]
+            # a reply may repeat a label: keep the first, as route A does (two items with one
+            # label would make the property compiler refuse the whole batch)
+            seen, uniq = set(), []
+            for p, it in ok:
+                if p.name not in seen:
+                    seen.add(p.name)
+                    uniq.append((p, it))
+            if len(uniq) < len(ok):
+                entry["duplicates_ignored"] = len(ok) - len(uniq)
+            ok = uniq
             entry.update(returned=[p.name for p, _ in ok], gate_rejected=[err for _, err in bad])
             if not ok:
                 log.append(entry)
@@ -339,6 +359,8 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             fixed = [p.name for p, _ in v["keep"]]
             recovered += fixed
             entry["fixed"] = fixed
+            # proven only to a bound, or the formal tool failed on it: not scored, not retried
+            entry["set_aside"] = [p.name for p, _ in v["bounded"] + v["errors"]]
             log.append(entry)
             next_todo += [(p, it, "fails") for p, it in v["failed"]] + \
                          [(p, it, "vacuous") for p, it in v["vacuous"]]
@@ -348,44 +370,74 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
     req, uncovered, _ = requirement_coverage(spec, proposed, kept_asserts)
     path = rd / "final_feedback.props"
     _write_props(path, keep, f"{client.label} (sample {sample}); + counterexample feedback, {rounds} round(s) max")
-    return {"rounds_max": rounds, "rounds": log, "recovered": recovered, "still_failing": still,
-            "kept_asserts": kept_asserts, "uncovered_requirements": uncovered, "props_file": str(path)}
-    status = {(r.kind, r.name): r for r in formal.results}
-    keep = []
-    for p, it in uniq:
-        if p.kind == "assert":
-            st = status.get(("assert", p.name))
-            vac = status.get(("vacuity", p.name))
-            if st is None or st.status == ERROR or (vac and vac.status == ERROR):
-                res.tool_errors.append(p.name)
-            elif st.status == FAILED:
-                res.golden_failed.append(p.name)
-            elif vac is not None and vac.status == NOT_REACHED:
-                res.vacuous.append(p.name)
-            elif st.status == BOUNDED:
-                # Not proven on the reference: it might be false beyond the checked
-                # depth.  Scoring it could count bogus kills, so it is set aside.
-                res.bounded_only.append(p.name)
-            else:
-                keep.append(it)
-                res.kept_asserts.append(p.name)
-        elif p.kind == "cover":
-            st = status.get(("cover", p.name))
-            if st and st.status == REACHED:
-                keep.append(it)
-                res.kept_covers.append(p.name)
-            else:
-                res.vacuous.append(p.name)
-        else:  # assume: environment constraints from the LLM are not trusted
-            res.gate_dropped.append({"text": it.strip()[:300], "error": "assume properties are not accepted from the model"})
-    proposed_asserts = [p.name for p, _ in uniq if p.kind == "assert"]
-    res.requirements, res.uncovered_requirements, res.untraced_asserts = requirement_coverage(
-        spec, proposed_asserts, res.kept_asserts)
-    final = "// Generated by " + client.label + f" (sample {sample}); kept after gate + golden formal\n\n" + \
-        "\n\n".join(x.strip() for x in keep) + "\n"
-    (rd / "final.props").write_text(final, encoding="utf-8")
-    res.props_file = str(rd / "final.props")
-    if not res.kept_asserts:
-        res.status = "NO_PROPERTIES"
-    write_json(rd / "gen_result.json", asdict(res))
-    return res
+    fb = {"rounds_max": rounds, "rounds": log, "entered": entered, "recovered": recovered, "still_failing": still,
+          "kept_asserts": kept_asserts, "uncovered_requirements": uncovered, "props_file": str(path)}
+    fb.update(feedback_summary(fb))
+    return fb
+
+
+FEEDBACK_OUTCOMES = ("recovered", "still_failing", "dropped", "infra", "set_aside")
+
+
+def feedback_outcomes(fb: dict) -> dict[str, str]:
+    """The final outcome of every property sent back to the model in route B.
+
+    Read from the round log, so it also works on checkpoints written before
+    this function existed.  The last round a property was sent in decides:
+
+    * ``recovered``: the correction was proven on the reference.
+    * ``still_failing``: the model answered and the judge still rejects the
+      correction (fails or vacuous) after the last round.  The only outcome
+      counted against the model.
+    * ``dropped``: the model answered but returned no usable correction for it
+      (left out, or rejected by the syntax gate).  Shown on its own.
+    * ``infra``: no answer arrived (provider error after retries: 401, 413,
+      timeout ...), or route B itself crashed.  Never counted against the model.
+    * ``set_aside``: the correction was only proven to a bound, or the formal
+      tool failed on it.  Not scored either way (rules 5 and 6).
+    """
+    still = set(fb.get("still_failing") or [])
+    out: dict[str, str] = {}
+    for e in fb.get("rounds", []):
+        returned = e.get("returned")
+        for n in e.get("sent", []):
+            if returned is None:                        # the provider refused the request
+                out[n] = "infra"
+            elif n in e.get("fixed", []):
+                out[n] = "recovered"
+            elif n not in returned:
+                out[n] = "dropped"
+            elif "error" in e:                          # the formal tool failed on the corrections
+                out[n] = "set_aside"
+            elif "set_aside" in e:                      # new logs say so explicitly
+                out[n] = "set_aside" if n in e["set_aside"] else "still_failing"
+            else:                                       # old logs: failed ones were re-sent or left in `still`
+                out[n] = "still_failing" if n in still else "set_aside"
+    for n in fb.get("entered", []):                     # route B crashed before sending it
+        out.setdefault(n, "infra")
+    return out
+
+
+def feedback_summary(fb: dict) -> dict:
+    """Route-B counts that keep model failures apart from infrastructure.
+
+    ``route_b_status`` says whether this sample's route-B score can be pooled:
+    ``complete`` (or ``nothing_sent``) can; ``partial_infra``, ``all_infra``
+    and ``crashed`` cannot, because some properties never got their answer.
+    """
+    oc = feedback_outcomes(fb)
+    by = {k: [n for n, v in oc.items() if v == k] for k in FEEDBACK_OUTCOMES}
+    if fb.get("error"):
+        status = "crashed"
+    elif not oc:
+        status = "nothing_sent"
+    elif len(by["infra"]) == len(oc):
+        status = "all_infra"
+    elif by["infra"]:
+        status = "partial_infra"
+    else:
+        status = "complete"
+    return {"outcomes": oc, "by_outcome": by, "route_b_status": status}
+
+
+POOLABLE_ROUTE_B = ("complete", "nothing_sent")

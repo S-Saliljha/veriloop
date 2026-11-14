@@ -171,3 +171,93 @@ also counts those properties as "contradict reference". Related: the route-B
 "contradict reference" count also leaves out properties the model dropped or
 broke during feedback. Investigated today but not yet fixed. Neither issue
 changes any held-out kill rate.
+
+## 2026-11-14: route-B accounting fixed (tooling, no prompt change)
+
+Fixes both route-B counting problems noted in the `--retry-failed` entry. Every
+property sent back for feedback now gets one final outcome, read from the round
+log (`gen_sva.feedback_outcomes`):
+
+| Outcome | Meaning | Counted against the model? |
+|---|---|---|
+| fixed | correction proven on the reference | no (success) |
+| still_failing | correction still fails or is vacuous after the last round | yes |
+| dropped | no usable correction returned (gate-rejected or left out) | yes |
+| set_aside | correction only proven to a bound, or the formal tool failed | no (rules 5, 6) |
+| infra | provider refused the request (401, 413, timeout) | no (rule 5) |
+
+The report's "Contradict reference" on `+feedback` rows is now still_failing +
+dropped. A new "Infra / set aside" column holds the rest; on plain rows it shows
+the formal-tool errors and bounded-only properties, which were never shown
+before. The outcomes are recomputed from the round log, so checkpoints and
+`results.json` written before the fix are recounted when the report is rendered,
+without calling any model. Route behaviour is unchanged (same requests, same
+retries), and so are the held-out kill rates.
+
+Recount of `1113-204019_campaign` (route-B accounting only, read-only check):
+rr_arbiter gpt-oss s0 and s2 and gemma s2 had shown 0 not recovered; each is
+actually 4 (dropped). uart_tx gpt-oss s1's 9 "contradicting" properties were all
+401s (infra), and s0/s2 lose 3 and 5 to 413s. The 413s recur even on the
+retried s2, so UART feedback requests still exceed Groq's 8k limit sometimes.
+
+Also: removed 39 lines of unreachable leftover code at the end of `gen_sva.py`.
+
+## 2026-11-14 (later): route-B outcomes aligned with the review; route B can no longer lose route A
+
+Tooling and accounting only. No prompt, grammar or environment change, and no
+route-A kill rate changes.
+
+The review of the morning's fix asked for each property sent back for feedback to get
+exactly one of four outcomes, with only one counted against the model. The table
+above is replaced by:
+
+| Outcome | Meaning | Counted against the model? |
+|---|---|---|
+| recovered | correction proven on the reference | no (success) |
+| still_failing | the model answered; the judge still rejects the correction | **yes, the only one** |
+| dropped | the model answered but left the property out or broke its syntax | shown on its own |
+| infra | no answer arrived (401, 413, timeout), or route B itself crashed | no (rule 5) |
+| set_aside | correction proven only to a bound, or the formal tool failed | no (rules 5, 6) |
+
+`set_aside` is a fifth outcome beyond the review's four, kept for rules 5 and 6.
+"Contradict reference" on `+feedback` rows is now still_failing only; dropped
+has its own column. The report has a per-property route-B outcome table.
+
+**Pooling rule.** A sample's route-B kill rate enters the pooled route-B
+rate only if every feedback request got an answer (status `complete`). Samples
+with some or all requests lost to infrastructure are listed as left out. A
+partial-infra sample is also left out, because its route-B score is lowered by
+requests the model never saw.
+
+**Duplicate-label bug.** In campaign `1113-204019`, Gemma's uart_tx sample 1 repeated
+the label `a_r5_bit0` in its round-3 feedback reply. Route B passed both copies to
+the property compiler, which refused the batch. The exception escaped
+`generate_sva`, so the whole sample, including its finished route A, was recorded
+as `INFRA_ERROR`. This was our bug, not the model's or the provider's. Fixes:
+- A repeated label in a feedback reply keeps the first copy, as route A already does.
+- Any exception inside route B is caught: route A is kept, and route B is marked
+  `crashed` with its properties counted as `infra`.
+
+**Offline re-score.** `python -m veriloop rescore <campaign> [--replay DESIGN MODEL SAMPLE LINES]`
+writes a new `results/<time>_rescore/` folder from the stored checkpoints and makes
+no API calls. `--replay` regenerates one sample by replaying a slice of its own
+cassette, so a sample lost to our bug is recovered from the model's recorded
+answers, never re-drawn. `--retry-failed` would have drawn a new sample instead.
+
+## 2026-11-14: finding, the UART R5 data-bit properties use the wrong `$past` depth (no change made)
+
+In campaign `1113-204019`, every scored uart_tx sample from both models (5 of 5:
+gpt-oss s0-s2, Gemma s0 and s2) has 8-9 R5 properties failing on the reference.
+These are the data-bit checks. The cause was checked by hand in
+`runs/uart_tx/1113-222120_gensva_gpt-oss-120b_s0` and
+`runs/uart_tx/1113-231502_gensva_gemma-4-31b-it_s0`: the `$past` depth is wrong along a
+sequence. The byte must be the one sampled at the acceptance edge t, so each later
+`##1` step needs a `$past` one cycle deeper. The reference uses
+`##5 tx == $past(tx_data[0],5) ... $past(tx_data[0],8)`. gpt-oss used a fixed
+`$past(...,5)` at every step, and Gemma used `$past(x)` (depth 1). Three rounds of
+counterexample feedback did not fix it, even though the tables show `tx_data`.
+
+The finding comes from golden (reference) failures, so a prompt fix is allowed
+in principle. It is **not** made during this campaign: a prompt v5 would need a new,
+separately labelled campaign, and the reviewer will decide whether it is worth
+the API time.
