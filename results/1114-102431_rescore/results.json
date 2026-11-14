@@ -1,0 +1,1842 @@
+{
+  "models": [
+    "groq:openai/gpt-oss-120b",
+    "nvidia:google/gemma-4-31b-it"
+  ],
+  "designs": [
+    "rr_arbiter",
+    "uart_tx"
+  ],
+  "samples": 3,
+  "repair_cases_per_design": 6,
+  "feedback_rounds": 0,
+  "rescored_from": "1114-084821_rescore",
+  "route_a_replay": true,
+  "replayed": [
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 0,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102431_gensva_gpt-oss-120b_s0",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 1,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102450_gensva_gpt-oss-120b_s1",
+      "cassette_lines": 1,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 2,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102512_gensva_gpt-oss-120b_s2",
+      "cassette_lines": 1,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 0,
+      "was": "OK",
+      "now": "OK",
+      "error": "fix round 1: REPLAY_MISS: no recorded response for this request (sva_fix_1)",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102524_gensva_gemma-4-31b-it_s0",
+      "cassette_lines": 1,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "was": "OK",
+      "now": "OK",
+      "error": "fix round 1: REPLAY_MISS: no recorded response for this request (sva_fix_1)",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102541_gensva_gemma-4-31b-it_s1",
+      "cassette_lines": 1,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 2,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102559_gensva_gemma-4-31b-it_s2",
+      "cassette_lines": 3,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "uart_tx",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 0,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-102916_gensva_gpt-oss-120b_s0",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "uart_tx",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 1,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-102936_gensva_gpt-oss-120b_s1",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "uart_tx",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 2,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103105_gensva_gpt-oss-120b_s2",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 0,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103232_gensva_gemma-4-31b-it_s0",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103253_gensva_gemma-4-31b-it_s1",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 2,
+      "was": "OK",
+      "now": "OK",
+      "error": "",
+      "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103507_gensva_gemma-4-31b-it_s2",
+      "cassette_lines": 2,
+      "fix_answers_reused": []
+    }
+  ],
+  "changes": [
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 0,
+      "property": "a_r3_req0",
+      "before": "tool_error",
+      "after": "kept",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 0,
+      "property": "a_r3_req1",
+      "before": "tool_error",
+      "after": "kept",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 0,
+      "property": "a_r3_req2",
+      "before": "tool_error",
+      "after": "kept",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 0,
+      "property": "a_r3_req3",
+      "before": "tool_error",
+      "after": "kept",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 0,
+      "property": "a_r6_starve0",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 0,
+      "property": "a_r6_starve1",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 0,
+      "property": "a_r6_starve2",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 0,
+      "property": "a_r6_starve3",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "property": "a_r6_starve_0",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "property": "a_r6_starve_1",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "property": "a_r6_starve_2",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "property": "a_r6_starve_3",
+      "before": "tool_error",
+      "after": "gate_rejected",
+      "reason": "gate/compiler fix"
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "property": "a_r3_busy_duration",
+      "before": "bounded",
+      "after": "kept",
+      "reason": "other (run-to-run difference)"
+    }
+  ],
+  "sva": {
+    "rr_arbiter": {
+      "heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102615_rescore",
+      "reference": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "tb": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "samples": [
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "replay:openai/gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102431_gensva_gpt-oss-120b_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 21,
+            "gate_rejected_first": 7,
+            "gate_fixed": 7,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r6_starve0",
+              "a_r6_starve1",
+              "a_r6_starve2",
+              "a_r6_starve3"
+            ],
+            "vacuous": [
+              "c_reset_low"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_req0",
+              "a_r3_req1",
+              "a_r3_req2",
+              "a_r3_req3",
+              "a_r5_next0",
+              "a_r5_next1",
+              "a_r5_next2",
+              "a_r5_next3",
+              "a_r4_wc_req",
+              "a_r4_wc_idle"
+            ],
+            "kept_covers": [
+              "c_req0_only",
+              "c_req_all",
+              "c_rr_wrap",
+              "c_starve0"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102431_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.160170414,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.05485429,
+                "completion_tokens": 4331,
+                "completion_time": 9.122499912,
+                "total_tokens": 5550,
+                "total_time": 9.177354202,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2879
+                },
+                "purpose": "sva_generate",
+                "latency_s": 10.49
+              },
+              {
+                "queue_time": 0.313860935,
+                "prompt_tokens": 1126,
+                "prompt_time": 0.073153613,
+                "completion_tokens": 2062,
+                "completion_time": 4.316563136,
+                "total_tokens": 3188,
+                "total_time": 4.389716749,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1624
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 5.27
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "replay:openai/gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102450_gensva_gpt-oss-120b_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_wc1",
+              "a_r4_wc0",
+              "a_r5_order0",
+              "a_r5_order1",
+              "a_r5_order2",
+              "a_r5_order3",
+              "a_r6_starve0",
+              "a_r6_starve1",
+              "a_r6_starve2",
+              "a_r6_starve3"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_gor0",
+              "a_r3_gor1",
+              "a_r3_gor2",
+              "a_r3_gor3"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_me",
+              "c_gor0",
+              "c_wc_req",
+              "c_wc_no_req",
+              "c_rr_seq",
+              "c_starve0"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102450_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.312866004,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.080132891,
+                "completion_tokens": 4033,
+                "completion_time": 8.461346777,
+                "total_tokens": 5252,
+                "total_time": 8.541479668000001,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2761
+                },
+                "purpose": "sva_generate",
+                "latency_s": 9.4
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 3,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.25,
+            "ci95": [
+              0.08894003962896138,
+              0.53231033912066
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "replay:openai/gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102512_gensva_gpt-oss-120b_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 14,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r6_starve_0",
+              "a_r6_starve_1",
+              "a_r6_starve_2",
+              "a_r6_starve_3"
+            ],
+            "vacuous": [
+              "c_all_req"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_me",
+              "a_r3_req",
+              "a_r4_work",
+              "a_r5_progress"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_one_req_0",
+              "c_two_req_01",
+              "c_starvation"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102512_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.162955272,
+                "prompt_tokens": 1219,
+                "prompt_time": 0.068402225,
+                "completion_tokens": 3746,
+                "completion_time": 7.922137334,
+                "total_tokens": 4965,
+                "total_time": 7.990539559,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2904
+                },
+                "purpose": "sva_generate",
+                "latency_s": 34.82
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 9,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.75,
+            "ci95": [
+              0.46768966087934005,
+              0.9110599603710386
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "replay:google/gemma-4-31b-it",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102524_gensva_gemma-4-31b-it_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "fix round 1: REPLAY_MISS: no recorded response for this request (sva_fix_1)",
+            "proposed": 22,
+            "gate_rejected_first": 4,
+            "gate_fixed": 0,
+            "gate_dropped": [
+              {
+                "text": "// R6: No starvation\n// If req[i] stays high, it must be granted within N (4) cycles.\n// Since grant is registered, the request at T=0 is evaluated for grant at T=1.\n// The window is: req[i] at T=0 -> grant[i] at T=1, 2, 3, 4, or 5.\na_r6_starve0: assert property (@(posedge clk) disable iff (!rst_n) ",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              },
+              {
+                "text": "a_r6_starve1: assert property (@(posedge clk) disable iff (!rst_n) req[1] |-> ##1 grant[1] || ##2 grant[1] || ##3 grant[1] || ##4 grant[1] || ##5 grant[1]);",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              },
+              {
+                "text": "a_r6_starve2: assert property (@(posedge clk) disable iff (!rst_n) req[2] |-> ##1 grant[2] || ##2 grant[2] || ##3 grant[2] || ##4 grant[2] || ##5 grant[2]);",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              },
+              {
+                "text": "a_r6_starve3: assert property (@(posedge clk) disable iff (!rst_n) req[3] |-> ##1 grant[3] || ##2 grant[3] || ##3 grant[3] || ##4 grant[3] || ##5 grant[3]);",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              }
+            ],
+            "golden_failed": [
+              "a_r5_order_0",
+              "a_r5_order_1",
+              "a_r5_order_2",
+              "a_r5_order_3"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant0",
+              "a_r3_grant1",
+              "a_r3_grant2",
+              "a_r3_grant3",
+              "a_r4_work_cons_active",
+              "a_r4_work_cons_idle"
+            ],
+            "kept_covers": [
+              "c_grant_all",
+              "c_grant_all_1",
+              "c_grant_all_2",
+              "c_grant_all_3",
+              "c_full_req",
+              "c_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102524_gensva_gemma-4-31b-it_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1408,
+                "total_tokens": 2642,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 412.65
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "replay:google/gemma-4-31b-it",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102541_gensva_gemma-4-31b-it_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "fix round 1: REPLAY_MISS: no recorded response for this request (sva_fix_1)",
+            "proposed": 26,
+            "gate_rejected_first": 4,
+            "gate_fixed": 0,
+            "gate_dropped": [
+              {
+                "text": "// R6: No starvation\n// If req[i] stays high, it must be granted within N cycles.\n// Since grant is registered, the request at T=0 is evaluated for grant at T=1.\n// Max wait is N cycles from the time the request is sampled.\na_r6_starve_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              },
+              {
+                "text": "a_r6_starve_1: assert property (@(posedge clk) disable iff (!rst_n) req[1] |-> ##1 grant[1] || ##2 grant[1] || ##3 grant[1] || ##4 grant[1]);",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              },
+              {
+                "text": "a_r6_starve_2: assert property (@(posedge clk) disable iff (!rst_n) req[2] |-> ##1 grant[2] || ##2 grant[2] || ##3 grant[2] || ##4 grant[2]);",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              },
+              {
+                "text": "a_r6_starve_3: assert property (@(posedge clk) disable iff (!rst_n) req[3] |-> ##1 grant[3] || ##2 grant[3] || ##3 grant[3] || ##4 grant[3]);",
+                "error": "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+              }
+            ],
+            "golden_failed": [
+              "a_r5_prio_0_to_1",
+              "a_r5_prio_1_to_2",
+              "a_r5_prio_2_to_3",
+              "a_r5_prio_3_to_0"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant_req_0",
+              "a_r3_grant_req_1",
+              "a_r3_grant_req_2",
+              "a_r3_grant_req_3",
+              "a_r4_work_cons_active",
+              "a_r4_work_cons_idle",
+              "a_r5_rr_0",
+              "a_r5_rr_1",
+              "a_r5_rr_2",
+              "a_r5_rr_3"
+            ],
+            "kept_covers": [
+              "c_grant_0",
+              "c_grant_1",
+              "c_grant_2",
+              "c_grant_3",
+              "c_all_req",
+              "c_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102541_gensva_gemma-4-31b-it_s1\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1487,
+                "total_tokens": 2721,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 106.73
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 8,
+                "kept": 4
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "replay:google/gemma-4-31b-it",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102559_gensva_gemma-4-31b-it_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 27,
+            "gate_rejected_first": 13,
+            "gate_fixed": 8,
+            "gate_dropped": [
+              {
+                "text": "a_r6_starve_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |=> (grant[0] ##0 1) || (1 ##1 grant[0]) || (1 ##2 grant[0]) || (1 ##3 grant[0]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_starve_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_0: assert property (@(posedge clk) disable iff (!rst_n) req[0] |=> (grant[0] ##0 1) || (1 ##1 grant[0]) || (1 ##2 grant[0]) || (1 ##3 grant[0]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_1: assert property (@(posedge clk) disable iff (!rst_n) req[1] |=> (grant[1] ##0 1) || (1 ##1 grant[1]) || (1 ##2 grant[1]) || (1 ##3 grant[1]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_1 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_2: assert property (@(posedge clk) disable iff (!rst_n) req[2] |=> (grant[2] ##0 1) || (1 ##1 grant[2]) || (1 ##2 grant[2]) || (1 ##3 grant[2]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_2 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              },
+              {
+                "text": "a_r6_3: assert property (@(posedge clk) disable iff (!rst_n) req[3] |=> (grant[3] ##0 1) || (1 ##1 grant[3]) || (1 ##2 grant[3]) || (1 ##3 grant[3]));",
+                "error": "'##' cannot appear inside a boolean expression (a_r6_3 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+              }
+            ],
+            "golden_failed": [
+              "a_r6_s0",
+              "a_r5_prio_0",
+              "a_r5_prio_1",
+              "a_r5_prio_2",
+              "a_r5_prio_3",
+              "a_r5_next_0_prio",
+              "a_r5_next_1_prio",
+              "a_r5_next_2_prio",
+              "a_r5_next_3_prio"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset_val",
+              "a_r2_mutex",
+              "a_r3_g0_req0",
+              "a_r3_g1_req1",
+              "a_r3_g2_req2",
+              "a_r3_g3_req3",
+              "a_r4_any_req_any_grant",
+              "a_r4_no_req_no_grant"
+            ],
+            "kept_covers": [
+              "c_grant_0",
+              "c_grant_1",
+              "c_grant_2",
+              "c_grant_3",
+              "c_all_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102559_gensva_gemma-4-31b-it_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 1689,
+                "total_tokens": 2923,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 246.38
+              },
+              {
+                "prompt_tokens": 2265,
+                "completion_tokens": 862,
+                "total_tokens": 3127,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 1051.35
+              },
+              {
+                "prompt_tokens": 1234,
+                "completion_tokens": 344,
+                "total_tokens": 1578,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 54.63
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 8,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        }
+      ]
+    },
+    "uart_tx": {
+      "heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103641_rescore",
+      "reference": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "tb": {
+        "killed": 24,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 0.96,
+        "ci95": [
+          0.8045552759497747,
+          0.9929039496133008
+        ]
+      },
+      "samples": [
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "replay:openai/gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-102916_gensva_gpt-oss-120b_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 14,
+            "gate_rejected_first": 2,
+            "gate_fixed": 2,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r3_busy_duration",
+              "a_r5_start_bit",
+              "a_r5_data_bit0",
+              "a_r5_data_bit1",
+              "a_r5_data_bit2",
+              "a_r5_data_bit3",
+              "a_r5_data_bit4",
+              "a_r5_data_bit5",
+              "a_r5_data_bit6",
+              "a_r5_data_bit7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_idle",
+              "a_r2_accept",
+              "a_r4_ignored",
+              "a_r1_reset"
+            ],
+            "kept_covers": [],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-102916_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.371192837,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.096316498,
+                "completion_tokens": 6000,
+                "completion_time": 12.653963927,
+                "total_tokens": 7379,
+                "total_time": 12.750280425,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3107
+                },
+                "purpose": "sva_generate",
+                "latency_s": 14.26
+              },
+              {
+                "queue_time": 0.158711975,
+                "prompt_tokens": 868,
+                "prompt_time": 0.041260523,
+                "completion_tokens": 2093,
+                "completion_time": 4.399015523,
+                "total_tokens": 2961,
+                "total_time": 4.440276046,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1568
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 5.13
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 9,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R3",
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 6,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.24,
+            "ci95": [
+              0.11496157730326725,
+              0.43430059955238565
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "replay:openai/gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-102936_gensva_gpt-oss-120b_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 25,
+            "gate_rejected_first": 8,
+            "gate_fixed": 8,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore_while_busy",
+              "a_r5_data0",
+              "a_r5_data1",
+              "a_r5_data2",
+              "a_r5_data3",
+              "a_r5_data4",
+              "a_r5_data5",
+              "a_r5_data6",
+              "a_r5_data7"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r2_accept_busy_set",
+              "a_r3_busy_duration",
+              "a_r5_start_bit",
+              "a_r5_stop_bit",
+              "a_r6_back2back"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_idle",
+              "c_accept",
+              "c_back2back",
+              "c_data_0x00",
+              "c_data_0xFF",
+              "c_data_0xAA",
+              "c_data_0x55",
+              "c_onehot"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-102936_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.050890346,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.054843901,
+                "completion_tokens": 4226,
+                "completion_time": 8.893115341,
+                "total_tokens": 5605,
+                "total_time": 8.947959242,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3171
+                },
+                "purpose": "sva_generate",
+                "latency_s": 9.58
+              },
+              {
+                "queue_time": 0.44090907,
+                "prompt_tokens": 1296,
+                "prompt_time": 0.293924932,
+                "completion_tokens": 970,
+                "completion_time": 2.035692868,
+                "total_tokens": 2266,
+                "total_time": 2.3296178,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 525
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 41.99
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 1
+              }
+            },
+            "uncovered_requirements": [
+              "R4"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "groq:openai/gpt-oss-120b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "replay:openai/gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103105_gensva_gpt-oss-120b_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 10,
+            "gate_fixed": 10,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r2_accept",
+              "a_r5_data0",
+              "a_r5_data1",
+              "a_r5_data2",
+              "a_r5_data3",
+              "a_r5_data4",
+              "a_r5_data5",
+              "a_r5_data6",
+              "a_r5_data7",
+              "a_r6_back2back"
+            ],
+            "vacuous": [
+              "c_data_bit0_1"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy",
+              "a_r4_ignore",
+              "a_r5_start",
+              "a_r5_stop"
+            ],
+            "kept_covers": [
+              "c_reset_idle",
+              "c_idle_tx",
+              "c_accept",
+              "c_back2back",
+              "c_data_bit0_0",
+              "c_stop_bit"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103105_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "queue_time": 0.156849481,
+                "prompt_tokens": 1379,
+                "prompt_time": 0.057467233,
+                "completion_tokens": 5094,
+                "completion_time": 10.574986119,
+                "total_tokens": 6473,
+                "total_time": 10.632453352,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 4007
+                },
+                "purpose": "sva_generate",
+                "latency_s": 11.74
+              },
+              {
+                "queue_time": 0.317968412,
+                "prompt_tokens": 1666,
+                "prompt_time": 0.070200405,
+                "completion_tokens": 1561,
+                "completion_time": 3.256886656,
+                "total_tokens": 3227,
+                "total_time": 3.327087061,
+                "completion_tokens_details": {
+                  "reasoning_tokens": 857
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 4.16
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "replay:google/gemma-4-31b-it",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103232_gensva_gemma-4-31b-it_s0",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 19,
+            "gate_rejected_first": 12,
+            "gate_fixed": 12,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore_start",
+              "a_r3_busy_end",
+              "a_r5_bit0",
+              "a_r5_bit1",
+              "a_r5_bit2",
+              "a_r5_bit3",
+              "a_r5_bit4",
+              "a_r5_bit5",
+              "a_r5_bit6",
+              "a_r5_bit7",
+              "a_r5_stop_bit",
+              "a_r6_back_to_back"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r5_start_bit"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy",
+              "c_back_to_back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103232_gensva_gemma-4-31b-it_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 1835,
+                "total_tokens": 3260,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 159.82
+              },
+              {
+                "prompt_tokens": 2548,
+                "completion_tokens": 1316,
+                "total_tokens": 3864,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 138.2
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R4",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.28,
+            "ci95": [
+              0.1428367383738157,
+              0.47576971896558296
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "replay:google/gemma-4-31b-it",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103253_gensva_gemma-4-31b-it_s1",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 20,
+            "gate_rejected_first": 14,
+            "gate_fixed": 14,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore",
+              "a_r5_bit0",
+              "a_r5_bit1",
+              "a_r5_bit2",
+              "a_r5_bit3",
+              "a_r5_bit4",
+              "a_r5_bit5",
+              "a_r5_bit6",
+              "a_r5_bit7",
+              "a_r6_back_to_back"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r3_busy_duration",
+              "a_r3_busy_end",
+              "a_r5_start_bit",
+              "a_r5_stop_bit"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy",
+              "c_back_to_back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103253_gensva_gemma-4-31b-it_s1\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 2201,
+                "total_tokens": 3626,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 101.27
+              },
+              {
+                "prompt_tokens": 3091,
+                "completion_tokens": 1521,
+                "total_tokens": 4612,
+                "prompt_tokens_details": {
+                  "cached_tokens": 64
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 189.94
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 3,
+                "kept": 3
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R4",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:google/gemma-4-31b-it",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "replay:google/gemma-4-31b-it",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103507_gensva_gemma-4-31b-it_s2",
+            "prompt_version": "v4",
+            "status": "OK",
+            "error": "",
+            "proposed": 22,
+            "gate_rejected_first": 16,
+            "gate_fixed": 13,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_bit0_val",
+              "a_r5_bit1_val",
+              "a_r5_bit2_val",
+              "a_r5_bit3_val",
+              "a_r5_bit4_val",
+              "a_r5_bit5_val",
+              "a_r5_bit6_val",
+              "a_r5_bit7_val",
+              "a_r5_stop_bit",
+              "a_r6_back_to_back"
+            ],
+            "vacuous": [
+              "c_back_to_back"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r3_busy_start",
+              "a_r3_busy_end",
+              "a_r4_ignore",
+              "a_r5_start_bit"
+            ],
+            "kept_covers": [
+              "c_tx_start_idle",
+              "c_tx_start_busy"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103507_gensva_gemma-4-31b-it_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1425,
+                "completion_tokens": 3511,
+                "total_tokens": 4936,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 772.34
+              },
+              {
+                "prompt_tokens": 4575,
+                "completion_tokens": 3509,
+                "total_tokens": 8084,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 137.18
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R2",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 21,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.84,
+            "ci95": [
+              0.6534598601976183,
+              0.9359665239142201
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        }
+      ]
+    }
+  },
+  "repair": {},
+  "infra_errors": [
+    {
+      "design": "uart_tx",
+      "model": "groq:openai/gpt-oss-120b",
+      "sample": 2,
+      "error": "PROVIDER_ERROR: AUTH: HTTP 401: {\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}\n"
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "sample": 1,
+      "error": "INFRA_ERROR: SvaSubsetError: duplicate property label 'a_r5_bit0'"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "model": "replay:openai/gpt-oss-120b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102450_gensva_gpt-oss-120b_s1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 23,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r4_wc1",
+    "a_r4_wc0",
+    "a_r5_order0",
+    "a_r5_order1",
+    "a_r5_order2",
+    "a_r5_order3",
+    "a_r6_starve0",
+    "a_r6_starve1",
+    "a_r6_starve2",
+    "a_r6_starve3"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_me",
+    "a_r3_gor0",
+    "a_r3_gor1",
+    "a_r3_gor2",
+    "a_r3_gor3"
+  ],
+  "kept_covers": [
+    "c_reset",
+    "c_me",
+    "c_gor0",
+    "c_wc_req",
+    "c_wc_no_req",
+    "c_rr_seq",
+    "c_starve0"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1114-102450_gensva_gpt-oss-120b_s1\\final.props",
+  "usage": [
+    {
+      "queue_time": 0.312866004,
+      "prompt_tokens": 1219,
+      "prompt_time": 0.080132891,
+      "completion_tokens": 4033,
+      "completion_time": 8.461346777,
+      "total_tokens": 5252,
+      "total_time": 8.541479668000001,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2761
+      },
+      "purpose": "sva_generate",
+      "latency_s": 9.4
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R4",
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}

@@ -1,0 +1,103 @@
+{
+  "model": "replay:google/gemma-4-31b-it",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103232_gensva_gemma-4-31b-it_s0",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 19,
+  "gate_rejected_first": 12,
+  "gate_fixed": 12,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r4_ignore_start",
+    "a_r3_busy_end",
+    "a_r5_bit0",
+    "a_r5_bit1",
+    "a_r5_bit2",
+    "a_r5_bit3",
+    "a_r5_bit4",
+    "a_r5_bit5",
+    "a_r5_bit6",
+    "a_r5_bit7",
+    "a_r5_stop_bit",
+    "a_r6_back_to_back"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r1_idle",
+    "a_r3_busy_start",
+    "a_r5_start_bit"
+  ],
+  "kept_covers": [
+    "c_tx_start_idle",
+    "c_tx_start_busy",
+    "c_back_to_back"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1114-103232_gensva_gemma-4-31b-it_s0\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1425,
+      "completion_tokens": 1835,
+      "total_tokens": 3260,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_generate",
+      "latency_s": 159.82
+    },
+    {
+      "prompt_tokens": 2548,
+      "completion_tokens": 1316,
+      "total_tokens": 3864,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 138.2
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R3": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 10,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R2",
+    "R4",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}
