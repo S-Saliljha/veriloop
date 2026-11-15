@@ -1,0 +1,55 @@
+{
+ "design": "rr_arbiter",
+ "case": "SAH_001_L34",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "SAH",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "SAH_001_L34",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 3,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_reset_priority"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\rr_arbiter\\full\\work\\SAH_001_L34",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.27995654,
+    "prompt_tokens": 1255,
+    "prompt_time": 0.053336159,
+    "completion_tokens": 1080,
+    "completion_time": 2.282291295,
+    "total_tokens": 2335,
+    "total_time": 2.335627454,
+    "completion_tokens_details": {
+     "reasoning_tokens": 684
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 3.24
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

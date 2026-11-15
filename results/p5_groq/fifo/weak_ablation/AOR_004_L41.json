@@ -1,0 +1,60 @@
+{
+ "design": "fifo",
+ "case": "AOR_004_L41",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "AOR",
+ "judge": "weak_ablation",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "AOR_004_L41",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 6,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_count_down",
+   "a_count_range",
+   "a_count_up"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\fifo\\weak_ablation\\work\\AOR_004_L41",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.287031206,
+    "prompt_tokens": 1741,
+    "prompt_time": 0.181307279,
+    "completion_tokens": 1042,
+    "completion_time": 3.114603044,
+    "total_tokens": 2783,
+    "total_time": 3.295910323,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 526
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 4.13
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}

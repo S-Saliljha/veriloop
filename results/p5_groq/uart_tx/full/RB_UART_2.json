@@ -1,0 +1,55 @@
+{
+ "design": "uart_tx",
+ "case": "RB_UART_2",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "missing state transition",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_UART_2",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 2,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\uart_tx\\full\\work\\RB_UART_2",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.160688584,
+    "prompt_tokens": 1564,
+    "prompt_time": 0.092481635,
+    "completion_tokens": 1533,
+    "completion_time": 3.209091763,
+    "total_tokens": 3097,
+    "total_time": 3.301573398,
+    "completion_tokens_details": {
+     "reasoning_tokens": 866
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 4.1
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

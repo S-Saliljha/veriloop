@@ -1,0 +1,80 @@
+{
+ "design": "uart_tx",
+ "case": "SAH_002_L35",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "SAH",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "SAH_002_L35",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "TRUNCATED",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 464 testbench check(s) failed\n\nFirst testbench errors:\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=330000 tx mismatch age=29 byte=38 tx=1 busy=1\n  t=410000 tx mismatch age=37 byte=38 tx=0 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_data_bit0: a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |-> ##5 tx ",
+    "lines_changed": 21,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_stop_bit"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "TRUNCATED",
+    "detail": "TRUNCATED: the reply was cut off by the 4800-token reply budget (4800 completion tokens, 4687 of them hidden reasoning)",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_data_bit0",
+   "a_data_bit1",
+   "a_data_bit2",
+   "a_data_bit3",
+   "a_data_bit4",
+   "a_data_bit5",
+   "a_data_bit6",
+   "a_data_bit7"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\uart_tx\\full\\work\\SAH_002_L35",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.317894868,
+    "prompt_tokens": 2159,
+    "prompt_time": 0.105625718,
+    "completion_tokens": 4320,
+    "completion_time": 8.953240946,
+    "total_tokens": 6479,
+    "total_time": 9.058866664,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3581
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 9.99
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

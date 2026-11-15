@@ -1,0 +1,67 @@
+{
+ "design": "uart_tx",
+ "case": "RB_UART_6",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "forgotten reset",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_UART_6",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "TRUNCATED",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 103 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=1\n  t=1440000 tx mismatch age=1 byte=e8 tx=1 busy=1\n  t=2160000 tx mismatch age=1 byte=cb tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 4,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_idle_high",
+     "a_start_bit"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "TRUNCATED",
+    "detail": "TRUNCATED: the reply was cut off by the 4800-token reply budget (4800 completion tokens, 4681 of them hidden reasoning)",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_idle_high"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\uart_tx\\full\\work\\RB_UART_6",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.050250353,
+    "prompt_tokens": 1580,
+    "prompt_time": 0.062486036,
+    "completion_tokens": 2795,
+    "completion_time": 5.916406284,
+    "total_tokens": 4375,
+    "total_time": 5.97889232,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2113
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 6.64
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

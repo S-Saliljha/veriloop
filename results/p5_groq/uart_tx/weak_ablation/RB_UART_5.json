@@ -1,0 +1,38 @@
+{
+ "design": "uart_tx",
+ "case": "RB_UART_5",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "off-by-one",
+ "judge": "weak_ablation",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_UART_5",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "TRUNCATED",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "TRUNCATED",
+    "detail": "TRUNCATED: the reply was cut off by the 4800-token reply budget (4800 completion tokens, 4798 of them hidden reasoning)",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\uart_tx\\weak_ablation\\work\\RB_UART_5",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}

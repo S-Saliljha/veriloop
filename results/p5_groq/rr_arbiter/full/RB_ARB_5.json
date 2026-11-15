@@ -1,0 +1,66 @@
+{
+ "design": "rr_arbiter",
+ "case": "RB_ARB_5",
+ "kind": "realistic",
+ "size": "multi-line",
+ "category": "wrong timing",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_ARB_5",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 9,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_grant_needs_req",
+   "a_idle_no_grant",
+   "a_next_in_order_0",
+   "a_next_in_order_3",
+   "a_no_starve_0",
+   "a_no_starve_2",
+   "a_reset_priority",
+   "a_rotate_0",
+   "a_rotate_1",
+   "a_rotate_2",
+   "a_rotate_3",
+   "a_work_conserving"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\rr_arbiter\\full\\work\\RB_ARB_5",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.159244912,
+    "prompt_tokens": 1560,
+    "prompt_time": 0.081301697,
+    "completion_tokens": 920,
+    "completion_time": 1.898654289,
+    "total_tokens": 2480,
+    "total_time": 1.979955986,
+    "completion_tokens_details": {
+     "reasoning_tokens": 524
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 2.71
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

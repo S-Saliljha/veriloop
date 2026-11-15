@@ -1,0 +1,57 @@
+{
+ "design": "fifo",
+ "case": "RB_FIFO_2",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "condition ignoring one input",
+ "judge": "weak_ablation",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_FIFO_2",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 4,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_count_hold",
+   "a_count_range",
+   "a_count_up"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\fifo\\weak_ablation\\work\\RB_FIFO_2",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.40804674,
+    "prompt_tokens": 1696,
+    "prompt_time": 0.142518728,
+    "completion_tokens": 846,
+    "completion_time": 1.795587987,
+    "total_tokens": 2542,
+    "total_time": 1.938106715,
+    "completion_tokens_details": {
+     "reasoning_tokens": 350
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 2.96
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}
