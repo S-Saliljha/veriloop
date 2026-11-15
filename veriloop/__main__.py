@@ -94,6 +94,8 @@ def main(argv=None) -> int:
     s.add_argument("--out", help="results folder (default: a new results/<time>_repair folder)")
     s.add_argument("--pilot", action="store_true", help="engineering pilot: a results/<time>_pilot folder, never pooled")
     s.add_argument("--retry-infra", action="store_true", help="re-run cases that ended on infrastructure")
+    s = sub.add_parser("repair-report", help="report of a repair-run folder: n and Wilson CIs, splits, infrastructure")
+    s.add_argument("folder")
     s = sub.add_parser("repair-plan", help="eligibility of repair cases under the full and weak judges (no API), "
                                            "then freeze designs/<d>/repair_plan.json")
     s.add_argument("design")
@@ -110,6 +112,12 @@ def main(argv=None) -> int:
             return 2
         print("\n".join(ids))
         print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd == "repair-report":
+        from .repair_plan import repair_report
+        path = repair_report(Path(a.folder))
+        print(path.read_text(encoding="utf-8"))
         return 0
 
     if a.cmd == "repair-run":

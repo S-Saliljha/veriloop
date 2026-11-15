@@ -594,3 +594,40 @@ and reports the TRUNCATED count (infrastructure, never a model failure). If many
 (judges now use absolute paths; a case is refused before any model call if the testbench cannot give PASS or FAIL on
 the original design; a simulator wrapper error on a candidate is `TOOL_ERROR`, infrastructure), and a retry after an
 infrastructure failure that crashed on the old work folder (now archived beside the old result).
+
+## 2026-11-15: repair campaign P5, gpt-oss-120b on Groq (`results/p5_groq`; reply budget 4,800, prompt r2, 3 attempts)
+
+First measured repair results. Judges: `full` (testbench + reference properties) and `weak_ablation` (the design's
+ablation properties, no testbench). Cases: the 19 frozen realistic bugs and 6 dev-split mutants per design, each under
+the judges that fail it at the start (full 37, weak 20 = 57 case-runs). **n is case-runs; one run per case.** Intervals
+are Wilson 95%. Report: `results/p5_groq/report.md` (`repair-report`).
+
+| Judge | Case-runs | Infra | Scored | Solved of scored | PLAUSIBLE_INCORRECT of visible passes |
+|---|---|---|---|---|---|
+| full | 37 | 6 | 31 | 30/31 = 97% [84-99%] | 0/30 = 0% [0-11%] |
+| weak_ablation | 20 | 3 | 17 | 17/17 = 100% [82-100%] | 0/17 = 0% [0-18%] |
+
+fifo (21/21) and rr_arbiter (14/14) were solved in every case-run; **all 9 infrastructure outcomes and the single
+genuine failure are uart_tx** (`RB_UART_4`, a multi-line realistic bug, VISIBLE_FAIL on all 3 attempts). 46 of the 47
+solved case-runs needed one attempt (the other needed two). The weak-judge rate is pooled across designs (the arbiter's weak judge sees only
+2 cases and is not quoted alone).
+
+**Caveats that matter more than the headline.**
+- **Truncation is concentrated on the hardest cases.** 7 of 62 replies (11%) were cut off by the 4,800-token budget,
+  all in uart_tx, each after 4,441-4,798 hidden-reasoning tokens (finished replies: median 684, max 3,737). They are
+  infrastructure (our budget), so they are excluded from the rates, but they are exactly where the model works
+  hardest: the solved rate is **flattered**. 6 of 13 full-judge uart_tx case-runs are missing for this reason. The
+  results say little about uart_tx.
+- **No plausible-but-wrong repair appeared (0/47 visible passes)**, even under the weak judge. With n = 17 the true weak-judge
+  rate could still be as high as 18%. The weak judge was only applied to cases it fails at the start, which are the
+  cases where the model has real evidence; the 17 weak-blind cases were not run (their count is in the eligibility
+  entry above).
+- Provider errors: Groq's rate limits (HTTP 429), mostly the **daily token cap (200,000 tokens/day for this model on
+  this account, 198,135 used)**. Two case-runs without any model reply were retried once (one solved, one hit the cap
+  again, now waiting for the quota). One more (weak RB_UART_7) had a real failed first attempt and was NOT re-run
+  (re-drawing it would replace a model answer).
+- One model, one provider, one run per case, repair prompt r2 (never run before this campaign), default reasoning
+  effort. Gemma (NVIDIA) has not been run.
+
+**Next, not done:** the reviewer's fallback for many truncations (`reasoning_effort: low` for gpt-oss on repair only,
+labelled, re-piloted) now applies to the campaign; it needs a ruling and fresh Groq quota. Gemma is a separate overnight run.

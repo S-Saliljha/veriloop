@@ -988,3 +988,34 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 - Estimate (a guess; the pilot solved everything on attempt 1, so retries are unmeasured): about 85-110 calls per model. gpt-oss on Groq about 2-3 h (the formal and equivalence checks dominate, plus Groq rate-limit waits). Gemma on NVIDIA minutes per call: about 6-9 h, so overnight.
 - Do not run the test suite or other heavy jobs at the same time (CPU load once flipped a PDR timing verdict).
 - Not done: .gitignore for `work/` and `_cases/` (they show as untracked).
+
+### 2026-11-15 16:21 IST: owner said "Yes, start gpt-oss": P5 gpt-oss run on Groq STARTED
+
+**Read first:** NEXT_STEPS (unchanged since 10:30).
+**Command (API, background; GROQ_API_KEY loaded into the process from the User environment, never printed):** `foreach designs fifo, rr_arbiter, uart_tx; foreach judge full, weak_ablation: python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --judge <j> --max-tokens 4800 --out results\p5_groq` (57 case-runs: full 37, weak_ablation 20; 3 attempts; prompt r2; reply budget 4,800).
+**Folder:** `results/p5_groq` (cassettes, one checkpoint per case). Resume by re-running the same command; infrastructure outcomes are re-run only with `--retry-infra`.
+**Rules for this run:** no tests or heavy jobs at the same time; certificate checking stays on; truncated replies and provider errors are infrastructure.
+
+### 2026-11-15 18:05 IST: P5 gpt-oss run finished (57/57 case-runs): fifo and rr_arbiter all CORRECT; uart_tx has 7 TRUNCATED + 3 rate-limit errors; retrying the 2 cases with no model reply
+
+**Folder:** `results/p5_groq` (key scan: 0 hits). Command as logged at the start; exit 0; 61 successful replies, 37 failed calls (all RATE_LIMIT, 429).
+**Outcomes (case-runs):**
+- full (37): CORRECT 30, TRUNCATED 6, VISIBLE_FAIL 1.
+- weak_ablation (20): CORRECT 16, TRUNCATED 1, PROVIDER_ERROR 3.
+- fifo 21/21 and rr_arbiter 14/14 CORRECT (full 12 + 12, weak 9 + 2). **Every non-correct case-run is uart_tx** (22 case-runs: 11 CORRECT, 7 TRUNCATED, 3 PROVIDER_ERROR, 1 VISIBLE_FAIL).
+- 45 of the 46 CORRECT cases needed 1 attempt; 1 needed 2.
+- **PLAUSIBLE_INCORRECT: 0 of 46 visible passes under either judge** (weak: 0 of 16). RESET_ONLY_DIFFERENCE: 0.
+- The one genuine model failure: uart_tx RB_UART_4 (realistic, multi-line, full judge): 3 attempts, all VISIBLE_FAIL, finish `stop`.
+**Truncation:** 7 of 61 replies (11 percent) cut off, in 7 of 57 case-runs, all uart_tx: full CRP_006_L37, RB_UART_3, RB_UART_6, RB_UART_7, ROR_004_L54, SAH_002_L35; weak RB_UART_5. Each hit the budget on hidden reasoning (4,441-4,798 of 4,800 tokens); finished replies had median 684, max 3,737. So truncation hits the hardest cases (selection effect: excluding them as infrastructure flatters the CORRECT rate). Four of the seven (RB_UART_3, RB_UART_6, SAH_002_L35, and weak RB_UART_7's provider error) were cut off or failed on attempt 2 after a real VISIBLE_FAIL on attempt 1.
+**Provider errors (3, weak_ablation uart_tx):** AOR_005_L70 and ROR_003_L52 (attempt 1, no reply), RB_UART_7 (attempt 2, after a real attempt-1 VISIBLE_FAIL). Cause: Groq 429 rate limit outlasting the client's 6 tries.
+**Decision I made (flagged):** re-run only AOR_005_L70 and ROR_003_L52 with `--retry-infra` (no model answer existed, so this replaces nothing). NOT re-run: RB_UART_7 weak (a real attempt exists; a re-run would re-draw it) and the 7 TRUNCATED (same budget would likely truncate again; the Groq 8k cap leaves at most about 4.7k, so a bigger budget is impossible).
+**For the reviewer:** your 10:30 fallback (more than 1 truncation -> `reasoning_effort: low`, repair only, labelled, re-pilot) now applies to the campaign, not just the pilot. Not built or run.
+**Running (background):** `repair-run designs/uart_tx --judge weak_ablation --cases AOR_005_L70 ROR_003_L52 --max-tokens 4800 --out results\p5_groq --retry-infra`.
+
+### 2026-11-15 18:18 IST: P5 gpt-oss complete (after the retry): report tool added; Groq DAILY token cap reached; HISTORY/ITERATIONS written; running the full suite
+
+**Retry result:** uart_tx weak AOR_005_L70 now CORRECT (attempt 1); ROR_003_L52 hit 429 again. **Cause: Groq's daily token cap (TPD) for gpt-oss-120b: "Limit 200000, Used 198135"** (40 of the 45 rate-limit errors were TPD, 5 were TPM). No more Groq calls are possible until the quota resets, so ROR_003_L52 waits. Today's earlier calls (calibration, two pilots) also used quota.
+**Final P5 gpt-oss tally (57 case-runs):** full CORRECT 30 / TRUNCATED 6 / VISIBLE_FAIL 1; weak CORRECT 17 / TRUNCATED 1 / PROVIDER_ERROR 2. Key scan of `results/p5_groq`: 0 hits.
+**Files:** `veriloop/repair_plan.py` `repair_report` + CLI `repair-report <folder>` (n and Wilson CIs per judge/design/kind/size, infrastructure and truncation block, list of unsolved case-runs; infra never counted against the model); `tests/test_repair_retries.py` +1 test; HISTORY and ITERATIONS entries. The report is `results/p5_groq/report.md`.
+**Open for the reviewer:** (1) low-reasoning-effort re-run for the 7 truncated case-runs (needs a ruling, a new labelled run, a re-pilot, and fresh Groq quota); (2) Gemma on NVIDIA (overnight, owner's go-ahead; its quota is separate); (3) ROR_003_L52 retry after the quota resets; (4) weak RB_UART_7: real attempt 1 failed, attempt 2 hit the rate limit: left as infrastructure, not re-drawn.
+**Running (background):** full suite.

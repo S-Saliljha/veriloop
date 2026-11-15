@@ -319,3 +319,9 @@ python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --jud
 **Real prompt tokens, first / retry-form (largest case per design):** uart_tx 1,861 / 2,649; rr_arbiter 1,560 / 2,093; fifo 1,809 / 2,396.
 **Pilot 2 (fixed harness, `results/pilot2_1115-103434`, not results):** fifo RB_FIFO_2, rr_arbiter RB_ARB_5, uart_tx RB_UART_7: CORRECT on attempt 1 each; 0 of 3 replies cut off; 12 calls lost to a transient TLS error (infrastructure). Pilot 1 (`results/1115-102503_pilot`) is invalid (relative-path harness bug); see HISTORY.
 **Budget:** 4,800 reply tokens for both models.
+
+### 2026-11-15: P5 repair campaign, gpt-oss-120b on Groq (`results/p5_groq`)
+
+**Command (API, owner-approved):** `foreach design (fifo, rr_arbiter, uart_tx), judge (full, weak_ablation): python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --judge <j> --max-tokens 4800 --out results\p5_groq`, then `... --cases AOR_005_L70 ROR_003_L52 --retry-infra` for the two case-runs that never got a reply. Report: `python -m veriloop repair-report results/p5_groq`.
+**Result (n = case-runs, Wilson 95%):** full 30/31 solved of scored = 97% [84-99%] (6 infra); weak_ablation 17/17 = 100% [82-100%] (3 infra). PLAUSIBLE_INCORRECT of visible passes: 0/30 [0-11%] full, 0/17 [0-18%] weak. fifo 21/21 and rr_arbiter 14/14 solved; every infra outcome and the one failure are uart_tx.
+**Infrastructure:** 7 of 62 replies truncated by the 4,800 budget (all uart_tx, 4,441-4,798 hidden-reasoning tokens), 2 provider errors (Groq 429; the daily 200,000-token cap was reached). The solved rate is flattered by excluding the hardest cases; see HISTORY.

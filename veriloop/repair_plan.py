@@ -191,3 +191,88 @@ def run_cases(design: Design, client, judge_name: str, out: Path, *, case_ids=No
                           f"{u.get('completion_tokens')} finish {u.get('finish_reason')}" for u in r.usage)
         print(f"{design.name}/{cid} [{judge_name}] -> {r.final} (attempts {len(r.attempts)})  {calls}", flush=True)
     return rows
+
+
+# ---------------------------------------------------------------- reporting
+SOLVED = ("CORRECT", "CORRECT_BOUNDED")
+VISIBLE_PASS = SOLVED + ("PLAUSIBLE_INCORRECT", "RESET_ONLY_DIFFERENCE")
+
+
+def _tally(rows: list[dict]) -> dict:
+    from collections import Counter
+    c = Counter(r["result"]["final"] for r in rows)
+    infra = sum(c[k] for k in INFRA_FINALS)
+    visible = sum(c[k] for k in VISIBLE_PASS)
+    return {"cases": len(rows), "counts": dict(c), "infra": infra, "scored": len(rows) - infra,
+            "solved": sum(c[k] for k in SOLVED), "visible_pass": visible, "plausible_incorrect": c["PLAUSIBLE_INCORRECT"],
+            "reset_only": c["RESET_ONLY_DIFFERENCE"]}
+
+
+def repair_report(out: Path) -> Path:
+    """Report of one repair run folder (one model): n and Wilson 95% intervals for every rate.
+
+    Infrastructure outcomes (provider error, TRUNCATED, TOOL_ERROR) are never counted against the model:
+    rates are over scored case-runs only, and the infrastructure count is shown beside them.
+    """
+    from .stats import fmt_rate
+    out = Path(out)
+    rows = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(out.glob("*/*/*.json"))
+            if ".failed" not in f.name]
+    model = rows[0]["model"] if rows else "?"
+    mx = sorted({r["max_tokens"] for r in rows})
+    ver = sorted({r["result"]["repair_prompt_version"] for r in rows})
+    L = [f"# Repair campaign: {model}", "",
+         f"Repair prompt {', '.join(ver)}; reply budget {', '.join(map(str, mx))} tokens; up to 3 attempts per case; "
+         f"one run per case, so n is the number of case-runs. Intervals are Wilson 95%. Infrastructure outcomes "
+         f"(provider error, TRUNCATED = cut off by the reply budget, tool error) are never counted against the model; "
+         f"rates are over scored case-runs (cases minus infrastructure), with the infrastructure count beside them.", ""]
+
+    def line(name, rs):
+        t = _tally(rs)
+        wi = fmt_rate(t["plausible_incorrect"], t["visible_pass"]) if t["visible_pass"] else "-"
+        return (f"| {name} | {t['cases']} | {t['infra']} | {t['scored']} | {fmt_rate(t['solved'], t['scored']) if t['scored'] else '-'} | "
+                f"{t['counts'].get('VISIBLE_FAIL', 0)} | {t['visible_pass']} | {t['plausible_incorrect']} | {wi} | {t['reset_only']} |")
+
+    head = ["| Group | Case-runs | Infra | Scored | Solved (CORRECT) of scored | Visible fail | Passed the visible judge | "
+            "PLAUSIBLE_INCORRECT | Not equivalent, of the visible passes | Reset-only |", "|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["## Per judge and design", ""] + head
+    for jn in ("full", "weak_ablation"):
+        for dn in sorted({r["design"] for r in rows}):
+            rs = [r for r in rows if r["judge"] == jn and r["design"] == dn]
+            if rs:
+                L.append(line(f"{jn} / {dn}", rs))
+        L.append(line(f"**{jn} / all designs**", [r for r in rows if r["judge"] == jn]))
+    L += ["", "The weak-judge rate pooled across designs is the one to quote; the arbiter's weak-judge n is small "
+              "(2 cases the weak judge can see) and is never quoted on its own.", "",
+          "## Split by kind and size", ""] + head
+    for jn in ("full", "weak_ablation"):
+        for key, vals in (("kind", ("realistic", "mutant")), ("size", ("single-line", "multi-line"))):
+            for v in vals:
+                rs = [r for r in rows if r["judge"] == jn and r[key] == v]
+                if rs:
+                    L.append(line(f"{jn} / {v}", rs))
+    from collections import Counter
+    L += ["", "## Infrastructure and truncation", ""]
+    infra = [r for r in rows if r["result"]["final"] in INFRA_FINALS]
+    L.append(f"{len(infra)} of {len(rows)} case-runs ended on infrastructure: "
+             + (", ".join(f"{r['design']}/{r['case']} [{r['judge']}] {r['result']['final']}" for r in infra) or "none") + ".")
+    calls = [json.loads(l) for f in sorted((out / "cassettes").glob("*.jsonl")) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    ok = [e for e in calls if e.get("ok") and str(e.get("purpose", "")).startswith("repair_")]
+    cut = [e for e in ok if e.get("finish_reason") == "length"]
+    err = Counter(e.get("error_code") for e in calls if not e.get("ok"))
+    rt = lambda e: ((e.get("usage") or {}).get("completion_tokens_details") or {}).get("reasoning_tokens") or 0  # noqa: E731
+    fin = sorted(rt(e) for e in ok if e.get("finish_reason") != "length")
+    L += [f"Successful model replies: {len(ok)}; cut off by the reply budget: {len(cut)} ({100 * len(cut) / max(1, len(ok)):.0f}%). "
+          f"Failed calls by code: {dict(err) or 'none'}.",
+          f"Hidden-reasoning tokens: cut-off replies {sorted(rt(e) for e in cut)}; finished replies median "
+          f"{fin[len(fin) // 2] if fin else '-'}, max {fin[-1] if fin else '-'}.",
+          "Truncation hits the cases where the model reasons most, so excluding those case-runs as infrastructure "
+          "flatters the solved rate; read the solved rates with that in mind.", "",
+          "## Case-runs that did not solve", "", "| Judge | Design | Case | Kind | Size | Outcome | Attempts |", "|---|---|---|---|---|---|---|"]
+    for r in rows:
+        if r["result"]["final"] not in SOLVED:
+            L.append(f"| {r['judge']} | {r['design']} | {r['case']} | {r['kind']} | {r['size']} | {r['result']['final']} | "
+                     f"{', '.join(a['outcome'] for a in r['result']['attempts'])} |")
+    path = out / "report.md"
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return path
