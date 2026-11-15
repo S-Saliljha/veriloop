@@ -115,7 +115,7 @@ def main(argv=None) -> int:
         return 0
 
     if a.cmd == "repair-report":
-        from .repair_plan import repair_report
+        from .repair_report import repair_report       # with bounds for cut-off replies (2026-11-15 20:15 ruling)
         path = repair_report(Path(a.folder))
         print(path.read_text(encoding="utf-8"))
         return 0

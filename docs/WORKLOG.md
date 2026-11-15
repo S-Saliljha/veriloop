@@ -1025,3 +1025,10 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Command:** `python -m pytest -q`: 126 passed, 858 s. **Commits (from git log):** `2001dac` report tool, test, HISTORY/ITERATIONS/WORKLOG; `39c1e9b` `results/p5_groq` (cassettes, per-case result files, report.md; raw work folders untracked).
 **Dead end (harmless):** a `du` over the raw work folders ran past the 120 s tool limit and was stopped.
 **State:** nothing from the owner's queue is half-done. Waiting on: (1) reviewer ruling on the low-reasoning-effort re-run for the 7 truncated uart_tx case-runs (needs fresh Groq quota); (2) the owner's go-ahead for Gemma on NVIDIA (about 6-9 h); (3) the one pending retry after the Groq daily quota resets: uart_tx weak ROR_003_L52 (`repair-run designs/uart_tx --model groq:openai/gpt-oss-120b --judge weak_ablation --cases ROR_003_L52 --max-tokens 4800 --out results\p5_groq --retry-infra`).
+
+### 2026-11-15 20:04 IST: owner said "Yes, start Gemma": P5 Gemma run on NVIDIA STARTED
+
+**Read first:** NEXT_STEPS (unchanged since 10:30). Tree clean at `a8ceeca`.
+**Command (API, background; NVIDIA_API_KEY loaded into the process from the User environment, never printed):** `foreach designs fifo, rr_arbiter, uart_tx; foreach judge full, weak_ablation: python -m veriloop repair-run designs/<d> --model nvidia:google/gemma-4-31b-it --judge <j> --max-tokens 4800 --out results\p5_nvidia`.
+**Same conditions as gpt-oss:** frozen plans (full 37 + weak 20 = 57 case-runs), 3 attempts, prompt r2, reply budget 4,800 for both models. Separate `--out` folder (checkpoints are not keyed by model).
+**Expectations:** slow (NVIDIA queues minutes per call; client timeout 10 min, at most 2 timeouts per request); about 6-9 h. Provider errors and cut-off replies are infrastructure. No tests or other heavy jobs while it runs. Certificate checking stays on.

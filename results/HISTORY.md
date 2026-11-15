@@ -631,3 +631,39 @@ solved case-runs needed one attempt (the other needed two). The weak-judge rate 
 
 **Next, not done:** the reviewer's fallback for many truncations (`reasoning_effort: low` for gpt-oss on repair only,
 labelled, re-piloted) now applies to the campaign; it needs a ruling and fresh Groq quota. Gemma is a separate overnight run.
+
+## 2026-11-15: P5 gpt-oss findings: bounds for cut-off replies, and what the zero means (reviewer rulings 20:15)
+
+**Main finding.** The weak judge's danger is not accepting bad fixes; it is **not finding bugs at all**. Of the 37 repair
+cases (19 realistic bugs + 18 dev mutants), **17 pass the weak judge from the start**, so they never reach repair
+(realistic 11/19 = 58% [36-77%], mutants 6/18 = 33% [16-56%]; the intervals overlap, so the difference is suggestive,
+not significant). Weak verification fails by silence. This comes from the frozen plans, not from either model.
+
+**Zero wrong fixes, read carefully.** No plausible-but-wrong repair appeared in 47 visible passes (weak judge 0/17, whose
+upper limit is 18%). Where the visible checks FAIL on a bug, gpt-oss fixed the actual bug; it did not game the checks.
+This is a statement about gpt-oss on these cases, with one run per case.
+
+**Bounds, not only exclusion.** Truncation (7 cut-off replies, all uart_tx) is infrastructure but not random: it hits the
+hardest cases. Each rate now has two values: the **upper bound** (solved / scored, cut-off case-runs excluded) and the
+**lower bound** (solved / (scored + cut-off), every truncation counted as a failure). The true rate lies between them,
+because a cut-off reply's outcome is unknown. Provider errors stay excluded from both.
+
+| gpt-oss-120b, repair prompt r2, budget 4,800 | Upper bound | Lower bound |
+|---|---|---|
+| full judge, all designs | 30/31 = 97% [84-99%] | 30/37 = 81% [66-91%] |
+| full judge, uart_tx | 6/7 = 86% [49-97%] | 6/13 = 46% [23-71%] |
+| weak judge, all designs | 17/17 = 100% [82-100%] | 17/18 = 94% [74-99%] |
+
+(fifo and rr_arbiter are 100% under both bounds: no cut-off there.) The same rule is applied to the Gemma run.
+
+**Reasoning length varies a lot between runs of the same case.** uart_tx `RB_UART_7` (full judge) sent the identical
+request (1,861 prompt tokens) in pilot 2 and in P5: the pilot reply used 751 hidden-reasoning tokens and was solved on
+attempt 1; the P5 reply used 4,798 and was cut off at the 4,800 budget. That is why a three-case pilot could not predict an
+11% truncation rate.
+
+**The one genuine failure, `RB_UART_4`** ("byte not latched": the data bits are taken live from `tx_data` instead of the
+byte latched at acceptance), is in the same family as the SVA models' `$past`-depth mistake: a value captured at
+acceptance versus used later in a sequence. A connection to note, not a claim of cause.
+
+**Optional future work (not done):** a low-reasoning-effort re-run for gpt-oss on repair. It would measure a different
+configuration, needs fresh Groq quota, and no conclusion above depends on it.

@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+
+# Scratch folders of the repair runs: bulky simulator/formal output and rebuilt case files.
+# Everything the reports need (cassettes, per-case result JSONs, report.md) is committed.
+results/**/work/
+results/**/_cases/
