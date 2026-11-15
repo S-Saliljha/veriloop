@@ -905,3 +905,11 @@ Note: the entry just above the last one is cut off mid-sentence (a shell formatt
 **Consequence:** under the loop as built, uart_tx cannot run 3 attempts on Groq's free tier at any budget, and 2 attempts leave 2,153. gpt-oss's 3-5k hidden reasoning would truncate often.
 **For the reviewer/owner:** option A = standalone retries (spec + RTL + latest candidate + latest failure; every request about attempt-1 size, worst 3,190, budget 4,310 for both models). It changes what a retry shows the model, so it needs a ruling, a HISTORY entry and a version. Other options: 2 attempts (budget 2,153, likely many truncations), or a provider tier without the 8k cap. I did not build or choose any of them. No repair run has happened.
 **HISTORY and ITERATIONS entries written** (docs only). **Next:** full suite, then commits (code, then rescore folder 1115-091512).
+
+### 2026-11-15 09:55 IST: full suite 117 passed; committed the truncation fix and the rescore folder
+
+**Command:** `python -m pytest -q`: 117 passed, 731 s.
+**Commits (from git log):** `9e5e407` truncation fix + tests + HISTORY/ITERATIONS/WORKLOG; `d26e543` `results/1115-091512_rescore` (key scan 0 hits).
+**Done from the 01:05 URGENT finding:** items 1, 2, 5, 6 and the provider check (4, first half). Item 3: s0 was not re-run.
+**Open, needs a ruling before any P5 API call:** the shared repair reply budget (item 4, second half). The measurement shows retries grow with each earlier reply; uart_tx cannot run 3 attempts on Groq's 8k tier at any budget. Candidate: standalone retries (budget 4,310, both models). Not built, not chosen. See the 'repair request sizes' entry above and HISTORY 2026-11-15.
+**Other open items:** none from the reviewer's earlier queues. P5 itself is blocked on the budget ruling and needs the owner's approval for API use (commands and time estimate to be given first).
