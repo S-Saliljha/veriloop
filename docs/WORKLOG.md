@@ -978,3 +978,13 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Decision:** reviewer's rule (0-1 truncations -> that budget for both models): **4,800**. Caveat written in HISTORY: the pilot solved everything on attempt 1, so retries and harder reasoning were not exercised.
 **API usage so far today:** 6 calibration + 8 (invalid pilot 1) + 3 successful (pilot 2) + 12 failed TLS calls (no tokens spent).
 **Next:** full suite, commit (code; docs; the two pilot folders, pilot 1 documented as invalid), then P5 commands and time estimate for the owner. No P5 call has been made.
+
+### 2026-11-15 12:00 IST: full suite 125 passed; committed r2 + runner + path fixes (c3c737c) and the pilot data (0957f3c). P5 not started; commands and estimate below
+
+**Command:** `python -m pytest -q`: 125 passed, 866 s. **Commits (from git log):** `c3c737c` code, tests, HISTORY/ITERATIONS/WORKLOG; `0957f3c` pilot data (cassettes, per-case result files, calibration only; the raw `work/` and `_cases/` folders, about 50 MB, stay untracked as for runs/). Key scans: 0 hits.
+**P5 plan (not started; needs the owner's go-ahead):** both models, both judges, all eligible cases of the frozen plans, 3 attempts, reply budget 4,800 for both.
+- Case-runs per model: full 37 (fifo 12, rr_arbiter 12, uart_tx 13) + weak_ablation 20 (fifo 9, rr_arbiter 2, uart_tx 9) = 57.
+- **One `--out` folder per model** (checkpoints are keyed by design/judge/case, not by model, so a shared folder would make the second model skip every case).
+- Estimate (a guess; the pilot solved everything on attempt 1, so retries are unmeasured): about 85-110 calls per model. gpt-oss on Groq about 2-3 h (the formal and equivalence checks dominate, plus Groq rate-limit waits). Gemma on NVIDIA minutes per call: about 6-9 h, so overnight.
+- Do not run the test suite or other heavy jobs at the same time (CPU load once flipped a PDR timing verdict).
+- Not done: .gitignore for `work/` and `_cases/` (they show as untracked).
