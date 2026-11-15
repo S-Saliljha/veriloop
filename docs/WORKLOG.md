@@ -1019,3 +1019,9 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Files:** `veriloop/repair_plan.py` `repair_report` + CLI `repair-report <folder>` (n and Wilson CIs per judge/design/kind/size, infrastructure and truncation block, list of unsolved case-runs; infra never counted against the model); `tests/test_repair_retries.py` +1 test; HISTORY and ITERATIONS entries. The report is `results/p5_groq/report.md`.
 **Open for the reviewer:** (1) low-reasoning-effort re-run for the 7 truncated case-runs (needs a ruling, a new labelled run, a re-pilot, and fresh Groq quota); (2) Gemma on NVIDIA (overnight, owner's go-ahead; its quota is separate); (3) ROR_003_L52 retry after the quota resets; (4) weak RB_UART_7: real attempt 1 failed, attempt 2 hit the rate limit: left as infrastructure, not re-drawn.
 **Running (background):** full suite.
+
+### 2026-11-15 18:35 IST: full suite 126 passed; committed the repair-report tool (2001dac) and the P5 gpt-oss data (39c1e9b)
+
+**Command:** `python -m pytest -q`: 126 passed, 858 s. **Commits (from git log):** `2001dac` report tool, test, HISTORY/ITERATIONS/WORKLOG; `39c1e9b` `results/p5_groq` (cassettes, per-case result files, report.md; raw work folders untracked).
+**Dead end (harmless):** a `du` over the raw work folders ran past the 120 s tool limit and was stopped.
+**State:** nothing from the owner's queue is half-done. Waiting on: (1) reviewer ruling on the low-reasoning-effort re-run for the 7 truncated uart_tx case-runs (needs fresh Groq quota); (2) the owner's go-ahead for Gemma on NVIDIA (about 6-9 h); (3) the one pending retry after the Groq daily quota resets: uart_tx weak ROR_003_L52 (`repair-run designs/uart_tx --model groq:openai/gpt-oss-120b --judge weak_ablation --cases ROR_003_L52 --max-tokens 4800 --out results\p5_groq --retry-infra`).
