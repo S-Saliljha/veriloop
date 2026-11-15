@@ -55,7 +55,7 @@ class GenResult:
     sample: int
     run_dir: str
     prompt_version: str = PROMPT_VERSION
-    status: str = "OK"                      # OK | PROVIDER_ERROR | NO_PROPERTIES
+    status: str = "OK"                      # OK | PROVIDER_ERROR | TRUNCATED | NO_PROPERTIES
     error: str = ""
     proposed: int = 0
     gate_rejected_first: int = 0
@@ -157,7 +157,8 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     try:
         text = ask(messages, "sva_generate")
     except ProviderError as exc:
-        res.status, res.error = "PROVIDER_ERROR", str(exc)
+        # TRUNCATED: the reply hit OUR token budget.  Infrastructure (rule 5), not a model failure.
+        res.status, res.error = ("TRUNCATED" if exc.code == "TRUNCATED" else "PROVIDER_ERROR"), str(exc)
         write_json(rd / "gen_result.json", asdict(res))
         return res
     (rd / "response_0.txt").write_text(text, encoding="utf-8")
@@ -176,6 +177,12 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
             fix_text = ask(fix_msgs, f"sva_fix_{rnd}", followup_max_tokens)
         except ProviderError as exc:
             res.error = f"fix round {rnd}: {exc}"
+            if exc.code == "TRUNCATED":
+                # the fix answer was cut off by our budget: the properties it would have fixed would
+                # count as the model's failures, so the sample is incomplete, not a result
+                res.status = "TRUNCATED"
+                write_json(rd / "gen_result.json", asdict(res))
+                return res
             break
         (rd / f"response_{rnd}.txt").write_text(fix_text, encoding="utf-8")
         ok2, bad2 = _gate(_safe_split(extract_block(fix_text)), ports, params)

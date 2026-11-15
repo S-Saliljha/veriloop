@@ -26,7 +26,7 @@ from .design import load_design
 from .evidence import safe_name, write_json
 from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
 from .formal import KILL_PDR_TIMEOUT
-from .llm import ChatClient, Completion, ProviderError, ReplayClient
+from .llm import ChatClient, Completion, ProviderError, ReplayClient, finish_reason_of, truncation_message
 from .mutate import Mutant
 from .qualify import DEV, HELDOUT, load_manifest, run_kill_matrix
 from .repair import repair_case
@@ -94,7 +94,10 @@ def repair_cases(design, n: int) -> list[dict]:
     return dev[:n]
 
 
-RETRYABLE = ("PROVIDER_ERROR", "INFRA_ERROR")   # generation statuses caused by infrastructure, not the model
+# Generation statuses caused by infrastructure, not the model.  TRUNCATED = the reply hit our reply
+# budget; retrying with the SAME budget would likely truncate again, so a re-run needs a new budget
+# and is a new, labelled run (reviewer, 2026-11-15).
+RETRYABLE = ("PROVIDER_ERROR", "INFRA_ERROR", "TRUNCATED")
 
 
 def _record_infra(report: dict, dn: str, spec: str, s: int, g: GenResult) -> None:
@@ -157,6 +160,44 @@ def _section(manifest, km, gens) -> dict:
             "kill_timing": km.get("timing", {})}
 
 
+def scan_truncation(cassette_dir: Path) -> dict:
+    """Every successful recorded reply whose finish_reason is 'length' (cut off by the reply budget)."""
+    n, hits = 0, []
+    for f in sorted(Path(cassette_dir).glob("*.jsonl")):
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines()):
+            if not line.strip():
+                continue
+            e = json.loads(line)
+            if not e.get("ok"):
+                continue
+            n += 1
+            if finish_reason_of(e) == "length":
+                hits.append({"file": f.name, "line": i, "purpose": e.get("purpose"),
+                             "message": truncation_message((e.get("request") or {}).get("max_tokens"),
+                                                           e.get("usage", {}))})
+    return {"replies": n, "truncated": hits}
+
+
+def generation_truncated(cassette: Path, run_dir: Path) -> str:
+    """Why a sample's first answer was cut off by the reply budget, or '' if it was not.
+
+    The recorded answer is found by matching the sample's response_0.txt (a cassette interleaves
+    samples and retries)."""
+    r0 = Path(run_dir) / "response_0.txt"
+    if not (Path(cassette).exists() and r0.exists()):
+        return ""
+    want = _norm(r0.read_text(encoding="utf-8"))
+    for line in Path(cassette).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        e = json.loads(line)
+        if e.get("ok") and e.get("purpose") == "sva_generate" and _norm(e.get("text", "")) == want:
+            if finish_reason_of(e) == "length":
+                return truncation_message((e.get("request") or {}).get("max_tokens"), e.get("usage", {}))
+            return ""
+    return ""
+
+
 def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path:
     """Re-score a finished campaign with the current accounting, into a NEW results folder.
 
@@ -178,7 +219,10 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
     report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "feedback_rounds")
               if k in old}
     report.update(rescored_from=src.name, replayed=[], sva={}, repair=old.get("repair", {}),
-                  infra_errors=list(old.get("infra_errors", [])))
+                  infra_errors=list(old.get("infra_errors", [])), truncated_samples=[])
+    # the campaign's cassettes: in src itself, or in the campaign that src was rescored from
+    cdir = src / "cassettes" if (src / "cassettes").exists() else ROOT / "results" / old.get("rescored_from", "") / "cassettes"
+    report["cassette_scan"] = scan_truncation(cdir) if cdir.exists() else None
     for dn, sec in old.get("sva", {}).items():
         d = load_design(ROOT / "designs" / dn)
         manifest = load_manifest(d)
@@ -187,6 +231,15 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
             for s in range(report["samples"]):
                 ckpt = gens_out / f"{dn}__{safe_name(spec)}__s{s}.json"
                 g = GenResult(**json.loads(ckpt.read_text(encoding="utf-8")))
+                why = generation_truncated(cdir / f"{dn}__{safe_name(spec)}.jsonl", Path(g.run_dir)) \
+                    if g.status == "OK" and g.run_dir and cdir.exists() else ""
+                if why:      # the first answer was cut off by our reply budget: infrastructure, not a result
+                    ckpt.replace(ckpt.with_name(f"{ckpt.stem}.was_ok.json"))
+                    g = GenResult(model=g.model, sample=g.sample, run_dir=g.run_dir, status="TRUNCATED",
+                                  error=why, proposed=g.proposed)
+                    write_json(ckpt, asdict(g))
+                    _record_infra(report, dn, spec, s, g)
+                    report["truncated_samples"].append({"design": dn, "model": spec, "sample": s, "why": why})
                 rp = next((r for r in replays if tuple(r[:3]) == (dn, spec, s)), None)
                 if rp:
                     lines = (src / "cassettes" / f"{dn}__{safe_name(spec)}.jsonl").read_text(
@@ -218,6 +271,8 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
             for spec, key, gd, label, route in _arms(gens):
                 e = {"model": spec, "sample": label, "route": route, "gen": gd}
                 for k in ("heldout", "heldout_with_tb", "sva_only_vs_tb"):
+                    if gd["status"] == "TRUNCATED":      # excluded: its old scores came from a cut-off answer
+                        break
                     if k in olds.get((spec, label), {}):
                         e[k] = olds[(spec, label)][k]
                 per.append(e)
@@ -526,6 +581,17 @@ def render_campaign(rep: dict) -> str:
     if rep.get("rescored_from") and not rep.get("route_a_replay"):
         L += [f"Re-scored offline (no API calls) from `results/{rep['rescored_from']}` with the current "
               "accounting. Held-out kill rates are carried over unless a sample was replayed below.", ""]
+    if rep.get("cassette_scan"):
+        sc = rep["cassette_scan"]
+        L += [f"Reply-budget scan of the campaign's cassettes: {sc['replies']} successful replies, "
+              f"{len(sc['truncated'])} cut off by the reply budget (finish_reason `length`)."
+              + "".join(f"  \n- {t['file']} line {t['line']} ({t['purpose']}): {t['message']}" for t in sc["truncated"]),
+              ""]
+    if rep.get("truncated_samples"):
+        L += ["**Excluded: the first answer was cut off by our reply budget (infrastructure, rule 5; "
+              "never a model result, never pooled):**", ""]
+        L += [f"- {t['design']} / {t['model']} / s{t['sample']}: {t['why']}" for t in rep["truncated_samples"]]
+        L.append("")
     if rep.get("route_a_replay"):
         L += ["**Route A of every sample was regenerated by replaying the model's own recorded answers** "
               "with the current gate and judge (no API calls, nothing re-drawn). Route B is not re-run "
@@ -687,20 +753,21 @@ def render_campaign(rep: dict) -> str:
         L += ["## 2. Repairs (graded by formal equivalence; the model never sees that grade)", "",
               "'Reset-only difference': visible PASS and not equivalent, but equivalent once reset is assumed "
               "to stay inactive after the start; neither correct nor incorrect, listed for a hand check.", "",
-              "| Design | Model | Cases | Correct | Correct (bounded) | Plausible but INCORRECT | Reset-only difference | Visible fail | Guard/no code | Provider error | Solved on 1st try | Solved within 3 tries (with feedback) |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "| Design | Model | Cases | Correct | Correct (bounded) | Plausible but INCORRECT | Reset-only difference | Visible fail | Guard/no code | Provider error | Truncated (our reply budget) | Solved on 1st try | Solved within 3 tries (with feedback) |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for dn, reps in rep["repair"].items():
             for model in rep["models"]:
                 rs = [r for r in reps if r["model"] == model]
                 cnt = lambda f: sum(1 for r in rs if r["final"] == f)  # noqa: E731
                 infra = cnt("PROVIDER_ERROR")
-                scored = len(rs) - infra
+                trunc = cnt("TRUNCATED")           # infrastructure too: never counted against the model
+                scored = len(rs) - infra - trunc
                 p1 = sum(1 for r in rs if r["solved_at"] == 1)
                 p3 = sum(1 for r in rs if r["solved_at"])
                 L.append(f"| {dn} | {model} | {len(rs)} | {cnt('CORRECT')} | {cnt('CORRECT_BOUNDED')} | "
                          f"{cnt('PLAUSIBLE_INCORRECT')} | {cnt('RESET_ONLY_DIFFERENCE')} | {cnt('VISIBLE_FAIL')} | "
                          f"{cnt('GUARD_REJECTED') + cnt('NO_CODE')} | "
-                         f"{infra} | {fmt_rate(p1, scored)} | {fmt_rate(p3, scored)} |")
+                         f"{infra} | {trunc} | {fmt_rate(p1, scored)} | {fmt_rate(p3, scored)} |")
         tb_accept = sum(1 for reps in rep["repair"].values() for r in reps if r.get("tb_alone_would_accept"))
         L += ["", f"Candidates that passed the testbench but failed a formal property "
                   f"(a testbench-only judge would have accepted them): **{tb_accept}**", ""]

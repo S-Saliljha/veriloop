@@ -75,6 +75,29 @@ class Completion:
     usage: dict = field(default_factory=dict)
     latency_s: float = 0.0
     attempts: int = 1
+    finish_reason: str = ""
+
+
+def finish_reason_of(entry: dict) -> str:
+    """Why a recorded reply ended ('stop', 'length', ...).  Older cassettes did not record it
+    separately, but ``response_raw`` has it."""
+    fr = entry.get("finish_reason")
+    if fr:
+        return fr
+    try:
+        return json.loads(entry["response_raw"])["choices"][0].get("finish_reason") or ""
+    except (KeyError, IndexError, TypeError, json.JSONDecodeError):
+        return ""
+
+
+def truncation_message(max_tokens, usage: dict) -> str:
+    """Why a reply was cut off, for the typed TRUNCATED error.  A reply that hits the budget is OUR
+    constraint (reasoning models spend much of it before writing), never a model failure."""
+    details = (usage or {}).get("completion_tokens_details") or {}
+    reasoning = details.get("reasoning_tokens")
+    return (f"the reply was cut off by the {max_tokens}-token reply budget "
+            f"({(usage or {}).get('completion_tokens')} completion tokens"
+            + (f", {reasoning} of them hidden reasoning" if reasoning is not None else "") + ")")
 
 
 def _request_key(messages, model, temperature, max_tokens) -> str:
@@ -175,6 +198,7 @@ class ChatClient:
                 try:
                     payload = json.loads(raw)
                     text = payload["choices"][0]["message"].get("content") or ""
+                    finish = payload["choices"][0].get("finish_reason") or ""
                 except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
                     last_err = ProviderError("BAD_RESPONSE", f"{type(exc).__name__}: {_sanitise(raw, key)[:200]}", status)
                 else:
@@ -182,11 +206,15 @@ class ChatClient:
                     self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
                                   "request": body, "status": status, "response_raw": raw, "text": text,
                                   "usage": payload.get("usage", {}), "latency_s": round(latency, 3),
-                                  "attempt": attempt, "ok": True})
+                                  "finish_reason": finish, "attempt": attempt, "ok": True})
+                    if finish == "length":
+                        # cut off by OUR reply budget: infrastructure, not a model failure (rule 5)
+                        raise ProviderError("TRUNCATED", truncation_message(max_tokens, payload.get("usage", {})),
+                                            status)
                     if not text.strip():
                         raise ProviderError("BAD_RESPONSE", "empty completion text", status)
                     return Completion(text, payload.get("model", self.model), payload.get("usage", {}),
-                                      latency, attempt)
+                                      latency, attempt, finish)
             self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
                           "status": status, "error_code": last_err.code, "error": last_err.message,
                           "attempt": attempt, "ok": False})
@@ -225,7 +253,10 @@ class ReplayClient:
         if not self.by_key.get(k):
             raise ProviderError("REPLAY_MISS", f"no recorded response for this request ({purpose})")
         e = self.by_key[k].pop(0)
-        return Completion(e["text"], e["model"], e.get("usage", {}), e.get("latency_s", 0.0))
+        finish = finish_reason_of(e)
+        if finish == "length":          # replays are faithful: a reply that was cut off is still cut off
+            raise ProviderError("TRUNCATED", truncation_message(max_tokens, e.get("usage", {})))
+        return Completion(e["text"], e["model"], e.get("usage", {}), e.get("latency_s", 0.0), finish_reason=finish)
 
 
 class ScriptedClient:
@@ -245,4 +276,7 @@ class ScriptedClient:
         self.calls.append([dict(m) for m in messages])
         if not self.answers:
             raise ProviderError("REPLAY_MISS", "scripted client ran out of answers")
-        return Completion(self.answers.pop(0), self.model)
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):      # a scripted failure, e.g. ProviderError("TRUNCATED", ...)
+            raise answer
+        return Completion(answer, self.model)

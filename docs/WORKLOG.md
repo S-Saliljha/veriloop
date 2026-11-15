@@ -832,3 +832,76 @@ Every draft compiles with the same ports, is caught by the FULL visible judge, a
 **Item 4 (provider check):** `python -m veriloop list-models --provider nvidia --filter gpt-oss` gives only `openai/gpt-oss-20b` (1 model); gpt-oss-120b is **not** on NVIDIA. gpt-oss-20b is a different model and cannot stand in for it. So by the reviewer's fallback: gpt-oss-120b stays on Groq, Gemma on NVIDIA, one shared reply budget, and every truncation is counted and reported. (NVIDIA key loaded into the process only; nothing printed or written.)
 **Also relevant to the budget:** on Groq's free tier a request's prompt + reply budget must fit 8000 tokens. Measuring the real repair prompts comes after the code change.
 **Held:** background full suite still running; no `veriloop/` edits yet. Next: commit the approved plans, then implement TRUNCATED (llm, gen_sva, repair, campaign, rescore) + tests.
+
+### 2026-11-15 00:45 IST: full suite 109 passed; committed the frozen repair plans. STOPPED: usage limit reached
+
+**Command:** `python -m pytest -q`: 109 passed, 834 s.
+**Commit (from git log):** `16094ed P4b (c): frozen repair plans (full vs weak_ablation judges)`.
+**NOT started (all of the 01:05 URGENT finding is still open):** `finish_reason` in llm.py/cassettes and typed TRUNCATED (gen_sva, repair, campaign RETRYABLE, report); rescore of the campaign with gpt-oss uart_tx s0 = TRUNCATED (expected route A 42/50 = 84
+### 2026-11-15 00:45 IST: full suite 109 passed; committed the frozen repair plans (16094ed). STOPPED: usage limit reached
+
+**Command:** `python -m pytest -q`: 109 passed, 834 s. **Commit (from git log):** `16094ed`.
+**NOT started (the whole 01:05 URGENT finding is still open):**
+- `finish_reason` in llm.py, Completion and cassettes; typed TRUNCATED (infrastructure) in gen_sva (status, in RETRYABLE), repair, campaign report; a test with a scripted truncated reply.
+- Rescore of the campaign into a new folder with gpt-oss uart_tx s0 = TRUNCATED, excluded from pooling (expected route A 42/50 = 84 percent, n = 2; Gemma unchanged).
+- Repair prompt sizes per design (first request and the retries, which grow with each earlier reply), then ONE reply budget for both models: min(8000 - largest prompt - 500, 8000); shorten evidence (not spec/RTL) if under ~3000.
+- HISTORY entry: the finding, the corrected number, and the weak-blind wording (11/19 realistic vs 6/18 mutants, both Wilson CIs, not significant).
+**Already checked read-only:** 1 of 93 recorded replies was truncated (gpt-oss uart_tx s0); older one-off runs were not (token counts); NVIDIA has no gpt-oss-120b (only 20b, not a substitute).
+**Do not run P5 before the TRUNCATED work and the budget are done.**
+
+Note: the entry just above the last one is cut off mid-sentence (a shell formatting error while writing it); the last entry is the complete version. Append-only, so both stay.
+
+### 2026-11-15 09:15 IST: truncation fix (01:05 URGENT finding, items 1-2): typed TRUNCATED end to end (uncommitted)
+
+**Context:** the owner said "continue" after the usage-limit pause; the suite from before had passed 109/109 and the plans were committed (16094ed).
+**Files touched:**
+- `veriloop/llm.py`:
+  - `Completion.finish_reason`; every cassette entry now records `finish_reason`.
+  - A reply with finish_reason `length` is recorded (ok, kept as evidence) and then raises `ProviderError("TRUNCATED", ...)`, naming the budget, completion tokens and hidden reasoning tokens. It is never retried.
+  - `finish_reason_of(entry)` reads old cassettes via `response_raw`; `ReplayClient` raises TRUNCATED for a cut-off entry, so replays are faithful.
+  - `ScriptedClient` can script a failure (an Exception instance in the answer list).
+- `veriloop/gen_sva.py`:
+  - A cut-off generation gives status `TRUNCATED`, not PROVIDER_ERROR.
+  - A cut-off gate-fix answer also makes the sample TRUNCATED. Otherwise the properties it would have fixed would count as the model's dropped properties. A cut-off feedback answer is already `infra` via the existing ProviderError path.
+- `veriloop/repair.py`: a cut-off repair reply gives final/attempt `TRUNCATED` (not solved, not a failure).
+- `veriloop/campaign.py`:
+  - `TRUNCATED` is in RETRYABLE, with a comment: a retry with the same budget would likely truncate again, so a re-run needs a new budget and is a new, labelled run.
+  - The repair table gains a "Truncated (our reply budget)" column, excluded from the rates.
+  - `scan_truncation` and `generation_truncated`.
+  - `rescore` marks a sample whose first answer was cut off as TRUNCATED, records it in infra_errors, drops its old scores, and reports the cassette scan.
+  - The report lists the truncated samples and the scan.
+- `tests/test_truncation.py` (new), 8 tests:
+  - A faked HTTP reply with finish_reason length raises TRUNCATED and the cassette keeps it.
+  - A normal reply records "stop".
+  - An old-format cassette entry still replays as TRUNCATED.
+  - A truncated generation and a truncated fix are status TRUNCATED.
+  - A truncated repair reply is graded TRUNCATED.
+  - The scan and per-sample detection work on LF/CRLF text.
+  - The report pools 2 samples (42/50 = 84 percent) and says what was excluded.
+
+**Dead end:** the first run of that last test failed because the test matched a per-sample row instead of the pooled row; fixed the test, not the code.
+**Commands:** `python -m pytest -q tests/test_truncation.py` then `... tests/test_truncation.py tests/test_llm_pipelines.py -k "truncat or provider or connection or replay"`: 14 passed.
+**Next:** rescore (no API) of campaign 1113-204019 via `results\1114-084821_rescore` into a new folder.
+
+### 2026-11-15 09:15 IST: rescore with truncation detection (no API): gpt-oss uart_tx s0 = TRUNCATED, excluded; route A 42/50 = 84 percent (n = 2)
+
+**Command (API keys removed from the process):** `python -m veriloop rescore results\1114-084821_rescore`. Exit 0. Folder: `results/1115-091512_rescore/` (kill-rate numbers carried over; no kill matrix re-run needed because no sample's detectors changed).
+**Outcome:**
+- Cassette scan of campaign 1113-204019: 76 successful replies, 1 cut off (`uart_tx__groq_openai_gpt-oss-120b.jsonl` line 0). My 93 earlier counted the crashed first campaign 1113-180614 as well (17 replies, 0 cut off), so the totals agree: 93 replies, 1 cut off.
+- gpt-oss uart_tx s0 is TRUNCATED (6000 of 6000 tokens, 3107 hidden reasoning), left out of pooling, added to infra_errors (the old checkpoint is kept as `.was_ok.json`).
+- Route A: **gpt-oss uart_tx 42/50 = 84 percent [71-92 percent], n = 2 samples** (was 48/75 = 64 percent [53-74 percent] with s0). **Gemma uart_tx unchanged: 49/75 = 65 percent [54-75 percent].** rr_arbiter unchanged (58 percent both). No other reply was truncated.
+- Route B is carried over from `1114-084821_rescore` with s0's route B dropped along with s0.
+**Key scan of the folder:** 0 hits.
+**Still to do:** repair prompt sizes + one shared reply budget; HISTORY and ITERATIONS entries; full suite; commits (code first, then this folder).
+
+### 2026-11-15 09:42 IST: repair request sizes measured (no API): the ruled remedy does not close the gap; budget NOT set, needs a ruling
+
+**Command (background, no API):** scratchpad `measure_repair.py`: builds the real repair messages for all plan cases under both judges (full 37, weak 20) with the real evidence text; 2.2 chars/token (densest of 25 recorded Groq calls: min 2.20, median 3.08).
+**Result (largest request, tokens; reply budget that fits with a 500 margin):**
+- fifo 2,742 / 4,215 / 5,688 for attempts 1/2/3; budgets 4,758 / 3,285 / 1,812.
+- rr_arbiter 2,238 / 3,586 / 4,934; budgets 5,262 / 3,914 / 2,566.
+- uart_tx 3,190 / 5,347 / 7,504; budgets 4,310 / 2,153 / **-4**.
+- Evidence is 665-824 tokens: shortening it cannot help. The growth is the whole-module reply re-sent with every retry.
+**Consequence:** under the loop as built, uart_tx cannot run 3 attempts on Groq's free tier at any budget, and 2 attempts leave 2,153. gpt-oss's 3-5k hidden reasoning would truncate often.
+**For the reviewer/owner:** option A = standalone retries (spec + RTL + latest candidate + latest failure; every request about attempt-1 size, worst 3,190, budget 4,310 for both models). It changes what a retry shows the model, so it needs a ruling, a HISTORY entry and a version. Other options: 2 attempts (budget 2,153, likely many truncations), or a provider tier without the 8k cap. I did not build or choose any of them. No repair run has happened.
+**HISTORY and ITERATIONS entries written** (docs only). **Next:** full suite, then commits (code, then rescore folder 1115-091512).

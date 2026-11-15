@@ -287,3 +287,23 @@ The escapes are the documented ones: uart_tx testbench misses `CRP_001_L26`, ref
 | **Total** | **37/37** | **20** | **17** |
 
 **Weak-judge blind, by kind:** realistic bugs 11/19 = 58% [36-77%]; dev mutants 6/18 = 33% [16-56%]. CIs overlap, so this is not a measured difference at this n. The pattern is consistent with realistic bugs hitting what a partial property set leaves out (data path, ordering, reset). rr_arbiter's safety-only set sees only 2 of 12 cases, so the weak-judge arbiter results will be n = 2.
+
+### 2026-11-15: truncation fix (typed TRUNCATED) and rescore 1115-091512 (no API)
+
+**Changed:** `finish_reason` recorded for every reply; a reply cut off by the reply budget is `TRUNCATED` (infrastructure) in generation, gate-fix rounds, feedback and repair; replays of old cassettes read it from `response_raw`; the report lists truncated samples and the cassette scan; the repair table has a "Truncated" column.
+**Command:** `python -m veriloop rescore results\1114-084821_rescore` (API keys removed from the process).
+**Folder:** `results/1115-091512_rescore/`. Kill-rate numbers carried over (no sample's detectors changed).
+**Scan of campaign 1113-204019's cassettes:** 76 successful replies, 1 cut off (gpt-oss uart_tx s0, 6000 of 6000 tokens, 3107 hidden reasoning). Counting the crashed first campaign too: 93 replies, 1 cut off.
+
+**Route A, held-out (headline), after excluding the truncated sample:**
+
+| Design | Model | Pooled | Samples |
+|---|---|---|---|
+| uart_tx | gpt-oss-120b | 42/50 = 84% [71-92%] | 2 (s0 TRUNCATED, excluded; was 48/75 = 64% with it) |
+| uart_tx | gemma-4-31b-it | 49/75 = 65% [54-75%] | 3 |
+| rr_arbiter | gpt-oss-120b | 21/36 = 58% [42-73%] | 3 |
+| rr_arbiter | gemma-4-31b-it | 21/36 = 58% [42-73%] | 3 |
+
+**Tests:** `tests/test_truncation.py` 8 passed, plus the related LLM tests (14 together). Full suite: see the commit entry in WORKLOG.
+
+**Repair request sizes (no API), conservative 2.2 chars per token, limit 8,000 per request:** largest first / second / third request: fifo 2,742 / 4,215 / 5,688; rr_arbiter 2,238 / 3,586 / 4,934; uart_tx 3,190 / 5,347 / 7,504. Reply budgets that fit (500 margin): uart_tx first request 4,310, second 2,153, third none. Evidence is only 665-824 tokens, so shortening it does not help; retries re-send every earlier reply. Shared reply budget NOT set; a ruling is needed (standalone retries is the candidate). See HISTORY 2026-11-15.

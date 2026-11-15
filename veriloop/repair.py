@@ -29,6 +29,7 @@ For one bug case (a buggy copy of a benchmark design):
                           incorrect; listed for a hand check (reviewer, 2026-11-14).
      VISIBLE_FAIL         no candidate passed the visible checks
      GUARD_REJECTED / NO_CODE / PROVIDER_ERROR   (provider errors are infrastructure)
+     TRUNCATED            a reply was cut off by the reply budget: infrastructure, our constraint
 """
 from __future__ import annotations
 
@@ -181,8 +182,10 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
         try:
             c = client.complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=f"repair_{n}")
         except ProviderError as exc:
-            res.attempts.append(Attempt(n, "PROVIDER_ERROR", str(exc)[:300]))
-            res.final = "PROVIDER_ERROR"
+            # TRUNCATED: the reply hit our reply budget: infrastructure, never a model failure
+            kind = "TRUNCATED" if exc.code == "TRUNCATED" else "PROVIDER_ERROR"
+            res.attempts.append(Attempt(n, kind, str(exc)[:300]))
+            res.final = kind
             break
         (adir / "response.txt").write_text(c.text, encoding="utf-8")
         messages.append({"role": "assistant", "content": c.text})

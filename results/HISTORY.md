@@ -465,3 +465,73 @@ graded DIFFERENT gets a second check with `rst_n` held high after the initial re
 equivalent there, it is graded `RESET_ONLY_DIFFERENCE`, a separate bucket for a hand check. The
 sealed mutant manifest is unchanged; mutant `SAH_001_L25` (state not reset) sits in this gap and
 stays valid.
+
+## 2026-11-15: a cut-off answer was scored as a model result (found by the reviewer; fixed)
+
+**Finding.** Nothing recorded `finish_reason`. A scan of every recorded reply found exactly one
+that was cut off by the reply budget: the first answer of **gpt-oss uart_tx s0** in campaign
+`1113-204019` (cassette `uart_tx__groq_openai_gpt-oss-120b.jsonl`, line 0). It stopped with
+`finish_reason: length` at 6000 of 6000 completion tokens, 3107 of them hidden reasoning, after
+writing 14 assertions. It was the **6/25 = 24%** sample, pooled as if it were a result. It was an
+infrastructure artifact (our budget), not a model result (rule 5). The other uart_tx samples used
+4226 and 5094 tokens and stopped normally. The scan covered 93 successful replies in two campaign
+folders (1113-180614: 17, 0 cut off; 1113-204019: 76, 1 cut off).
+
+**Corrected number.** Route A, held-out, uart_tx, gpt-oss-120b: **42/50 = 84% [71-92%] over 2
+samples** (was 48/75 = 64% [53-74%] over 3). Gemma uart_tx is unchanged at 49/75 = 65% [54-75%]
+(its s0, 7/25, was not truncated, so Gemma's sample-to-sample variance is real). rr_arbiter is
+unchanged. The earlier statement "the same model scored 24% and 84%" and "large sample-to-sample
+variance" for gpt-oss on uart_tx came partly from this truncation. Folder:
+`results/1115-091512_rescore` (the campaign rescored with truncation detection; no API calls).
+
+**Fix.**
+- `finish_reason` is recorded in every cassette entry. A reply that ends with `length` is kept as
+  evidence and raises a typed `TRUNCATED` error (infrastructure): generation and gate-fix rounds give
+  status TRUNCATED (in RETRYABLE), a feedback reply is `infra`, a repair reply is graded TRUNCATED and
+  counted in its own report column, never against the model. Replays of old cassettes read the finish
+  reason from `response_raw`, so they are faithful.
+- A TRUNCATED sample is not re-run with the same budget (it would likely truncate again): a re-run needs
+  a new budget and is a new, labelled run. gpt-oss uart_tx s0 has not been re-run.
+
+**Earlier one-off runs.** No raw replies exist for them, but their `gen_result.json` records completion
+tokens. The 2026-11-13 "84% then 20%" uart_tx pair used 4730 (prompt v2) and 4539 / 4595 (v3) completion
+tokens, below the 6000 budget, so neither was cut off and the 20% run remains a real model misreading
+(`tx_start` read as edge-triggered). This is an inference from token counts, not from `finish_reason`.
+Only the two answers at exactly 6000 tokens (the campaign's s0 and its replay) were cut off.
+
+**Provider.** NVIDIA serves `openai/gpt-oss-20b` but not gpt-oss-120b, and the 20b is a different model, so
+it cannot replace it. gpt-oss-120b stays on Groq and Gemma on NVIDIA; every truncation will be counted.
+
+## 2026-11-15: eligibility of the repair cases under the weak judge (frozen plans)
+
+Of the 19 realistic bugs, the weak judge (`weak_ablation`: the design's ablation properties, no
+testbench) is blind to 11 (58%, Wilson 95% [36-77%]); of the 18 dev-mutant repair cases, to 6 (33%
+[16-56%]). This **suggests** that mutation scores flatter weak environments on real bugs, but at
+these n the two intervals overlap and the difference is not statistically significant. The rr_arbiter
+weak judge sees only 2 of its 12 cases (n = 2); weak-judge rates are pooled across designs with the
+per-design n shown and never quoted for the arbiter alone.
+
+## 2026-11-15: measured repair request sizes against Groq's 8,000-token limit (no budget set yet)
+
+Measured with no API calls, for every plan case under both judges (full 37, weak 20), by building the
+same requests `repair_case` builds. Tokens are estimated at 2.2 characters per token, the densest ratio
+observed on recorded Groq calls (median 3.08), so the figures are conservative. A request fits if
+prompt + reply budget <= 8,000 (Groq's free tier counts the reply budget). Largest requests per design:
+
+| Design | 1st request | 2nd (after 1 reply + failure) | 3rd (after 2) | Reply budget with 500 margin: 1st only | 2nd | 3rd |
+|---|---|---|---|---|---|---|
+| fifo | 2,742 | 4,215 | 5,688 | 4,758 | 3,285 | 1,812 |
+| rr_arbiter | 2,238 | 3,586 | 4,934 | 5,262 | 3,914 | 2,566 |
+| uart_tx | 3,190 | 5,347 | 7,504 | 4,310 | 2,153 | **-4 (nothing fits)** |
+
+The evidence message is only 665-824 tokens, so shortening evidence (the reviewer's step 3) cannot close
+this gap: the growth comes from re-sending each earlier whole-module reply (about the size of the RTL) with
+every retry. With the loop as built, three attempts cannot run on Groq's free tier for uart_tx at any reply
+budget, and two attempts leave 2,153 tokens, below the ~3,000 the reviewer wanted. gpt-oss spends 3-5k tokens
+on hidden reasoning before writing, so a budget this small would truncate often.
+
+**Not decided here (needs a ruling):** retries as standalone requests (spec + RTL + latest candidate + latest
+failure, no earlier turns), as route B's follow-ups have been since prompt v4. Every request would then be
+about the size of the first one (worst case 3,190, giving a 4,310 budget for both models). That changes what
+the model sees in a retry, so it needs a HISTORY entry and a version, and it is not a measured-neutral change.
+No repair run has happened, so nothing has been exposed to it yet. The shared reply budget is not set.
