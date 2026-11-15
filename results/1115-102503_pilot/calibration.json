@@ -1,0 +1,68 @@
+[
+ {
+  "design": "uart_tx",
+  "case": "RB_UART_7",
+  "request": "initial",
+  "chars": 6396,
+  "prompt_tokens": 1861,
+  "chars_per_token": 3.44,
+  "ok": true,
+  "note": "TRUNCATED",
+  "error": null
+ },
+ {
+  "design": "uart_tx",
+  "case": "RB_UART_7",
+  "request": "retry",
+  "chars": 9656,
+  "prompt_tokens": 2649,
+  "chars_per_token": 3.65,
+  "ok": true,
+  "note": "TRUNCATED",
+  "error": null
+ },
+ {
+  "design": "rr_arbiter",
+  "case": "RB_ARB_5",
+  "request": "initial",
+  "chars": 4746,
+  "prompt_tokens": 1560,
+  "chars_per_token": 3.04,
+  "ok": true,
+  "note": "TRUNCATED",
+  "error": null
+ },
+ {
+  "design": "rr_arbiter",
+  "case": "RB_ARB_5",
+  "request": "retry",
+  "chars": 6534,
+  "prompt_tokens": 2093,
+  "chars_per_token": 3.12,
+  "ok": true,
+  "note": "TRUNCATED",
+  "error": null
+ },
+ {
+  "design": "fifo",
+  "case": "RB_FIFO_2",
+  "request": "initial",
+  "chars": 5847,
+  "prompt_tokens": 1809,
+  "chars_per_token": 3.23,
+  "ok": true,
+  "note": "TRUNCATED",
+  "error": null
+ },
+ {
+  "design": "fifo",
+  "case": "RB_FIFO_2",
+  "request": "retry",
+  "chars": 7981,
+  "prompt_tokens": 2396,
+  "chars_per_token": 3.33,
+  "ok": true,
+  "note": "TRUNCATED",
+  "error": null
+ }
+]

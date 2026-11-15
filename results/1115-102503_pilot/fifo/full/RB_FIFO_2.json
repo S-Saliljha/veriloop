@@ -1,0 +1,104 @@
+{
+ "design": "fifo",
+ "case": "RB_FIFO_2",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "condition ignoring one input",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "pilot",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_FIFO_2",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: INCONCLUSIVE. expected exactly one VL_RESULT with this run's nonce, found 0\n\nAll specification properties hold.",
+    "lines_changed": 4,
+    "tb_status": "INCONCLUSIVE",
+    "props_failed": []
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: INCONCLUSIVE. expected exactly one VL_RESULT with this run's nonce, found 0\n\nAll specification properties hold.",
+    "lines_changed": 4,
+    "tb_status": "INCONCLUSIVE",
+    "props_failed": []
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: INCONCLUSIVE. expected exactly one VL_RESULT with this run's nonce, found 0\n\nAll specification properties hold.",
+    "lines_changed": 7,
+    "tb_status": "INCONCLUSIVE",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [],
+  "tb_alone_would_accept": null,
+  "run_dir": "results\\1115-102503_pilot\\fifo\\full\\work\\RB_FIFO_2",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.318746699,
+    "prompt_tokens": 1387,
+    "prompt_time": 0.076564087,
+    "completion_tokens": 897,
+    "completion_time": 1.863230117,
+    "total_tokens": 2284,
+    "total_time": 1.939794204,
+    "completion_tokens_details": {
+     "reasoning_tokens": 397
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 2.88
+   },
+   {
+    "queue_time": 0.367789334,
+    "prompt_tokens": 1930,
+    "prompt_time": 0.109567582,
+    "completion_tokens": 3472,
+    "completion_time": 7.369596934,
+    "total_tokens": 5402,
+    "total_time": 7.479164516,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2972
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 48.56
+   },
+   {
+    "queue_time": 0.37401263,
+    "prompt_tokens": 1948,
+    "prompt_time": 0.130324985,
+    "completion_tokens": 1085,
+    "completion_time": 3.285563497,
+    "total_tokens": 3033,
+    "total_time": 3.415888482,
+    "prompt_tokens_details": {
+     "cached_tokens": 1792
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 562
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 34.47
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

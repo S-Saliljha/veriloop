@@ -1,0 +1,61 @@
+{
+ "design": "uart_tx",
+ "case": "RB_UART_7",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "early ready",
+ "judge": "full",
+ "model": "groq:openai/gpt-oss-120b",
+ "label": "pilot",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_UART_7",
+  "model": "groq:openai/gpt-oss-120b",
+  "final": "TRUNCATED",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: INCONCLUSIVE. expected exactly one VL_RESULT with this run's nonce, found 0\n\nAll specification properties hold.",
+    "lines_changed": 3,
+    "tb_status": "INCONCLUSIVE",
+    "props_failed": []
+   },
+   {
+    "n": 2,
+    "outcome": "TRUNCATED",
+    "detail": "TRUNCATED: the reply was cut off by the 4800-token reply budget (4800 completion tokens, 4213 of them hidden reasoning)",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [],
+  "tb_alone_would_accept": null,
+  "run_dir": "results\\1115-102503_pilot\\uart_tx\\full\\work\\RB_UART_7",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "queue_time": 0.288097605,
+    "prompt_tokens": 1471,
+    "prompt_time": 0.075459654,
+    "completion_tokens": 1551,
+    "completion_time": 3.230784575,
+    "total_tokens": 3022,
+    "total_time": 3.306244229,
+    "completion_tokens_details": {
+     "reasoning_tokens": 870
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 4.27
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}
