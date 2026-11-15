@@ -535,3 +535,62 @@ failure, no earlier turns), as route B's follow-ups have been since prompt v4. E
 about the size of the first one (worst case 3,190, giving a 4,310 budget for both models). That changes what
 the model sees in a retry, so it needs a HISTORY entry and a version, and it is not a measured-neutral change.
 No repair run has happened, so nothing has been exposed to it yet. The shared reply budget is not set.
+
+## 2026-11-15: repair prompt r2: retries are standalone requests (reviewer ruling 10:30)
+
+**Why.** The first repair loop (r1) was a conversation: every retry re-sent each earlier whole-module reply
+plus the failure message. On Groq's free tier (8,000 tokens per request, reply budget included) that made
+uart_tx's third request about 7,500 tokens by a conservative estimate, with no room for a reply (see the
+measurement entry above). No repair run had been made against any provider, so r1 never produced a result.
+
+**Change (repair prompt only; the SVA prompt, `PROMPT_VERSION = "v4"`, is unchanged).**
+`REPAIR_PROMPT_VERSION = "r2"` (recorded in every repair result). Attempt 1 is as before. Every retry is ONE
+standalone user message: the specification, the ORIGINAL buggy RTL, the model's latest attempt, a one-line
+history per attempt so far ("rejected before any check (...)" or "did not pass the visible checks
+(testbench ...; properties failed: ...)"), and the evidence for the latest attempt. Earlier whole-module
+replies are not re-sent, so a request's size does not grow with the attempt number; the history keeps the
+model from repeating a fix that already failed. Same format for both models; 3 attempts are kept. A test pins
+this (two messages per request, only the latest candidate present, bounded growth).
+
+The SVA campaign used the model's default settings; repair uses the same, unless the pilot (below) forces
+`reasoning_effort: low`, in which case that will be stated here.
+
+**Also added.** The repair loop records, per model call, prompt / completion / hidden-reasoning tokens,
+`finish_reason` and the reply budget; `repair-run` runs the frozen plan's eligible cases with per-case
+checkpoints (resume; infrastructure outcomes re-run only on request). A pilot run is engineering and is kept
+in a `pilot` folder, never pooled into P5 numbers.
+
+## 2026-11-15: repair reply budget decided by the pilot (4,800 tokens, both models)
+
+**Real prompt sizes** (prompt-only calls to Groq with a 1-token reply budget, `results/1115-102503_pilot/calibration.json`;
+usage.prompt_tokens from the provider): largest case per design, first request / retry-form request:
+uart_tx 1,861 / 2,649; rr_arbiter 1,560 / 2,093; fifo 1,809 / 2,396 (3.0-3.65 characters per token). The
+2.2 characters-per-token estimate in the entry above was far too pessimistic (it gave 3,190 and 4,500 for uart_tx).
+By the reviewer's formula the budget is 8000 - 2649 - 300 = 5,051; **4,800** is used because a model's rewritten
+module can be longer than the buggy RTL used in the calibration (about +250 tokens at +30%). One budget, the same
+for both models, even though NVIDIA allows more.
+
+**Pilot** (engineering, not results; never pooled into P5): gpt-oss-120b on Groq, full judge, prompt r2, budget 4,800,
+one case per design (the largest evidence per design).
+- `results/1115-102503_pilot` (first attempt): **INVALID.** The output folder was passed as a relative path; the
+  simulator, which runs from inside its own folder, could not find its compiled file, so every testbench verdict was
+  INCONCLUSIVE and the model was shown "INCONCLUSIVE" instead of the testbench errors. Its three case results are
+  harness artifacts. (One of its 9 replies was cut off, at 4,213 hidden-reasoning tokens, while the model was
+  working from that misleading evidence; not used for the decision.) The folder is kept as written; only its
+  calibration data is valid.
+- `results/pilot2_1115-103434` (fixed harness): **all three cases CORRECT on attempt 1** (fifo RB_FIFO_2, rr_arbiter
+  RB_ARB_5, uart_tx RB_UART_7), testbench PASS, **0 of 3 replies cut off** (finish_reason `stop`; reasoning 490-751,
+  completion 918-1,430 of 4,800). First-request prompt sizes equal the calibration. Twelve calls (two cases, six tries
+  each) failed with a TLS certificate hostname mismatch for api.groq.com, a transient network problem on the campus
+  network; infrastructure (rule 5), re-run after the certificate was valid again, certificate checking left on.
+
+**Decision (reviewer's rule: 0-1 truncations -> use that budget for both models):** reply budget **4,800** for P5.
+**Limits of the pilot:** all three cases were solved on attempt 1, so it never exercised a retry request or a longer
+reasoning chain; truncation on harder cases and on retries is not ruled out. P5 records `finish_reason` for every call
+and reports the TRUNCATED count (infrastructure, never a model failure). If many replies are cut off, the next step is
+`reasoning_effort: low` for gpt-oss on repair only, labelled in every result (the SVA campaign used the default effort).
+
+**Harness bugs found while piloting (all mine, all fixed, none changed a past result):** the relative output folder
+(judges now use absolute paths; a case is refused before any model call if the testbench cannot give PASS or FAIL on
+the original design; a simulator wrapper error on a candidate is `TOOL_ERROR`, infrastructure), and a retry after an
+infrastructure failure that crashed on the old work folder (now archived beside the old result).

@@ -307,3 +307,15 @@ The escapes are the documented ones: uart_tx testbench misses `CRP_001_L26`, ref
 **Tests:** `tests/test_truncation.py` 8 passed, plus the related LLM tests (14 together). Full suite: see the commit entry in WORKLOG.
 
 **Repair request sizes (no API), conservative 2.2 chars per token, limit 8,000 per request:** largest first / second / third request: fifo 2,742 / 4,215 / 5,688; rr_arbiter 2,238 / 3,586 / 4,934; uart_tx 3,190 / 5,347 / 7,504. Reply budgets that fit (500 margin): uart_tx first request 4,310, second 2,153, third none. Evidence is only 665-824 tokens, so shortening it does not help; retries re-send every earlier reply. Shared reply budget NOT set; a ruling is needed (standalone retries is the candidate). See HISTORY 2026-11-15.
+
+### 2026-11-15: repair prompt r2 (standalone retries), real-token calibration, pilot; reply budget 4,800
+
+**Changed:** repair retries are standalone requests with a one-line history per attempt (`REPAIR_PROMPT_VERSION = "r2"`; SVA prompt v4 unchanged); `repair-run` (per-case checkpoints, resume, `--retry-infra`); absolute output paths in the judges; refusal of a case whose testbench cannot run on the original design; `TOOL_ERROR` outcome.
+**Commands (API, owner-approved, Groq; key from the User environment, never printed):**
+```
+scratchpad calibrate_repair.py groq:openai/gpt-oss-120b                # 6 prompt-only calls -> results/1115-102503_pilot/calibration.json
+python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --judge full --cases <case> --max-tokens 4800 --out results\pilot2_1115-103434 --pilot
+```
+**Real prompt tokens, first / retry-form (largest case per design):** uart_tx 1,861 / 2,649; rr_arbiter 1,560 / 2,093; fifo 1,809 / 2,396.
+**Pilot 2 (fixed harness, `results/pilot2_1115-103434`, not results):** fifo RB_FIFO_2, rr_arbiter RB_ARB_5, uart_tx RB_UART_7: CORRECT on attempt 1 each; 0 of 3 replies cut off; 12 calls lost to a transient TLS error (infrastructure). Pilot 1 (`results/1115-102503_pilot`) is invalid (relative-path harness bug); see HISTORY.
+**Budget:** 4,800 reply tokens for both models.

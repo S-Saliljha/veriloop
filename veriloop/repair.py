@@ -42,9 +42,9 @@ from .design import Design, ElaborationError, elaborate_ports
 from .equiv import BOUNDED_EQUIVALENT, DIFFERENT, EQUIVALENT, check_equivalence
 from .evidence import write_json
 from .formal import FAILED, run_formal
-from .judge import PASS, run_sim
+from .judge import FAIL, INTERNAL_ERROR, PASS, run_sim
 from .llm import ProviderError
-from .prompts import REPAIR_RETRY, REPAIR_SYSTEM, REPAIR_USER
+from .prompts import REPAIR_PROMPT_VERSION, REPAIR_SYSTEM, REPAIR_USER, REPAIR_USER_RETRY
 from .safety import screen_text
 from .sva_subset import parse_file
 from .vcd import port_table
@@ -89,6 +89,9 @@ class RepairResult:
     evidence_props_failed: list[str] = field(default_factory=list)
     tb_alone_would_accept: bool | None = None
     run_dir: str = ""
+    repair_prompt_version: str = REPAIR_PROMPT_VERSION
+    max_tokens: int = 0
+    usage: list = field(default_factory=list)    # per model call: tokens, reasoning tokens, finish_reason
     judge: str = "full"
     equivalence_reset_held: str = ""     # second check, reset held inactive (only if DIFFERENT)
 
@@ -161,26 +164,59 @@ def visible_pass(judge: VisibleJudge, tb_status: str, failed: list[str]) -> bool
     return (not judge.testbench or tb_status == PASS) and not failed
 
 
+def _retry_request(spec, params_text, filename, buggy, candidate_code, history, evidence) -> list[dict]:
+    """A STANDALONE retry (prompt r2): system + one user message.  Earlier whole-module replies are not
+    re-sent, so the size is about the same for every attempt."""
+    cand = (f"```systemverilog\n{candidate_code}\n```" if candidate_code.strip()
+            else "(your reply contained no module, so there is nothing to show)")
+    return [{"role": "system", "content": REPAIR_SYSTEM},
+            {"role": "user", "content": REPAIR_USER_RETRY.format(
+                spec=spec, params=params_text, filename=filename, rtl=buggy, candidate=cand, history=history,
+                evidence=evidence)}]
+
+
+def attempt_history(attempts: list[Attempt]) -> str:
+    """One short line per attempt so far, so a standalone retry does not repeat a fix that failed."""
+    out = []
+    for a in attempts:
+        if a.outcome in ("GUARD", "NO_CODE", "COMPILE", "GUARD_REJECTED"):
+            out.append(f"- attempt {a.n}: rejected before any check ({a.detail[:160]})")
+        else:
+            bits = [f"testbench {a.tb_status}"] if a.tb_status and a.tb_status != "NOT_RUN" else []
+            if a.props_failed:
+                bits.append("properties failed: " + ", ".join(a.props_failed[:6]))
+            out.append(f"- attempt {a.n}: did not pass the visible checks ({'; '.join(bits) or 'see evidence'})")
+    return "\n".join(out)
+
+
 def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id: str = "",
                 attempts: int = 3, temperature: float = 0.2, max_tokens: int = 8000,
                 judge: VisibleJudge = FULL_JUDGE) -> RepairResult:
+    work = Path(work).resolve()
     work.mkdir(parents=True, exist_ok=False)
-    res = RepairResult(case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work), judge=judge.name)
+    res = RepairResult(case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work), judge=judge.name,
+                       max_tokens=max_tokens)
     ref_ports, params = elaborate_ports(design)
     spec = (design.root / "spec.md").read_text(encoding="utf-8")
     buggy = buggy_rtl.read_text(encoding="utf-8")
-    evidence, failed, _, _ = collect_evidence(design, buggy_rtl, work / "evidence", judge)
+    evidence, failed, tb0, _ = collect_evidence(design, buggy_rtl, work / "evidence", judge)
+    if judge.testbench and tb0 not in (PASS, FAIL):
+        # the judge could not give a verdict on the ORIGINAL design: a harness problem, found before any API call
+        raise RuntimeError(f"{case_id or buggy_rtl.stem}: the testbench could not run on the original buggy design "
+                           f"(status {tb0}); see {work / 'evidence'}")
     res.evidence_props_failed = failed
     (work / "evidence.txt").write_text(evidence, encoding="utf-8")
+    params_text = ", ".join(f"{k} = {v}" for k, v in params.items())
     messages = [{"role": "system", "content": REPAIR_SYSTEM},
                 {"role": "user", "content": REPAIR_USER.format(
-                    spec=spec, params=", ".join(f"{k} = {v}" for k, v in params.items()),
-                    filename=design.rtl[0].name, rtl=buggy, evidence=evidence)}]
+                    spec=spec, params=params_text, filename=design.rtl[0].name, rtl=buggy, evidence=evidence)}]
     for n in range(1, attempts + 1):
         adir = work / f"attempt_{n}"
         adir.mkdir()
         try:
             c = client.complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=f"repair_{n}")
+            res.usage.append(dict(c.usage or {}, purpose=f"repair_{n}", finish_reason=c.finish_reason,
+                                  max_tokens=max_tokens, latency_s=round(c.latency_s, 2)))
         except ProviderError as exc:
             # TRUNCATED: the reply hit our reply budget: infrastructure, never a model failure
             kind = "TRUNCATED" if exc.code == "TRUNCATED" else "PROVIDER_ERROR"
@@ -188,7 +224,6 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
             res.final = kind
             break
         (adir / "response.txt").write_text(c.text, encoding="utf-8")
-        messages.append({"role": "assistant", "content": c.text})
         code = extract_module(c.text)
         cand = adir / design.rtl[0].name
         g = _guard(design, code, ref_ports, cand)
@@ -197,7 +232,7 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
         if g:
             res.attempts.append(Attempt(n, g.split(":")[0], g, changed))
             res.final = "GUARD_REJECTED" if not g.startswith("NO_CODE") else "NO_CODE"
-            messages.append({"role": "user", "content": REPAIR_RETRY.format(feedback=g)})
+            messages = _retry_request(spec, params_text, design.rtl[0].name, buggy, code, attempt_history(res.attempts), g)
             continue
         ev, failed_now, tb_status, _ = collect_evidence(design, cand, adir / "check", judge)
         att = Attempt(n, "", "", changed, tb_status, failed_now)
@@ -218,6 +253,13 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
             res.final = att.outcome
             res.solved_at = n if att.outcome.startswith("CORRECT") else None
             break
+        if tb_status == INTERNAL_ERROR:
+            # the simulator wrapper itself failed: our infrastructure, never the model's failure (rule 5)
+            att.outcome = "TOOL_ERROR"
+            att.detail = ev[:400]
+            res.attempts.append(att)
+            res.final = "TOOL_ERROR"
+            break
         att.outcome = "VISIBLE_FAIL"
         att.detail = ev[:400]
         res.attempts.append(att)
@@ -225,6 +267,6 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
         if tb_status == PASS and failed_now:
             # Would a testbench-only judge have accepted this wrong candidate?
             res.tb_alone_would_accept = True
-        messages.append({"role": "user", "content": REPAIR_RETRY.format(feedback=ev)})
+        messages = _retry_request(spec, params_text, design.rtl[0].name, buggy, code, attempt_history(res.attempts), ev)
     write_json(work / "repair_result.json", asdict(res))
     return res

@@ -149,3 +149,35 @@ Your previous fix was not accepted.
 {feedback}
 
 Return the COMPLETE corrected module again, in ONE fenced `systemverilog` code block."""
+# r1 (above): the retry was a longer conversation (every earlier whole-module reply re-sent).  Never run
+# against a provider.  r2 (below, 2026-11-15): every retry is a STANDALONE request, so its size does not
+# grow with the attempt number (Groq's free tier allows 8,000 tokens per request, reply budget included).
+REPAIR_PROMPT_VERSION = "r2"
+
+REPAIR_USER_RETRY = """\
+The module below has a bug: it does not meet its specification. Earlier fix attempts were not accepted.
+
+Specification:
+-----
+{spec}
+-----
+
+Parameter values used for verification: {params}
+
+ORIGINAL buggy RTL (file {filename}):
+```systemverilog
+{rtl}
+```
+
+Your latest attempt (it was NOT accepted):
+{candidate}
+
+What happened to each attempt so far:
+{history}
+
+Evidence from the verification run on your latest attempt:
+{evidence}
+
+Return the COMPLETE corrected module in ONE fenced code block tagged `systemverilog`.
+Keep the module name, parameters and ports exactly as they are. Change as few lines as possible.
+Do not repeat a fix that already failed."""

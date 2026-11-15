@@ -85,6 +85,15 @@ def main(argv=None) -> int:
     s.add_argument("--route-a-all", action="store_true",
                    help="replay route A of EVERY sample with the current gate and judge (CAMPAIGN must be a "
                         "rescore folder; route B is not re-run)")
+    s = sub.add_parser("repair-run", help="run frozen repair-plan cases with a model (API calls; checkpointed per case)")
+    s.add_argument("design"); s.add_argument("--model", required=True)
+    s.add_argument("--judge", choices=["full", "weak_ablation"], default="full")
+    s.add_argument("--cases", nargs="*", help="case IDs (default: every eligible case under the judge)")
+    s.add_argument("--max-tokens", type=int, required=True, help="reply budget, the same for every model")
+    s.add_argument("--attempts", type=int, default=3)
+    s.add_argument("--out", help="results folder (default: a new results/<time>_repair folder)")
+    s.add_argument("--pilot", action="store_true", help="engineering pilot: a results/<time>_pilot folder, never pooled")
+    s.add_argument("--retry-infra", action="store_true", help="re-run cases that ended on infrastructure")
     s = sub.add_parser("repair-plan", help="eligibility of repair cases under the full and weak judges (no API), "
                                            "then freeze designs/<d>/repair_plan.json")
     s.add_argument("design")
@@ -101,6 +110,18 @@ def main(argv=None) -> int:
             return 2
         print("\n".join(ids))
         print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd == "repair-run":
+        from .campaign import _client, _results_dir
+        from .evidence import safe_name
+        from .repair_plan import run_cases
+        d = load_design(a.design)
+        out = Path(a.out) if a.out else _results_dir("pilot" if a.pilot else "repair")
+        client = _client(a.model, out / "cassettes" / f"{d.name}__{safe_name(a.model)}.jsonl")
+        run_cases(d, client, a.judge, out, case_ids=a.cases, max_tokens=a.max_tokens, attempts=a.attempts,
+                  retry_infra=a.retry_infra, label="pilot" if a.pilot else "")
+        print(f"results: {out}")
         return 0
 
     if a.cmd == "repair-plan":

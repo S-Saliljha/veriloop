@@ -913,3 +913,68 @@ Note: the entry just above the last one is cut off mid-sentence (a shell formatt
 **Done from the 01:05 URGENT finding:** items 1, 2, 5, 6 and the provider check (4, first half). Item 3: s0 was not re-run.
 **Open, needs a ruling before any P5 API call:** the shared repair reply budget (item 4, second half). The measurement shows retries grow with each earlier reply; uart_tx cannot run 3 attempts on Groq's 8k tier at any budget. Candidate: standalone retries (budget 4,310, both models). Not built, not chosen. See the 'repair request sizes' entry above and HISTORY 2026-11-15.
 **Other open items:** none from the reviewer's earlier queues. P5 itself is blocked on the budget ruling and needs the owner's approval for API use (commands and time estimate to be given first).
+
+### 2026-11-15 10:24 IST: owner said "read NEXT_STEPS.md, run api calls here, I'll approve it": 10:30 ruling read; r2 standalone retries built (uncommitted); API calibration + pilot next
+
+**Read:** NEXT_STEPS 10:30. Decision: standalone retries + a short attempt history + a pilot (about 6-10 calls: gpt-oss on Groq, one case per design, uart_tx first, full judge); measure with real `usage.prompt_tokens`; budget = 8000 - largest measured prompt - 300; if more than 1 pilot reply truncates, gpt-oss with `reasoning_effort: low` for repair only, labelled; keep 3 attempts; pilot results never pooled. The reviewer also asks me to check that the weak-judge eligibility wording is in HISTORY: it is (with both Wilson CIs, 11/19 [36-77%] vs 6/18 [16-56%]).
+**Files touched:**
+- `veriloop/prompts.py`: `REPAIR_USER_RETRY`, `REPAIR_PROMPT_VERSION = "r2"` (SVA `PROMPT_VERSION` stays v4, because the SVA prompts did not change; a repair-specific version avoids a false "v5" on past SVA campaigns; reviewer asked for "bump PROMPT_VERSION", flagged).
+- `veriloop/repair.py`: retries are standalone (system + one user message); `attempt_history`, `_retry_request`; `RepairResult` gets `repair_prompt_version`, `max_tokens`, `usage` (per call: tokens, reasoning, finish_reason).
+- `veriloop/repair_plan.py`: `verify_plan`, `run_cases` (per-case checkpoints, resume, infra retried only with `--retry-infra`, refuses cases the judge does not fail at the start); `cases()` made idempotent.
+- `veriloop/__main__.py`: `repair-run` (--pilot, --max-tokens required, same budget for every model).
+- `tests/test_repair_retries.py` (new), 4 tests. `results/HISTORY.md`: r2 entry.
+**Dead end:** the first run of the runner test failed: `cases()` created mutant folders without exist_ok, so a resume would have crashed. Fixed; the test passes.
+**Commands:** `python -m pytest -q tests/test_repair_retries.py tests/test_repair_judges.py`: 7 passed, 1 failed (the bug above); re-run of the runner test: passed.
+**Next:** real-token calibration (6 prompt-only API calls, max_tokens 1: initial and retry-form request for the largest case per design), then the pilot. Keys: GROQ_API_KEY loaded into the process from User scope, never printed.
+
+### 2026-11-15 10:27 IST: real-token calibration done (6 prompt-only Groq calls, max_tokens 1): retry requests are 2.1-2.6k tokens; pilot budget 4800
+
+**Command (API, owner-approved; GROQ_API_KEY loaded into the process from User scope, never printed):** scratchpad `calibrate_repair.py groq:openai/gpt-oss-120b`. Folder `results/1115-102503_pilot/` (calibration.json + cassette). Key scan: 0 hits. The calls are prompt-only (reply budget 1, so each ends TRUNCATED by design); they are not results.
+**Real `usage.prompt_tokens` (initial / retry-form request) for the largest case per design:**
+- uart_tx RB_UART_7: 1,861 / **2,649** (3.44 / 3.65 chars per token).
+- rr_arbiter RB_ARB_5: 1,560 / 2,093 (3.04 / 3.12).
+- fifo RB_FIFO_2: 1,809 / 2,396 (3.23 / 3.33).
+The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart_tx retry), as the reviewer expected.
+**Budget:** the ruled formula gives 8000 - 2649 - 300 = 5,051. A model's rewritten module may be longer than the buggy RTL I used as the candidate (+~250 tokens at +30 percent), so the pilot uses **4800** (about 500 margin). One budget for both models.
+**Next (API):** pilot: gpt-oss-120b on Groq, full judge, RB_UART_7, RB_ARB_5, RB_FIFO_2, 3 attempts, max_tokens 4800, into the same pilot folder; record prompt/reasoning/completion tokens and finish_reason per call.
+
+### 2026-11-15 10:28 IST: pilot attempt 1 failed before any API call (my command: bare design names); re-started
+
+**Dead end:** `repair-run uart_tx ...` failed with FileNotFoundError (`veriloop\uart_tx\design.json`): the command takes the design folder (`designs/uart_tx`) like every other command. It failed in `load_design`, before a client was built, so **no API call was made** and nothing was written to the pilot folder besides the calibration.
+**Re-started (background):** `python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --judge full --cases <case> --max-tokens 4800 --out results\1115-102503_pilot --pilot` for uart_tx RB_UART_7, rr_arbiter RB_ARB_5, fifo RB_FIFO_2.
+
+### 2026-11-15 10:34 IST: PILOT 1 IS INVALID (my harness bug): relative output path made every simulation INCONCLUSIVE; fixed; pilot re-run into a new folder
+
+**What the first pilot (`results/1115-102503_pilot`, 8 model calls to Groq) showed:**
+- gpt-oss-120b, full judge, reply budget 4800: 9 successful repair replies in the cassettes, 1 cut off (uart_tx RB_UART_7 attempt 2: prompt 2195, 4213 reasoning of 4800 completion tokens, finish `length`). The other 8 stopped normally. Prompt sizes were flat across attempts (rr_arbiter 1050, 1513, 1578; fifo 1387, 1930, 1948), as r2 intends.
+- **But every attempt's testbench verdict was INCONCLUSIVE** (sim.log: `sim.vvp: Unable to open input file`). I passed `--out results\1115-102503_pilot` (relative). The simulator runs from inside its own folder, so the compiled file was not found. Every VISIBLE_FAIL outcome in that folder is a harness artifact, and the initial evidence the model saw said "Testbench result: INCONCLUSIVE" instead of the real testbench errors. **Ignore the three case results in that folder** (they must never be pooled or quoted as results). Only calibration.json and the token/finish_reason data of the calls remain informative, and the prompts differ from the real ones. Folder left as written (rule 2); the re-run is a new folder.
+**Why my tests missed it:** all scripted tests used absolute `tmp_path` folders.
+**Fixes (uncommitted):**
+- `judge.run_sim`, `formal.run_formal`, `equiv.check_equivalence`, `repair_case` and `run_cases` resolve their output folder to an absolute path.
+- `repair_case` refuses a case, before any model call, if the testbench gives neither PASS nor FAIL on the ORIGINAL buggy design.
+- A simulator-wrapper `INTERNAL_ERROR` on a candidate is outcome `TOOL_ERROR` (infrastructure, in INFRA_FINALS), not VISIBLE_FAIL.
+- 3 new tests in `tests/test_repair_retries.py` (relative folder gives real PASS; the guard stops before any call; TOOL_ERROR). `python -m pytest -q tests/test_repair_retries.py`: 7 passed, 72 s.
+**Open question for the reviewer:** other `INCONCLUSIVE` causes (forged nonce, too few checks) can be candidate-caused, so I left them as VISIBLE_FAIL.
+**Next:** re-run the pilot (same 3 cases, same budget, same command with `--pilot` and a fresh folder).
+
+### 2026-11-15 11:41 IST: pilot 2 (`results/pilot2_1115-103434`, fixed harness): uart_tx RB_UART_7 CORRECT on attempt 1; the other two cases hit a transient TLS error (infrastructure); retrying them
+
+**Command (API, Groq, owner-approved):** `python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --judge full --cases <case> --max-tokens 4800 --out results\pilot2_1115-103434 --pilot` for uart_tx RB_UART_7, rr_arbiter RB_ARB_5, fifo RB_FIFO_2. Key scan of the folder: 0 hits.
+**Outcome:**
+- **uart_tx RB_UART_7: CORRECT on attempt 1.** One reply: prompt 1,861 tokens (equal to the calibration, so the testbench evidence is real now), completion 1,430 of which 751 hidden reasoning, finish `stop` (budget 4,800).
+- **rr_arbiter RB_ARB_5 and fifo RB_FIFO_2: PROVIDER_ERROR on attempt 1, no reply at all.** Every one of the 6 tries per case (12 calls) failed with `[SSL: CERTIFICATE_VERIFY_FAILED] Hostname mismatch, certificate is not valid for 'api.groq.com'` (code NETWORK). The uart_tx call had succeeded minutes before.
+**Diagnosis (read-only; no key or request sent):** a TLS handshake to api.groq.com now shows a valid certificate for api.groq.com (issuer Google Trust Services; NVIDIA also fine). So the failure is transient on this network (DNS suffix bits-pilani.ac.in; a campus proxy or captive portal presenting a wrong certificate for a while). It is infrastructure (rule 5): never a model result. **Certificate verification was NOT disabled and must not be.**
+**Retrying (background):** the same two cases with `--retry-infra` into the same folder; the failed checkpoints are kept as `.failed1.json`; the finished uart_tx case is not re-run.
+
+### 2026-11-15 11:43 IST: retry of the two TLS-failed pilot cases crashed on a runner bug (no API calls); fixed; re-running
+
+**Dead end:** the retry crashed with `FileExistsError` on `.../work/RB_ARB_5` and `.../work/RB_FIFO_2`: `run_cases --retry-infra` archived the old checkpoint but not the old work folder, and `repair_case` refuses an existing folder. No model call was made, so nothing was spent or lost.
+**Fix:** `veriloop/repair_plan.py` `run_cases` renames a stale work folder to `work/<case>.failedN` next to the archived checkpoint (`<case>.failedN.json`). New test (`tests/test_repair_retries.py`): a case that ended on a scripted network error is not re-run without `--retry-infra`, and is re-run with it, keeping both old artifacts. Runner tests: 3 passed, 75 s.
+**Re-running (background, API):** `repair-run designs/<d> ... --cases <case> --max-tokens 4800 --out results\pilot2_1115-103434 --pilot --retry-infra` for rr_arbiter RB_ARB_5 and fifo RB_FIFO_2.
+
+### 2026-11-15 11:45 IST: pilot 2 complete and clean; budget 4800 decided by the reviewer's rule; HISTORY/ITERATIONS written
+
+**Re-run (API, Groq):** rr_arbiter RB_ARB_5 and fifo RB_FIFO_2 with `--retry-infra`: both **CORRECT on attempt 1**, testbench PASS, finish `stop`. Pilot 2 total: 3 cases, 3 successful replies, **0 cut off**; reasoning 490-751, completion 918-1,430 of 4,800; first-request prompts 1,861 / 1,560 / 1,809 = the calibration. 12 failed calls, all NETWORK (TLS hostname mismatch). Key scan of the folder: 0 hits. Old failed artifacts kept as `.failed1`.
+**Decision:** reviewer's rule (0-1 truncations -> that budget for both models): **4,800**. Caveat written in HISTORY: the pilot solved everything on attempt 1, so retries and harder reasoning were not exercised.
+**API usage so far today:** 6 calibration + 8 (invalid pilot 1) + 3 successful (pilot 2) + 12 failed TLS calls (no tokens spent).
+**Next:** full suite, commit (code; docs; the two pilot folders, pilot 1 documented as invalid), then P5 commands and time estimate for the owner. No P5 call has been made.

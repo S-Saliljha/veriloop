@@ -71,7 +71,9 @@ def _count(regex, text):
 def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_text: str | None = None,
             run_dir: Path | None = None, label: str = "sim") -> SimVerdict:
     t0 = time.perf_counter()
-    rd = run_dir or new_run_dir(label, design.name)
+    # Absolute: the simulator runs from inside rd, so a relative run_dir made it look for its own
+    # compiled file in the wrong place ("Unable to open input file", every verdict INCONCLUSIVE).
+    rd = Path(run_dir or new_run_dir(label, design.name)).resolve()
     rd.mkdir(parents=True, exist_ok=True)
     nonce = secrets.token_hex(8)
     verdict = SimVerdict(status=INTERNAL_ERROR, run_dir=str(rd), nonce=nonce, seed=seed)

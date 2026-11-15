@@ -75,7 +75,7 @@ def cases(design: Design, work: Path) -> list[dict]:
         mut = Mutant(**{k: e[k] for k in ("id", "family", "line", "original", "replacement", "start", "end",
                                           "sha256", "description")})
         p = work / "mutants" / e["id"] / rtl.name
-        p.parent.mkdir(parents=True)
+        p.parent.mkdir(parents=True, exist_ok=True)       # idempotent: a resumed run rebuilds the same files
         p.write_bytes(mut.apply(src))
         n = _changed_lines(src.decode("utf-8").replace("\r\n", "\n"), mut.apply(src).decode("utf-8").replace("\r\n", "\n"))
         out.append({"id": e["id"], "kind": "mutant", "category": e["family"], "lines_changed": n,
@@ -119,3 +119,75 @@ def build_plan(design: Design) -> Path:
           f"{len(plan['case_lists']['weak_ablation'])} cases, weak-blind {len(plan['blind']['weak_ablation'])}; "
           f"seal {plan['seal'][:16]}...")
     return target
+
+
+# ---------------------------------------------------------------- running a plan
+INFRA_FINALS = ("PROVIDER_ERROR", "TRUNCATED", "TOOL_ERROR")
+
+
+def verify_plan(design: Design) -> dict:
+    """Load the frozen plan and check that every input still matches its hash and seal."""
+    plan = json.loads((design.root / PLAN).read_text(encoding="utf-8"))
+    for name, j in plan["judges"].items():
+        for rel, h in j["sha256_lf"].items():
+            if lf_sha256(design.root / rel) != h:
+                raise ValueError(f"{design.name}: {rel} changed since the plan was frozen")
+    if plan["realistic_bugs_seal"] != load_bugs(design)["seal"]:
+        raise ValueError(f"{design.name}: the realistic bugs changed since the plan was frozen")
+    if plan["mutant_heldout_seal"] != load_manifest(design)["heldout_seal"]:
+        raise ValueError(f"{design.name}: the mutant manifest changed since the plan was frozen")
+    return plan
+
+
+def run_cases(design: Design, client, judge_name: str, out: Path, *, case_ids=None, max_tokens: int,
+              attempts: int = 3, retry_infra: bool = False, label: str = "") -> list[dict]:
+    """Run the frozen plan's eligible cases under one judge with one model.
+
+    One checkpoint per case (``out/<design>/<judge>/<case>.json``); a finished case is never re-run, and a
+    case that ended on infrastructure (provider error, TRUNCATED) is re-run only with ``retry_infra``
+    (the old checkpoint is kept as ``.failedN.json``).  Infrastructure never counts against a model.
+    """
+    from .repair import repair_case
+    out = Path(out).resolve()          # absolute: the judges run their tools from inside their folders
+    plan = verify_plan(design)
+    eligible = plan["case_lists"][judge_name]
+    wanted = [c for c in eligible if not case_ids or c in case_ids]
+    unknown = [c for c in (case_ids or []) if c not in eligible]
+    if unknown:
+        raise ValueError(f"{design.name}: not eligible under {judge_name} (fails the judge at the start): {unknown}")
+    judge = judges(design)[judge_name]
+    ck = out / design.name / judge_name
+    ck.mkdir(parents=True, exist_ok=True)
+    by_id = {c["id"]: c for c in cases(design, out / "_cases" / design.name)}
+    rows = []
+    for cid in wanted:
+        path = ck / f"{cid}.json"
+        if path.exists():
+            old = json.loads(path.read_text(encoding="utf-8"))
+            if old["result"]["final"] not in INFRA_FINALS or not retry_infra:
+                rows.append(old)
+                continue
+            n = 1
+            while (ck / f"{cid}.failed{n}.json").exists():
+                n += 1
+            path.replace(ck / f"{cid}.failed{n}.json")
+        c = by_id[cid]
+        stale = ck / "work" / cid
+        if stale.exists():          # left by an infrastructure failure or a crashed run: keep it as evidence
+            n = 1
+            while (ck / "work" / f"{cid}.failed{n}").exists():
+                n += 1
+            stale.rename(ck / "work" / f"{cid}.failed{n}")
+        r = repair_case(design, c["path"], client, ck / "work" / cid, case_id=cid, attempts=attempts,
+                        max_tokens=max_tokens, judge=judge)
+        from dataclasses import asdict
+        row = {"design": design.name, "case": cid, "kind": c["kind"], "size": c["size"],
+               "category": c["category"], "judge": judge_name, "model": client.label, "label": label,
+               "max_tokens": max_tokens, "result": asdict(r)}
+        path.write_text(json.dumps(row, indent=1) + "\n", encoding="utf-8")
+        rows.append(row)
+        calls = "; ".join(f"{u['purpose']}: prompt {u.get('prompt_tokens')} reasoning "
+                          f"{(u.get('completion_tokens_details') or {}).get('reasoning_tokens')} completion "
+                          f"{u.get('completion_tokens')} finish {u.get('finish_reason')}" for u in r.usage)
+        print(f"{design.name}/{cid} [{judge_name}] -> {r.final} (attempts {len(r.attempts)})  {calls}", flush=True)
+    return rows

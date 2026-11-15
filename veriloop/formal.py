@@ -196,7 +196,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
     """
     if pdr_timeout is None:
         pdr_timeout = KILL_PDR_TIMEOUT if mode == "kill" else GOLDEN_PDR_TIMEOUT
-    rd = run_dir or new_run_dir(label, design.name)
+    rd = Path(run_dir or new_run_dir(label, design.name)).resolve()     # absolute: tools run from inside it
     rd.mkdir(parents=True, exist_ok=True)
     report = FormalReport(design=design.name, run_dir=str(rd))
     record = {"kind": "formal", "design": design.name, "tools": tool_versions(), "inputs": {}}

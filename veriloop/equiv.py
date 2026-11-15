@@ -106,6 +106,7 @@ def check_equivalence(design: Design, candidate_rtl: Path, work_dir: Path, *, de
     if not shutil.which("sby"):
         return EquivResult(ERROR, "sby not found")
     depth = depth or int((design.extra.get("equiv") or {}).get("depth", 2 * design.formal_depth))
+    work_dir = Path(work_dir).resolve()          # absolute: the tools run from inside it
     work_dir.mkdir(parents=True, exist_ok=False)
     if ports is None:
         ports, _ = elaborate_ports(design)
