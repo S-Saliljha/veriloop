@@ -1211,3 +1211,13 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
     (33 models)
 **H1 shortlist proposal (at most 3, largest general/code models; for the owner and reviewer to pick):** (a) `mistralai/mistral-large-4-1t-a52b` (1T total, 52B active; general, strong at code); (b) `nvidia/nemotron-3-ultra-550b-a55b` (550B; note the earlier `nemotron-3 super` returned 404 on this account, so the smoke test may fail); (c) `deepseek-ai/deepseek-v4.1-flash` (code-strong; "flash" may be a smaller variant). Others seen: `z-ai/glm-5.3-flash`, `minimaxai/minimax-m3.1-flash`, `stepfun-ai/step-5-preview`. Reasoning models may spend many tokens thinking and truncate at max_tokens 6000; the smoke test (H2) shows it.
 **Not done:** H2 smoke tests (1 call each) need the owner's OK; F not started (spec says D, H1, then F; I stopped here to let the owner pick, F can start next). Commit: see below.
+
+### 2026-11-16 15:57 IST (clock read): owner: "Run all 3": H2 smoke tests, 1 call each, fifo, max_tokens 6000
+
+**Commands:** `python -m veriloop gen-sva designs/fifo --model nvidia:<id> --samples 1` for the three shortlisted models, started 15:25 IST in parallel.
+**Results (none kept under the H2 rule):**
+- `mistralai/mistral-large-4-1t-a52b`: TRUNCATED; 6000 completion tokens, 5999 hidden reasoning, nothing written. Folder `runs/fifo/1116-152520_gensva_mistral-large-4-1t-a52b_s0`.
+- `nvidia/nemotron-3-ultra-550b-a55b`: TRUNCATED; 6000 completion tokens, 5324 hidden reasoning. Folder `runs/fifo/1116-152520_gensva_nemotron-3-ultra-550b-a55b_s0`.
+- `deepseek-ai/deepseek-v4.1-flash`: PROVIDER_ERROR (HTTP 500, backend_status 500) after about 40 minutes of retries; no model reply was received (infrastructure, not a model result). Folder `runs/fifo/1116-152521_gensva_deepseek-v4.1-flash_s0`.
+**Interpretation:** the two big models are reasoning models that spend the whole 6000-token budget thinking; raising the budget for one model would break the same-budget rule (H3) and Groq/NVIDIA limits, so they are not usable as is. DeepSeek is untested, not failed: a retry later is allowed (no model answer was received).
+**Not done / for the owner and reviewer:** choose between retrying deepseek, trying another candidate (`z-ai/glm-5.3-flash`, `minimaxai/minimax-m3.1-flash`, `stepfun-ai/step-5-preview`, `openai/gpt-oss-20b` is a smaller sibling of gpt-oss), or dropping H. Nothing committed for this step except this log.
