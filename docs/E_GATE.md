@@ -106,3 +106,27 @@ Every `results.json` and report header carries: arm, grammar (v4/v5), prompt ver
 carries the same plus per-request token usage and latency (including reasoning tokens) so the report can show what "more compute" cost. Every arm also runs its kept
 properties against the DEV mutants (E4, no API cost) and stores the dev kill counts next to the held-out ones. Truncation and provider errors are infrastructure
 (excluded, counted, retried only with `--retry-failed`); held-out mutants are never shown to a model.
+
+---------------------------------------------------------------------------------------------------------------
+## ADDENDUM 2026-11-16 21:50: gpt-oss now runs on Cerebras (reviewer's FINAL ruling 21:25); sections 0, 2 and the gpt-oss commands above are superseded
+
+Smoke tests on Cerebras (owner-approved, 2 runs, 5 requests, $0.0111 by the ledger; no 429, no retries; replies finished with `stop`):
+* fifo, grammar v4, spec v1, whole, 6,000: prompt 1,503 tokens, completion 4,576 (3,825 hidden reasoning), then one fix round (762 + 614); 18 properties, 4 kept, 5 failed golden.
+* uart_tx, grammar v5, spec v2 (E2 style), whole, 6,000: **prompt 3,272 tokens** (my estimate was 2,604: the example tables tokenise worse than prose), completion 4,522 (3,275 reasoning), two fix rounds; 27 properties, 16 kept, 3 failed golden.
+No size error on a 3,272-token prompt, so the 8k cap is gone. (On Groq's 8,000-token cap this prompt plus a 6,000 reply would have been 9,272: the move to Cerebras was needed, and the "fit the prompts into Groq" plan would have had to cut about 1,300 tokens, not 400-770.)
+Rate-limit headers: the `/models` endpoint returns none, and `gen-sva` keeps no cassette; the campaign records the headers of every reply in its cassettes, so the first campaign run shows them. Pacing is 13 s between requests regardless.
+
+Cost on Cerebras ($0.35/M in, $0.75/M out), from these two samples (about 11k tokens per uart_tx E2 sample): about $0.005-0.01 per whole-mode sample; E3 (6 requests per sample at ~3.4k prompt + ~1.5k completion) about $0.03-0.04 per sample. Per arm (6 samples): E0b ~ $0.05 (with route B 3 rounds), E1 ~ $0.05, E2 ~ $0.06, E3 ~ $0.25; route C (F6a, F6b) about $0.3-0.5 in all; the whole gpt-oss v2 plan is well under $1.5. The spend guard stops at $4. Time: the 13 s pacing dominates the API part (~36-45 requests per arm = 8-10 min), then the formal scoring (30-60 min per arm).
+
+Commands (PowerShell; load the key into the process first, it is never printed):
+```
+$env:CEREBRAS_API_KEY=[Environment]::GetEnvironmentVariable('CEREBRAS_API_KEY','User')
+# E0b: the gpt-oss baseline on Cerebras (grammar v4, spec v1, whole, route A + route B with 3 rounds)
+python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --feedback 3 --arm E0b --grammar v4 --spec spec.md --mode whole
+# E1, E2, E3 (route A only; reply budget 6,000 everywhere)
+python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E1 --grammar v5 --spec spec.md --mode whole
+python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E2 --grammar v5 --spec spec_v2.md --mode whole
+python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E3 --grammar v5 --spec spec_v2.md --mode per_requirement
+```
+(`--resume`, `--retry-failed` as before.) The Nemotron commands above are unchanged. One note: E0b with `--feedback 3` is route A + route B on the same first answers; route-B numbers stay out of the résumé until the feedback accounting issue in CLAUDE.md rule 3 is fixed (the reviewer's list says it was fixed in v1 rescoring; the E0b numbers use the current accounting).
+Order: Nemotron E0, E0b, then E1 (both), E2 (both), E3 (both), route C on the E0b samples (needs the route-C driver, built while the first arms run).

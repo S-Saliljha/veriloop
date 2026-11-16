@@ -919,3 +919,11 @@ provider effect (same weights, different provider). **The v2 gpt-oss conclusions
 minute is the documented limit) and the rate-limit headers of every reply are recorded in the cassette (never the key); rate-limit waits are infrastructure. Spend guard (`veriloop/spend.py`): every
 priced request is ledgered (`ledger/spend_cerebras.jsonl`, tokens x price; the API does not expose the remaining credit) and a request is refused with a typed `SPEND_CAP` error if the running total
 plus its worst-case cost would pass $4 (auto-recharge stays OFF); every `results.json` records the running dollar total.
+
+## 2026-11-16: Cerebras smoke tests (owner-approved)
+
+`gen-sva designs/fifo --model cerebras:gpt-oss-120b --samples 1` and `gen-sva designs/uart_tx --model cerebras:gpt-oss-120b --samples 1 --grammar v5 --spec spec_v2.md --mode whole`
+(runs/fifo/1116-213626_gensva_gpt-oss-120b_s0, runs/uart_tx/1116-213706_gensva_gpt-oss-120b_s0): both OK, finish_reason stop, no 429 and no retry; 5 requests, $0.0111 by the ledger.
+The uart_tx E2-style prompt is **3,272 tokens** on the provider's own count (estimated 2,604 from characters: spec_v2's example tables tokenise worse than prose), so it would not have fitted Groq's
+8,000-token request cap with a 6,000 reply budget, and the "fit the prompts" plan would have had to remove about 1,300 tokens. No rate-limit headers were captured (gen-sva keeps no cassette; the `/models`
+endpoint sends none): the first campaign run records them.
