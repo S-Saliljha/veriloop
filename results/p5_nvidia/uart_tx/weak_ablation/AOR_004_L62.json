@@ -1,0 +1,54 @@
+{
+ "design": "uart_tx",
+ "case": "AOR_004_L62",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "AOR",
+ "judge": "weak_ablation",
+ "model": "nvidia:google/gemma-4-31b-it",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "AOR_004_L62",
+  "model": "nvidia:google/gemma-4-31b-it",
+  "final": "PLAUSIBLE_INCORRECT",
+  "solved_at": null,
+  "equivalence": "DIFFERENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "PLAUSIBLE_INCORRECT",
+    "detail": "distinguishing input sequence exists (PDR)",
+    "lines_changed": 4,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_nvidia\\uart_tx\\weak_ablation\\work\\AOR_004_L62",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "prompt_tokens": 1597,
+    "completion_tokens": 767,
+    "total_tokens": 2364,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 77.35
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": "DIFFERENT"
+ }
+}

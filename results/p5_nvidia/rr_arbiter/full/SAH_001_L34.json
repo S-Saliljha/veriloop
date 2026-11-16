@@ -1,0 +1,79 @@
+{
+ "design": "rr_arbiter",
+ "case": "SAH_001_L34",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "SAH",
+ "judge": "full",
+ "model": "nvidia:google/gemma-4-31b-it",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "SAH_001_L34",
+  "model": "nvidia:google/gemma-4-31b-it",
+  "final": "CORRECT",
+  "solved_at": 2,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 1 testbench check(s) failed\n\nFirst testbench errors:\n  t=40000 grant mismatch req=1111 grant=0010 exp=0001\n\nSpecification properties that FAIL formally on this design:\n  a_reset_priority: a_reset_priority: assert property (@(posedge clk) $rose(rst_n) && req[0] |=> grant[0] || !rst_n);\n\nCounterexample for a_reset_priority (port values at each rising clock edge):\ncycle | gran",
+    "lines_changed": 2,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_reset_priority"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 2,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_reset_priority"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_nvidia\\rr_arbiter\\full\\work\\SAH_001_L34",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "prompt_tokens": 1306,
+    "completion_tokens": 416,
+    "total_tokens": 1722,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 161.4
+   },
+   {
+    "prompt_tokens": 1723,
+    "completion_tokens": 429,
+    "total_tokens": 2152,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 470.32
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

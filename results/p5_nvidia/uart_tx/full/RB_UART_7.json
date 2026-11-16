@@ -1,0 +1,116 @@
+{
+ "design": "uart_tx",
+ "case": "RB_UART_7",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "early ready",
+ "judge": "full",
+ "model": "nvidia:google/gemma-4-31b-it",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_UART_7",
+  "model": "nvidia:google/gemma-4-31b-it",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 216 testbench check(s) failed\n\nFirst testbench errors:\n  t=90000 tx mismatch age=5 byte=38 tx=1 busy=1\n  t=100000 tx mismatch age=6 byte=38 tx=1 busy=1\n  t=110000 tx mismatch age=7 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_data_bit0: a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |-> ##5 tx == $",
+    "lines_changed": 4,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 216 testbench check(s) failed\n\nFirst testbench errors:\n  t=90000 tx mismatch age=5 byte=38 tx=1 busy=1\n  t=100000 tx mismatch age=6 byte=38 tx=1 busy=1\n  t=110000 tx mismatch age=7 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_data_bit0: a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |-> ##5 tx == $",
+    "lines_changed": 4,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 216 testbench check(s) failed\n\nFirst testbench errors:\n  t=90000 tx mismatch age=5 byte=38 tx=1 busy=1\n  t=100000 tx mismatch age=6 byte=38 tx=1 busy=1\n  t=110000 tx mismatch age=7 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_data_bit0: a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |-> ##5 tx == $",
+    "lines_changed": 4,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0"
+    ]
+   }
+  ],
+  "evidence_props_failed": [
+   "a_accept",
+   "a_data_bit0",
+   "a_data_bit1",
+   "a_data_bit2",
+   "a_data_bit3",
+   "a_data_bit4",
+   "a_data_bit5",
+   "a_data_bit6",
+   "a_data_bit7",
+   "a_start_bit",
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_nvidia\\uart_tx\\full\\work\\RB_UART_7",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "prompt_tokens": 2070,
+    "completion_tokens": 1799,
+    "total_tokens": 3869,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 187.53
+   },
+   {
+    "prompt_tokens": 2841,
+    "completion_tokens": 769,
+    "total_tokens": 3610,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 216.69
+   },
+   {
+    "prompt_tokens": 2874,
+    "completion_tokens": 773,
+    "total_tokens": 3647,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 569.17
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

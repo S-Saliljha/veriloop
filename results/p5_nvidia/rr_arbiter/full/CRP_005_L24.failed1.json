@@ -1,0 +1,41 @@
+{
+ "design": "rr_arbiter",
+ "case": "CRP_005_L24",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "CRP",
+ "judge": "full",
+ "model": "nvidia:google/gemma-4-31b-it",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "CRP_005_L24",
+  "model": "nvidia:google/gemma-4-31b-it",
+  "final": "PROVIDER_ERROR",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "PROVIDER_ERROR",
+    "detail": "SERVER: HTTP 504: ",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_no_starve_0",
+   "a_no_starve_2",
+   "a_reset_priority",
+   "a_work_conserving"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_nvidia\\rr_arbiter\\full\\work\\CRP_005_L24",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

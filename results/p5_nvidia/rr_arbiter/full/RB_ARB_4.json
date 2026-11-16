@@ -1,0 +1,52 @@
+{
+ "design": "rr_arbiter",
+ "case": "RB_ARB_4",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "state update when idle",
+ "judge": "full",
+ "model": "nvidia:google/gemma-4-31b-it",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "RB_ARB_4",
+  "model": "nvidia:google/gemma-4-31b-it",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 2,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_nvidia\\rr_arbiter\\full\\work\\RB_ARB_4",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [
+   {
+    "prompt_tokens": 1156,
+    "completion_tokens": 420,
+    "total_tokens": 1576,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 251.01
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

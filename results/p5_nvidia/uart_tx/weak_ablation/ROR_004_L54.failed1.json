@@ -1,0 +1,38 @@
+{
+ "design": "uart_tx",
+ "case": "ROR_004_L54",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "ROR",
+ "judge": "weak_ablation",
+ "model": "nvidia:google/gemma-4-31b-it",
+ "label": "",
+ "max_tokens": 4800,
+ "result": {
+  "case": "ROR_004_L54",
+  "model": "nvidia:google/gemma-4-31b-it",
+  "final": "PROVIDER_ERROR",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "PROVIDER_ERROR",
+    "detail": "NETWORK: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'integrate.api.nvidia.com'. (_ssl.c:1144)",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_nvidia\\uart_tx\\weak_ablation\\work\\ROR_004_L54",
+  "repair_prompt_version": "r2",
+  "max_tokens": 4800,
+  "usage": [],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}
