@@ -120,29 +120,41 @@ def _first_difference(design: Design, ports, ref_rows, bug_rows) -> int | None:
     return None
 
 
-def _show(text: str, width: int) -> str:
-    if "x" in text or "z" in text:
-        return "x"
-    return text if width == 1 else f"0x{text}"
+def _lit(value: int | str, width: int) -> str:
+    """A SystemVerilog literal as in the spec examples: 1-bit as 0/1, up to 4 bits as 4'b0101, wider as 8'h02."""
+    if isinstance(value, str):
+        if "x" in value or "z" in value:
+            return "x"
+        value = int(value, 16)
+    if width == 1:
+        return str(value)
+    return f"{width}'b{value:0{width}b}" if width <= 4 else f"{width}'h{value:0{(width + 3) // 4}x}"
 
 
-def distinguishing_table(design: Design, mutant_rtl: Path, work: Path, max_rows: int = 24) -> str | None:
-    """Markdown table of a distinguishing input sequence, or None if the designs are not shown DIFFERENT.
+MAX_TABLE_ROWS = 40
 
-    Columns: ``edge | <input ports> | <each output: correct> | <each output: buggy>``; the first edge at which a
-    (cared-for) output differs is marked ``<- first difference``.  The table keeps the last ``max_rows`` edges up to the
-    first difference and one edge after it.
+
+def distinguishing_result(design: Design, mutant_rtl: Path, work: Path,
+                          max_rows: int = MAX_TABLE_ROWS) -> tuple[str | None, str]:
+    """(table, reason): the table, or None with the reason there is none (``equivalent``, ``no simulated difference``,
+    ``too long`` ...).
+
+    Columns: ``edge | <input ports> | <each output: correct> | <each output: buggy>`` with SystemVerilog literals; the first
+    edge at which a (cared-for) output differs is marked ``<- first difference``.  The table starts at edge 0 (the start of the
+    trace is never cut off) and ends one edge after the first difference.  Runs of 3 or more consecutive edges on which every
+    input and every output (both designs) is unchanged are compressed to ``first row``, ``... (k identical edges skipped)``,
+    ``last row``.  A table that is still longer than ``max_rows`` rows is not truncated: it is not produced.
     """
     if not (shutil.which("iverilog") and shutil.which("vvp")):
-        return None
+        return None, "iverilog not found"
     ports, _ = elaborate_ports(design)
     work = Path(work).resolve()
     res = check_equivalence(design, mutant_rtl, work / "equiv", ports=ports)
     if res.status != DIFFERENT or not res.trace:
-        return None
+        return None, f"not shown different ({res.status})"
     seq = input_sequence(design, res.trace)
     if not seq:
-        return None
+        return None, "no input sequence in the trace"
     # the formal row and the simulation edge can be one clock apart: try the sequence as given, then shifted by one
     # (a repeated first row, or without the first row) and keep the first alignment on which the simulation shows a difference
     for n, cand in enumerate((seq, [seq[0]] + seq, seq[1:])):
@@ -154,17 +166,37 @@ def distinguishing_table(design: Design, mutant_rtl: Path, work: Path, max_rows:
         if first is not None:
             break
     else:
-        return None
+        return None, "no simulated difference (e.g. only an unreset register differs)"
     ins = [p for p in ports.values() if p.direction == "in" and p.name != design.clock]
     outs = [p for p in ports.values() if p.direction != "in"]
     end = min(len(cand), first + 2)               # up to the first difference and one edge after it
-    start = max(0, end - max_rows)
     head = (["edge"] + [p.name for p in ins] + [f"{p.name} (correct)" for p in outs]
             + [f"{p.name} (buggy)" for p in outs])
+    body = []                                      # (edge, cells)
+    for i in range(end):
+        body.append((i, [_lit(cand[i][p.name], p.width) for p in ins]
+                     + [_lit(ref_rows[i][p.name], p.width) for p in outs]
+                     + [_lit(bug_rows[i][p.name], p.width) for p in outs]))
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    for i in range(start, end):
-        cells = ([str(i)] + [str(cand[i][p.name]) if p.width == 1 else f"0x{cand[i][p.name]:x}" for p in ins]
-                 + [_show(ref_rows[i][p.name], p.width) for p in outs]
-                 + [_show(bug_rows[i][p.name], p.width) for p in outs])
-        lines.append("| " + " | ".join(cells) + " |" + ("  <- first difference" if i == first else ""))
-    return "\n".join(lines)
+    i = 0
+    while i < len(body):
+        j = i
+        while j + 1 < len(body) and body[j + 1][1] == body[i][1] and j + 1 != first:
+            j += 1
+        run = j - i + 1
+        keep = [i] if run == 1 else [i, j] if run == 2 else [i, None, j]
+        for k in keep:
+            if k is None:
+                lines.append(f"| ... ({run - 2} identical edges skipped) |")
+            else:
+                e, cells = body[k]
+                lines.append("| " + " | ".join([str(e)] + cells) + " |" + ("  <- first difference" if e == first else ""))
+        i = j + 1
+    if len(lines) - 2 > max_rows:
+        return None, f"too long ({len(lines) - 2} rows after compression, limit {max_rows})"
+    return chr(10).join(lines), "ok"
+
+
+def distinguishing_table(design: Design, mutant_rtl: Path, work: Path, max_rows: int = MAX_TABLE_ROWS) -> str | None:
+    """The table of :func:`distinguishing_result`, or None."""
+    return distinguishing_result(design, mutant_rtl, work, max_rows)[0]

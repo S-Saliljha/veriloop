@@ -44,19 +44,18 @@ def test_table_for_a_fifo_dev_mutant(tmp_path):
     assert "module" not in table and "always" not in table            # no RTL, only ports
     # the 'correct' columns equal an independent reference simulation of the same inputs
     ports = ["rd_data", "full", "empty", "count"]
-    cells = []
-    for r in rows:
-        cells.append({h: v for h, v in zip(head, r)})
     ex_rows = []
-    for c in cells:
-        row = {"edge": c["edge"], "rst_n": c["rst_n"], "wr_en": c["wr_en"], "rd_en": c["rd_en"], "wr_data": c["wr_data"]}
+    for r in rows:
+        if r[0].startswith("..."):
+            ex_rows.append(None)
+            continue
+        c = dict(zip(head, r))
+        row = {"edge": int(c["edge"]), "rst_n": c["rst_n"], "wr_en": c["wr_en"], "rd_en": c["rd_en"], "wr_data": c["wr_data"]}
         for p in ports:
             v = c[f"{p} (correct)"]
-            row[p] = "-" if v == "x" or p == "rd_data" else (v if not v.startswith("0x") else str(int(v, 16)))
-        ex_rows.append(dict(row, edge=int(c["edge"])))
-    for r in ex_rows:
-        for k in ("wr_data",):
-            r[k] = str(int(r[k], 16)) if r[k].startswith("0x") else r[k]
+            row[p] = "-" if v == "x" or p == "rd_data" else v
+        ex_rows.append(row)
+    assert "0x" not in table                                          # SystemVerilog literals, as in the spec
     ex = Example("T", "t", [], ["edge", "rst_n", "wr_en", "wr_data", "rd_en", "rd_data", "full", "empty", "count"], ex_rows)
     res = run_example(d, ex, tmp_path / "ref")
     assert res.passed, res.errors
@@ -107,3 +106,29 @@ def test_route_c_infrastructure_failure_is_not_a_model_failure(tmp_path):
                          rounds=1, batch=50, run_dir=tmp_path / "rc")
     assert out["infra_errors"] and out["rounds"][0]["proven"] == 0 and out["rounds"][0]["infra"] > 0
     assert out["dev_killed_end"] == out["dev_killed_start"]
+
+
+def test_a_long_uart_trace_keeps_the_start_and_is_compressed(tmp_path, monkeypatch):
+    """A 45-edge trace: edge 2 (the acceptance) must stay in the table; the long identical stretches are compressed."""
+    import veriloop.distinguish as dist
+    from veriloop.equiv import DIFFERENT, EquivResult
+    d = load_design(ROOT / "designs" / "uart_tx")
+    n = 45
+    seq = [{"rst_n": 0 if k < 2 else 1, "tx_start": 1 if k == 2 else 0, "tx_data": 2 if k >= 2 else 0} for k in range(n)]
+    ref = [{"tx": "1" if (k < 3 or k >= 41) else "0", "busy": "0" if k < 3 else "1"} for k in range(n)]
+    bug = [dict(r) for r in ref]
+    for k in range(41, n):
+        bug[k]["tx"] = "0"
+    monkeypatch.setattr(dist, "check_equivalence", lambda *a, **k: EquivResult(DIFFERENT, "x", "trace.vcd"))
+    monkeypatch.setattr(dist, "input_sequence", lambda design, trace: seq)
+    monkeypatch.setattr(dist, "simulate", lambda design, rtl, cand, work: ref if str(rtl) == str(design.rtl[0]) else bug)
+    table, why = dist.distinguishing_result(d, tmp_path / "bug.sv", tmp_path / "w")
+    assert table, why
+    lines = table.splitlines()
+    assert any(ln.startswith("| 0 |") for ln in lines) and any(ln.startswith("| 2 |") for ln in lines)   # the start is kept
+    assert any("identical edges skipped" in ln for ln in lines) and len(lines) - 2 <= 40
+    assert [ln for ln in lines if "<- first difference" in ln][0].startswith("| 41 |")
+    assert "8'h02" in table and "0x" not in table
+    # too long after compression: no table, with a reason (never a truncated table)
+    table2, why2 = dist.distinguishing_result(d, tmp_path / "bug.sv", tmp_path / "w2", max_rows=5)
+    assert table2 is None and "too long" in why2
