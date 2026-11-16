@@ -39,6 +39,7 @@ from .sva_subset import (MAX_HELPERS, PortInfo, SvaSubsetError, _is_helper_item,
                          parse_property, split_items, used_helpers, validate, validate_helper)
 from .vcd import port_table
 
+MODES = ("whole", "per_requirement")
 SPEC_VERSIONS = {"spec.md": "v1", "spec_v2.md": "v2"}
 _BLOCK = re.compile(r"```[ \t]*(?:sva|systemverilog|verilog|sv)?[ \t]*\n(.*?)```", re.S | re.I)
 
@@ -57,6 +58,7 @@ class GenResult:
     sample: int
     run_dir: str
     spec_file: str = "spec.md"
+    mode: str = "whole"                     # "whole" = one request for the whole spec; "per_requirement" = one request per R<k>
     spec_version: str = "v1"               # "v1" = spec.md, "v2" = spec_v2.md (examples added), else the file name
     prompt_version: str = PROMPT_VERSION
     status: str = "OK"                      # OK | PROVIDER_ERROR | TRUNCATED | NO_PROPERTIES
@@ -82,6 +84,30 @@ class GenResult:
 
 _REQ_SPEC = re.compile(r"\*\*R(\d+)\b")
 _REQ_LABEL = re.compile(r"^a_r(\d+)(?:_|$)", re.I)
+
+
+def split_requirements(spec_text: str) -> list[tuple[int, str]]:
+    """The ``**R<k> ...**`` bullets of a spec as (k, full bullet text with its sub-bullets).
+
+    A requirement runs from its bullet line to the next requirement bullet or the next heading; blank lines inside
+    are kept out, indented continuation and sub-bullet lines are kept.
+    """
+    out, cur = [], None
+    for line in spec_text.splitlines():
+        m = re.match(r"^[*-]\s+\*\*R(\d+)(?!\d)", line)
+        if m:
+            if cur:
+                out.append(cur)
+            cur = [int(m.group(1)), [line.strip()]]
+        elif cur is not None:
+            if line.startswith("#") or (line.strip() and not line[0].isspace()):
+                out.append(cur)
+                cur = None
+            elif line.strip():
+                cur[1].append(line.strip())
+    if cur:
+        out.append(cur)
+    return [(k, " ".join(parts)) for k, parts in out]
 
 
 def requirement_coverage(spec_text: str, proposed: list[str], kept: list[str]):
@@ -156,14 +182,16 @@ def _safe_split(text: str) -> list[str]:
 def generate_sva(design: Design, client, *, sample: int = 0, temperature: float = 0.3,
                  max_tokens: int = 6000, followup_max_tokens: int = 4000, fix_rounds: int = 2,
                  feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None,
-                 grammar: str = "v4", spec_file: str = "spec.md") -> GenResult:
+                 grammar: str = "v4", spec_file: str = "spec.md", mode: str = "whole") -> GenResult:
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r}; use one of {MODES}")
     if grammar == "v5" and feedback_rounds > 0:
         raise ValueError("route B (counterexample feedback) is not supported with grammar v5")
     rules = SUBSET_RULES_V5 if grammar == "v5" else SUBSET_RULES
     hl: list = []                            # accepted helper registers: (Helper, text)
     rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
     rd.mkdir(parents=True, exist_ok=True)
-    res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file,
+    res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file, mode=mode,
                     spec_version=SPEC_VERSIONS.get(spec_file, spec_file))
     ports, params = elaborate_ports(design)
     spec = (design.root / spec_file).read_text(encoding="utf-8")
@@ -187,9 +215,27 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
         return c.text
 
     try:
-        text = ask(messages, "sva_generate")
+        if mode == "whole":
+            text = ask(messages, "sva_generate")
+        else:
+            # one request per requirement: same system prompt, same rules/ports/params/FULL spec, plus a paragraph
+            # that restricts the answer to one requirement; the answers' sva blocks are then merged and the pipeline
+            # continues exactly as in whole mode (gate, fix rounds, golden check, coverage)
+            reqs = split_requirements(spec)
+            if not reqs:
+                raise ValueError(f"no requirements (**R<k> ...** bullets) found in {spec_file}")
+            blocks = []
+            for k, rtext in reqs:
+                focus = (f"{user}\n\nWrite properties ONLY for requirement R{k}: {rtext}\n"
+                         f"Every label must start with a_r{k}_ or c_r{k}_. Other requirements are handled separately.")
+                ans = ask([{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": focus}],
+                          f"sva_generate_r{k}")
+                (rd / f"response_r{k}.txt").write_text(ans, encoding="utf-8")
+                blocks.append(extract_block(ans))
+            text = "\n".join(blocks)
     except ProviderError as exc:
         # TRUNCATED: the reply hit OUR token budget.  Infrastructure (rule 5), not a model failure.
+        # In per_requirement mode any failed request makes the whole sample incomplete (retryable).
         res.status, res.error = ("TRUNCATED" if exc.code == "TRUNCATED" else "PROVIDER_ERROR"), str(exc)
         write_json(rd / "gen_result.json", asdict(res))
         return res

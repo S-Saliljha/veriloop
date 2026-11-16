@@ -57,6 +57,7 @@ def main(argv=None) -> int:
     s.add_argument("--feedback", type=int, default=0, metavar="N",
                    help="route B: up to N rounds of counterexample feedback (scored separately)")
     s.add_argument("--spec", default="spec.md", help="spec file in the design folder (spec_v2.md = with worked examples)")
+    s.add_argument("--mode", default="whole", choices=["whole", "per_requirement"], help="one request for the whole spec, or one per requirement")
     s = sub.add_parser("repair"); s.add_argument("design"); s.add_argument("--model", required=True)
     s.add_argument("--rtl", required=True); s.add_argument("--attempts", type=int, default=3)
     s = sub.add_parser("list-models"); s.add_argument("--provider", required=True)
@@ -77,6 +78,7 @@ def main(argv=None) -> int:
     s.add_argument("--feedback", type=int, default=0, metavar="N", help="also run route B with N feedback rounds")
     s.add_argument("--resume", help="continue a crashed campaign in this results folder")
     s.add_argument("--spec", default="spec.md", help="spec file in each design folder (spec_v2.md = with worked examples)")
+    s.add_argument("--mode", default="whole", choices=["whole", "per_requirement"], help="one request for the whole spec, or one per requirement")
     s.add_argument("--retry-failed", action="store_true",
                    help="with --resume: regenerate samples that failed on infrastructure "
                         "(PROVIDER_ERROR / INFRA_ERROR) and rescore their designs")
@@ -211,7 +213,7 @@ def main(argv=None) -> int:
         designs = a.designs or DESIGNS
         out = run_baseline(designs) if a.cmd == "baseline" else run_campaign(
             a.models, designs, samples=a.samples, repair_n=a.repair_cases, do_sva=not a.no_sva,
-            do_repair=not a.no_repair, feedback=a.feedback, spec_file=a.spec, resume=Path(a.resume) if a.resume else None,
+            do_repair=not a.no_repair, feedback=a.feedback, spec_file=a.spec, mode=a.mode, resume=Path(a.resume) if a.resume else None,
             retry_failed=a.retry_failed)
         print((out / "report.md").read_text())
         print(f"results: {out}")
@@ -302,7 +304,7 @@ def main(argv=None) -> int:
         for s in range(a.samples):
             client = ChatClient(provider, model or None)
             g = generate_sva(d, client, sample=s, temperature=a.temperature, feedback_rounds=a.feedback,
-                             spec_file=a.spec)
+                             spec_file=a.spec, mode=a.mode)
             print(f"sample {s}: {g.status} kept={g.kept_asserts} golden_failed={g.golden_failed} "
                   f"vacuous={g.vacuous} bounded_set_aside={g.bounded_only} gate_dropped={len(g.gate_dropped)}")
             if g.requirements:

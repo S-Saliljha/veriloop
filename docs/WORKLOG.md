@@ -1168,3 +1168,46 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Commands:** `python -m veriloop spec-examples designs/rr_arbiter` (4/4 PASS), `designs/uart_tx` (3/3 PASS); subset pytest 80 passed.
 **Choices made:** examples contain reset-level `rst_n` column and every port of the design; the uart E1/E2/E3 list first and last edge of each bit with `...` between; rr_arbiter E4 shows requester 0 granted at edge 3 and again at edge 7 (N = 4 edges later) to demonstrate the worst case; `spec_version` is "v1"/"v2" by file name; `--spec` applies to every design in a campaign.
 **Uncertain / not done:** the full suite was not re-run after G (only the affected subset); nothing committed yet at this entry; D, H, F, E not started.
+
+### 2026-11-16 15:22 IST (clock read): owner: "gate G approved": step D built, full suite run, H1 model list; stopping before H2 (needs owner OK)
+
+**Read:** NEXT_STEPS 15:05 (gate G approved; continue with D, then H1, then F; add pre-registration notes to HISTORY; run the FULL suite before E).
+**Done:** (1) HISTORY addendum to the G entry (pre-registration of the example list, arbiter E3 and RB_ARB_4). (2) Step D: `generate_sva(mode="whole"|"per_requirement")`, `split_requirements`, `--mode` on gen-sva and campaign, `mode` recorded and checked on `--resume`; `tests/test_per_requirement.py` (5 tests). Dead end: my patch script leaked a variable (`NL`) and a regex `\b` became a backspace character; caught by the new tests and fixed with Edit. (3) FULL suite: `python -m pytest -q` = **203 passed** in 17 min (190 before + 8 spec-example + 5 per-requirement). (4) H1: `python -m veriloop list-models --provider nvidia` (no tokens).
+**Files:** veriloop/gen_sva.py, campaign.py, __main__.py, tests/test_per_requirement.py, results/HISTORY.md, docs/ITERATIONS.md.
+**H1 full NVIDIA list (33 models):**
+    bigcode/starcoder2-15b
+    deepseek-ai/deepseek-v4.1-flash
+    google/gemma-3-12b-it
+    google/gemma-3-4b-it
+    google/gemma-4-31b-it
+    meta/muse-glimmer-30b
+    minimaxai/minimax-m3.1-flash
+    mistralai/mistral-large-4-1t-a52b
+    nvidia/ai-synthetic-video-detector
+    nvidia/cosmos-reason2-8b
+    nvidia/embed-qa-4
+    nvidia/ising-calibration-1.5-31b
+    nvidia/llama-3.1-nemoguard-8b-topic-control
+    nvidia/llama-3.1-nemotron-safety-guard-8b-v3
+    nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1
+    nvidia/llama-3.2-nv-embedqa-1b-v1
+    nvidia/nemotron-3-embed-1b
+    nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+    nvidia/nemotron-3-ultra-550b-a55b
+    nvidia/nemotron-3.5-bolt-e4b
+    nvidia/nemotron-3.5-content-safety
+    nvidia/nemotron-3.5-embed-1b
+    nvidia/nemotron-3.5-embed-8b
+    nvidia/nemotron-3.5-lightning-30b-a3b
+    nvidia/nemotron-3.5-super-vl-120b-a12b
+    nvidia/nv-embedqa-mistral-7b-v2
+    nvidia/nvclip
+    nvidia/riva-translate-4b-instruct-v2
+    openai/gpt-oss-20b
+    poolside/laguna-xs-2.1
+    snowflake/arctic-embed-l
+    stepfun-ai/step-5-preview
+    z-ai/glm-5.3-flash
+    (33 models)
+**H1 shortlist proposal (at most 3, largest general/code models; for the owner and reviewer to pick):** (a) `mistralai/mistral-large-4-1t-a52b` (1T total, 52B active; general, strong at code); (b) `nvidia/nemotron-3-ultra-550b-a55b` (550B; note the earlier `nemotron-3 super` returned 404 on this account, so the smoke test may fail); (c) `deepseek-ai/deepseek-v4.1-flash` (code-strong; "flash" may be a smaller variant). Others seen: `z-ai/glm-5.3-flash`, `minimaxai/minimax-m3.1-flash`, `stepfun-ai/step-5-preview`. Reasoning models may spend many tokens thinking and truncate at max_tokens 6000; the smoke test (H2) shows it.
+**Not done:** H2 smoke tests (1 call each) need the owner's OK; F not started (spec says D, H1, then F; I stopped here to let the owner pick, F can start next). Commit: see below.

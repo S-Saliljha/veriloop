@@ -363,3 +363,8 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 **Changed:** new `veriloop/spec_examples.py` (parser, Icarus testbench builder, runner), CLI `spec-examples <design> [--spec spec_v2.md]`; `generate_sva(spec_file=)`, `gen-sva --spec`, `campaign --spec` (recorded as `spec_file` / `spec_version`); `designs/rr_arbiter/spec_v2.md` (E1-E4), `designs/uart_tx/spec_v2.md` (E1-E3); `tests/test_spec_examples.py` (8 tests); `SUBSET_RULES_V5` width sentence.
 **Commands:** `python -m veriloop spec-examples designs/rr_arbiter`, `... designs/uart_tx`; `python -m pytest -q tests/test_campaign_offline.py tests/test_llm_pipelines.py tests/test_truncation.py tests/test_v5_grammar.py tests/test_spec_examples.py tests/test_union.py`.
 **Results:** 4/4 rr_arbiter and 3/3 uart_tx examples PASS on the reference; the flipped-bit example FAILS; 80 passed in that subset (full suite not re-run for G).
+
+### 2026-11-16: V2_SPEC step D: per-requirement generation mode (no API)
+
+**Changed:** `veriloop/gen_sva.py` (`split_requirements`, `mode`), `campaign.py` and `__main__.py` (`--mode`, recorded and checked on resume); `tests/test_per_requirement.py` (5 tests: split incl. sub-bullets and not the Examples section; 6 requirements -> 6 requests each with the full spec and its requirement text, merged; one TRUNCATED request -> TRUNCATED; provider error -> PROVIDER_ERROR; unknown mode refused).
+**Results:** the 5 new tests pass; full-suite count is logged in WORKLOG. NVIDIA model list for H1 written to WORKLOG (no tokens used).

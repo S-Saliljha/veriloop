@@ -835,3 +835,22 @@ internals) and then checked against the reference RTL by simulation, so they can
 **Prompt.** `SUBSET_RULES_V5` (not used by any run yet) gets one sentence in the helper paragraph, as ruled by the reviewer: "The helper's width must match the
 expression's width; extra bits are dropped." `PROMPT_VERSION` is still bumped at E1.
 **Not done yet.** REVIEW GATE G: the reviewer reads every example table before any API call.
+
+## 2026-11-16: addendum to the spec v2 entry (pre-registration, reviewer's gate G ruling)
+
+* The list of examples was fixed in V2_SPEC at 12:45 IST, BEFORE the union analysis (13:45) showed the arbiter's line-34 reset-priority gap.
+  Arbiter E1 (rotation 0, 1, 2, 3 from reset) happens to exercise requirement R1 ("after reset requester 0 has the highest priority"); it was not
+  chosen because of the gap. uart_tx E1 and E2 were chosen from the golden failures (byte capture timing, level-sensitive `tx_start`). No held-out
+  mutant was looked at.
+* Arbiter E3 (idle edges leave the priority unchanged) would also expose repair bug RB_ARB_4 (pointer advances when idle). That does not affect the SVA
+  experiment: repair bugs are not SVA mutants.
+
+## 2026-11-16: per-requirement generation mode (V2_SPEC D)
+
+`generate_sva(..., mode="whole" | "per_requirement")`, `gen-sva --mode`, `campaign --mode` (recorded as `mode` in every sample and in the campaign report; a
+resumed campaign must use the same mode). In `per_requirement` mode the spec's `**R<k> ...**` bullets (with their sub-bullets) are split off and one request is
+sent per requirement: the same system prompt and user prompt as whole mode (rules, ports, parameters, FULL spec) plus "Write properties ONLY for requirement
+R<k>: <text>. Every label must start with a_r<k>_ or c_r<k>_. Other requirements are handled separately." The answers' sva blocks are concatenated and the
+pipeline continues exactly as before (gate, the same fix rounds over all rejected items, label de-duplication, golden check, coverage). Same reply budget per
+request as whole mode. If any request fails (PROVIDER_ERROR or TRUNCATED) the sample has that infrastructure status, never a model failure, and is retryable with
+`--retry-failed`. Usage is recorded per request as `sva_generate_r<k>`. Whether the mode helps is measured later in the campaign arms (E); nothing has been run.
