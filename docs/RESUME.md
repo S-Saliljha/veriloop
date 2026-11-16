@@ -1,4 +1,6 @@
-# VeriLoop: résumé numbers (DRAFT for the reviewer's check, 2026-11-16)
+# VeriLoop: résumé numbers (FROZEN v1, 2026-11-16, commit `481c301`)
+
+**Frozen.** The numbers below are as of commit `481c301` (the audit and results folders they cite are committed there or earlier). From now on any change to a number needs a dated entry in `results/HISTORY.md` first. Phase 2 (the APB timer) is optional and starts only if the owner asks.
 
 **Rule for this file.** Every number below comes from a committed results folder or committed file named beside it,
 with n and a 95% Wilson interval where it is a rate. Nothing here is quoted from memory. If a number cannot be

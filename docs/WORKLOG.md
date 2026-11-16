@@ -1112,3 +1112,9 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 
 ### 2026-11-16 12:14 IST: full suite 136 passed (906 s); committing the review fixes and the audit data
 **Command:** `python -m pytest -q`: 136 passed, 0 failed (135 before + the audit test). RESUME's test count updated to 136 from this result.
+
+### 2026-11-16 12:14 IST: review fixes committed (46829b3, 481c301); docs/RESUME.md marked FROZEN v1 at commit 481c301
+
+**Commits (from git log):** `46829b3` code (audit.py, CLI, test), README, RESUME, HISTORY correction, ITERATIONS, WORKLOG; `481c301` the data folders (posthoc full judge, golden reference, xsim_check, p5_groq update, p5_combined). Suite: 136 passed. Key scans: 0 hits.
+**Item 7 (freeze):** `docs/RESUME.md` header now reads FROZEN v1, 2026-11-16, commit `481c301`; any later change to a number needs a HISTORY entry first.
+**State:** the reviewer's 11:20 list is complete (items 1-7). Open and not blocking: gpt-oss weak `RB_UART_7` (excluded as ruled); a low-effort gpt-oss re-run (optional future work, needs a ruling and quota); Phase 2 (APB timer) only if the owner asks.
