@@ -69,7 +69,7 @@ Helper registers. A line of the form
     helper NAME [W-1:0] = EXPR when COND;       (or  helper NAME = EXPR when COND;  for 1 bit)
 declares a register NAME (at most 4; W is 1..64) that starts at 0 and, at every rising clock edge where COND is
 true, takes the value of EXPR. EXPR and COND use only ports, parameters and literals (no $past/$rose/..., no other
-helpers). A property that reads NAME at an edge sees the value captured at the most recent EARLIER edge where COND
+helpers). The helper's width must match the expression's width; extra bits are dropped. A property that reads NAME at an edge sees the value captured at the most recent EARLIER edge where COND
 was true. The register ignores reset. Use it to remember a value, e.g. `helper last_req [3:0] = req when |req;`
 and then `a_r4_x: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) ... last_req ...);`.
 Properties may read NAME like a port, also inside $past/$stable/$changed.

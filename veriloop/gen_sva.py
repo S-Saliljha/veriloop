@@ -39,6 +39,7 @@ from .sva_subset import (MAX_HELPERS, PortInfo, SvaSubsetError, _is_helper_item,
                          parse_property, split_items, used_helpers, validate, validate_helper)
 from .vcd import port_table
 
+SPEC_VERSIONS = {"spec.md": "v1", "spec_v2.md": "v2"}
 _BLOCK = re.compile(r"```[ \t]*(?:sva|systemverilog|verilog|sv)?[ \t]*\n(.*?)```", re.S | re.I)
 
 
@@ -55,6 +56,8 @@ class GenResult:
     model: str
     sample: int
     run_dir: str
+    spec_file: str = "spec.md"
+    spec_version: str = "v1"               # "v1" = spec.md, "v2" = spec_v2.md (examples added), else the file name
     prompt_version: str = PROMPT_VERSION
     status: str = "OK"                      # OK | PROVIDER_ERROR | TRUNCATED | NO_PROPERTIES
     error: str = ""
@@ -153,16 +156,17 @@ def _safe_split(text: str) -> list[str]:
 def generate_sva(design: Design, client, *, sample: int = 0, temperature: float = 0.3,
                  max_tokens: int = 6000, followup_max_tokens: int = 4000, fix_rounds: int = 2,
                  feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None,
-                 grammar: str = "v4") -> GenResult:
+                 grammar: str = "v4", spec_file: str = "spec.md") -> GenResult:
     if grammar == "v5" and feedback_rounds > 0:
         raise ValueError("route B (counterexample feedback) is not supported with grammar v5")
     rules = SUBSET_RULES_V5 if grammar == "v5" else SUBSET_RULES
     hl: list = []                            # accepted helper registers: (Helper, text)
     rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
     rd.mkdir(parents=True, exist_ok=True)
-    res = GenResult(model=client.label, sample=sample, run_dir=str(rd))
+    res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file,
+                    spec_version=SPEC_VERSIONS.get(spec_file, spec_file))
     ports, params = elaborate_ports(design)
-    spec = (design.root / "spec.md").read_text(encoding="utf-8")
+    spec = (design.root / spec_file).read_text(encoding="utf-8")
     user = SVA_USER.format(rules=rules, top=design.top, clock=design.clock, reset_port=design.reset_port,
                            reset_level="low" if design.reset_active_low else "high",
                            reset_active=design.reset_active_expr, ports=_port_table(ports),

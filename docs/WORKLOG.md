@@ -1160,3 +1160,11 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Choices made:** helper reg named exactly NAME (not `vl_aux_NAME`); consumers read files with grammar v5; route B refused under v5; `PROMPT_VERSION` left "v4" (SUBSET_RULES_V5 added, bumped at E1); probes in `designs/<d>/props/probe_v5.props`, appended to the properties in xsim-check; `Helper` has `msb` tokens + `width` set at validation; `parse_items` returns (helpers, props) (spec wrote the reverse order).
 **Dead ends:** bash heredoc patches mangled backslashes twice (one left a syntax error in repair.py, caught by the suite's collection error and fixed); a test-expectation fix for 4 of my own new tests.
 **Uncertain:** campaign.py was not touched (it still calls generate_sva with the v4 default); grammar choice per arm comes with step E.
+
+### 2026-11-16 14:52 IST (clock read): owner: "gate BC approved, continue with G": spec v2 examples built and checked; REVIEW GATE G
+
+**Read:** NEXT_STEPS 14:50 (gate BC approved; 640 is right; add width sentence to SUBSET_RULES_V5; read WORKLOG times from the clock). Done: width sentence added; the earlier BC entry says 15:00 but the clock was ~14:20 (reviewer is right; not editing the old entry, append only).
+**Files:** `veriloop/spec_examples.py` (new), `veriloop/gen_sva.py` (spec_file, spec_version), `veriloop/campaign.py`, `veriloop/__main__.py` (`--spec`, `spec-examples`), `veriloop/prompts.py`, `designs/rr_arbiter/spec_v2.md`, `designs/uart_tx/spec_v2.md`, `tests/test_spec_examples.py`, HISTORY, ITERATIONS.
+**Commands:** `python -m veriloop spec-examples designs/rr_arbiter` (4/4 PASS), `designs/uart_tx` (3/3 PASS); subset pytest 80 passed.
+**Choices made:** examples contain reset-level `rst_n` column and every port of the design; the uart E1/E2/E3 list first and last edge of each bit with `...` between; rr_arbiter E4 shows requester 0 granted at edge 3 and again at edge 7 (N = 4 edges later) to demonstrate the worst case; `spec_version` is "v1"/"v2" by file name; `--spec` applies to every design in a campaign.
+**Uncertain / not done:** the full suite was not re-run after G (only the affected subset); nothing committed yet at this entry; D, H, F, E not started.

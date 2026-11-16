@@ -56,10 +56,13 @@ def main(argv=None) -> int:
     s.add_argument("--score", action="store_true", help="score each sample on the held-out mutants right away")
     s.add_argument("--feedback", type=int, default=0, metavar="N",
                    help="route B: up to N rounds of counterexample feedback (scored separately)")
+    s.add_argument("--spec", default="spec.md", help="spec file in the design folder (spec_v2.md = with worked examples)")
     s = sub.add_parser("repair"); s.add_argument("design"); s.add_argument("--model", required=True)
     s.add_argument("--rtl", required=True); s.add_argument("--attempts", type=int, default=3)
     s = sub.add_parser("list-models"); s.add_argument("--provider", required=True)
     s.add_argument("--filter", default="", help="only show IDs containing this text")
+    s = sub.add_parser("spec-examples", help="run the worked examples of a spec file against the reference RTL")
+    s.add_argument("design"); s.add_argument("--spec", default="spec_v2.md")
     s = sub.add_parser("xsim-check"); s.add_argument("design"); s.add_argument("--mutants", type=int, default=15)
     s.add_argument("--seed", type=int, default=1)
     s = sub.add_parser("baseline"); s.add_argument("--designs", nargs="+")
@@ -73,6 +76,7 @@ def main(argv=None) -> int:
     s.add_argument("--repair-cases", type=int, default=6)
     s.add_argument("--feedback", type=int, default=0, metavar="N", help="also run route B with N feedback rounds")
     s.add_argument("--resume", help="continue a crashed campaign in this results folder")
+    s.add_argument("--spec", default="spec.md", help="spec file in each design folder (spec_v2.md = with worked examples)")
     s.add_argument("--retry-failed", action="store_true",
                    help="with --resume: regenerate samples that failed on infrastructure "
                         "(PROVIDER_ERROR / INFRA_ERROR) and rescore their designs")
@@ -207,7 +211,7 @@ def main(argv=None) -> int:
         designs = a.designs or DESIGNS
         out = run_baseline(designs) if a.cmd == "baseline" else run_campaign(
             a.models, designs, samples=a.samples, repair_n=a.repair_cases, do_sva=not a.no_sva,
-            do_repair=not a.no_repair, feedback=a.feedback, resume=Path(a.resume) if a.resume else None,
+            do_repair=not a.no_repair, feedback=a.feedback, spec_file=a.spec, resume=Path(a.resume) if a.resume else None,
             retry_failed=a.retry_failed)
         print((out / "report.md").read_text())
         print(f"results: {out}")
@@ -215,6 +219,13 @@ def main(argv=None) -> int:
 
     d = _design(a)
     props_text = Path(a.props).read_text(encoding="utf-8") if getattr(a, "props", None) else None
+
+    if a.cmd == "spec-examples":
+        from .spec_examples import run_spec_examples
+        res = run_spec_examples(d, a.spec)
+        for r in res:
+            print(f"{r.name}: {'PASS' if r.passed else 'FAIL'}  ({r.title}) {'; '.join(r.errors[:3])}")
+        return 0 if res and all(r.passed for r in res) else 1
 
     if a.cmd == "xsim-check":
         from .xsim_check import cross_check
@@ -290,7 +301,8 @@ def main(argv=None) -> int:
         from .stats import fmt_rate
         for s in range(a.samples):
             client = ChatClient(provider, model or None)
-            g = generate_sva(d, client, sample=s, temperature=a.temperature, feedback_rounds=a.feedback)
+            g = generate_sva(d, client, sample=s, temperature=a.temperature, feedback_rounds=a.feedback,
+                             spec_file=a.spec)
             print(f"sample {s}: {g.status} kept={g.kept_asserts} golden_failed={g.golden_failed} "
                   f"vacuous={g.vacuous} bounded_set_aside={g.bounded_only} gate_dropped={len(g.gate_dropped)}")
             if g.requirements:

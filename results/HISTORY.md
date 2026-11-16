@@ -820,3 +820,18 @@ xsim-check (monitor vs native SVA in Vivado XSim, 15 mutants + golden, with 3 ra
 `req |-> ##[1:N] grant` is false when the request drops (that needs `throughout`, which stays out of the subset). Ranges help "within N" with a single-event trigger.
 **Choices made.** The helper register is named exactly NAME in the monitor (names starting `vl_`, ports, parameters and keywords are refused, so no clash);
 route B is refused with grammar v5; files that were already gated are read with grammar v5 (it accepts everything v4 does).
+
+## 2026-11-16: spec v2 with worked examples (V2_SPEC G) and a prompt sentence for helper widths
+
+**What.** `designs/rr_arbiter/spec_v2.md` and `designs/uart_tx/spec_v2.md` = the unchanged `spec.md` plus a `## Examples` section (4 and 3 worked
+examples, each a table of clock edges with inputs and outputs). `spec.md` is not changed. New `veriloop/spec_examples.py` parses every table, builds an
+Icarus testbench per example (inputs change on the falling edge, outputs checked with `!==` at each rising edge before the edge's update) and runs it on the
+reference RTL: `python -m veriloop spec-examples designs/<d>`. All 7 examples PASS; a deliberately wrong example (a flipped output bit) FAILS (tests).
+`generate_sva(..., spec_file=...)`, `gen-sva --spec`, `campaign --spec` choose the spec file; every sample and the campaign report record `spec_file` and
+`spec_version` ("v1" = spec.md, "v2" = spec_v2.md). No API call was made.
+**Why.** The golden-failure misreadings seen in v1: `tx_start` read as an edge instead of a level, when the byte is captured, "within N cycles" written as
+"at N", and the arbiter's priority during idle cycles. An example pins each down. The examples were written from the requirements (not from mutants or RTL
+internals) and then checked against the reference RTL by simulation, so they cannot say something the reference does not do.
+**Prompt.** `SUBSET_RULES_V5` (not used by any run yet) gets one sentence in the helper paragraph, as ruled by the reviewer: "The helper's width must match the
+expression's width; extra bits are dropped." `PROMPT_VERSION` is still bumped at E1.
+**Not done yet.** REVIEW GATE G: the reviewer reads every example table before any API call.
