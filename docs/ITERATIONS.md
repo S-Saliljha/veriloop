@@ -351,3 +351,9 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 **Folder:** `results/1116-125120_union/`.
 **Headline (held-out, route A, Wilson 95%):** union of all OK samples = best single sample everywhere: rr_arbiter gpt-oss 9/12 = 75% [47-91%], Gemma 7/12 = 58% [32-81%], both 9/12 = 75% [47-91%]; uart_tx gpt-oss (n = 2) 21/25 = 84% [65-94%], Gemma (n = 3) 84% [65-94%], both 84%. Never killed by any sample: uart_tx 4 (`SAH_005_L46`, `CRP_010_L46`, `AOR_003_L59`, `CRP_017_L59`), rr_arbiter 3 (`AOR_004_L34`, `CRP_008_L34`, `CRP_009_L34`, the reset value of the priority pointer).
 **Sanity (A2):** real formal kill matrix on the concatenated properties: gpt-oss 9/12 and Gemma 7/12, both set-equal to the OR.
+
+### 2026-11-16: V2_SPEC steps B and C: grammar v5 (ranged delays in consequents, helper registers) (no API)
+
+**Changed:** `veriloop/sva_subset.py` (v5 parser, `Helper`, `parse_items`, `validate_helper`, `helper_ports`, `used_helpers`, compiler ORs over alternatives and emits helper regs), `refsem.py` (alternatives, `with_helpers`), `prompts.py` (`SUBSET_RULES_V5`), `gen_sva.py` (`grammar` argument, helpers through the gate / golden check / props file), `formal.py`, `judge.py`, `repair.py`, `union.py`, `xsim_check.py`, `__main__.py` (read through `parse_items`); probe files `designs/<d>/props/probe_v5.props`; tests `tests/test_v5_grammar.py` (38), `tests/test_v5_differential.py` (13).
+**Commands:** `python -m pytest -q` ; `python -m veriloop xsim-check designs/<d> --mutants 15` for fifo, rr_arbiter, uart_tx.
+**Results:** full suite 190 passed (was 139). Gate corpus: 640 accepted by v4 and v5 with byte-identical monitors (fifo 47, rr_arbiter 258, uart_tx 335), 20 rejected. xsim-check: `runs/fifo/1116-140248_xsimcheck`, `runs/rr_arbiter/1116-140434_xsimcheck`, `runs/uart_tx/1116-140636_xsimcheck`, each 16/16 identical, 0 false alarms. No API calls, no infrastructure errors.

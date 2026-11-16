@@ -46,7 +46,7 @@ from .judge import FAIL, INTERNAL_ERROR, PASS, run_sim
 from .llm import ProviderError
 from .prompts import REPAIR_PROMPT_VERSION, REPAIR_SYSTEM, REPAIR_USER, REPAIR_USER_RETRY
 from .safety import screen_text
-from .sva_subset import parse_file
+from .sva_subset import READ_GRAMMAR, parse_items
 from .vcd import port_table
 
 _CODE = re.compile(r"```[ \t]*(?:systemverilog|verilog|sv)?[ \t]*\n(.*?)```", re.S | re.I)
@@ -123,10 +123,12 @@ def collect_evidence(design: Design, buggy: Path, work: Path,
     formal = run_formal(dm, props_text=props_text, mode="kill", jobs=2, run_dir=work / "formal")
     failed = sorted(r.name for r in formal.results if r.status == FAILED)
     if failed:
-        props = {p.name: p.source for p in parse_file(props_text)}
+        _helpers, _props = parse_items(props_text, READ_GRAMMAR)
+        props = {p.name: p.source for p in _props}
+        helper_lines = {h.name: h.source for h in _helpers}
         parts.append("Specification properties that FAIL formally on this design:\n" +
                      "\n".join(f"  {n}: {props.get(n, '')}" for n in failed[:6]))
-        cex = run_formal(dm, props_text=props[failed[0]],
+        cex = run_formal(dm, props_text=chr(10).join([*helper_lines.values(), props[failed[0]]]),
                          vacuity=False, lemmas=False, pdr=False, run_dir=work / "cex")
         trace = next((r.trace for r in cex.results if r.status == FAILED and r.trace), "")
         if trace:

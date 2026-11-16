@@ -37,7 +37,7 @@ from pathlib import Path
 from .design import Design, elaborate_ports, ElaborationError
 from .evidence import new_run_dir, sha256_file, sha256_text, tool_versions, write_json
 from .safety import screen_files
-from .sva_subset import Property, compile_monitor, parse_file
+from .sva_subset import READ_GRAMMAR, Property, compile_monitor, parse_items, used_helpers
 
 PROVEN, FAILED, BOUNDED = "PROVEN", "FAILED", "BOUNDED"
 REACHED, NOT_REACHED, ERROR = "REACHED", "NOT_REACHED", "ERROR"
@@ -221,7 +221,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
 
     text = props_text if props_text is not None else design.props_file.read_text(encoding="utf-8")
     record["inputs"]["props"] = sha256_text(text)
-    props = parse_file(text)
+    helpers, props = parse_items(text, READ_GRAMMAR)
     assumes = [p for p in props if p.kind == "assume"]
     depth = depth or design.formal_depth
     cover_depth = cover_depth or int(design.extra.get("formal_cover_depth", 0)) or max(depth, 2 * depth)
@@ -253,7 +253,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         eng = item[6] if len(item) > 6 else engine
         job = rd / f"{kind}_{name}{tag}"
         try:
-            monitor = compile_monitor(subset, ports, params)
+            monitor = compile_monitor(subset, ports, params, helpers=used_helpers(subset, helpers))
         except Exception as exc:  # noqa: BLE001 - reported, never swallowed
             return PropResult(name, kind, ERROR, f"monitor generation failed: {exc}")
         job.mkdir(parents=True, exist_ok=False)
@@ -331,7 +331,8 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
                      and any(r.name == p.name and r.kind == "assert" and r.status == BOUNDED for r in report.results)]
             if proven and retry:
                 lemma_props = [Property(f"lemma_{q.name}", "assume", q.clock, q.disable, q.antecedent,
-                                        q.implication, q.consequent, source=q.source) for q in proven]
+                                        q.implication, q.consequent, source=q.source,
+                                        alternatives=q.alternatives, grammar=q.grammar) for q in proven]
                 plan2 = [(p.name, "assert", [p, *assumes, *lemma_props], "prove", depth, "_lemmas") for p in retry]
                 for p, res in zip(retry, pool.map(execute, plan2)):
                     if res.status == PROVEN:

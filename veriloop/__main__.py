@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 from .design import elaborate_ports, load_design
-from .sva_subset import SvaSubsetError, parse_file, validate
+from .sva_subset import READ_GRAMMAR, SvaSubsetError, helper_ports, parse_items, validate
 
 
 def _design(a):
@@ -224,9 +224,11 @@ def main(argv=None) -> int:
     if a.cmd == "check":
         ports, params = elaborate_ports(d)
         try:
-            props = parse_file(props_text if props_text is not None else d.props_file.read_text())
+            helpers, props = parse_items(props_text if props_text is not None else d.props_file.read_text(),
+                                         READ_GRAMMAR)
+            ext = helper_ports(helpers, ports, params)
             for p in props:
-                validate(p, ports, params)
+                validate(p, ext, params)
         except SvaSubsetError as exc:
             print(f"REJECTED: {exc}")
             return 2

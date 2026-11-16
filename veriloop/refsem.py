@@ -17,7 +17,7 @@ implication ``(a -> b)`` = ``not a or b`` and equivalence ``(a <-> b)`` =
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 Leaf = Callable[[list[dict], int], bool]
@@ -36,15 +36,41 @@ class RefProperty:
     consequent: list[RefTerm]       # empty for a plain sequence
     implication: bool
     disable: Callable[[dict], bool]
+    # grammar v5 ranged delay: one term list per choice of delays; the consequent holds if ANY branch holds.
+    # When non-empty, `consequent` is empty.
+    alternatives: list = field(default_factory=list)
+
+    @property
+    def all_terms(self) -> list[RefTerm]:
+        return self.antecedent + self.consequent + [t for br in self.alternatives for t in br]
 
     @property
     def length(self) -> int:
-        return max(t.offset for t in self.antecedent + self.consequent)
+        return max(t.offset for t in self.all_terms)
 
     @property
     def window(self) -> int:
         L = self.length
-        return max((L - t.offset) + t.lookback for t in self.antecedent + self.consequent)
+        return max((L - t.offset) + t.lookback for t in self.all_terms)
+
+
+def with_helpers(trace: list[dict], helpers: list[tuple]) -> list[dict]:
+    """Add helper-register values to a copy of the trace (grammar v5, step C).
+
+    ``helpers`` is a list of ``(name, expr_fn, cond_fn, width)`` where the callables take one trace entry.
+    Definition: vals[0] = 0 and vals[e] = expr(trace[e-1]) if cond(trace[e-1]) else vals[e-1], truncated to
+    ``width`` bits.  So a property reading NAME at edge e sees the value captured at the most recent EARLIER
+    edge where COND held (the register ignores reset and disable).
+    """
+    out = [dict(row) for row in trace]
+    for name, expr_fn, cond_fn, width in helpers:
+        mask = (1 << width) - 1
+        val = 0
+        for e in range(len(trace)):
+            out[e][name] = val
+            if cond_fn(trace[e]):
+                val = expr_fn(trace[e]) & mask
+    return out
 
 
 def failing_edges(prop: RefProperty, trace: list[dict]) -> list[int]:
@@ -61,7 +87,9 @@ def failing_edges(prop: RefProperty, trace: list[dict]) -> list[int]:
         if any(prop.disable(trace[e]) for e in range(T - H, T + 1)):
             continue
         ant = all(t.fn(trace, T - (L - t.offset)) for t in prop.antecedent)
-        if prop.implication:
+        if prop.implication and prop.alternatives:
+            ok = (not ant) or any(all(t.fn(trace, T - (L - t.offset)) for t in br) for br in prop.alternatives)
+        elif prop.implication:
             ok = (not ant) or all(t.fn(trace, T - (L - t.offset)) for t in prop.consequent)
         else:
             ok = ant

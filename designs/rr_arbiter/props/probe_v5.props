@@ -1,0 +1,15 @@
+// xsim-check probes for grammar v5 (V2_SPEC B7/C9): they compare the compiled monitor with native SVA in XSim.
+// They need not hold on the design; only the monitor and XSim must agree on when they fail.
+x_rng1: assert property (@(posedge clk) disable iff (!rst_n)
+    req[0] && !req[1] && !req[2] && !req[3] |=> ##[0:1] grant[0]);
+x_rng2: assert property (@(posedge clk) disable iff (!rst_n)
+    $rose(req[2]) |-> ##[1:4] grant[2]);
+x_rng3: assert property (@(posedge clk) disable iff (!rst_n)
+    req != 4'd0 |-> ##[0:2] grant != 4'd0 ##[1:2] grant != 4'd0);
+
+helper last_req [3:0] = req when |req;
+helper pend [3:0] = req & ~grant when |req;
+x_help1: assert property (@(posedge clk) disable iff (!rst_n)
+    $onehot(grant) |-> (grant & last_req) != 4'd0);
+x_help2: assert property (@(posedge clk) disable iff (!rst_n)
+    $onehot(grant) |=> (pend & grant) == 4'd0 || $stable(last_req));

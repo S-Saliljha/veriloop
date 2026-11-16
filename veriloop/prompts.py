@@ -43,6 +43,45 @@ An assertion spanning several cycles must have a trigger (|-> or |=>); a plain
 assertion may only be a single boolean that must hold on every cycle.
 Use labels a_<name> for assertions and c_<name> for covers. Labels must be unique."""
 
+# Grammar v5 rules (V2_SPEC B6 + C9, added 2026-11-16).  SUBSET_RULES above is unchanged and stays the v4 text.
+SUBSET_RULES_V5 = """\
+Write properties in this restricted subset of SystemVerilog Assertions. Anything else is rejected.
+
+    LABEL: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) SEQ |-> SEQ);
+    LABEL: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) SEQ |=> SEQ);
+    LABEL: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) BOOL);
+    LABEL: cover  property (@(posedge CLK) disable iff (RESET_ACTIVE) SEQ);
+
+    SEQ  := BOOL { ##N BOOL }        N is a fixed integer 0..64 (a consequent may start with ##N)
+    BOOL := a SystemVerilog boolean expression using ONLY the design's ports, its parameters,
+            literals and helper registers (see below), plus these functions:
+              $past(SIG) $past(SIG, N) $rose(SIG) $fell(SIG) $stable(SIG) $changed(SIG)
+              $onehot(expr) $onehot0(expr)
+            SIG is a port name or helper register, optionally with a constant bit-select: x, x[3], x[7:4].
+            $rose/$fell need a 1-bit SIG.
+
+SEQ in a consequent may use bounded ranges ##[M:N] (0 <= M <= N <= 64, N-M <= 16): the consequent holds if any
+choice of delays matches. Ranges are not allowed before |->/|=> or in covers, and not unbounded (##[1:$]).
+Example: `a_r3_done: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) start |=> ##[0:3] done);`
+(a range follows ONE trigger event; it cannot say that a trigger that stays high is answered within N cycles).
+
+Helper registers. A line of the form
+    helper NAME [W-1:0] = EXPR when COND;       (or  helper NAME = EXPR when COND;  for 1 bit)
+declares a register NAME (at most 4; W is 1..64) that starts at 0 and, at every rising clock edge where COND is
+true, takes the value of EXPR. EXPR and COND use only ports, parameters and literals (no $past/$rose/..., no other
+helpers). A property that reads NAME at an edge sees the value captured at the most recent EARLIER edge where COND
+was true. The register ignores reset. Use it to remember a value, e.g. `helper last_req [3:0] = req when |req;`
+and then `a_r4_x: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) ... last_req ...);`.
+Properties may read NAME like a port, also inside $past/$stable/$changed.
+
+Not allowed: internal signal names, hierarchical names (a.b), repetition ([*n]), unbounded operators (s_eventually,
+until), the sequence operators or/and/intersect/throughout/within, sequence/property declarations, local variables,
+action blocks (else $error), $countones, assignments.
+|-> checks the consequent in the same cycle the antecedent ends; |=> one cycle later.
+An assertion spanning several cycles must have a trigger (|-> or |=>); a plain
+assertion may only be a single boolean that must hold on every cycle.
+Use labels a_<name> for assertions and c_<name> for covers. Labels must be unique."""
+
 SVA_SYSTEM = """\
 You are a senior design-verification engineer. You write precise, non-vacuous
 SystemVerilog assertions from a written specification. You never guess at

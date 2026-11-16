@@ -802,3 +802,21 @@ worse than the best sample) but does not extend coverage. The remaining misses a
 pointer, i.e. R1 "after reset, requester 0 has the highest priority"), which no sample of either model kills. These two systematic
 gaps are the ones to watch in the v2 campaign: the E5 report states, for the 3 arbiter line-34 mutants as for the 4 uart_tx ones,
 which arms kill them and with which property type.
+
+## 2026-11-16: grammar v5 (V2_SPEC B and C): bounded ranged delays in a consequent, and helper registers
+
+**What changed.** The SVA subset gets a second version, v5, selected explicitly (`parse_*(..., grammar="v5")`; default and v1 behaviour stay v4).
+(B) `##[M:N]` is accepted in a consequent only (0 <= M <= N <= 64, N-M <= 16, at most 32 combined alternatives; not in an antecedent, a cover or a plain
+assertion; no `$`). It compiles to an OR over the alternatives. (C) `helper NAME [W-1:0] = EXPR when COND;` declares a capture register (initial 0, ignores reset,
+at most 4, ports/parameters/literals only); a property reading NAME at an edge sees the value captured at the most recent EARLIER edge where COND was true.
+New prompt text `SUBSET_RULES_V5` in `veriloop/prompts.py`; `SUBSET_RULES` and `PROMPT_VERSION = "v4"` are unchanged because no v4 run uses the new text
+(the version is bumped to v5 when arm E1 starts using it). Gate messages say what IS allowed (bounded ranges, helper form) only under v5.
+**Why.** Interview/campaign design: the v1 misses were systematic (uart_tx data bits, arbiter reset pointer); ranges and capture registers are the two
+constructs the spec reviewer wants to test as remedies. No held-out result motivated the change (rule 1).
+**Guarantees checked.** v4 is untouched: all 640 corpus properties v4 accepts (fifo 47, rr_arbiter 258, uart_tx 335; 20 rejected, all rr_arbiter) are accepted by v5 and compile to
+byte-identical monitors. Differential test (monitor in Icarus vs Python reference semantics) matches exactly for ranges, for helpers, and for both together.
+xsim-check (monitor vs native SVA in Vivado XSim, 15 mutants + golden, with 3 range and 2 helper probes per design): 16/16 identical on fifo, rr_arbiter, uart_tx.
+**Expected limitation (not fixed on purpose).** arbiter R6 "a request that STAYS high is granted within N cycles" still needs the hold-and-look-back idiom, because
+`req |-> ##[1:N] grant` is false when the request drops (that needs `throughout`, which stays out of the subset). Ranges help "within N" with a single-event trigger.
+**Choices made.** The helper register is named exactly NAME in the monitor (names starting `vl_`, ports, parameters and keywords are refused, so no clash);
+route B is refused with grammar v5; files that were already gated are read with grammar v5 (it accepts everything v4 does).

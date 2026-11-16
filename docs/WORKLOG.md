@@ -1151,3 +1151,12 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Read:** NEXT_STEPS 13:45 (gate A approved; the reviewer recomputed the union independently and it matches).
 **Follow-ups:** (1) RESUME.md line endings: `git status` is clean for it and my two commits changed only 27 and 4 lines (`git show --numstat`), so there is no whole-file line-ending change to restore and no .gitattributes change is needed (core.autocrlf=true only makes git print warnings). (2) The reviewer's interpretation is appended to HISTORY as a dated addendum (HISTORY entries are not edited). (3) **Carry to E5 (report items to add):** for the 3 arbiter line-34 mutants (`AOR_004_L34`, `CRP_008_L34`, `CRP_009_L34`) as for the 4 uart_tx ones, which arms kill them and with which property type (range / helper / plain).
 **Scope now:** V2_SPEC B1-B7 (ranged delays in consequents) and C1-C9 (helper registers), then the full suite, gate corpus, differential test and xsim-check on all three designs (counts logged), then REVIEW GATE BC. G, D, H, F, E are not started.
+
+### 2026-11-16 15:00 IST: B1-B7 and C1-C9 done (grammar v5); full suite, corpus, differential and xsim-check run; REVIEW GATE BC
+
+**Files:** see ITERATIONS (sva_subset, refsem, prompts, gen_sva, formal, judge, repair, union, xsim_check, __main__, 3 probe files, 2 test files, HISTORY).
+**Commands:** `python -m pytest -q` (190 passed, 16 min); `python -m veriloop xsim-check designs/<d> --mutants 15` x3 (16/16 identical each); corpus test printed 47+258+335 = 640 accepted, 20 rejected.
+**Spec discrepancy:** B7 says 638 properties v4 accepts; I measure 640 accepted (20 rejected of 660). All 640 pass under v5 with identical monitors.
+**Choices made:** helper reg named exactly NAME (not `vl_aux_NAME`); consumers read files with grammar v5; route B refused under v5; `PROMPT_VERSION` left "v4" (SUBSET_RULES_V5 added, bumped at E1); probes in `designs/<d>/props/probe_v5.props`, appended to the properties in xsim-check; `Helper` has `msb` tokens + `width` set at validation; `parse_items` returns (helpers, props) (spec wrote the reverse order).
+**Dead ends:** bash heredoc patches mangled backslashes twice (one left a syntax error in repair.py, caught by the suite's collection error and fixed); a test-expectation fix for 4 of my own new tests.
+**Uncertain:** campaign.py was not touched (it still calls generate_sva with the v4 default); grammar choice per arm comes with step E.

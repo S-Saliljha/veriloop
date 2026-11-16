@@ -34,8 +34,9 @@ from .design import Design, elaborate_ports
 from .evidence import new_run_dir, short_model, write_json
 from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, PROVEN, REACHED, run_formal
 from .llm import ProviderError
-from .prompts import PROMPT_VERSION, SUBSET_RULES, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_SYSTEM, SVA_USER
-from .sva_subset import SvaSubsetError, history_window, parse_property, split_items, validate
+from .prompts import PROMPT_VERSION, SUBSET_RULES, SUBSET_RULES_V5, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_SYSTEM, SVA_USER
+from .sva_subset import (MAX_HELPERS, PortInfo, SvaSubsetError, _is_helper_item, history_window, parse_helper,
+                         parse_property, split_items, used_helpers, validate, validate_helper)
 from .vcd import port_table
 
 _BLOCK = re.compile(r"```[ \t]*(?:sva|systemverilog|verilog|sv)?[ \t]*\n(.*?)```", re.S | re.I)
@@ -107,12 +108,34 @@ def _port_table(ports) -> str:
                      for p in ports.values())
 
 
-def _gate(items: list[str], ports, params):
+def _gate(items: list[str], ports, params, grammar: str = "v4", helpers: list | None = None):
+    """Parse and validate each item.  Grammar v5 also accepts ``helper`` items: accepted helpers are appended to the
+    caller's ``helpers`` list as (Helper, text) pairs (it persists across fix rounds) and properties may read them."""
     ok, bad = [], []
+    ext = ports
+    if grammar == "v5":
+        helpers = helpers if helpers is not None else []
+        for it in items:
+            if not _is_helper_item(it):
+                continue
+            try:
+                h = parse_helper(it)
+                prev = next((x for x, _ in helpers if x.name == h.name), None)
+                if prev is not None and prev.source == h.source:
+                    continue                                    # the same helper sent again: not an error
+                if len(helpers) >= MAX_HELPERS:
+                    raise SvaSubsetError(f"too many helper registers; at most {MAX_HELPERS}")
+                validate_helper(h, ports, params, taken=[x.name for x, _ in helpers])
+                helpers.append((h, it))
+            except SvaSubsetError as exc:
+                bad.append((it, str(exc)))
+        ext = {**ports, **{h.name: PortInfo(h.name, "aux", h.width) for h, _ in helpers}}
     for it in items:
+        if grammar == "v5" and _is_helper_item(it):
+            continue
         try:
-            p = parse_property(it)
-            validate(p, ports, params)
+            p = parse_property(it, grammar=grammar)
+            validate(p, ext, params)
             ok.append((p, it))
         except SvaSubsetError as exc:
             bad.append((it, str(exc)))
@@ -129,13 +152,18 @@ def _safe_split(text: str) -> list[str]:
 
 def generate_sva(design: Design, client, *, sample: int = 0, temperature: float = 0.3,
                  max_tokens: int = 6000, followup_max_tokens: int = 4000, fix_rounds: int = 2,
-                 feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None) -> GenResult:
+                 feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None,
+                 grammar: str = "v4") -> GenResult:
+    if grammar == "v5" and feedback_rounds > 0:
+        raise ValueError("route B (counterexample feedback) is not supported with grammar v5")
+    rules = SUBSET_RULES_V5 if grammar == "v5" else SUBSET_RULES
+    hl: list = []                            # accepted helper registers: (Helper, text)
     rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
     rd.mkdir(parents=True, exist_ok=True)
     res = GenResult(model=client.label, sample=sample, run_dir=str(rd))
     ports, params = elaborate_ports(design)
     spec = (design.root / "spec.md").read_text(encoding="utf-8")
-    user = SVA_USER.format(rules=SUBSET_RULES, top=design.top, clock=design.clock, reset_port=design.reset_port,
+    user = SVA_USER.format(rules=rules, top=design.top, clock=design.clock, reset_port=design.reset_port,
                            reset_level="low" if design.reset_active_low else "high",
                            reset_active=design.reset_active_expr, ports=_port_table(ports),
                            params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none", spec=spec)
@@ -143,7 +171,7 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     (rd / "prompt.txt").write_text(SVA_SYSTEM + "\n\n" + user, encoding="utf-8")
     # Follow-ups are standalone (no conversation history) so that every request
     # stays small: free tiers limit tokens per request, counting the reply budget.
-    context = SVA_CONTEXT.format(rules=SUBSET_RULES, top=design.top, clock=design.clock,
+    context = SVA_CONTEXT.format(rules=rules, top=design.top, clock=design.clock,
                                  reset_port=design.reset_port,
                                  reset_level="low" if design.reset_active_low else "high",
                                  reset_active=design.reset_active_expr, ports=_port_table(ports),
@@ -164,8 +192,8 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     (rd / "response_0.txt").write_text(text, encoding="utf-8")
 
     items = _safe_split(extract_block(text))
-    res.proposed = len(items)
-    accepted, rejected = _gate(items, ports, params)
+    res.proposed = len([x for x in items if not (grammar == "v5" and _is_helper_item(x))])
+    accepted, rejected = _gate(items, ports, params, grammar, hl)
     res.gate_rejected_first = len(rejected)
     for rnd in range(1, fix_rounds + 1):
         if not rejected:
@@ -185,7 +213,7 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
                 return res
             break
         (rd / f"response_{rnd}.txt").write_text(fix_text, encoding="utf-8")
-        ok2, bad2 = _gate(_safe_split(extract_block(fix_text)), ports, params)
+        ok2, bad2 = _gate(_safe_split(extract_block(fix_text)), ports, params, grammar, hl)
         res.gate_fixed += len(ok2)
         accepted += ok2
         rejected = bad2
@@ -203,9 +231,9 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
         write_json(rd / "gen_result.json", asdict(res))
         return res
 
-    gated_text = "\n\n".join(it.strip() for _, it in uniq) + "\n"
+    gated_text = "\n\n".join([*(it.strip() for _, it in hl), *(it.strip() for _, it in uniq)]) + "\n"
     (rd / "gated.props").write_text(gated_text, encoding="utf-8")
-    verdict = _classify(design, uniq, rd / "golden_formal")
+    verdict = _classify(design, uniq, rd / "golden_formal", helpers=hl)
     if "error" in verdict:
         res.status, res.error = "TOOL_ERROR", verdict["error"]
         write_json(rd / "gen_result.json", asdict(res))
@@ -223,7 +251,7 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     proposed_asserts = [p.name for p, _ in uniq if p.kind == "assert"]
     res.requirements, res.uncovered_requirements, res.untraced_asserts = requirement_coverage(
         spec, proposed_asserts, res.kept_asserts)
-    _write_props(rd / "final.props", keep, f"{client.label} (sample {sample}); kept after gate + golden formal")
+    _write_props(rd / "final.props", keep, f"{client.label} (sample {sample}); kept after gate + golden formal", hl)
     res.props_file = str(rd / "final.props")
     if not res.kept_asserts:
         res.status = "NO_PROPERTIES"
@@ -246,14 +274,16 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     return res
 
 
-def _write_props(path: Path, items, note: str) -> None:
-    path.write_text(f"// Generated by {note}\n\n" + "\n\n".join(it.strip() for _, it in items) + "\n",
-                    encoding="utf-8")
+def _write_props(path: Path, items, note: str, helpers=()) -> None:
+    """Write the kept properties, preceded by the helper registers they read (and no others)."""
+    keep_h = {h.name for h in used_helpers([p for p, _ in items], [h for h, _ in helpers])}
+    lines = [it.strip() for h, it in helpers if h.name in keep_h] + [it.strip() for _, it in items]
+    path.write_text(f"// Generated by {note}\n\n" + "\n\n".join(lines) + "\n", encoding="utf-8")
 
 
-def _classify(design: Design, items, run_dir: Path) -> dict:
+def _classify(design: Design, items, run_dir: Path, helpers=()) -> dict:
     """Formally check items on the reference and sort them (see module docstring, step 4)."""
-    text = "\n\n".join(it.strip() for _, it in items) + "\n"
+    text = "\n\n".join([*(it.strip() for _, it in helpers), *(it.strip() for _, it in items)]) + "\n"
     formal = run_formal(design, props_text=text, run_dir=run_dir)
     if formal.error:
         return {"error": formal.error}

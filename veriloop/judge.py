@@ -25,7 +25,7 @@ from pathlib import Path
 from .design import Design, elaborate_ports, ElaborationError
 from .evidence import new_run_dir, sha256_file, sha256_text, tool_versions, write_json
 from .safety import screen_files
-from .sva_subset import compile_monitor, instance_text, parse_file, SvaSubsetError
+from .sva_subset import READ_GRAMMAR, compile_monitor, instance_text, parse_items, SvaSubsetError, used_helpers
 
 PASS, FAIL = "PASS", "FAIL"
 COMPILE_ERROR, TIMEOUT = "COMPILE_ERROR", "TIMEOUT"
@@ -110,8 +110,8 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
         text = props_text if props_text is not None else (
             design.props_file.read_text(encoding="utf-8") if design.props_file else "")
         try:
-            props = parse_file(text)
-            monitor = compile_monitor(props, ports, params)
+            helpers, props = parse_items(text, READ_GRAMMAR)
+            monitor = compile_monitor(props, ports, params, helpers=used_helpers(props, helpers))
         except SvaSubsetError as exc:
             return finish(INTERNAL_ERROR, f"property file rejected by the subset gate: {exc}")
         (rd / "props.sva").write_text(text, encoding="utf-8")

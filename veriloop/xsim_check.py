@@ -31,7 +31,7 @@ from .evidence import new_run_dir, write_json
 from .judge import run_sim
 from .mutate import Mutant
 from .qualify import load_manifest
-from .sva_subset import instance_text, parse_file
+from .sva_subset import READ_GRAMMAR, helper_ports, instance_text, parse_items, used_helpers
 
 _FAIL = re.compile(r"\[VL_SVA_FAIL\] (\w+)")
 
@@ -43,7 +43,14 @@ def native_checker(design: Design, props_text: str) -> str:
                       for p in ports.values())
     lines = [f"module vl_props (\n{decl}\n);"]
     lines += [f"    localparam integer {k} = {v};" for k, v in params.items()]
-    for p in parse_file(props_text):
+    helpers, props = parse_items(props_text, READ_GRAMMAR)
+    helper_ports(helpers, ports, params)                     # validates and sets widths
+    for h in used_helpers(props, helpers):                   # helper registers: the same plain Verilog as the monitor
+        rng = f"[{h.width - 1}:0] " if h.width > 1 else ""
+        lines.append(f"    reg {rng}{h.name} = 0;")
+        lines.append(f"    always @(posedge {props[0].clock}) if ({' '.join(t.text for t in h.cond)}) "
+                     f"{h.name} <= {' '.join(t.text for t in h.expr)};")
+    for p in props:
         body = p.source.split(":", 1)[1].strip() if re.match(r"^\w+\s*:", p.source) else p.source
         body = body.rstrip(";").rstrip()
         if p.kind == "cover":
@@ -99,6 +106,9 @@ def run_xsim(design: Design, rtl: list[Path], work: Path, props_text: str, seed:
 def cross_check(design: Design, *, n_mutants: int = 15, seed: int = 1) -> Path:
     rd = new_run_dir("xsimcheck", design.name)
     props_text = design.props_file.read_text(encoding="utf-8")
+    probe = design.props_file.parent / "probe_v5.props"      # grammar v5 probes: ranges and helper registers
+    if probe.exists():
+        props_text += "\n" + probe.read_text(encoding="utf-8")
     m = load_manifest(design)
     rtl = design.rtl[0]
     src = rtl.read_bytes()

@@ -157,7 +157,7 @@ def union_sanity(src: Path, design_name: str, model: str, out: Path) -> dict:
     """
     from .design import load_design
     from .qualify import HELDOUT, run_kill_matrix
-    from .sva_subset import parse_file
+    from .sva_subset import READ_GRAMMAR, parse_items
     root = Path(__file__).resolve().parent.parent
     src = Path(src)
     r = json.loads((src / "results.json").read_text(encoding="utf-8"))
@@ -167,7 +167,11 @@ def union_sanity(src: Path, design_name: str, model: str, out: Path) -> dict:
     items, seen, before = [], set(), 0
     for e in sorted(ok, key=lambda x: int(x["sample"])):
         k = int(e["sample"])
-        for p in parse_file(Path(e["gen"]["props_file"]).read_text(encoding="utf-8")):
+        helpers, sample_props = parse_items(Path(e["gen"]["props_file"]).read_text(encoding="utf-8"), READ_GRAMMAR)
+        if helpers:
+            raise ValueError("union sanity does not support helper registers (grammar v5 samples): "
+                             "pooling properties that share a helper name would need renaming")
+        for p in sample_props:
             before += 1
             body = _norm_body(p.source, p.name)
             if body in seen:                                           # exact duplicate body: drop
