@@ -41,7 +41,7 @@ PDR/IC3, BMC), z3, pyslang.
 
 In the UART, each detector misses exactly one reset bug (the testbench doesn't check during reset; the properties use `disable iff`), and together they catch 44/44. Testbench and formal properties complement each other.
 
-Mutants come from the syntax tree (9 operator families). Mutants that do not
+Mutants come from the syntax tree (9 operator families are implemented; 8 produce mutants in these three designs, none produced a BOR mutant). Mutants that do not
 synthesize are *stillborn*; mutants formally proven equivalent to the
 reference are excluded, since no test could ever detect them.
 

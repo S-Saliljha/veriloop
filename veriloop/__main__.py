@@ -96,6 +96,9 @@ def main(argv=None) -> int:
     s.add_argument("--retry-infra", action="store_true", help="re-run cases that ended on infrastructure")
     s = sub.add_parser("repair-compare", help="combined table of several repair-run folders (one model each)")
     s.add_argument("folders", nargs="+"); s.add_argument("--out", required=True)
+    s = sub.add_parser("posthoc-judge", help="would the FULL judge have accepted the weak judge's plausible-but-wrong fixes? (no API)")
+    s.add_argument("folder"); s.add_argument("--judge", default="weak_ablation")
+    s = sub.add_parser("golden-reference", help="golden formal on every design's reference properties; writes results/<time>_golden_reference")
     s = sub.add_parser("repair-report", help="report of a repair-run folder: n and Wilson CIs, splits, infrastructure")
     s.add_argument("folder")
     s = sub.add_parser("repair-plan", help="eligibility of repair cases under the full and weak judges (no API), "
@@ -119,6 +122,16 @@ def main(argv=None) -> int:
     if a.cmd == "repair-compare":
         from .repair_report import combined_report
         print(combined_report([Path(f) for f in a.folders], Path(a.out)).read_text(encoding="utf-8"))
+        return 0
+
+    if a.cmd == "posthoc-judge":
+        from .audit import posthoc_full_judge
+        print(f"results: {posthoc_full_judge(Path(a.folder), a.judge)}")
+        return 0
+
+    if a.cmd == "golden-reference":
+        from .audit import golden_reference
+        print(f"results: {golden_reference()}")
         return 0
 
     if a.cmd == "repair-report":

@@ -710,3 +710,47 @@ provider, which shows up as `CERTIFICATE_VERIFY_FAILED` / "hostname mismatch". C
 the API key would go to the portal). `ChatClient` now probes the provider every 60 s WITHOUT the key until it answers over
 valid TLS (up to 8 h), then retries the same request; outage time does not use up retries, and each outage is logged in the
 cassette and shown in the report. In the Gemma re-run it waited out one outage of 1,561 s (26 min) and went on.
+
+## 2026-11-16: CORRECTION of the main P5 finding (reviewer rulings 09:50 and 11:20); the recurring theme; traceability closed
+
+**Withdrawn.** Two sentences above are withdrawn. The 2026-11-15 entry "P5 gpt-oss findings" says: "The weak judge's danger is
+not accepting bad fixes; it is **not finding bugs at all**" and "Weak verification fails by silence". The 2026-11-16 Gemma
+entry says: "The earlier finding stands: weak verification fails both by missing bugs ... and, for some models, by accepting a
+fix that adds a new one." The first two were disproved by Gemma's results, and the third wrongly says the earlier finding
+"stands" when it had just been contradicted. HISTORY is a dated log, so those entries are not edited; this entry replaces
+them.
+
+**Corrected finding: weak verification fails in BOTH ways.**
+* **(a) Silence.** 17 of the 37 repair cases pass the weak judge from the start, so they never reach repair: 17/37 = 46%
+  [31-62%] (realistic bugs 11/19 = 58% [36-77%], dev mutants 6/18 = 33% [16-56%]; the last two overlap).
+* **(b) Regressions.** A model repaired the reported bug and introduced a NEW one that the weak checks cannot see.
+  Among weak-judge visible passes: Gemma **4/20 = 20% [8-42%]**, gpt-oss 0/18 = 0% [0-18%], pooled 4/38 = 11% [4-24%]. The
+  gap between the models (Fisher exact p = 0.107) is not significant, and the models also differ in provider, tokenizer and
+  hidden reasoning, so the two models are not compared on these few events. (gpt-oss's weak-judge denominator is 18, not 17:
+  `ROR_003_L52` was solved after the Groq quota reset and is now counted.)
+* **The full judge catches all four wrong fixes (post-hoc, not part of the campaign).** For each of the 4 Gemma candidates
+  (`AOR_004_L62`, `AOR_005_L70`, `ROR_004_L54`, `RB_UART_7`) the testbench FAILS and the reference property `a_data_bit0`
+  fails formally; 13 assertions were checked per candidate and the formal run is confirmed to have run (no property check
+  errored). Source: `results/1116-114703_posthoc_full_judge` (`posthoc.json`, with each candidate file). This replaces the
+  earlier two-candidate testbench-only check. Under the full judge neither model produced a wrong fix: 0/66 = 0% [0-6%].
+
+**The recurring theme, as one finding.** "Data captured when a request is accepted, versus data read live later" appears
+three independent times, in two models: (i) SVA generation: the `$past`-depth mistake, which costs exactly 4 held-out uart_tx
+mutants (`SAH_005_L46`, `CRP_010_L46`, `AOR_003_L59`, `CRP_017_L59`) in every sample of both models; (ii) repair: gpt-oss's
+only genuine failure, `RB_UART_4` (byte not latched; data taken live from `tx_data`); (iii) repair: all four of Gemma's
+plausible-but-wrong fixes, which changed `tx <= shreg[0]` to `tx <= tx_data[0]`. A pattern across two models, not a claim
+about its cause.
+
+**Traceability gaps closed (RESUME section 8).**
+* xsim-check: the per-case results of all three stages are committed in `results/1116-114716_xsim_check` (first run 47/48,
+  after the X fix 32/48 because of the testbench reset race, final 48/48).
+* Golden formal with the current judge: **all 35 reference assertions are PROVEN (unbounded)**: fifo 8/8, rr_arbiter 14/14,
+  uart_tx 13/13; 25 closed by k-induction and 10 by PDR; 11/11 covers reached; no check within 2x of its time limit
+  (slowest assertion 57 s). Source: `results/1116-115513_golden_reference`.
+* The gate sweep after the fix, stated exactly: the gate accepts 640 of the 660 corpus properties and 0 of those 640 fail to
+  compile; the other 20 (rr_arbiter, sequences mixed into `||`/`&&`/`|`) are rejected at the gate. (Before the fix 24 of the
+  660 did not compile.) The `RESUME.md` draft had said "0/660 after", which was wrong.
+* README: "9 operator families" is now "9 implemented; 8 produce mutants in these three designs, none produced a BOR mutant"
+  (checked against `veriloop/mutate.py` and the manifests).
+* gpt-oss `ROR_003_L52` (weak judge): CORRECT on attempt 1 after the Groq daily quota reset (`results/p5_groq`); the gpt-oss
+  report and the combined table are regenerated. `RB_UART_7` (weak) stays excluded as ruled (a real attempt existed).

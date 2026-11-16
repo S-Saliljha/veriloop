@@ -42,10 +42,11 @@ score non-blind): uart_tx testbench misses `CRP_001_L26` (no check during reset)
 
 | Check | Result | Source |
 |---|---|---|
-| Gate sweep: every property the gate ever accepted (660 distinct, from all runs) must compile to a monitor Yosys reads | **24/660 = 4% [2-5%] did not before the fix; 0/660 after** (all in rr_arbiter: 4 with `->`, 20 with sequences mixed into `\|\|`/`&&`) | `tests/data/gate_corpus/*.props`, `tests/test_gate_corpus.py`, `results/HISTORY.md` 2026-11-14 |
-| Compiled monitor (Icarus) against native SVA (Vivado XSim), golden RTL + 15 mutants per design, same testbench and seed | first run 47/48 identical = 98% [89-100%], 0 false alarms; the one difference was X handling (fixed); **after the fixes 48/48 identical = 100% [93-100%], 0 false alarms** | `docs/ITERATIONS.md` 2026-11-14 (item 3); raw run folders are under `runs/` and are **not committed** (section 8) |
+| Gate sweep: every property the gate ever accepted (660 distinct, from all runs) must compile to a monitor Yosys reads | **Before the fix, 24/660 = 4% [2-5%] did not compile** (all rr_arbiter: 4 with `->`, 20 with sequences mixed into `\|\|`/`&&`). **After the fix the gate accepts 640 of the 660 and 0 of those 640 fail to compile**; the other 20 (the sequence-mixing ones) are now rejected at the gate with a message that teaches the allowed idiom | `tests/data/gate_corpus/*.props`, `tests/test_gate_corpus.py`, `results/HISTORY.md` 2026-11-14 |
+| Compiled monitor (Icarus) against native SVA (Vivado XSim), golden RTL + 15 mutants per design, same testbench and seed | first run 47/48 identical = 98% [89-100%], 0 false alarms; the one difference was X handling (fixed); **after the fixes 48/48 identical = 100% [93-100%], 0 false alarms** | `results/1116-114716_xsim_check` (per-case results of all three stages, 47/48, 32/48 during the reset race, 48/48), `docs/ITERATIONS.md` 2026-11-14 |
+| Golden formal (current judge, golden PDR limit 600 s) on the reference properties | **all 35 reference assertions PROVEN (unbounded)**: fifo 8/8, rr_arbiter 14/14, uart_tx 13/13 (25 closed by k-induction, 10 by PDR); 11/11 covers reached; no check within 2x of its time limit (slowest assertion 57 s) | `results/1116-115513_golden_reference` (golden.md, golden.json) |
 | Compiler against an independent Python reference semantics | random properties (5 seeds x 30) plus implication and X-handling cases | `tests/test_monitor_differential.py` |
-| Whole test suite | **135 passed, 0 failed** | `docs/WORKLOG.md` (full-suite entry for commit `8f7b1e1`) |
+| Whole test suite | **136 passed, 0 failed** | `docs/WORKLOG.md` (full-suite entry, 2026-11-16, 906 s) |
 
 Faults in my own tooling, each found by checking and fixed with a dated entry (`results/HISTORY.md`): the gate accepted
 properties the compiler could not compile (above); the monitor let unknown (X) values pass silently in simulation, which
@@ -102,7 +103,7 @@ the reference: CORRECT, PLAUSIBLE_INCORRECT (passes but is different), or RESET_
 `designs/*/repair_plan.json` (plan seals fifo `e7de908023ba8904`, rr_arbiter `2730b6d6ebc67f73`, uart_tx
 `ec29c529c2245281`), `designs/*/bugs/bugs.json` (bug seals `44e2726273a943b4`, `5b78a08cb16f99ab`, `b6d60c2591b5e143`).
 
-**The weak judge cannot see most of the bugs.** Of the 37 repair cases, **17 pass the weak judge from the start**, so they
+**The weak judge cannot see 17 of the 37 bugs.** Of the 37 repair cases, **17 pass the weak judge from the start**, so they
 never reach repair: 17/37 = 46% [31-62%]; realistic bugs 11/19 = 58% [36-77%]; dev mutants 6/18 = 33% [16-56%] (the last
 two intervals overlap: suggestive, not significant). Source: the plans above, `results/HISTORY.md` 2026-11-15.
 
@@ -113,7 +114,7 @@ both). Sources: `results/p5_groq/report.md`, `results/p5_nvidia/report.md`, `res
 |---|---|---|---|---|---|
 | full | gpt-oss-120b | 31 | 30/31 = 97% [84-99%] / 30/37 = 81% [66-91%] | 30 | 0/30 = 0% [0-11%] |
 | full | gemma-4-31b-it | 37 | 36/37 = 97% [86-100%] (no cut-off) | 36 | 0/36 = 0% [0-10%] |
-| weak | gpt-oss-120b | 17 | 17/17 = 100% [82-100%] / 17/18 = 94% [74-99%] | 17 | 0/17 = 0% [0-18%] |
+| weak | gpt-oss-120b | 18 | 18/18 = 100% [82-100%] / 18/19 = 95% [75-99%] | 18 | 0/18 = 0% [0-18%] |
 | weak | gemma-4-31b-it | 20 | 16/20 = 80% [58-92%] (no cut-off) | 20 | **4/20 = 20% [8-42%]** |
 
 * **Where the problems are.** fifo and rr_arbiter were solved in every scored case-run by both models. All cut-off replies
@@ -126,15 +127,23 @@ both). Sources: `results/p5_groq/report.md`, `results/p5_nvidia/report.md`, `res
   `AOR_005_L70`, `ROR_004_L54`, `RB_UART_7`) repaired the real bug and also changed `tx <= shreg[0]` to `tx <= tx_data[0]`
   (the first data bit follows the live input instead of the byte latched at acceptance, breaking R2), with a comment
   claiming `shreg` "updates at the same edge". The weak judge has no data-bit properties and no testbench, so it cannot
-  see this; the full judge's testbench rejected the two candidates tested after the campaign.
-* **Gemma 4/20 against gpt-oss 0/17 is suggestive, not significant** (Fisher exact p = 0.11), and the models differ in
-  provider, tokenizer and hidden reasoning, and gpt-oss has 3 unscored weak-judge uart_tx case-runs. Do not present it as
+  see this. A post-hoc check (after the campaign, not part of it) ran the FULL judge on all 4 candidates: the testbench FAILS and
+  the reference property `a_data_bit0` fails formally on each (13 assertions checked per candidate; the formal run is confirmed to
+  have run), so **the full judge rejects 4 of 4**. Source: `results/1116-114703_posthoc_full_judge`.
+* **Gemma 4/20 against gpt-oss 0/18 is suggestive, not significant** (Fisher exact p = 0.11; pooled 4/38 = 11% [4-24%]), and the
+  models differ in provider, tokenizer and hidden reasoning, and gpt-oss has 2 unscored weak-judge uart_tx case-runs (1 cut off,
+  1 provider error). Do not present it as
   "Gemma is worse".
-* **What the zero means.** Under the full judge neither model produced a wrong fix in 66 visible passes. Where the visible
-  checks fail on a bug, the models fixed the actual bug. The larger risk the data show is the weak judge never seeing 17 of
-  37 bugs, and, for some models, accepting a fix that adds a new one.
-* gpt-oss: 2 weak-judge uart_tx case-runs remain unresolved (`ROR_003_L52` waits for Groq's daily token quota;
-  `RB_UART_7` had a real failed first attempt and was not re-drawn); both are excluded as infrastructure in the counts above.
+* **What the data show: weak verification fails in both ways.** (a) Silence: 17 of 37 bugs never reach repair under the weak
+  judge (46% [31-62%]). (b) Regressions: a model fixed the reported bug and introduced a new one the weak checks cannot see
+  (Gemma 4/20 = 20% [8-42%], gpt-oss 0/18 [0-18%], pooled 4/38 = 11% [4-24%]; the difference between the models is not
+  significant). Under the full judge neither model produced a wrong fix in 66 visible passes (0/66 = 0% [0-6%]). The earlier
+  wording "the danger is not accepting bad fixes" is withdrawn (`results/HISTORY.md` 2026-11-16).
+* **A pattern across two models and three places** (not a claim about cause): data captured when a request is accepted versus
+  read live later: the SVA `$past`-depth mistake (4 mutants), gpt-oss's only genuine failure `RB_UART_4`, and all four of
+  Gemma's wrong fixes.
+* gpt-oss: one weak-judge uart_tx case-run remains unresolved: `RB_UART_7` had a real failed first attempt and a later
+  provider error, and was not re-drawn (excluded as infrastructure above). `ROR_003_L52` was solved after Groq's daily quota reset.
 
 ## 5. Judge gaps found by the realistic bugs (tracked, not patched)
 
@@ -149,7 +158,7 @@ Every figure carries its source in the section number. Prefer the cautious wordi
 * Built a verification loop in which an independent judge (nonce-bound simulation, formal k-induction/PDR proofs, formal
   equivalence checking) decides every verdict on LLM-generated SVA and RTL fixes, scored by sealed held-out mutation testing
   with Wilson intervals (sections 1, 3, 4).
-* Checked the checker: a sweep of 660 accepted assertions found 24 the compiler could not compile (fixed, 0 after), and a
+* Checked the checker: a sweep of 660 assertions the gate had accepted found 24 the compiler could not compile; after the fix the gate accepts 640 of them, all of which compile, and rejects the other 20, and a
   cross-check against Vivado XSim reached 48/48 identical verdicts after fixing an X-propagation difference and a testbench
   reset race (section 2).
 * Found and corrected my own scoring error: a model answer cut off by the token budget had been counted as a failure,
@@ -157,28 +166,22 @@ Every figure carries its source in the section number. Prefer the cautious wordi
 * Compared gpt-oss-120b and Gemma-4-31B on assertion generation: pooled held-out kill rates 58% / 58% (arbiter) and
   84% (n = 2) / 65% (UART), not distinguishable at this n; both models make the same `$past`-depth error that costs 4
   mutants (section 3).
-* Showed that a weak verification environment fails by silence: 17 of 37 repair cases (46% [31-62%]) were invisible to
-  it, and the 4 wrong repairs it accepted (Gemma, 4/20 [8-42%], 0/17 for gpt-oss, not significant) were all one data-path
-  mistake the full judge rejects (section 4).
+* Showed that a weak verification environment fails in two ways: it missed 17 of 37 repair cases (46% [31-62%]), and it
+  accepted 4 repairs that fixed the reported bug but introduced a new one (Gemma 4/20 = 20% [8-42%]; 0/18 for gpt-oss; the
+  difference is not significant); the full judge rejected all four, on the testbench and on a formal property (section 4).
 
 ## 7. Reproduction
 
-`python -m pytest -q` (135 tests); `python -m veriloop baseline`; `python -m veriloop repair-report results/p5_groq`
+`python -m pytest -q` (136 tests); `python -m veriloop baseline`; `python -m veriloop golden-reference`; `python -m veriloop posthoc-judge results/p5_nvidia`; `python -m veriloop repair-report results/p5_groq`
 and `repair-compare` regenerate the repair reports from the committed files alone (checked on a fresh clone for the
 gpt-oss report). The SVA report is regenerated from `results/1115-091512_rescore/results.json` by `render_campaign`.
 
 ## 8. Not traceable to a committed folder, or not claimed (for the reviewer)
 
-* **xsim-check run folders** are under `runs/` (ignored by git); the results are recorded only in `docs/ITERATIONS.md`.
-  Committing the three `xsim_check.json` files would close this.
-* **"All 35 reference properties proven for all time"** (previous template): the count of 35 assertions is verified; the
-  "proven for all time" status comes from golden formal runs under `runs/`, not from a committed results folder. Not
-  claimed here until a committed report shows it.
-* **"9 operator families"** (previous template and README): the committed manifests contain 8 families (AOR, CNI, CRP,
-  LND, LOR, ROR, SAC, SAH). Not claimed; the README line should be checked.
+* **Closed on 2026-11-16 (were listed here):** the xsim-check results are committed (`results/1116-114716_xsim_check`); "all 35 reference assertions proven (unbounded)" is now shown by `results/1116-115513_golden_reference`; the README's operator-family count is corrected (9 implemented, 8 occur in these designs). The raw simulator and formal work folders under `runs/` and `results/*/work/` remain untracked.
 * **Provider confound.** gpt-oss ran on Groq and Gemma on NVIDIA (NVIDIA does not serve gpt-oss-120b; its gpt-oss-20b is a
   different model). Model comparisons are confounded with provider.
 * **Single run per repair case, 2-3 samples per SVA cell, one prompt version each.** No claim about model rankings.
 * **gpt-oss repair used the default reasoning effort** (a low-effort re-run is recorded as optional future work).
 * **Early one-sample FIFO runs** (HISTORY 2026-11-13) are not used: prompt v1/v2, single samples.
-* **Not yet done:** the two unresolved gpt-oss weak-judge uart_tx case-runs (above); the reviewer's check of this file.
+* **Not done:** the one unresolved gpt-oss weak-judge uart_tx case-run (`RB_UART_7`, excluded as ruled).

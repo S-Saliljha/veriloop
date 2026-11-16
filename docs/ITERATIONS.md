@@ -331,3 +331,15 @@ python -m veriloop repair-run designs/<d> --model groq:openai/gpt-oss-120b --jud
 **Commands (API, owner-approved):** `foreach design, judge: python -m veriloop repair-run designs/<d> --model nvidia:google/gemma-4-31b-it --judge <j> --max-tokens 4800 --out results\p5_nvidia`, then `... --cases CRP_005_L24` / `--cases AOR_005_L70 CRP_006_L37 ROR_004_L54 --retry-infra` for the 4 case-runs with no model reply. Reports: `python -m veriloop repair-report results/p5_nvidia`; `python -m veriloop repair-compare results/p5_groq results/p5_nvidia --out results/p5_combined.md`.
 **Result (n = case-runs):** full 36/37 solved = 97% [86-100%], 0/36 wrong fixes; weak 16/20 solved = 80% [58-92%], **4/20 = 20% [8-42%] plausible-but-wrong** (gpt-oss: 0/17 [0-18%]; Fisher p = 0.11, not significant). All 4 wrong fixes are the same mistake (`tx_data[0]` instead of the latched `shreg[0]`), invisible to the weak judge. 0 replies cut off. All 57 case-runs scored after the 4 no-reply re-runs.
 **Also changed:** network-wait guard in `ChatClient` (probe without the key, same request retried, outages logged); repair report with upper/lower bounds in `veriloop/repair_report.py` (old no-bounds report removed from `repair_plan.py`); `repair-compare`.
+
+### 2026-11-16: review of RESUME.md applied: audits, correction, traceability
+
+**Commands (no API except the Groq retry):**
+```
+python -m veriloop repair-run designs/uart_tx --model groq:openai/gpt-oss-120b --judge weak_ablation --cases ROR_003_L52 --max-tokens 4800 --out results\p5_groq --retry-infra   # API: CORRECT
+python -m veriloop posthoc-judge results/p5_nvidia --judge weak_ablation        # results/1116-114703_posthoc_full_judge
+python -m veriloop golden-reference                                             # results/1116-115513_golden_reference
+python -m veriloop repair-report results/p5_groq; python -m veriloop repair-compare results/p5_groq results/p5_nvidia --out results/p5_combined.md
+```
+**Results:** post-hoc full judge rejects 4 of 4 Gemma wrong fixes (testbench FAIL and `a_data_bit0` fails; 13 assertions checked; formal ran). Golden formal: 35/35 reference assertions PROVEN unbounded (fifo 8, rr_arbiter 14, uart_tx 13; 25 k-induction, 10 PDR; covers 11/11). gate sweep exact: 640 accepted (0 uncompilable), 20 rejected. gpt-oss weak judge 18/18 scored, 0/18 wrong [0-18%]; pooled wrong fixes 4/38 = 11% [4-24%]; Fisher p = 0.107. xsim evidence committed (`results/1116-114716_xsim_check`: 47/48, 32/48, 48/48).
+**Code:** `veriloop/audit.py` (`posthoc_full_judge`, `golden_reference`), CLI `posthoc-judge`, `golden-reference`; `tests/test_audit.py`. The main-finding correction is in `results/HISTORY.md` 2026-11-16.
