@@ -81,6 +81,8 @@ def main(argv=None) -> int:
     s.add_argument("--resume", help="continue a crashed campaign in this results folder")
     s.add_argument("--max-tokens", type=int, default=6000, help="reply budget per generation request (labelled in results when not 6000)")
     s.add_argument("--timeout", type=int, default=None, help="request timeout in seconds for generation requests")
+    s.add_argument("--grammar", default="v4", choices=["v4", "v5"], help="subset grammar and prompt rules (v5 = ranges + helper registers)")
+    s.add_argument("--arm", default="", help="label of the v2 arm (E0/E1/E2/E3), recorded in results.json")
     s.add_argument("--spec", default="spec.md", help="spec file in each design folder (spec_v2.md = with worked examples)")
     s.add_argument("--mode", default="whole", choices=["whole", "per_requirement"], help="one request for the whole spec, or one per requirement")
     s.add_argument("--retry-failed", action="store_true",
@@ -217,7 +219,7 @@ def main(argv=None) -> int:
         designs = a.designs or DESIGNS
         out = run_baseline(designs) if a.cmd == "baseline" else run_campaign(
             a.models, designs, samples=a.samples, repair_n=a.repair_cases, do_sva=not a.no_sva,
-            do_repair=not a.no_repair, feedback=a.feedback, spec_file=a.spec, mode=a.mode, max_tokens=a.max_tokens, timeout_s=a.timeout, resume=Path(a.resume) if a.resume else None,
+            do_repair=not a.no_repair, feedback=a.feedback, spec_file=a.spec, mode=a.mode, max_tokens=a.max_tokens, timeout_s=a.timeout, grammar=a.grammar, arm=a.arm, resume=Path(a.resume) if a.resume else None,
             retry_failed=a.retry_failed)
         print((out / "report.md").read_text())
         print(f"results: {out}")

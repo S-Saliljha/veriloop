@@ -92,7 +92,7 @@ def test_resume_retry_failed_regenerates_only_infra_failures(tmp_path, monkeypat
     # retry: only sample 1 is regenerated, and the design is rescored once
     calls.clear(); kill_matrix_runs.clear(); script.update({0: [SVA]})
     campaign.run_campaign(["fake:model"], ["fifo"], samples=2, do_repair=False, resume=out, retry_failed=True)
-    assert len(calls) == 1 and len(kill_matrix_runs) == 1
+    assert len(calls) == 1 and len(kill_matrix_runs) == 2      # rescored once: a held-out matrix and the E4 dev-split matrix
     res = json.loads((out / "results.json").read_text())
     samples = res["sva"]["fifo"]["samples"]
     assert [e["gen"]["status"] for e in samples] == ["OK", "OK"]

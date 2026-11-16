@@ -373,3 +373,7 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 
 **Changed:** new `veriloop/distinguish.py` (F1), `SVA_MUTANT` in `prompts.py` (F3), `refine_route_c` in `gen_sva.py` (F4), `tests/test_distinguish.py` (4 tests: table columns/ending/reference columns equal an independent reference simulation; no table for an equivalent design; scripted route C adds a killing property, drops a golden failure, never shows held-out ids or RTL; an infrastructure failure is not a model failure). Also `gen-sva`/`campaign --max-tokens`, `--timeout`, recorded in results (needed for the H smoke test).
 **Rendered request for REVIEW GATE F:** `results/1116-1646_routec_render/request_1_gemma_uart_tx_s0.txt` (Gemma uart_tx sample 0, E0 v1 answers; 5 dev kills, survivors shown in batches of 3).
+
+### 2026-11-16: V2_SPEC E1/E2: arm labels, v5 prompt version, dev-split check; estimate and commands for REVIEW GATE E (no v2 API call)
+
+**Changed:** `prompts.py` (`PROMPT_VERSIONS`), `gen_sva.py` (`grammar`, `prompt_version` in every GenResult), `campaign.py` (`--arm`, `--grammar`, header fields, resume consistency, E4 dev kill matrix per design), `__main__.py`; test `test_campaign_arm_label_grammar_prompt_version_and_dev_check_are_recorded`. New `docs/E_GATE.md` (commands, per-arm requests/tokens/time, Groq day plan, **the Groq 8,000-token request cap problem for E2/E3**).

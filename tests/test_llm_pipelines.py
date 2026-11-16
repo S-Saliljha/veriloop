@@ -366,3 +366,23 @@ def test_campaign_survives_a_crashing_model_and_resumes(tmp_path, monkeypatch):
     monkeypatch.setattr(campaign, "_client", lambda *a: (_ for _ in ()).throw(AssertionError("regenerated")))
     out2 = campaign.run_campaign(["boom:model", "ok:model"], ["fifo"], samples=1, do_repair=False, resume=out)
     assert out2 == out
+
+
+@needs_tools
+def test_campaign_arm_label_grammar_prompt_version_and_dev_check_are_recorded(tmp_path, monkeypatch):
+    import json as _json
+    import veriloop.campaign as campaign
+    good = ("```sva\nhelper last_wr [DATA_W-1:0] = wr_data when wr_en && !full;\n"
+            "a_r6_full: assert property (@(posedge clk) disable iff (!rst_n) full == (count == DEPTH));\n"
+            "a_x_rng: assert property (@(posedge clk) disable iff (!rst_n) wr_en && !full |-> ##[1:3] !empty || count != 0);\n```")
+    monkeypatch.setattr(campaign, "_client", lambda spec, cassette: ScriptedClient([good], label="scripted:ok"))
+    monkeypatch.setattr(campaign, "_results_dir", lambda kind: (tmp_path / kind).mkdir() or (tmp_path / kind))
+    out = campaign.run_campaign(["ok:model"], ["fifo"], samples=1, do_repair=False, grammar="v5", arm="E1")
+    res = _json.loads((out / "results.json").read_text())
+    assert (res["arm"], res["grammar"], res["prompt_version"], res["spec_file"], res["mode"]) == ("E1", "v5", "v5", "spec.md", "whole")
+    e = res["sva"]["fifo"]["samples"][0]
+    assert e["gen"]["grammar"] == "v5" and e["gen"]["prompt_version"] == "v5" and "a_x_rng" in e["gen"]["kept_asserts"]
+    assert "killed" in e["dev"] and e["heldout"]["killed"] >= 0           # E4: the dev-split consistency check
+    assert "Arm: **E1**; grammar v5, prompt v5" in (out / "report.md").read_text()
+    with pytest.raises(ValueError, match="grammar v5"):
+        campaign.run_campaign(["ok:model"], ["fifo"], samples=1, do_repair=False, grammar="v5", feedback=1)

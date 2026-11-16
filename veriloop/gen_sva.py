@@ -34,7 +34,7 @@ from .design import Design, elaborate_ports
 from .evidence import new_run_dir, short_model, write_json
 from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, PROVEN, REACHED, run_formal
 from .llm import ProviderError
-from .prompts import (PROMPT_VERSION, SUBSET_RULES, SUBSET_RULES_V5, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_MUTANT,
+from .prompts import (PROMPT_VERSION, PROMPT_VERSIONS, SUBSET_RULES, SUBSET_RULES_V5, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_MUTANT,
                       SVA_SYSTEM, SVA_USER)
 from .sva_subset import (MAX_HELPERS, PortInfo, SvaSubsetError, _is_helper_item, history_window, parse_helper,
                          parse_property, split_items, used_helpers, validate, validate_helper)
@@ -58,6 +58,7 @@ class GenResult:
     model: str
     sample: int
     run_dir: str
+    grammar: str = "v4"                     # subset grammar the gate used (GRAMMAR_VERSION in the v2 reports)
     spec_file: str = "spec.md"
     max_tokens: int = 6000                  # reply budget of the generation request(s); labelled in results when not 6000
     mode: str = "whole"                     # "whole" = one request for the whole spec; "per_requirement" = one request per R<k>
@@ -196,6 +197,7 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
     rd.mkdir(parents=True, exist_ok=True)
     res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file, mode=mode, max_tokens=max_tokens,
+                    grammar=grammar, prompt_version=PROMPT_VERSIONS[grammar],
                     spec_version=SPEC_VERSIONS.get(spec_file, spec_file))
     ports, params = elaborate_ports(design)
     spec = (design.root / spec_file).read_text(encoding="utf-8")

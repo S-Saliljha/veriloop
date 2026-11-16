@@ -18,6 +18,9 @@ not from the implementation they will be judged against.
 # standalone and short instead of re-sending the whole conversation, which broke
 # Groq's 8k-tokens-per-request free tier.  The first prompt is unchanged from v3.
 PROMPT_VERSION = "v4"
+# v5 (2026-11-16, V2_SPEC E1): the first prompt of the v2 arms E1-E3 uses SUBSET_RULES_V5 (grammar v5: bounded ranges in
+# consequents and helper registers; see below).  v4 arms (E0) keep SUBSET_RULES unchanged.  A sample records the version it used.
+PROMPT_VERSIONS = {"v4": "v4", "v5": "v5"}      # grammar -> prompt version
 
 SUBSET_RULES = """\
 Write properties in this restricted subset of SystemVerilog Assertions. Anything else is rejected.

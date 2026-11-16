@@ -28,6 +28,7 @@ from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
 from .formal import KILL_PDR_TIMEOUT
 from .llm import ChatClient, Completion, ProviderError, ReplayClient, finish_reason_of, truncation_message
 from .mutate import Mutant
+from .prompts import PROMPT_VERSIONS
 from .qualify import DEV, HELDOUT, load_manifest, run_kill_matrix
 from .repair import repair_case
 from .stats import fmt_rate, wilson
@@ -141,13 +142,15 @@ def _arms(gens) -> list[tuple]:
     return arms
 
 
-def _section(manifest, km, gens) -> dict:
+def _section(manifest, km, gens, km_dev=None) -> dict:
     rows = km["rows"]
     per = []
     for spec, key, gd, sample_label, route in _arms(gens):
         entry = {"model": spec, "sample": sample_label, "route": route, "gen": gd}
         if key in km["summary"].get(HELDOUT, {}):
             entry["heldout"] = km["summary"][HELDOUT][key]
+            if km_dev is not None and key in km_dev["summary"].get(DEV, {}):
+                entry["dev"] = km_dev["summary"][DEV][key]
             valid = [r for r in rows if r["detectors"][key]["outcome"] != "INVALID"
                      and r["detectors"]["tb"]["outcome"] != "INVALID"]
             k = sum(1 for r in valid if "KILLED" in (r["detectors"][key]["outcome"], r["detectors"]["tb"]["outcome"]))
@@ -157,7 +160,7 @@ def _section(manifest, km, gens) -> dict:
         per.append(entry)
     return {"heldout_seal": manifest["heldout_seal"], "kill_matrix": km["run_dir"],
             "reference": km["summary"][HELDOUT]["ref_props"], "tb": km["summary"][HELDOUT]["tb"], "samples": per,
-            "kill_timing": km.get("timing", {})}
+            "kill_timing": km.get("timing", {}), **({"dev_kill_matrix": km_dev["run_dir"]} if km_dev else {})}
 
 
 def scan_truncation(cassette_dir: Path) -> dict:
@@ -479,7 +482,7 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
                  do_sva: bool = True, do_repair: bool = True, temperature: float = 0.3,
                  feedback: int = 0, resume: Path | None = None, retry_failed: bool = False,
                  spec_file: str = "spec.md", mode: str = "whole", max_tokens: int = 6000,
-                 timeout_s: int | None = None) -> Path:
+                 timeout_s: int | None = None, grammar: str = "v4", arm: str = "") -> Path:
     """Run a campaign.  Progress is saved after every step; ``resume`` continues a
     crashed campaign in its own folder, skipping finished generations and designs.
 
@@ -490,6 +493,8 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
     matrix re-run and its section replaced.  Samples that finished (status OK,
     NO_PROPERTIES, TOOL_ERROR) are never regenerated.
     """
+    if grammar == "v5" and feedback > 0:
+        raise ValueError("route B (--feedback) is not supported with grammar v5")
     if retry_failed and not resume:
         raise ValueError("retry_failed needs resume: it retries samples of an existing campaign")
     out = Path(resume) if resume else _results_dir("campaign")
@@ -497,11 +502,12 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
     gens_dir = out / "gens"
     gens_dir.mkdir(parents=True, exist_ok=True)
     report = {"models": models, "designs": designs, "samples": samples, "repair_cases_per_design": repair_n,
-              "feedback_rounds": feedback, "spec_file": spec_file, "mode": mode, "max_tokens": max_tokens, "timeout_s": timeout_s, "sva": {}, "repair": {}, "infra_errors": []}
+              "feedback_rounds": feedback, "spec_file": spec_file, "mode": mode, "max_tokens": max_tokens, "timeout_s": timeout_s, "grammar": grammar,
+              "prompt_version": PROMPT_VERSIONS[grammar], "arm": arm, "sva": {}, "repair": {}, "infra_errors": []}
     if resume and (out / "results.json").exists():
         old = json.loads((out / "results.json").read_text(encoding="utf-8"))
         # Resuming with different settings would mix two experiments in one report.
-        for k in ("models", "samples", "feedback_rounds", "spec_file", "mode", "max_tokens", "timeout_s"):
+        for k in ("models", "samples", "feedback_rounds", "spec_file", "mode", "max_tokens", "timeout_s", "grammar", "arm"):
             if k in old and old[k] != report[k]:
                 raise ValueError(f"--resume settings differ from the campaign's: {k} was {old[k]!r}, "
                                  f"now {report[k]!r}")
@@ -542,7 +548,8 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
                         client = _client(spec, cpath) if timeout_s is None else _client(spec, cpath, timeout_s)
                         try:
                             g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=feedback,
-                                         spec_file=spec_file, mode=mode, max_tokens=max_tokens)
+                                         spec_file=spec_file, mode=mode, max_tokens=max_tokens,
+                                         grammar=grammar)
                         except Exception as exc:  # noqa: BLE001 - one model's failure must not end the campaign
                             g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
                                           error=f"{type(exc).__name__}: {str(exc)[:300]}")
@@ -552,7 +559,9 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
                     gens.append((spec, s, g))
                     save()
             km = run_kill_matrix(d, _detectors(d, gens), split=HELDOUT, label="campaign", full_attribution=False)
-            report["sva"][dn] = _section(manifest, km, gens)
+            # E4: the same kept properties on the DEV mutants, a free consistency check (held-out stays the score)
+            km_dev = run_kill_matrix(d, _detectors(d, gens), split=DEV, label="campaign_dev", full_attribution=False)
+            report["sva"][dn] = _section(manifest, km, gens, km_dev)
             save()
         if do_repair and dn not in report["repair"]:
             cases = repair_cases(d, repair_n)
@@ -586,6 +595,9 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
 
 def render_campaign(rep: dict) -> str:
     L = ["# LLM campaign", "", f"Models: {', '.join(rep['models'])}  ",
+         *([f"Arm: **{rep['arm']}**; grammar {rep.get('grammar', 'v4')}, prompt {rep.get('prompt_version', 'v4')}, "
+            f"spec file {rep.get('spec_file', 'spec.md')}, mode {rep.get('mode', 'whole')}, reply budget "
+            f"{rep.get('max_tokens', 6000)} tokens.  "] if rep.get("arm") else []),
          f"Samples per model per design: {rep['samples']}  ",
          "All LLM-property scores are on the sealed held-out mutants.", ""]
     if rep.get("rescored_from") and not rep.get("route_a_replay"):
