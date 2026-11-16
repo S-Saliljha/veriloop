@@ -1270,3 +1270,6 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Rate limits:** no 429 seen. Rate-limit headers were NOT captured: gen-sva has no cassette and GET /models sends no x-ratelimit headers; the campaign cassettes will record them on the first run (pacing stays 13 s).
 **Finding:** the real E2 prompt is 26 % larger than my character-based estimate; the Groq route would have failed by about 1,300 tokens. Logged in HISTORY and docs/E_GATE.md (addendum with the Cerebras cost estimate, about $0.05 per whole-mode arm, $0.25 for E3, whole gpt-oss plan well under $1.5, and the PowerShell commands for E0b-E3).
 **Not done:** no campaign run yet (each arm needs the owner's go; the reviewer wants one full-suite run before the first arm, and a short look after each arm); route-C driver not built.
+
+### 2026-11-16 21:43 IST (clock read): housekeeping after the smoke tests
+A first commit of the smoke-test entries also staged the two reviewer-owned files (`docs/NEXT_STEPS.md`, `docs/V2_SPEC.md`) by mistake (`git add -A docs`); I undid it before anything else (`git reset --soft`, unstaged both) and recommitted without them; they are untracked again, unchanged. The spend ledger `ledger/spend_cerebras.jsonl` (tokens and dollars only, no key) is now committed so every dollar is traceable.
