@@ -791,3 +791,14 @@ the properties do not interact and the union method is sound. (gpt-oss: 32 prope
 A first run of the same command was discarded and re-run into a new folder because the second model's concatenated `.props` file
 had overwritten the first's (a file-name bug of mine; the numbers were identical); the discarded folder was my own uncommitted
 output.
+
+## 2026-11-16: addendum to the union entry (reviewer's interpretation, gate A)
+
+Pooling did not add coverage: the union of all samples never beats the best single sample (arbiter gpt-oss 9/12 = its best sample;
+Gemma 7/12 in every sample; uart_tx 21/25 for both). The samples' kill sets are nested, not complementary: a weak sample misses what
+the good ones catch, and the good ones all miss the same mutants. Pooling therefore protects against a bad draw (the union is never
+worse than the best sample) but does not extend coverage. The remaining misses are systematic: uart_tx's 4 data-bit mutants (the
+`$past`-depth / capture mistake) and rr_arbiter's 3 mutants on line 34 (`last <= IW'(N - 1)`, the reset value of the round-robin
+pointer, i.e. R1 "after reset, requester 0 has the highest priority"), which no sample of either model kills. These two systematic
+gaps are the ones to watch in the v2 campaign: the E5 report states, for the 3 arbiter line-34 mutants as for the 4 uart_tx ones,
+which arms kill them and with which property type.
