@@ -1,0 +1,13 @@
+{
+ "design": "rr_arbiter",
+ "model": "groq:openai/gpt-oss-120b",
+ "valid": 12,
+ "properties_before_dedup": 34,
+ "properties": 32,
+ "formal_killed": 9,
+ "or_killed": 9,
+ "equal": true,
+ "difference": [],
+ "formal_kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1116-125120_union_sanity",
+ "base_valid": 12
+}

@@ -1,0 +1,18 @@
+a_r1_reset__s0: assert property (@(posedge clk) (!rst_n) |-> (grant == 4'b0000));
+a_r2_mutex__s0: assert property (@(posedge clk) disable iff (!rst_n) $onehot0(grant));
+a_r3_grant0__s0: assert property (@(posedge clk) disable iff (!rst_n) grant[0] |-> $past(req[0]));
+a_r3_grant1__s0: assert property (@(posedge clk) disable iff (!rst_n) grant[1] |-> $past(req[1]));
+a_r3_grant2__s0: assert property (@(posedge clk) disable iff (!rst_n) grant[2] |-> $past(req[2]));
+a_r3_grant3__s0: assert property (@(posedge clk) disable iff (!rst_n) grant[3] |-> $past(req[3]));
+a_r4_work_cons_active__s0: assert property (@(posedge clk) disable iff (!rst_n) (req != 4'b0000) |=> (grant != 4'b0000));
+a_r4_work_cons_idle__s0: assert property (@(posedge clk) disable iff (!rst_n) (req == 4'b0000) |=> (grant == 4'b0000));
+c_grant_all__s0: cover property (@(posedge clk) disable iff (!rst_n) grant[0]);
+c_grant_all_1__s0: cover property (@(posedge clk) disable iff (!rst_n) grant[1]);
+c_grant_all_2__s0: cover property (@(posedge clk) disable iff (!rst_n) grant[2]);
+c_grant_all_3__s0: cover property (@(posedge clk) disable iff (!rst_n) grant[3]);
+c_full_req__s0: cover property (@(posedge clk) disable iff (!rst_n) req == 4'b1111);
+c_no_req__s0: cover property (@(posedge clk) disable iff (!rst_n) req == 4'b0000);
+a_r5_rr_0__s1: assert property (@(posedge clk) disable iff (!rst_n) grant[0] |=> (grant == 4'b0000) || (grant[1] || grant[2] || grant[3] || grant[0]));
+a_r5_rr_1__s1: assert property (@(posedge clk) disable iff (!rst_n) grant[1] |=> (grant == 4'b0000) || (grant[2] || grant[3] || grant[0] || grant[1]));
+a_r5_rr_2__s1: assert property (@(posedge clk) disable iff (!rst_n) grant[2] |=> (grant == 4'b0000) || (grant[3] || grant[0] || grant[1] || grant[2]));
+a_r5_rr_3__s1: assert property (@(posedge clk) disable iff (!rst_n) grant[3] |=> (grant == 4'b0000) || (grant[0] || grant[1] || grant[2] || grant[3]));

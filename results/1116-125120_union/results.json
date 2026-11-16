@@ -1,0 +1,403 @@
+{
+ "source": "1115-091512_rescore",
+ "models": [
+  "groq:openai/gpt-oss-120b",
+  "nvidia:google/gemma-4-31b-it"
+ ],
+ "designs": {
+  "rr_arbiter": {
+   "valid": 12,
+   "excluded": [],
+   "invalid_rows": {
+    "groq:openai/gpt-oss-120b::s0": 0,
+    "groq:openai/gpt-oss-120b::s1": 0,
+    "groq:openai/gpt-oss-120b::s2": 0,
+    "nvidia:google/gemma-4-31b-it::s0": 0,
+    "nvidia:google/gemma-4-31b-it::s1": 0,
+    "nvidia:google/gemma-4-31b-it::s2": 0
+   },
+   "models": {
+    "groq:openai/gpt-oss-120b": {
+     "sample_ids": [
+      0,
+      1,
+      2
+     ],
+     "samples": 3,
+     "single": {
+      "each": [
+       [
+        9,
+        12
+       ],
+       [
+        3,
+        12
+       ],
+       [
+        9,
+        12
+       ]
+      ],
+      "mean": 0.5833333333333334
+     },
+     "pairs": {
+      "count": 3,
+      "mean": 0.75,
+      "min": 0.75,
+      "max": 0.75
+     },
+     "all": {
+      "killed": 9,
+      "valid": 12,
+      "rate": 0.75,
+      "ci95": [
+       0.46768966087934005,
+       0.9110599603710386
+      ]
+     }
+    },
+    "nvidia:google/gemma-4-31b-it": {
+     "sample_ids": [
+      0,
+      1,
+      2
+     ],
+     "samples": 3,
+     "single": {
+      "each": [
+       [
+        7,
+        12
+       ],
+       [
+        7,
+        12
+       ],
+       [
+        7,
+        12
+       ]
+      ],
+      "mean": 0.5833333333333334
+     },
+     "pairs": {
+      "count": 3,
+      "mean": 0.5833333333333334,
+      "min": 0.5833333333333334,
+      "max": 0.5833333333333334
+     },
+     "all": {
+      "killed": 7,
+      "valid": 12,
+      "rate": 0.5833333333333334,
+      "ci95": [
+       0.3195073356553728,
+       0.8067425380947535
+      ]
+     }
+    }
+   },
+   "both": {
+    "sample_ids": [
+     "groq:openai/gpt-oss-120b::s0",
+     "groq:openai/gpt-oss-120b::s1",
+     "groq:openai/gpt-oss-120b::s2",
+     "nvidia:google/gemma-4-31b-it::s0",
+     "nvidia:google/gemma-4-31b-it::s1",
+     "nvidia:google/gemma-4-31b-it::s2"
+    ],
+    "samples": 6,
+    "single": {
+     "each": [
+      [
+       9,
+       12
+      ],
+      [
+       3,
+       12
+      ],
+      [
+       9,
+       12
+      ],
+      [
+       7,
+       12
+      ],
+      [
+       7,
+       12
+      ],
+      [
+       7,
+       12
+      ]
+     ],
+     "mean": 0.5833333333333334
+    },
+    "pairs": {
+     "count": 15,
+     "mean": 0.6833333333333332,
+     "min": 0.5833333333333334,
+     "max": 0.75
+    },
+    "all": {
+     "killed": 9,
+     "valid": 12,
+     "rate": 0.75,
+     "ci95": [
+      0.46768966087934005,
+      0.9110599603710386
+     ]
+    },
+    "cross_model_pairs": {
+     "count": 9,
+     "mean": 0.6944444444444445
+    }
+   },
+   "never_killed": [
+    {
+     "id": "AOR_004_L34",
+     "description": "operator - -> +"
+    },
+    {
+     "id": "CRP_008_L34",
+     "description": "constant 1 -> 0"
+    },
+    {
+     "id": "CRP_009_L34",
+     "description": "constant 1 -> 2"
+    }
+   ],
+   "killed_by_n_samples": {
+    "CRP_002_L21": 5,
+    "CRP_003_L22": 2,
+    "CRP_004_L22": 5,
+    "SAC_003_L24": 5,
+    "AOR_004_L34": 0,
+    "CRP_008_L34": 0,
+    "CRP_009_L34": 0,
+    "SAH_002_L36": 5,
+    "CNI_003_L37": 2
+   },
+   "n_samples_ok": 6
+  },
+  "uart_tx": {
+   "valid": 25,
+   "excluded": [
+    {
+     "model": "groq:openai/gpt-oss-120b",
+     "sample": 0,
+     "status": "TRUNCATED"
+    }
+   ],
+   "invalid_rows": {
+    "groq:openai/gpt-oss-120b::s1": 0,
+    "groq:openai/gpt-oss-120b::s2": 0,
+    "nvidia:google/gemma-4-31b-it::s0": 0,
+    "nvidia:google/gemma-4-31b-it::s1": 0,
+    "nvidia:google/gemma-4-31b-it::s2": 0
+   },
+   "models": {
+    "groq:openai/gpt-oss-120b": {
+     "sample_ids": [
+      1,
+      2
+     ],
+     "samples": 2,
+     "single": {
+      "each": [
+       [
+        21,
+        25
+       ],
+       [
+        21,
+        25
+       ]
+      ],
+      "mean": 0.84
+     },
+     "pairs": {
+      "count": 1,
+      "mean": 0.84,
+      "min": 0.84,
+      "max": 0.84
+     },
+     "all": {
+      "killed": 21,
+      "valid": 25,
+      "rate": 0.84,
+      "ci95": [
+       0.6534598601976183,
+       0.9359665239142201
+      ]
+     }
+    },
+    "nvidia:google/gemma-4-31b-it": {
+     "sample_ids": [
+      0,
+      1,
+      2
+     ],
+     "samples": 3,
+     "single": {
+      "each": [
+       [
+        7,
+        25
+       ],
+       [
+        21,
+        25
+       ],
+       [
+        21,
+        25
+       ]
+      ],
+      "mean": 0.6533333333333333
+     },
+     "pairs": {
+      "count": 3,
+      "mean": 0.84,
+      "min": 0.84,
+      "max": 0.84
+     },
+     "all": {
+      "killed": 21,
+      "valid": 25,
+      "rate": 0.84,
+      "ci95": [
+       0.6534598601976183,
+       0.9359665239142201
+      ]
+     }
+    }
+   },
+   "both": {
+    "sample_ids": [
+     "groq:openai/gpt-oss-120b::s1",
+     "groq:openai/gpt-oss-120b::s2",
+     "nvidia:google/gemma-4-31b-it::s0",
+     "nvidia:google/gemma-4-31b-it::s1",
+     "nvidia:google/gemma-4-31b-it::s2"
+    ],
+    "samples": 5,
+    "single": {
+     "each": [
+      [
+       21,
+       25
+      ],
+      [
+       21,
+       25
+      ],
+      [
+       7,
+       25
+      ],
+      [
+       21,
+       25
+      ],
+      [
+       21,
+       25
+      ]
+     ],
+     "mean": 0.728
+    },
+    "pairs": {
+     "count": 10,
+     "mean": 0.84,
+     "min": 0.84,
+     "max": 0.84
+    },
+    "all": {
+     "killed": 21,
+     "valid": 25,
+     "rate": 0.84,
+     "ci95": [
+      0.6534598601976183,
+      0.9359665239142201
+     ]
+    },
+    "cross_model_pairs": {
+     "count": 6,
+     "mean": 0.84
+    }
+   },
+   "never_killed": [
+    {
+     "id": "SAH_005_L46",
+     "description": "tx keeps its old value (missing update)"
+    },
+    {
+     "id": "CRP_010_L46",
+     "description": "constant 0 -> 1"
+    },
+    {
+     "id": "AOR_003_L59",
+     "description": "operator + -> -"
+    },
+    {
+     "id": "CRP_017_L59",
+     "description": "constant 1'b1 -> 1'b0"
+    }
+   ],
+   "killed_by_n_samples": {
+    "SAH_004_L44": 4,
+    "SAH_005_L46": 0,
+    "CRP_010_L46": 0,
+    "SAH_006_L48": 4,
+    "CRP_012_L53": 4,
+    "CRP_013_L54": 4,
+    "CRP_014_L54": 4,
+    "SAH_007_L55": 4,
+    "AOR_002_L58": 4,
+    "CRP_016_L58": 4,
+    "AOR_003_L59": 0,
+    "CRP_017_L59": 0,
+    "SAH_010_L62": 4,
+    "CRP_018_L62": 4,
+    "CNI_006_L66": 4,
+    "ROR_005_L66": 4,
+    "SAH_012_L70": 4,
+    "CRP_020_L70": 4
+   },
+   "n_samples_ok": 5
+  }
+ },
+ "sanity": [
+  {
+   "design": "rr_arbiter",
+   "model": "groq:openai/gpt-oss-120b",
+   "valid": 12,
+   "properties_before_dedup": 34,
+   "properties": 32,
+   "formal_killed": 9,
+   "or_killed": 9,
+   "equal": true,
+   "difference": [],
+   "formal_kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1116-125120_union_sanity",
+   "base_valid": 12
+  },
+  {
+   "design": "rr_arbiter",
+   "model": "nvidia:google/gemma-4-31b-it",
+   "valid": 12,
+   "properties_before_dedup": 45,
+   "properties": 18,
+   "formal_killed": 7,
+   "or_killed": 7,
+   "equal": true,
+   "difference": [],
+   "formal_kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1116-125153_union_sanity",
+   "base_valid": 12
+  }
+ ]
+}

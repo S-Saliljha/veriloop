@@ -754,3 +754,40 @@ about its cause.
   (checked against `veriloop/mutate.py` and the manifests).
 * gpt-oss `ROR_003_L52` (weak judge): CORRECT on attempt 1 after the Groq daily quota reset (`results/p5_groq`); the gpt-oss
   report and the combined table are regenerated. `RB_UART_7` (weak) stays excluded as ruled (a real attempt existed).
+
+## 2026-11-16: v1 item A, pooled-sample ("union") scoring (V2_SPEC step A; no API calls)
+
+**Idea.** A set of properties kills a mutant if any property in it fails. Every kept property was proven on the reference,
+so the union of several samples' kept properties is sound, and its kill set is the OR of the samples' kill sets. Nothing is
+selected using held-out information: all route-A samples with status OK are included (the cut-off gpt-oss uart_tx s0 is
+excluded and listed; route-B detectors are never read). Source data: `results/1115-091512_rescore`; report:
+`results/1116-125120_union` (`report.md`, `results.json`; `python -m veriloop union-report`, code in `veriloop/union.py`).
+
+**Result (held-out mutants; n = samples; Wilson 95%; pooled samples share the same mutants, so the intervals are narrower than
+the real uncertainty):**
+
+| Design | Group | Samples | Single sample, mean | Union of every 2 samples, mean | Union of all samples |
+|---|---|---|---|---|---|
+| rr_arbiter (12) | gpt-oss-120b | 3 | 58% (9, 3, 9 of 12) | 75% | 9/12 = 75% [47-91%] |
+| rr_arbiter (12) | gemma-4-31b-it | 3 | 58% (7, 7, 7 of 12) | 58% | 7/12 = 58% [32-81%] |
+| rr_arbiter (12) | both models | 6 | 58% | 68% (15 pairs) | 9/12 = 75% [47-91%] |
+| uart_tx (25) | gpt-oss-120b | 2 | 84% (21, 21 of 25) | 84% | 21/25 = 84% [65-94%] |
+| uart_tx (25) | gemma-4-31b-it | 3 | 65% (7, 21, 21 of 25) | 84% | 21/25 = 84% [65-94%] |
+| uart_tx (25) | both models | 5 | 73% | 84% (10 pairs) | 21/25 = 84% [65-94%] |
+
+**What it shows: pooling adds almost nothing, because the samples' failures are shared, not random.** Every union equals the best
+single sample (rr_arbiter gpt-oss 9/12, Gemma 7/12; uart_tx 21/25 for both models). The only gains in the "mean" columns come from
+averaging away a weak sample (gpt-oss rr_arbiter s1 = 3/12; Gemma uart_tx s0 = 7/25). The held-out mutants that NO sample of either
+model kills: **uart_tx 4** (`SAH_005_L46`, `CRP_010_L46`, `AOR_003_L59`, `CRP_017_L59`, as predicted: the `$past`-depth mistake) and
+**rr_arbiter 3** (`AOR_004_L34`, `CRP_008_L34`, `CRP_009_L34`: all three change line 34 of the RTL, the reset value of the priority
+pointer, i.e. requirement R1 "after reset, requester 0 has the highest priority"; no sample wrote a property that checks the first
+grant after reset). So more samples from the same prompt would not help; the misses come from what the prompt, the grammar and the
+models do not express. This is a statement about these 6 + 5 samples, not a general law.
+
+**Sanity check (one real formal run per model, rr_arbiter).** The kept route-A properties of one model's OK samples were concatenated
+(labels renamed `<label>__s<k>`, exact duplicate bodies dropped) and run through the real formal kill matrix on the held-out mutants:
+gpt-oss killed 9/12, Gemma 7/12, and in both cases the killed SET equals the OR of the samples' kill sets (not just the count), so
+the properties do not interact and the union method is sound. (gpt-oss: 32 properties kept of 34; Gemma: 18 of 45.)
+A first run of the same command was discarded and re-run into a new folder because the second model's concatenated `.props` file
+had overwritten the first's (a file-name bug of mine; the numbers were identical); the discarded folder was my own uncommitted
+output.

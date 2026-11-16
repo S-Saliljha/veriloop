@@ -96,6 +96,11 @@ def main(argv=None) -> int:
     s.add_argument("--retry-infra", action="store_true", help="re-run cases that ended on infrastructure")
     s = sub.add_parser("repair-compare", help="combined table of several repair-run folders (one model each)")
     s.add_argument("folders", nargs="+"); s.add_argument("--out", required=True)
+    s = sub.add_parser("union-report", help="pooled-sample (union) scoring of a campaign/rescore folder; no API (V2_SPEC A)")
+    s.add_argument("folder")
+    s.add_argument("--sanity", nargs=2, action="append", default=[], metavar=("DESIGN", "MODEL"),
+                   help="also run the formal kill matrix on the concatenated kept properties of MODEL's OK samples "
+                        "of DESIGN and check it equals the OR (A2); repeatable")
     s = sub.add_parser("posthoc-judge", help="would the FULL judge have accepted the weak judge's plausible-but-wrong fixes? (no API)")
     s.add_argument("folder"); s.add_argument("--judge", default="weak_ablation")
     s = sub.add_parser("golden-reference", help="golden formal on every design's reference properties; writes results/<time>_golden_reference")
@@ -122,6 +127,15 @@ def main(argv=None) -> int:
     if a.cmd == "repair-compare":
         from .repair_report import combined_report
         print(combined_report([Path(f) for f in a.folders], Path(a.out)).read_text(encoding="utf-8"))
+        return 0
+
+    if a.cmd == "union-report":
+        from .audit import _results_dir
+        from .union import run_union
+        out = _results_dir("union")
+        run_union(Path(a.folder), out, tuple(tuple(x) for x in a.sanity))
+        print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
         return 0
 
     if a.cmd == "posthoc-judge":

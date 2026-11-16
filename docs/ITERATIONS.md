@@ -343,3 +343,11 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 ```
 **Results:** post-hoc full judge rejects 4 of 4 Gemma wrong fixes (testbench FAIL and `a_data_bit0` fails; 13 assertions checked; formal ran). Golden formal: 35/35 reference assertions PROVEN unbounded (fifo 8, rr_arbiter 14, uart_tx 13; 25 k-induction, 10 PDR; covers 11/11). gate sweep exact: 640 accepted (0 uncompilable), 20 rejected. gpt-oss weak judge 18/18 scored, 0/18 wrong [0-18%]; pooled wrong fixes 4/38 = 11% [4-24%]; Fisher p = 0.107. xsim evidence committed (`results/1116-114716_xsim_check`: 47/48, 32/48, 48/48).
 **Code:** `veriloop/audit.py` (`posthoc_full_judge`, `golden_reference`), CLI `posthoc-judge`, `golden-reference`; `tests/test_audit.py`. The main-finding correction is in `results/HISTORY.md` 2026-11-16.
+
+### 2026-11-16: V2_SPEC step A: pooled-sample (union) scoring (no API)
+
+**Changed:** new `veriloop/union.py` (`union_report`, `union_sanity`, `run_union`), CLI `union-report <folder> [--sanity DESIGN MODEL]`, `tests/test_union.py` (3 tests).
+**Command:** `python -m veriloop union-report results/1115-091512_rescore --sanity rr_arbiter groq:openai/gpt-oss-120b --sanity rr_arbiter nvidia:google/gemma-4-31b-it`
+**Folder:** `results/1116-125120_union/`.
+**Headline (held-out, route A, Wilson 95%):** union of all OK samples = best single sample everywhere: rr_arbiter gpt-oss 9/12 = 75% [47-91%], Gemma 7/12 = 58% [32-81%], both 9/12 = 75% [47-91%]; uart_tx gpt-oss (n = 2) 21/25 = 84% [65-94%], Gemma (n = 3) 84% [65-94%], both 84%. Never killed by any sample: uart_tx 4 (`SAH_005_L46`, `CRP_010_L46`, `AOR_003_L59`, `CRP_017_L59`), rr_arbiter 3 (`AOR_004_L34`, `CRP_008_L34`, `CRP_009_L34`, the reset value of the priority pointer).
+**Sanity (A2):** real formal kill matrix on the concatenated properties: gpt-oss 9/12 and Gemma 7/12, both set-equal to the OR.
