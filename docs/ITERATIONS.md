@@ -387,3 +387,25 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 
 **Full suite:** `python -m pytest -q` = 217 passed (27 min), before the first arm.
 **Built:** `veriloop/route_c.py` + CLI `route-c`, `tests/test_route_c_driver.py` (scripted client: only OK route-A samples are refined, held-out A and C are scored in one matrix, route B shown beside them, resume does not refine again). `_results_dir` collision fix.
+
+### 2026-11-16: v2 arm E0b (gpt-oss-120b on Cerebras, grammar v4, spec v1, whole, `--feedback 3`) and arm E0 (Nemotron 3 Ultra on NVIDIA, grammar v4, spec v1, whole, reply budget 20,000)
+
+**Commands:** `python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --feedback 3 --arm E0b --grammar v4 --spec spec.md --mode whole` and `python -m veriloop campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E0 --grammar v4 --spec spec.md --mode whole --max-tokens 20000 --timeout 1800`.
+**Folders:** `results/1116-222344_campaign` (E0b), `results/1116-222638_campaign` (E0). Started 22:23 / 22:27 IST, finished before 23:18 (E0) and about 23:44 (E0b). Key scan of both folders and the ledger: 0 hits.
+**Held-out route A (sealed 12 arbiter / 25 uart_tx mutants), per sample; pooled intervals are too narrow because samples share the mutants:**
+
+| arm / model | design | s0 | s1 | s2 | pooled (OK samples) | infra |
+|---|---|---|---|---|---|---|
+| E0b gpt-oss (Cerebras, 6,000) | rr_arbiter | 7/12 | 7/12 | TRUNCATED | 14/24 = 58% [39-76%] (n = 2) | 1 truncated |
+| E0b gpt-oss (Cerebras, 6,000) | uart_tx | 21/25 | TRUNCATED | 7/25 | 28/50 = 56% [42-69%] (n = 2) | 1 truncated |
+| E0 Nemotron (NVIDIA, 20,000) | rr_arbiter | 9/12 | 9/12 | 9/12 | 27/36 = 75% [59-86%] (n = 3) | 0 |
+| E0 Nemotron (NVIDIA, 20,000) | uart_tx | 5/25 | 6/25 | 6/25 | 17/75 = 23% [15-33%] (n = 3) | 0 |
+
+Reference properties kill 12/12 and 25/25; testbench alone 12/12 and 24/25. For comparison, v1 (Groq, same model, 6,000): arbiter 9/12, 7/12 per sample, uart_tx 21/25 in both OK samples.
+**Route B (E0b only, `+feedback`, same first answers; reported separately, never the headline):** arbiter s0 9/12 (route A 7/12), s1 7/12 (7/12); uart_tx s0 21/25 (21/25), s2 23/25 (route A 7/25); pooled 16/24 = 67% [47-82%] and 44/50 = 88% [76-94%]. Resume numbers stay route A.
+**Dev-split consistency check (E4, free):** E0b arbiter 8/12 (s0 and s1: held-out 7/12), uart_tx s0 16/19 (held-out 21/25), s2 5/19 (7/25); Nemotron arbiter 11/12 in all three samples (held-out 9/12), uart_tx 2/19, 6/19, 2/19 (held-out 5/25, 6/25, 6/25). Held-out and dev move together.
+**Infrastructure:** E0b two answers TRUNCATED at the 6,000 budget (arbiter s2: 5,339 of 6,000 tokens hidden reasoning; uart_tx s1: 5,997); they are excluded, not retried (a retry at the same budget would likely truncate again; reported with the bound that the true rate lies between "excluded" and "counted as failed"). E0 Nemotron: 0 truncated, 0 provider errors, so the 20,000 budget removed truncation. No 429 on Cerebras; rate limits seen in the reply headers: 5 requests/minute, 150/hour, 2,400/day, 30,000 tokens/minute, 1M tokens/hour and day (remaining counters recorded in the cassettes).
+**Kill-timing caveat (E0b uart_tx):** the held-out kill matrix ran while another campaign was using the machine: 39 checks within 2x of their limit and 6 PDR fall-backs; the survivors after a fall-back were CRP_010_L46, CRP_017_L59 and SAH_005_L46 (three of the four uart_tx mutants that no v1 sample ever killed). They may be kills on a quieter machine; not re-run.
+**Requirement coverage (route A):** E0b arbiter s0 and s1 leave R5 and R6 unchecked, uart_tx s0 R4 and R6, s2 R3 and R4. Nemotron arbiter leaves R6 unchecked in two samples and nothing in s1; **Nemotron uart_tx leaves R2-R6 unchecked in every sample** (only 3-4 properties kept of 9-11 proposed, 0-2 failed golden).
+**Spend (own ledger, tokens x $0.35/$0.75 per M):** E0b $0.0985 (running total $0.1096 with the smoke tests). Nemotron on NVIDIA is not priced here.
+**Reviewer's look wanted on:** (1) the two truncations in E0b and what to do about them (re-draw at 6,000, or accept n = 2 for two cells); (2) E0b against v1's Groq numbers = the provider effect (same weights): arbiter s0/s1 7/12 vs 9/12 and 7/12, uart_tx 21/25 and 7/25 vs 21/25 and 21/25, with one sample each and a truncation per design, so no claim yet; (3) Nemotron kept only 3-4 uart_tx properties: not a budget problem (no truncation), so it looks like the model, which the third-model comparison should say plainly.

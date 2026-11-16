@@ -1,0 +1,333 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1116-222524_gensva_gpt-oss-120b_s1",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 6000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 33,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r5_next0",
+    "a_r5_next1",
+    "a_r5_next2",
+    "a_r5_next3",
+    "a_r6_starve0",
+    "a_r6_starve1",
+    "a_r6_starve2",
+    "a_r6_starve3"
+  ],
+  "vacuous": [
+    "a_r1_reset_up",
+    "c_r5_transition0",
+    "c_r5_transition1",
+    "c_r5_transition2",
+    "c_r5_transition3"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_low",
+    "a_r2_onehot",
+    "a_r3_g0",
+    "a_r3_g1",
+    "a_r3_g2",
+    "a_r3_g3",
+    "a_r4_nonempty",
+    "a_r4_empty"
+  ],
+  "kept_covers": [
+    "c_r1_reset_low",
+    "c_r2_onehot",
+    "c_r3_g0",
+    "c_r3_g1",
+    "c_r3_g2",
+    "c_r3_g3",
+    "c_r4_nonempty",
+    "c_r4_empty",
+    "c_r6_starve0",
+    "c_r6_starve1",
+    "c_r6_starve2",
+    "c_r6_starve3"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1116-222524_gensva_gpt-oss-120b_s1\\final.props",
+  "usage": [
+    {
+      "total_tokens": 6411,
+      "completion_tokens": 5192,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3819
+      },
+      "prompt_tokens": 1219,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "purpose": "sva_generate",
+      "latency_s": 12.93
+    },
+    {
+      "total_tokens": 5056,
+      "completion_tokens": 2961,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2239
+      },
+      "prompt_tokens": 2095,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_1_1",
+      "latency_s": 2.48
+    },
+    {
+      "total_tokens": 5651,
+      "completion_tokens": 3783,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3409
+      },
+      "prompt_tokens": 1868,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_1_2",
+      "latency_s": 5.4
+    },
+    {
+      "total_tokens": 6196,
+      "completion_tokens": 3801,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3099
+      },
+      "prompt_tokens": 2395,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_2",
+      "latency_s": 5.83
+    },
+    {
+      "total_tokens": 3683,
+      "completion_tokens": 1419,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 899
+      },
+      "prompt_tokens": 2264,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_3",
+      "latency_s": 4.71
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r5_next0",
+          "a_r5_next1",
+          "a_r5_next2",
+          "a_r5_next3",
+          "a_r6_starve0"
+        ],
+        "returned": [
+          "a_r5_next0",
+          "a_r5_next1",
+          "a_r5_next2",
+          "a_r5_next3",
+          "a_r6_starve0"
+        ],
+        "gate_rejected": [],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 1,
+        "batch": 2,
+        "sent": [
+          "a_r6_starve1",
+          "a_r6_starve2",
+          "a_r6_starve3",
+          "a_r1_reset_up"
+        ],
+        "returned": [
+          "a_r1_reset_up"
+        ],
+        "gate_rejected": [
+          "$rose argument must be a port name (optionally with a constant bit-select) in a_r6_starve1 term 4 (got 1'b0)",
+          "$rose argument must be a port name (optionally with a constant bit-select) in a_r6_starve2 term 4 (got 1'b0)",
+          "$rose argument must be a port name (optionally with a constant bit-select) in a_r6_starve3 term 4 (got 1'b0)"
+        ],
+        "fixed": [
+          "a_r1_reset_up"
+        ],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r5_next0",
+          "a_r5_next1",
+          "a_r5_next2",
+          "a_r5_next3",
+          "a_r6_starve0"
+        ],
+        "returned": [
+          "a_r5_next0",
+          "a_r5_next1",
+          "a_r5_next2",
+          "a_r5_next3"
+        ],
+        "gate_rejected": [
+          "'##' cannot appear inside a boolean expression (a_r6_starve0 term 0); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+        ],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r5_next0",
+          "a_r5_next1",
+          "a_r5_next2",
+          "a_r5_next3"
+        ],
+        "returned": [
+          "a_r5_next0",
+          "a_r5_next1",
+          "a_r5_next2",
+          "a_r5_next3"
+        ],
+        "gate_rejected": [],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      }
+    ],
+    "entered": [
+      "a_r5_next0",
+      "a_r5_next1",
+      "a_r5_next2",
+      "a_r5_next3",
+      "a_r6_starve0",
+      "a_r6_starve1",
+      "a_r6_starve2",
+      "a_r6_starve3",
+      "a_r1_reset_up"
+    ],
+    "near_limit_checks": [],
+    "recovered": [
+      "a_r1_reset_up"
+    ],
+    "still_failing": [
+      "a_r5_next0",
+      "a_r5_next1",
+      "a_r5_next2",
+      "a_r5_next3"
+    ],
+    "kept_asserts": [
+      "a_r1_reset_low",
+      "a_r2_onehot",
+      "a_r3_g0",
+      "a_r3_g1",
+      "a_r3_g2",
+      "a_r3_g3",
+      "a_r4_nonempty",
+      "a_r4_empty",
+      "a_r1_reset_up"
+    ],
+    "uncovered_requirements": [
+      "R5",
+      "R6"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1116-222524_gensva_gpt-oss-120b_s1\\final_feedback.props",
+    "outcomes": {
+      "a_r5_next0": "still_failing",
+      "a_r5_next1": "still_failing",
+      "a_r5_next2": "still_failing",
+      "a_r5_next3": "still_failing",
+      "a_r6_starve0": "dropped",
+      "a_r6_starve1": "dropped",
+      "a_r6_starve2": "dropped",
+      "a_r6_starve3": "dropped",
+      "a_r1_reset_up": "recovered"
+    },
+    "by_outcome": {
+      "recovered": [
+        "a_r1_reset_up"
+      ],
+      "still_failing": [
+        "a_r5_next0",
+        "a_r5_next1",
+        "a_r5_next2",
+        "a_r5_next3"
+      ],
+      "dropped": [
+        "a_r6_starve0",
+        "a_r6_starve1",
+        "a_r6_starve2",
+        "a_r6_starve3"
+      ],
+      "infra": [],
+      "set_aside": []
+    },
+    "route_b_status": "complete",
+    "set_aside_reasons": {},
+    "requests_lost": 0
+  },
+  "near_limit_checks": []
+}

@@ -1,0 +1,328 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1116-223443_gensva_gpt-oss-120b_s2",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 6000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 23,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r3_busy_len",
+    "a_r5_data_0",
+    "a_r5_data_1",
+    "a_r5_data_2",
+    "a_r5_data_3",
+    "a_r5_data_4",
+    "a_r5_data_5",
+    "a_r5_data_6",
+    "a_r5_data_7",
+    "a_r5_stop_bit",
+    "a_r4_ignored_while_busy"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_idle",
+    "a_r1_idle_busy",
+    "a_r2_accept",
+    "a_r5_start_bit",
+    "a_r6_back_to_back"
+  ],
+  "kept_covers": [
+    "c_reset_active",
+    "c_idle",
+    "c_request_accept",
+    "c_data_all_zero",
+    "c_data_all_one",
+    "c_data_pattern",
+    "c_back_to_back"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1116-223443_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "total_tokens": 7199,
+      "completion_tokens": 5820,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4207
+      },
+      "prompt_tokens": 1379,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "purpose": "sva_generate",
+      "latency_s": 12.99
+    },
+    {
+      "total_tokens": 7081,
+      "completion_tokens": 2188,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1683
+      },
+      "prompt_tokens": 4893,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "purpose": "sva_feedback_1_2",
+      "latency_s": 2.33
+    },
+    {
+      "total_tokens": 2906,
+      "completion_tokens": 1536,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1503
+      },
+      "prompt_tokens": 1370,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "purpose": "sva_feedback_1_3",
+      "latency_s": 1.75
+    },
+    {
+      "total_tokens": 6978,
+      "completion_tokens": 2736,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2027
+      },
+      "prompt_tokens": 4242,
+      "prompt_tokens_details": {
+        "cached_tokens": 1152
+      },
+      "purpose": "sva_feedback_2",
+      "latency_s": 2.37
+    },
+    {
+      "total_tokens": 3615,
+      "completion_tokens": 1427,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1339
+      },
+      "prompt_tokens": 2188,
+      "prompt_tokens_details": {
+        "cached_tokens": 1536
+      },
+      "purpose": "sva_feedback_3",
+      "latency_s": 1.49
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 10,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 1
+    }
+  },
+  "uncovered_requirements": [
+    "R3",
+    "R4"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r3_busy_len",
+          "a_r5_data_0",
+          "a_r5_data_1",
+          "a_r5_data_2",
+          "a_r5_data_3"
+        ],
+        "error": "TRUNCATED: the reply was cut off by the 4000-token reply budget (4000 completion tokens, 3997 of them hidden reasoning)"
+      },
+      {
+        "round": 1,
+        "batch": 2,
+        "sent": [
+          "a_r5_data_4",
+          "a_r5_data_5",
+          "a_r5_data_6",
+          "a_r5_data_7",
+          "a_r5_stop_bit"
+        ],
+        "returned": [
+          "a_r5_data_4",
+          "a_r5_data_5",
+          "a_r5_data_6",
+          "a_r5_data_7",
+          "a_r5_stop_bit"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r5_data_4",
+          "a_r5_data_5",
+          "a_r5_data_6",
+          "a_r5_data_7",
+          "a_r5_stop_bit"
+        ],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 1,
+        "batch": 3,
+        "sent": [
+          "a_r4_ignored_while_busy"
+        ],
+        "returned": [],
+        "gate_rejected": []
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r3_busy_len",
+          "a_r5_data_0",
+          "a_r5_data_1",
+          "a_r5_data_2",
+          "a_r5_data_3"
+        ],
+        "returned": [
+          "a_r3_busy_len"
+        ],
+        "gate_rejected": [
+          "'##' cannot appear inside a boolean expression (a_r5_data_0 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+          "'##' cannot appear inside a boolean expression (a_r5_data_1 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+          "'##' cannot appear inside a boolean expression (a_r5_data_2 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators",
+          "'##' cannot appear inside a boolean expression (a_r5_data_3 term 1); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+        ],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r3_busy_len"
+        ],
+        "returned": [
+          "a_r3_busy_len"
+        ],
+        "gate_rejected": [],
+        "fixed": [
+          "a_r3_busy_len"
+        ],
+        "set_aside": [],
+        "set_aside_reason": {}
+      }
+    ],
+    "entered": [
+      "a_r3_busy_len",
+      "a_r5_data_0",
+      "a_r5_data_1",
+      "a_r5_data_2",
+      "a_r5_data_3",
+      "a_r5_data_4",
+      "a_r5_data_5",
+      "a_r5_data_6",
+      "a_r5_data_7",
+      "a_r5_stop_bit",
+      "a_r4_ignored_while_busy"
+    ],
+    "near_limit_checks": [],
+    "recovered": [
+      "a_r5_data_4",
+      "a_r5_data_5",
+      "a_r5_data_6",
+      "a_r5_data_7",
+      "a_r5_stop_bit",
+      "a_r3_busy_len"
+    ],
+    "still_failing": [],
+    "kept_asserts": [
+      "a_r1_reset_idle",
+      "a_r1_idle_busy",
+      "a_r2_accept",
+      "a_r5_start_bit",
+      "a_r6_back_to_back",
+      "a_r5_data_4",
+      "a_r5_data_5",
+      "a_r5_data_6",
+      "a_r5_data_7",
+      "a_r5_stop_bit",
+      "a_r3_busy_len"
+    ],
+    "uncovered_requirements": [
+      "R4"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1116-223443_gensva_gpt-oss-120b_s2\\final_feedback.props",
+    "outcomes": {
+      "a_r3_busy_len": "recovered",
+      "a_r5_data_0": "dropped",
+      "a_r5_data_1": "dropped",
+      "a_r5_data_2": "dropped",
+      "a_r5_data_3": "dropped",
+      "a_r5_data_4": "recovered",
+      "a_r5_data_5": "recovered",
+      "a_r5_data_6": "recovered",
+      "a_r5_data_7": "recovered",
+      "a_r5_stop_bit": "recovered",
+      "a_r4_ignored_while_busy": "dropped"
+    },
+    "by_outcome": {
+      "recovered": [
+        "a_r3_busy_len",
+        "a_r5_data_4",
+        "a_r5_data_5",
+        "a_r5_data_6",
+        "a_r5_data_7",
+        "a_r5_stop_bit"
+      ],
+      "still_failing": [],
+      "dropped": [
+        "a_r5_data_0",
+        "a_r5_data_1",
+        "a_r5_data_2",
+        "a_r5_data_3",
+        "a_r4_ignored_while_busy"
+      ],
+      "infra": [],
+      "set_aside": []
+    },
+    "route_b_status": "complete",
+    "set_aside_reasons": {},
+    "requests_lost": 1
+  },
+  "near_limit_checks": []
+}

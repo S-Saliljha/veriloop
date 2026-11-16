@@ -1,0 +1,88 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1116-225033_gensva_nemotron-3-ultra-550b-a55b_s1",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 11,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [],
+  "vacuous": [],
+  "tool_errors": [
+    "a_r5_frame_timing"
+  ],
+  "kept_asserts": [
+    "a_r1_reset_tx",
+    "a_r1_reset_busy",
+    "a_r1_idle_tx",
+    "a_r6_back_to_back"
+  ],
+  "kept_covers": [
+    "c_r1_reset",
+    "c_r1_idle",
+    "c_r2_acceptance",
+    "c_r5_frame_start",
+    "c_r5_frame_end",
+    "c_r6_back_to_back"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1116-225033_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1381,
+      "completion_tokens": 11396,
+      "total_tokens": 12777,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 10065
+      },
+      "purpose": "sva_generate",
+      "latency_s": 221.32
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 3,
+      "kept": 3
+    },
+    "R2": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R3": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R4": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 1
+    }
+  },
+  "uncovered_requirements": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}
