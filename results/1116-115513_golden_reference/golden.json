@@ -1,0 +1,625 @@
+{
+  "fifo": {
+    "error": "",
+    "assertions": 8,
+    "by_status": {
+      "PROVEN": [
+        "a_count_down",
+        "a_count_hold",
+        "a_count_range",
+        "a_count_up",
+        "a_empty_def",
+        "a_full_def",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "BOUNDED": [],
+      "FAILED": [],
+      "ERROR": []
+    },
+    "covers": 4,
+    "covers_reached": 4,
+    "near_limit": 0,
+    "wall_s": 14.1,
+    "properties": [
+      {
+        "name": "a_count_range",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.2451478999864776
+      },
+      {
+        "name": "a_full_def",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.2428274000121746
+      },
+      {
+        "name": "a_empty_def",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.1328131999762263
+      },
+      {
+        "name": "a_count_up",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed using proven lemmas: a_count_range, a_full_def, a_empty_def, a_count_down, a_count_hold",
+        "wall_s": 1.411386499996297
+      },
+      {
+        "name": "a_count_up",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9254313999845181
+      },
+      {
+        "name": "a_count_down",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.5368248000158928
+      },
+      {
+        "name": "a_count_down",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9199120000121184
+      },
+      {
+        "name": "a_count_hold",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.1450641000119504
+      },
+      {
+        "name": "a_count_hold",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9146722999867052
+      },
+      {
+        "name": "a_head_stable",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 1.4473304999992251
+      },
+      {
+        "name": "a_head_stable",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9566645000013523
+      },
+      {
+        "name": "a_write_empty_visible",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 3.5683797000092454
+      },
+      {
+        "name": "a_write_empty_visible",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9786625000124332
+      },
+      {
+        "name": "c_full",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 1.2364028000156395
+      },
+      {
+        "name": "c_full_then_drain",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 1.256618100014748
+      },
+      {
+        "name": "c_simultaneous",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.8789108999771997
+      },
+      {
+        "name": "c_empty_after_full",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 1.554651799990097
+      }
+    ]
+  },
+  "rr_arbiter": {
+    "error": "",
+    "assertions": 14,
+    "by_status": {
+      "PROVEN": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_onehot0",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3",
+        "a_work_conserving"
+      ],
+      "BOUNDED": [],
+      "FAILED": [],
+      "ERROR": []
+    },
+    "covers": 3,
+    "covers_reached": 3,
+    "near_limit": 0,
+    "wall_s": 8.1,
+    "properties": [
+      {
+        "name": "a_onehot0",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0627734000154305
+      },
+      {
+        "name": "a_grant_needs_req",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0684644999855664
+      },
+      {
+        "name": "a_work_conserving",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0781850999919698
+      },
+      {
+        "name": "a_work_conserving",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9452560000063386
+      },
+      {
+        "name": "a_idle_no_grant",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0011403000098653
+      },
+      {
+        "name": "a_idle_no_grant",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9087749999889638
+      },
+      {
+        "name": "a_rotate_0",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.040762700024061
+      },
+      {
+        "name": "a_rotate_0",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9167768000042997
+      },
+      {
+        "name": "a_rotate_1",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0126927999954205
+      },
+      {
+        "name": "a_rotate_1",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9258879999979399
+      },
+      {
+        "name": "a_rotate_2",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0407851999916602
+      },
+      {
+        "name": "a_rotate_2",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.929164299974218
+      },
+      {
+        "name": "a_rotate_3",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.1694650999852456
+      },
+      {
+        "name": "a_rotate_3",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 1.0503636999928858
+      },
+      {
+        "name": "a_next_in_order_0",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0692975999845657
+      },
+      {
+        "name": "a_next_in_order_0",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9557276999985334
+      },
+      {
+        "name": "a_next_in_order_3",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.06766709999647
+      },
+      {
+        "name": "a_next_in_order_3",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 1.0465105999901425
+      },
+      {
+        "name": "a_no_starve_0",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.094483399996534
+      },
+      {
+        "name": "a_no_starve_0",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9794048999901861
+      },
+      {
+        "name": "a_no_starve_2",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0422631000110414
+      },
+      {
+        "name": "a_no_starve_2",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9131582000118215
+      },
+      {
+        "name": "c_all_request",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9139908000070136
+      },
+      {
+        "name": "c_full_rotation",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9389292999985628
+      },
+      {
+        "name": "c_wrap",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9709109999821521
+      },
+      {
+        "name": "a_reset_grant_zero",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.051172499981476
+      },
+      {
+        "name": "a_reset_grant_zero",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.9686737000010908
+      },
+      {
+        "name": "a_reset_priority",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0749869999999646
+      },
+      {
+        "name": "a_reset_priority",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 24 cycles",
+        "wall_s": 0.8698973999998998
+      }
+    ]
+  },
+  "uart_tx": {
+    "error": "",
+    "assertions": 13,
+    "by_status": {
+      "PROVEN": [
+        "a_accept",
+        "a_busy_request_ignored",
+        "a_data_bit0",
+        "a_data_bit1",
+        "a_data_bit2",
+        "a_data_bit3",
+        "a_data_bit4",
+        "a_data_bit5",
+        "a_data_bit6",
+        "a_data_bit7",
+        "a_idle_high",
+        "a_start_bit",
+        "a_stop_bit"
+      ],
+      "BOUNDED": [],
+      "FAILED": [],
+      "ERROR": []
+    },
+    "covers": 4,
+    "covers_reached": 4,
+    "near_limit": 0,
+    "wall_s": 79.0,
+    "properties": [
+      {
+        "name": "a_idle_high",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0322136000031605
+      },
+      {
+        "name": "a_idle_high",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9250830999808386
+      },
+      {
+        "name": "a_accept",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 0.9968162999721244
+      },
+      {
+        "name": "a_accept",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9240391000057571
+      },
+      {
+        "name": "a_start_bit",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0661379999946803
+      },
+      {
+        "name": "a_start_bit",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9106987999984995
+      },
+      {
+        "name": "a_data_bit0",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0620524999976624
+      },
+      {
+        "name": "a_data_bit0",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9166402000118978
+      },
+      {
+        "name": "a_data_bit1",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 2.083022599981632
+      },
+      {
+        "name": "a_data_bit1",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9353030000056606
+      },
+      {
+        "name": "a_data_bit2",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 4.126609099999769
+      },
+      {
+        "name": "a_data_bit2",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9259591000154614
+      },
+      {
+        "name": "a_data_bit3",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 8.233319899998605
+      },
+      {
+        "name": "a_data_bit3",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9205790999985766
+      },
+      {
+        "name": "a_data_bit4",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 13.549779499997385
+      },
+      {
+        "name": "a_data_bit4",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9045229999755975
+      },
+      {
+        "name": "a_data_bit5",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 20.554876800015336
+      },
+      {
+        "name": "a_data_bit5",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9081096999871079
+      },
+      {
+        "name": "a_data_bit6",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 39.917303499998525
+      },
+      {
+        "name": "a_data_bit6",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9216996999748517
+      },
+      {
+        "name": "a_data_bit7",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 56.64229180000257
+      },
+      {
+        "name": "a_data_bit7",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.8915507999772672
+      },
+      {
+        "name": "a_stop_bit",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "proven by PDR/IC3 (inductive invariant found automatically)",
+        "wall_s": 52.711618599976646
+      },
+      {
+        "name": "a_stop_bit",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9236349000129849
+      },
+      {
+        "name": "a_busy_request_ignored",
+        "kind": "assert",
+        "status": "PROVEN",
+        "detail": "k-induction closed (depth 12)",
+        "wall_s": 1.0497057999891695
+      },
+      {
+        "name": "a_busy_request_ignored",
+        "kind": "vacuity",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.9771218000096269
+      },
+      {
+        "name": "c_frame",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 3.03213420000975
+      },
+      {
+        "name": "c_start_while_busy",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.947868399991421
+      },
+      {
+        "name": "c_back_to_back",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 2.7478940000000875
+      },
+      {
+        "name": "c_byte_a5",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 50 cycles",
+        "wall_s": 0.8715960000117775
+      }
+    ]
+  },
+  "_summary": {
+    "assertions": 35,
+    "proven": 35,
+    "all_proven_unbounded": true
+  }
+}

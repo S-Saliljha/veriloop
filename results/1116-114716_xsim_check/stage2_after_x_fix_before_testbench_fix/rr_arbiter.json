@@ -1,0 +1,451 @@
+{
+  "design": "rr_arbiter",
+  "seed": 1,
+  "summary": {
+    "cases": 16,
+    "xsim_ran": 16,
+    "identical": 0,
+    "with_false_alarms": [
+      "golden",
+      "CRP_001_L19",
+      "CRP_002_L21",
+      "CRP_003_L22",
+      "CRP_004_L22",
+      "ROR_001_L22",
+      "LND_001_L23",
+      "CNI_001_L23",
+      "LOR_001_L23",
+      "AOR_001_L23",
+      "AOR_002_L24",
+      "SAC_003_L24",
+      "CRP_005_L24",
+      "SAC_004_L25",
+      "AOR_003_L25",
+      "SAC_005_L26"
+    ],
+    "with_xsim_only": []
+  },
+  "rows": [
+    {
+      "case": "golden",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_fails": [],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_001_L19",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_onehot0",
+        "a_reset_grant_zero",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_onehot0",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_002_L21",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_003_L22",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_004_L22",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "ROR_001_L22",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "LND_001_L23",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "CNI_001_L23",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_onehot0",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_onehot0",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "LOR_001_L23",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_onehot0",
+        "a_reset_grant_zero",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_grant_needs_req",
+        "a_idle_no_grant",
+        "a_onehot0",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "AOR_001_L23",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_grant_needs_req",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero"
+      ],
+      "xsim_fails": [
+        "a_grant_needs_req",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "AOR_002_L24",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_grant_needs_req",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_grant_needs_req",
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_003_L24",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_005_L24",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "xsim_fails": [
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_priority",
+        "a_work_conserving"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_004_L25",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "AOR_003_L25",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_reset_grant_zero",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_next_in_order_0",
+        "a_next_in_order_3",
+        "a_no_starve_0",
+        "a_no_starve_2",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_005_L26",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_onehot0",
+        "a_reset_grant_zero",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "xsim_fails": [
+        "a_onehot0",
+        "a_rotate_0",
+        "a_rotate_1",
+        "a_rotate_2",
+        "a_rotate_3"
+      ],
+      "false_alarms": [
+        "a_reset_grant_zero"
+      ],
+      "xsim_only": []
+    }
+  ]
+}

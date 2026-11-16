@@ -11,16 +11,16 @@
  "result": {
   "case": "ROR_003_L52",
   "model": "groq:openai/gpt-oss-120b",
-  "final": "PROVIDER_ERROR",
-  "solved_at": null,
-  "equivalence": "",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
   "attempts": [
    {
     "n": 1,
-    "outcome": "PROVIDER_ERROR",
-    "detail": "RATE_LIMIT: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m5z0h7q5eqtvg26711dwxt5r` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198398, Requested 1897. Please try again in 2m7.44s. Need more tokens? Upgrade to Dev Ti",
-    "lines_changed": 0,
-    "tb_status": "",
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 3,
+    "tb_status": "NOT_RUN",
     "props_failed": []
    }
   ],
@@ -31,7 +31,24 @@
   "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\p5_groq\\uart_tx\\weak_ablation\\work\\ROR_003_L52",
   "repair_prompt_version": "r2",
   "max_tokens": 4800,
-  "usage": [],
+  "usage": [
+   {
+    "queue_time": 0.154801366,
+    "prompt_tokens": 1483,
+    "prompt_time": 0.088005461,
+    "completion_tokens": 2281,
+    "completion_time": 4.764295948,
+    "total_tokens": 3764,
+    "total_time": 4.852301409,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1609
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 4800,
+    "latency_s": 6.08
+   }
+  ],
   "judge": "weak_ablation",
   "equivalence_reset_held": ""
  }

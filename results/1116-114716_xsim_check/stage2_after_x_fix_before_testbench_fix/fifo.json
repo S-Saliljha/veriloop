@@ -1,0 +1,289 @@
+{
+  "design": "fifo",
+  "seed": 1,
+  "summary": {
+    "cases": 16,
+    "xsim_ran": 16,
+    "identical": 16,
+    "with_false_alarms": [],
+    "with_xsim_only": []
+  },
+  "rows": [
+    {
+      "case": "golden",
+      "icarus_status": "PASS",
+      "xsim_status": "RAN",
+      "icarus_fails": [],
+      "xsim_fails": [],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "LOR_001_L23",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_down",
+        "a_count_hold",
+        "a_count_range",
+        "a_count_up",
+        "a_head_stable"
+      ],
+      "xsim_fails": [
+        "a_count_down",
+        "a_count_hold",
+        "a_count_range",
+        "a_count_up",
+        "a_head_stable"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "LND_001_L23",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_up",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_count_up",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "LOR_002_L24",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_hold",
+        "a_count_range",
+        "a_count_up",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_count_hold",
+        "a_count_range",
+        "a_count_up",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "LND_002_L24",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_down",
+        "a_count_hold",
+        "a_count_up",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_count_down",
+        "a_count_hold",
+        "a_count_up",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_001_L26",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_range",
+        "a_count_up",
+        "a_full_def",
+        "a_head_stable"
+      ],
+      "xsim_fails": [
+        "a_count_range",
+        "a_count_up",
+        "a_full_def",
+        "a_head_stable"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "ROR_001_L26",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_full_def",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_full_def",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_002_L27",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_down",
+        "a_count_range",
+        "a_count_up",
+        "a_empty_def",
+        "a_head_stable"
+      ],
+      "xsim_fails": [
+        "a_count_down",
+        "a_count_range",
+        "a_count_up",
+        "a_empty_def",
+        "a_head_stable"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "ROR_002_L27",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_empty_def",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_empty_def",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_001_L27",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_down",
+        "a_count_range",
+        "a_count_up",
+        "a_empty_def",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_count_down",
+        "a_count_range",
+        "a_count_up",
+        "a_empty_def",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_003_L28",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_down",
+        "a_count_up",
+        "a_empty_def",
+        "a_full_def"
+      ],
+      "xsim_fails": [
+        "a_count_down",
+        "a_count_up",
+        "a_empty_def",
+        "a_full_def"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "SAC_004_L29",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_002_L33",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_003_L34",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "CRP_004_L35",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_count_range",
+        "a_count_up",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_count_range",
+        "a_count_up",
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    },
+    {
+      "case": "CNI_002_L37",
+      "icarus_status": "FAIL",
+      "xsim_status": "RAN",
+      "icarus_fails": [
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "xsim_fails": [
+        "a_head_stable",
+        "a_write_empty_visible"
+      ],
+      "false_alarms": [],
+      "xsim_only": []
+    }
+  ]
+}

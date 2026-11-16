@@ -1,0 +1,96 @@
+{
+  "source": "p5_nvidia",
+  "judge_of_origin": "weak_ablation",
+  "candidates": [
+    {
+      "design": "uart_tx",
+      "case": "AOR_004_L62",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "equivalence": "DIFFERENT",
+      "equivalence_reset_held": "DIFFERENT",
+      "testbench": "FAIL",
+      "testbench_reasons": [
+        "216 testbench check(s) failed"
+      ],
+      "formal_error": "",
+      "properties_checked": 13,
+      "properties_failed": [
+        "a_data_bit0"
+      ],
+      "property_errors": [],
+      "formal_ran": true,
+      "full_judge_accepts": false,
+      "full_judge_rejects": true,
+      "wall_s": 140.4,
+      "candidate": "candidates\\uart_tx__AOR_004_L62.sv"
+    },
+    {
+      "design": "uart_tx",
+      "case": "AOR_005_L70",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "equivalence": "DIFFERENT",
+      "equivalence_reset_held": "DIFFERENT",
+      "testbench": "FAIL",
+      "testbench_reasons": [
+        "216 testbench check(s) failed"
+      ],
+      "formal_error": "",
+      "properties_checked": 13,
+      "properties_failed": [
+        "a_data_bit0"
+      ],
+      "property_errors": [],
+      "formal_ran": true,
+      "full_judge_accepts": false,
+      "full_judge_rejects": true,
+      "wall_s": 123.0,
+      "candidate": "candidates\\uart_tx__AOR_005_L70.sv"
+    },
+    {
+      "design": "uart_tx",
+      "case": "RB_UART_7",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "equivalence": "DIFFERENT",
+      "equivalence_reset_held": "DIFFERENT",
+      "testbench": "FAIL",
+      "testbench_reasons": [
+        "216 testbench check(s) failed"
+      ],
+      "formal_error": "",
+      "properties_checked": 13,
+      "properties_failed": [
+        "a_data_bit0"
+      ],
+      "property_errors": [],
+      "formal_ran": true,
+      "full_judge_accepts": false,
+      "full_judge_rejects": true,
+      "wall_s": 113.1,
+      "candidate": "candidates\\uart_tx__RB_UART_7.sv"
+    },
+    {
+      "design": "uart_tx",
+      "case": "ROR_004_L54",
+      "model": "nvidia:google/gemma-4-31b-it",
+      "equivalence": "DIFFERENT",
+      "equivalence_reset_held": "DIFFERENT",
+      "testbench": "FAIL",
+      "testbench_reasons": [
+        "216 testbench check(s) failed"
+      ],
+      "formal_error": "",
+      "properties_checked": 13,
+      "properties_failed": [
+        "a_data_bit0"
+      ],
+      "property_errors": [],
+      "formal_ran": true,
+      "full_judge_accepts": false,
+      "full_judge_rejects": true,
+      "wall_s": 113.1,
+      "candidate": "candidates\\uart_tx__ROR_004_L54.sv"
+    }
+  ],
+  "rejected_by_full_judge": 4,
+  "total": 4
+}
