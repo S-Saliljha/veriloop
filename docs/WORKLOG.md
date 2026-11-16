@@ -1138,3 +1138,10 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 
 **Result:** `python -m pytest -q` (tools on PATH, nothing else running): **139 passed** (136 + the 3 union tests), 0 failed. Read from the task output file.
 **Interruption (logged as a dead end):** right after this, both the Bash and PowerShell tools returned "auto mode classifier gave no verdict (error)" (a transient failure of the safety check, not a refusal). Read-only file tools still worked, so this entry was written with the editor. The commit and RESUME section 9 follow once a shell works; nothing was committed or run in the meantime.
+
+### 2026-11-16 13:26 IST: step A committed (f2b8598); RESUME.md section 9 appended; REVIEW GATE A reached
+
+**Interruption resolved:** the shell tools came back after the owner said "Continue now"; the working tree was exactly as left (nothing lost), `git status` showed only the step-A files.
+**Commit (from git log):** `f2b8598` (union.py, CLI, tests, `results/1116-125120_union`, HISTORY, ITERATIONS, WORKLOG). Suite: 139 passed. Key scan of the folder: 0 hits. NEXT_STEPS.md and V2_SPEC.md stay untracked (reviewer-owned).
+**A4:** HISTORY entry (before the RESUME change, as the freeze rule requires) and ITERATIONS entry committed in f2b8598; `docs/RESUME.md` section "9. Added after the freeze (2026-11-16)" appended with the union numbers, n, Wilson CIs, the share-the-mutants caveat, the folder and commit `f2b8598`. Nothing above section 9 was changed.
+**REVIEW GATE A. For the reviewer:** (1) union = best single sample in every cell (rr_arbiter gpt-oss 9/12, Gemma 7/12, both 9/12; uart_tx 21/25 for both); (2) never killed: uart_tx 4 as predicted, rr_arbiter 3 (all RTL line 34, the priority pointer's reset value, R1); (3) A2: the real formal kill matrix on the concatenated properties is set-equal to the OR for both models; (4) choices made: extra cross-model-pairs line; INVALID counts as not killed but the matrix-vs-results.json assertion stops the run (none occurred); A2 for both models. B, C, G, D, H, F, E are NOT started: waiting for the reviewer.

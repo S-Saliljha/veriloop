@@ -187,3 +187,30 @@ gpt-oss report). The SVA report is regenerated from `results/1115-091512_rescore
 * **gpt-oss repair used the default reasoning effort** (a low-effort re-run is recorded as optional future work).
 * **Early one-sample FIFO runs** (HISTORY 2026-11-13) are not used: prompt v1/v2, single samples.
 * **Not done:** the one unresolved gpt-oss weak-judge uart_tx case-run (`RB_UART_7`, excluded as ruled).
+
+## 9. Added after the freeze (2026-11-16): pooled-sample ("union") scoring of the v1 SVA results
+
+Nothing above is changed. HISTORY entry: `results/HISTORY.md` 2026-11-16 "v1 item A". Source data: `results/1115-091512_rescore`
+(the frozen section 3 numbers). Report: `results/1116-125120_union` (`report.md`, `results.json`), commit `f2b8598`.
+
+A set of properties kills a mutant if any property in it fails. Every kept property was proven on the reference, so the union of
+several samples' kept properties is sound and its kill set is the OR of the samples' kill sets. All route-A samples with status OK
+are included (the cut-off gpt-oss uart_tx s0 is excluded); nothing is selected using held-out information. **Pooled samples share the
+same held-out mutants, so the trials are not independent and the intervals are narrower than the real uncertainty (as in section 3).**
+
+| Design (valid held-out mutants) | Group | Samples (n) | Single sample, mean | Union of all samples (Wilson 95%) |
+|---|---|---|---|---|
+| rr_arbiter (12) | gpt-oss-120b | 3 | 58% (9, 3, 9 of 12) | 9/12 = 75% [47-91%] |
+| rr_arbiter (12) | gemma-4-31b-it | 3 | 58% (7, 7, 7 of 12) | 7/12 = 58% [32-81%] |
+| rr_arbiter (12) | both models | 6 | 58% | 9/12 = 75% [47-91%] |
+| uart_tx (25) | gpt-oss-120b | 2 | 84% (21, 21 of 25) | 21/25 = 84% [65-94%] |
+| uart_tx (25) | gemma-4-31b-it | 3 | 65% (7, 21, 21 of 25) | 21/25 = 84% [65-94%] |
+| uart_tx (25) | both models | 5 | 73% | 21/25 = 84% [65-94%] |
+
+* **Pooling adds almost nothing: every union equals the best single sample.** The samples' failures are shared, not random.
+* **Killed by no sample of either model:** uart_tx 4 (`SAH_005_L46`, `CRP_010_L46`, `AOR_003_L59`, `CRP_017_L59`; the `$past`-depth
+  mistake of section 3) and rr_arbiter 3 (`AOR_004_L34`, `CRP_008_L34`, `CRP_009_L34`; all change the reset value of the priority
+  pointer, requirement R1, and no sample checks the first grant after reset).
+* **The union method was checked with a real formal run** (rr_arbiter, both models): the concatenated kept properties kill exactly
+  the OR-set (gpt-oss 9/12, Gemma 7/12), so properties do not interact.
+* This is a statement about these 6 + 5 samples (2-3 per cell), not a general law, and no model ranking follows from it.
