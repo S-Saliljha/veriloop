@@ -80,7 +80,8 @@ def test_repair_loop_guard_then_visible_fail_then_correct(tmp_path):
 
 def test_provider_errors_are_typed_and_never_leak_the_key(monkeypatch, tmp_path):
     monkeypatch.setenv("GROQ_API_KEY", "sk-secret-123")
-    c = ChatClient("groq", base_url="http://127.0.0.1:9", cassette=tmp_path / "c.jsonl", max_retries=1, timeout_s=2)
+    c = ChatClient("groq", base_url="http://127.0.0.1:9", cassette=tmp_path / "c.jsonl", max_retries=1, timeout_s=2,
+                   outage_max_s=0)                                  # guard off: this tests the plain error path
     with pytest.raises(ProviderError) as e:
         c.complete([{"role": "user", "content": "hi"}])
     assert e.value.code == "NETWORK"
@@ -330,7 +331,7 @@ def test_connection_reset_is_a_retryable_network_error(monkeypatch, tmp_path):
     monkeypatch.setattr(llm.urllib.request, "urlopen", boom)
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
     monkeypatch.setenv("NVIDIA_API_KEY", "nvapi-x")
-    c = ChatClient("nvidia", "some/model", cassette=tmp_path / "c.jsonl", max_retries=3)
+    c = ChatClient("nvidia", "some/model", cassette=tmp_path / "c.jsonl", max_retries=3, outage_max_s=0)  # guard off
     assert c.timeout_s == 600
     with pytest.raises(ProviderError) as e:
         c.complete([{"role": "user", "content": "hi"}])

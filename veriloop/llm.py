@@ -131,7 +131,7 @@ class ChatClient:
 
     def __init__(self, provider: str = "groq", model: str | None = None, *, base_url: str | None = None,
                  api_key_env: str | None = None, cassette: Path | None = None, max_retries: int = 6,
-                 timeout_s: int | None = None):
+                 timeout_s: int | None = None, probe_interval_s: float = 60.0, outage_max_s: float = 8 * 3600):
         if provider not in PRESETS and not base_url:
             raise ValueError(f"unknown provider {provider!r}; use one of {sorted(PRESETS)} or pass base_url")
         p_url, p_env, p_model = PRESETS.get(provider, (base_url, api_key_env, model))
@@ -146,10 +146,43 @@ class ChatClient:
         self.max_retries = max_retries
         # NVIDIA's free tier queues requests for minutes; others answer in seconds
         self.timeout_s = timeout_s or (600 if provider == "nvidia" else 180)
+        # Network-wait guard (reviewer, 2026-11-15 21:45): on a campus network a login portal can answer for the
+        # provider for minutes or hours.  Certificate checking stays ON (with it off, the API key would go to the
+        # portal); instead the client waits, probing without the key, and then retries the same request.
+        self.probe_interval_s = probe_interval_s
+        self.outage_max_s = outage_max_s
 
     @property
     def label(self) -> str:
         return f"{self.provider}:{self.model}"
+
+    def _provider_reachable(self) -> bool:
+        """Probe the provider WITHOUT the API key.  True once it answers over a valid TLS connection.
+
+        Any HTTP answer counts (a 401 for the missing key is the expected one); a certificate failure, a dropped
+        connection or a timeout does not."""
+        try:
+            urllib.request.urlopen(urllib.request.Request(f"{self.base_url}/models",
+                                                          headers={"User-Agent": "veriloop/1.0"}), timeout=15).close()
+            return True
+        except urllib.error.HTTPError:
+            return True
+        except Exception:  # noqa: BLE001 - any failure to reach the real provider is "still down"
+            return False
+
+    def _wait_for_provider(self, purpose: str, reason: str) -> bool:
+        """Wait out a network outage; log it (start, end, duration) in the cassette.  False if it never ended."""
+        start, t0 = time.strftime("%Y-%m-%dT%H:%M:%S"), time.perf_counter()
+        recovered = False
+        while time.perf_counter() - t0 < self.outage_max_s:
+            time.sleep(self.probe_interval_s)
+            if self._provider_reachable():
+                recovered = True
+                break
+        self._record({"outage": True, "ok": False, "error_code": "OUTAGE", "purpose": purpose, "provider": self.provider,
+                      "model": self.model, "reason": reason[:200], "start": start, "end": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                      "duration_s": round(time.perf_counter() - t0, 1), "recovered": recovered})
+        return recovered
 
     def _record(self, entry: dict) -> None:
         if self.cassette:
@@ -171,8 +204,9 @@ class ChatClient:
         rkey = _request_key(messages, self.model, temperature, max_tokens)
         t0 = time.perf_counter()
         last_err: ProviderError | None = None
-        timeouts = 0
-        for attempt in range(1, self.max_retries + 1):
+        timeouts = outages = attempt = 0
+        while attempt < self.max_retries:
+            attempt += 1
             status, raw, wait_hint = None, "", None
             try:
                 req = urllib.request.Request(f"{self.base_url}/chat/completions", data=data, headers=headers)
@@ -218,6 +252,13 @@ class ChatClient:
             self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
                           "status": status, "error_code": last_err.code, "error": last_err.message,
                           "attempt": attempt, "ok": False})
+            if last_err.code == "NETWORK" and outages < 20 and self.outage_max_s > 0:
+                # the network, or a login portal answering for the provider, is down: wait until the real provider
+                # answers over valid TLS, then retry the same request.  Outage time does not use up retries.
+                if self._wait_for_provider(purpose, last_err.message):
+                    outages += 1
+                    attempt -= 1
+                    continue
             if last_err.code in ("AUTH", "BAD_REQUEST", "REQUEST_TOO_LARGE"):
                 break
             if last_err.code == "TIMEOUT":

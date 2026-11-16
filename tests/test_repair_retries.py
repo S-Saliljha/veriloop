@@ -134,27 +134,3 @@ def test_a_case_that_ended_on_infrastructure_can_be_retried_without_losing_the_o
     assert again[0]["result"]["final"] == "CORRECT"
     ck = out / "fifo" / "full"
     assert (ck / "RB_FIFO_2.failed1.json").exists() and (ck / "work" / "RB_FIFO_2.failed1").is_dir()
-
-
-def test_repair_report_keeps_infrastructure_out_of_the_rates(tmp_path):
-    from veriloop.repair_plan import repair_report
-
-    def row(case, final, kind="realistic", size="single-line", judge="full"):
-        d = tmp_path / "fifo" / judge
-        d.mkdir(parents=True, exist_ok=True)
-        (d / f"{case}.json").write_text(json.dumps({
-            "design": "fifo", "case": case, "kind": kind, "size": size, "category": "c", "judge": judge,
-            "model": "m", "max_tokens": 4800,
-            "result": {"final": final, "repair_prompt_version": "r2", "attempts": [{"outcome": final}]}}))
-    row("A", "CORRECT"); row("B", "CORRECT"); row("C", "VISIBLE_FAIL"); row("D", "TRUNCATED")
-    row("E", "PLAUSIBLE_INCORRECT", judge="weak_ablation")
-    (tmp_path / "cassettes").mkdir()
-    ok = {"ok": True, "purpose": "repair_1", "finish_reason": "stop", "usage": {"completion_tokens_details": {"reasoning_tokens": 5}}}
-    cut = {"ok": True, "purpose": "repair_1", "finish_reason": "length", "usage": {"completion_tokens_details": {"reasoning_tokens": 4800}}}
-    (tmp_path / "cassettes" / "fifo__m.jsonl").write_text("\n".join(json.dumps(e) for e in (ok, cut)) + "\n")
-    md = repair_report(tmp_path).read_text()
-    full = next(l for l in md.splitlines() if l.startswith("| **full / all designs**"))
-    assert "| 4 | 1 | 3 | 2/3 = 67%" in full                        # TRUNCATED is infra: scored = 3, not 4
-    weak = next(l for l in md.splitlines() if l.startswith("| **weak_ablation / all designs**"))
-    assert "1/1 = 100%" in weak and "| 1 | 1 | 1/1" in weak.replace("| PLAUSIBLE", "| PLAUSIBLE")  # the wrong fix is counted
-    assert "cut off by the reply budget: 1 (50%)" in md and "flatters the solved rate" in md

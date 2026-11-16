@@ -46,3 +46,39 @@ def test_report_shows_both_bounds_and_explains_them(tmp_path):
     line = next(l for l in md.splitlines() if l.startswith("| **full / all designs**"))
     assert "3/3 = 100%" in line and "3/4 = 75%" in line                # upper: 3/3, lower: 3/(3+1)
     assert "The true rate lies between them" in md and "upper bound" in md and "lower bound" in md
+
+
+def test_report_lists_network_outages_the_client_waited_out(tmp_path):
+    (tmp_path / "uart_tx" / "full").mkdir(parents=True)
+    (tmp_path / "uart_tx" / "full" / "S.json").write_text(json.dumps({
+        "design": "uart_tx", "case": "S", "kind": "realistic", "size": "single-line", "category": "c", "judge": "full",
+        "model": "m", "max_tokens": 4800, "result": {"final": "CORRECT", "repair_prompt_version": "r2", "attempts": []}}))
+    (tmp_path / "cassettes").mkdir()
+    out = {"outage": True, "ok": False, "error_code": "OUTAGE", "start": "2026-11-16T01:00:00", "end": "2026-11-16T01:20:00",
+           "duration_s": 1200.0, "recovered": True}
+    (tmp_path / "cassettes" / "x.jsonl").write_text(json.dumps(out) + "\n")
+    md = repair_report(tmp_path).read_text()
+    assert "Network outages waited out by the client: 1 (1200 s in total; not recovered: 0)" in md
+    assert "Failed calls by code: none" in md                        # an outage is not counted as a failed call
+
+
+def test_combined_report_puts_both_models_side_by_side_with_their_bounds(tmp_path):
+    from veriloop.repair_report import combined_report
+
+    def run(name, model, finals):
+        d = tmp_path / name / "uart_tx" / "weak_ablation"
+        d.mkdir(parents=True)
+        for i, final in enumerate(finals):
+            (d / f"C{i}.json").write_text(json.dumps({
+                "design": "uart_tx", "case": f"C{i}", "kind": "mutant", "size": "single-line", "category": "c",
+                "judge": "weak_ablation", "model": model, "max_tokens": 4800,
+                "result": {"final": final, "repair_prompt_version": "r2", "attempts": []}}))
+        return tmp_path / name
+    a = run("a", "groq:x", ["CORRECT", "CORRECT", "TRUNCATED"])
+    b = run("b", "nvidia:y", ["CORRECT", "PLAUSIBLE_INCORRECT", "PLAUSIBLE_INCORRECT"])
+    md = combined_report([a, b], tmp_path / "combined.md").read_text()
+    ga = next(l for l in md.splitlines() if l.startswith("| weak_ablation | groq:x"))
+    assert "2/2 = 100%" in ga and "2/3 = 67%" in ga and "0/2 = 0%" in ga      # upper, lower, none wrong
+    nv = next(l for l in md.splitlines() if l.startswith("| weak_ablation | nvidia:y"))
+    assert "1/3 = 33%" in nv and "2/3 = 67%" in nv                              # 1 solved; 2 of 3 visible passes wrong
+    assert "NOT attributable to the model alone" in md

@@ -17,8 +17,11 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from .repair_plan import INFRA_FINALS, SOLVED, VISIBLE_PASS
+from .repair_plan import INFRA_FINALS
 from .stats import fmt_rate
+
+SOLVED = ("CORRECT", "CORRECT_BOUNDED")
+VISIBLE_PASS = SOLVED + ("PLAUSIBLE_INCORRECT", "RESET_ONLY_DIFFERENCE")
 
 
 def tally(rows: list[dict]) -> dict:
@@ -91,13 +94,19 @@ def repair_report(out: Path) -> Path:
              for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
     ok = [e for e in calls if e.get("ok") and str(e.get("purpose", "")).startswith("repair_")]
     cut = [e for e in ok if e.get("finish_reason") == "length"]
-    err = Counter(e.get("error_code") for e in calls if not e.get("ok"))
+    outages = [e for e in calls if e.get("outage")]
+    err = Counter(e.get("error_code") for e in calls if not e.get("ok") and not e.get("outage"))
     rt = lambda e: ((e.get("usage") or {}).get("completion_tokens_details") or {}).get("reasoning_tokens") or 0  # noqa: E731
     fin = sorted(rt(e) for e in ok if e.get("finish_reason") != "length")
     L += [f"Successful model replies: {len(ok)}; cut off by the reply budget: {len(cut)} ({100 * len(cut) / max(1, len(ok)):.0f}%). "
           f"Failed calls by code: {dict(err) or 'none'}.",
           f"Hidden-reasoning tokens: cut-off replies {sorted(rt(e) for e in cut)}; finished replies median "
-          f"{fin[len(fin) // 2] if fin else '-'}, max {fin[-1] if fin else '-'}.", "",
+          f"{fin[len(fin) // 2] if fin else '-'}, max {fin[-1] if fin else '-'}."]
+    if outages:   # network outages the client waited out (campus login portal, dropped Wi-Fi): not model time
+        L.append(f"Network outages waited out by the client: {len(outages)} ({sum(o.get('duration_s', 0) for o in outages):.0f} s "
+                 f"in total; not recovered: {sum(1 for o in outages if not o.get('recovered'))}): "
+                 + "; ".join(f"{o.get('start', '?')} to {o.get('end', '?')} ({o.get('duration_s', 0):.0f} s)" for o in outages[:10]) + ".")
+    L += ["",
           "## Case-runs that did not solve", "", "| Judge | Design | Case | Kind | Size | Outcome | Attempts |",
           "|---|---|---|---|---|---|---|"]
     for r in rows:
@@ -105,5 +114,35 @@ def repair_report(out: Path) -> Path:
             L.append(f"| {r['judge']} | {r['design']} | {r['case']} | {r['kind']} | {r['size']} | {r['result']['final']} | "
                      f"{', '.join(a['outcome'] for a in r['result']['attempts'])} |")
     path = out / "report.md"
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return path
+
+
+def combined_report(folders: list[Path], out: Path) -> Path:
+    """One table for several repair run folders (one model each): the same bounds, side by side."""
+    runs = []
+    for f in folders:
+        rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(f).glob("*/*/*.json")) if ".failed" not in p.name]
+        runs.append((rows[0]["model"] if rows else Path(f).name, rows, Path(f).name))
+    L = ["# Repair campaign: both models", "",
+         "Same frozen plans, repair prompt r2, reply budget 4,800 for both; one run per case, so n is the number of case-runs; "
+         "Wilson 95% intervals. The models differ in provider (and so in tokenizer, queueing and hidden reasoning) as well as "
+         "in weights: a difference between them is NOT attributable to the model alone. Cut-off replies are infrastructure; "
+         "each solved rate is shown as an upper bound (cut-off excluded) and a lower bound (cut-off counted as failures).", "",
+         "| Judge | Model (run folder) | Scored | Solved: upper | Solved: lower | Passed the visible judge | "
+         "Not equivalent, of the visible passes | Cut off | Provider/tool errors |", "|---|---|---|---|---|---|---|---|---|"]
+    for jn in ("full", "weak_ablation"):
+        for model, rows, folder in runs:
+            t = tally([r for r in rows if r["judge"] == jn])
+            b = bounds(t)
+            wi = fmt_rate(t["plausible_incorrect"], t["visible_pass"]) if t["visible_pass"] else "-"
+            L.append(f"| {jn} | {model} (`{folder}`) | {t['scored']} | {_rate(b['upper'])} | {_rate(b['lower'])} | "
+                     f"{t['visible_pass']} | {wi} | {t['truncated']} | {t['infra'] - t['truncated']} |")
+    L += ["", "## uart_tx under the weak judge", "", "| Model | Case-runs | Solved | Not equivalent (plausible but wrong) | Cut off / errors |", "|---|---|---|---|---|"]
+    for model, rows, _ in runs:
+        t = tally([r for r in rows if r["judge"] == "weak_ablation" and r["design"] == "uart_tx"])
+        L.append(f"| {model} | {t['cases']} | {fmt_rate(t['solved'], t['scored']) if t['scored'] else '-'} | "
+                 f"{t['plausible_incorrect']} of {t['visible_pass']} | {t['truncated']} / {t['infra'] - t['truncated']} |")
+    path = Path(out)
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return path

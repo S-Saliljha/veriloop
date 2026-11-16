@@ -94,6 +94,8 @@ def main(argv=None) -> int:
     s.add_argument("--out", help="results folder (default: a new results/<time>_repair folder)")
     s.add_argument("--pilot", action="store_true", help="engineering pilot: a results/<time>_pilot folder, never pooled")
     s.add_argument("--retry-infra", action="store_true", help="re-run cases that ended on infrastructure")
+    s = sub.add_parser("repair-compare", help="combined table of several repair-run folders (one model each)")
+    s.add_argument("folders", nargs="+"); s.add_argument("--out", required=True)
     s = sub.add_parser("repair-report", help="report of a repair-run folder: n and Wilson CIs, splits, infrastructure")
     s.add_argument("folder")
     s = sub.add_parser("repair-plan", help="eligibility of repair cases under the full and weak judges (no API), "
@@ -112,6 +114,11 @@ def main(argv=None) -> int:
             return 2
         print("\n".join(ids))
         print(f"({len(ids)} models)")
+        return 0
+
+    if a.cmd == "repair-compare":
+        from .repair_report import combined_report
+        print(combined_report([Path(f) for f in a.folders], Path(a.out)).read_text(encoding="utf-8"))
         return 0
 
     if a.cmd == "repair-report":

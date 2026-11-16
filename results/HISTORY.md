@@ -667,3 +667,46 @@ acceptance versus used later in a sequence. A connection to note, not a claim of
 
 **Optional future work (not done):** a low-reasoning-effort re-run for gpt-oss on repair. It would measure a different
 configuration, needs fresh Groq quota, and no conclusion above depends on it.
+
+## 2026-11-16: P5 repair campaign, gemma-4-31b-it on NVIDIA (`results/p5_nvidia`; same plans, prompt r2, budget 4,800); both models compared
+
+Same frozen plans as gpt-oss (full 37 + weak 20 = 57 case-runs, one run per case, 3 attempts). Report with bounds:
+`results/p5_nvidia/report.md`; both models side by side: `results/p5_combined.md` (`repair-compare`). Wilson 95%.
+
+| Judge | Model | Scored | Solved (upper / lower bound) | Not equivalent, of the visible passes | Cut off | Provider errors |
+|---|---|---|---|---|---|---|
+| full | gpt-oss-120b (Groq) | 31 | 30/31 = 97% [84-99%] / 30/37 = 81% [66-91%] | 0/30 [0-11%] | 6 | 0 |
+| full | gemma-4-31b-it (NVIDIA) | 37 | 36/37 = 97% [86-100%] / same (no cut-off) | 0/36 [0-10%] | 0 | 0 |
+| weak | gpt-oss-120b (Groq) | 17 | 17/17 = 100% [82-100%] / 17/18 = 94% [74-99%] | 0/17 [0-18%] | 1 | 2 |
+| weak | gemma-4-31b-it (NVIDIA) | 20 | 16/20 = 80% [58-92%] / same | **4/20 = 20% [8-42%]** | 0 | 0 |
+
+**The first plausible-but-wrong repairs.** Under the weak judge, Gemma produced 4 fixes that pass the visible checks and are
+not equivalent to the reference (all uart_tx, all with equivalence DIFFERENT also when reset is held inactive, so none is a
+reset-only difference): `AOR_004_L62`, `AOR_005_L70`, `ROR_004_L54` (mutants) and `RB_UART_7` (realistic). **Hand check
+(diff against the reference): the four are the same mistake.** Each repaired the real bug (the reference line is restored)
+and also changed `tx <= shreg[0]` to `tx <= tx_data[0]` at the start-to-data transition, with a comment claiming `shreg` "is
+updated at the same edge". The first data bit then follows the live `tx_data` instead of the byte latched at acceptance,
+which violates R2. The weak judge (`no_data`: no data-bit properties, formal only, no testbench) cannot see it. A check run
+after the campaign (not part of it) shows the full judge's testbench FAILS on the two candidates tested (`AOR_004_L62`,
+`RB_UART_7`), so the full judge would have rejected them. Same family as `RB_UART_4` and the SVA models' `$past`-depth
+mistake (a value captured at acceptance versus used later).
+
+**Reading the comparison with care.** Wrong fixes among weak-judge visible passes: Gemma 4/20 against gpt-oss 0/17. This
+is suggestive but **not statistically significant** (Fisher exact p = 0.11 two-sided). The models also differ in provider,
+tokenizer, queueing and hidden reasoning, and gpt-oss lost 3 weak-judge uart_tx case-runs (1 cut off, 2 provider errors), so
+the sets of scored cases differ; the difference cannot be attributed to the weights alone. What the data support: the
+weak judge can pass wrong fixes, here for a data-path mistake it cannot see, and a model-specific misconception (Gemma's
+`shreg` timing) is exactly what a weak judge lets through. Under the full judge neither model produced one (0/30, 0/36).
+The earlier finding stands: weak verification fails both by missing bugs (17 of 37 cases never reach repair) and, for some
+models, by accepting a fix that adds a new one.
+
+**Infrastructure on the Gemma run.** 0 replies cut off (Gemma spends no hidden reasoning tokens); failed calls: 48 HTTP 504,
+21 network (campus login portal), 3 timeouts at 600 s. After the first pass 4 case-runs had no model reply at all
+(1 server error, 3 certificate errors from the portal); only those were re-run (cases with any real reply are never re-run),
+after which all 57 case-runs have a verdict. Two of the four re-runs turned out to be wrong fixes (`AOR_005_L70`, `ROR_004_L54`).
+
+**Network-wait guard (new, tested).** The campus network sometimes logs the machine out and a login portal answers for the
+provider, which shows up as `CERTIFICATE_VERIFY_FAILED` / "hostname mismatch". Certificate checking stays on (with it off
+the API key would go to the portal). `ChatClient` now probes the provider every 60 s WITHOUT the key until it answers over
+valid TLS (up to 8 h), then retries the same request; outage time does not use up retries, and each outage is logged in the
+cassette and shown in the report. In the Gemma re-run it waited out one outage of 1,561 s (26 min) and went on.
