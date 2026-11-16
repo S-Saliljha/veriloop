@@ -377,3 +377,8 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 ### 2026-11-16: V2_SPEC E1/E2: arm labels, v5 prompt version, dev-split check; estimate and commands for REVIEW GATE E (no v2 API call)
 
 **Changed:** `prompts.py` (`PROMPT_VERSIONS`), `gen_sva.py` (`grammar`, `prompt_version` in every GenResult), `campaign.py` (`--arm`, `--grammar`, header fields, resume consistency, E4 dev kill matrix per design), `__main__.py`; test `test_campaign_arm_label_grammar_prompt_version_and_dev_check_are_recorded`. New `docs/E_GATE.md` (commands, per-arm requests/tokens/time, Groq day plan, **the Groq 8,000-token request cap problem for E2/E3**).
+
+### 2026-11-16: Cerebras provider, request pacing, rate-limit logging and spend guard (no model call yet)
+
+**Changed:** `veriloop/llm.py` (`cerebras` preset, `MIN_INTERVAL_S` pacing shared per provider, `rate_headers` in cassette entries), new `veriloop/spend.py` (ledger, cap $4, `SPEND_CAP`), `campaign.py` (`spend_usd` in `results.json`), `__main__.py` (`gen-sva --grammar`); `tests/test_spend_and_pacing.py` (6 tests against a local fake provider: preset, pacing, headers logged and key never written, ledger = tokens x price, guard sends nothing past the cap, unpriced providers unguarded).
+**Check without tokens:** `list-models --provider cerebras` -> `gpt-oss-120b`, `qwen-3.8-27b` (the key works; it is read from the user-level `CEREBRAS_API_KEY`, this app's process does not inherit it until restarted, so Cerebras commands are run from PowerShell after loading it into the process, never echoed).

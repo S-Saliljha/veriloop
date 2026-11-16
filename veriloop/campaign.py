@@ -28,6 +28,7 @@ from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
 from .formal import KILL_PDR_TIMEOUT
 from .llm import ChatClient, Completion, ProviderError, ReplayClient, finish_reason_of, truncation_message
 from .mutate import Mutant
+from . import spend
 from .prompts import PROMPT_VERSIONS
 from .qualify import DEV, HELDOUT, load_manifest, run_kill_matrix
 from .repair import repair_case
@@ -515,6 +516,7 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
         report["infra_errors"] = old.get("infra_errors", [])
 
     def save():
+        report["spend_usd"] = spend.summary()      # running dollar total per priced provider (own ledger, tokens x price)
         write_json(out / "results.json", report)
         (out / "report.md").write_text(render_campaign(report), encoding="utf-8")
 

@@ -60,6 +60,7 @@ def main(argv=None) -> int:
     s.add_argument("--mode", default="whole", choices=["whole", "per_requirement"], help="one request for the whole spec, or one per requirement")
     s.add_argument("--max-tokens", type=int, default=6000, help="reply budget per generation request (labelled in results when not 6000)")
     s.add_argument("--timeout", type=int, default=None, help="request timeout in seconds (default 600 on nvidia, 180 elsewhere)")
+    s.add_argument("--grammar", default="v4", choices=["v4", "v5"], help="subset grammar and prompt rules (v5 = ranges + helper registers)")
     s = sub.add_parser("repair"); s.add_argument("design"); s.add_argument("--model", required=True)
     s.add_argument("--rtl", required=True); s.add_argument("--attempts", type=int, default=3)
     s = sub.add_parser("list-models"); s.add_argument("--provider", required=True)
@@ -310,7 +311,7 @@ def main(argv=None) -> int:
         for s in range(a.samples):
             client = ChatClient(provider, model or None, timeout_s=a.timeout)
             g = generate_sva(d, client, sample=s, temperature=a.temperature, feedback_rounds=a.feedback,
-                             spec_file=a.spec, mode=a.mode, max_tokens=a.max_tokens)
+                             spec_file=a.spec, mode=a.mode, max_tokens=a.max_tokens, grammar=a.grammar)
             print(f"sample {s}: {g.status} kept={g.kept_asserts} golden_failed={g.golden_failed} "
                   f"vacuous={g.vacuous} bounded_set_aside={g.bounded_only} gate_dropped={len(g.gate_dropped)}")
             if g.requirements:

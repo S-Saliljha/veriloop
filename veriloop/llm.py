@@ -28,6 +28,7 @@ import hashlib
 import http.client
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -40,7 +41,33 @@ PRESETS = {
     "ollama": ("http://localhost:11434/v1", None, "gemma3:27b"),
     "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "google/gemma-3-27b-it"),
     "nvidia": ("https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY", None),
+    # Cerebras, "limited credits" tier: 5 requests/minute (paced below); $0.35/M input, $0.75/M output tokens (veriloop.spend)
+    "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY", "gpt-oss-120b"),
 }
+
+# Minimum seconds between two requests to a provider (shared by every client in the process), from its rate limit
+MIN_INTERVAL_S = {"cerebras": 13.0}              # 5/min = 12 s; 1 s margin for network jitter
+_LAST_REQUEST: dict[str, float] = {}
+_PACE_LOCK = threading.Lock()
+
+
+def _pace(provider: str, interval: float) -> None:
+    """Wait so that requests to ``provider`` are at least ``interval`` seconds apart (no bursts)."""
+    if interval <= 0:
+        return
+    with _PACE_LOCK:
+        wait = _LAST_REQUEST.get(provider, 0.0) + interval - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_REQUEST[provider] = time.monotonic()
+
+
+def _rate_headers(headers) -> dict:
+    """Rate-limit headers of a response (never the key; kept in the cassette so a run can show what the provider said)."""
+    try:
+        return {k.lower(): v for k, v in headers.items() if k.lower().startswith(("x-ratelimit", "retry-after"))}
+    except AttributeError:
+        return {}
 
 
 def list_models(provider: str) -> list[str]:
@@ -151,6 +178,7 @@ class ChatClient:
         # portal); instead the client waits, probing without the key, and then retries the same request.
         self.probe_interval_s = probe_interval_s
         self.outage_max_s = outage_max_s
+        self.min_interval_s = MIN_INTERVAL_S.get(provider, 0.0)
 
     @property
     def label(self) -> str:
@@ -202,19 +230,24 @@ class ChatClient:
         if key:
             headers["Authorization"] = f"Bearer {key}"
         rkey = _request_key(messages, self.model, temperature, max_tokens)
+        from . import spend
+        spend.check(self.provider, messages, max_tokens)          # priced providers only: stop before the cap
         t0 = time.perf_counter()
         last_err: ProviderError | None = None
         timeouts = outages = attempt = 0
         while attempt < self.max_retries:
             attempt += 1
-            status, raw, wait_hint = None, "", None
+            status, raw, wait_hint, rate_h = None, "", None, {}
+            _pace(self.provider, self.min_interval_s)
             try:
                 req = urllib.request.Request(f"{self.base_url}/chat/completions", data=data, headers=headers)
                 with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
                     status = resp.status
+                    rate_h = _rate_headers(getattr(resp, "headers", None))
                     raw = resp.read(4_000_000).decode("utf-8", errors="replace")
             except urllib.error.HTTPError as exc:
                 status = exc.code
+                rate_h = _rate_headers(getattr(exc, "headers", None))
                 raw = exc.read(20_000).decode("utf-8", errors="replace") if exc.fp else ""
                 code = ("RATE_LIMIT" if status == 429 else "AUTH" if status in (401, 403)
                         else "REQUEST_TOO_LARGE" if status == 413
@@ -240,7 +273,9 @@ class ChatClient:
                     self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
                                   "request": body, "status": status, "response_raw": raw, "text": text,
                                   "usage": payload.get("usage", {}), "latency_s": round(latency, 3),
-                                  "finish_reason": finish, "attempt": attempt, "ok": True})
+                                  "finish_reason": finish, "attempt": attempt, "ok": True,
+                                  **({"rate_headers": rate_h} if rate_h else {})})
+                    spend.add(self.provider, self.model, payload.get("usage", {}), purpose)
                     if finish == "length":
                         # cut off by OUR reply budget: infrastructure, not a model failure (rule 5)
                         raise ProviderError("TRUNCATED", truncation_message(max_tokens, payload.get("usage", {})),
@@ -251,7 +286,7 @@ class ChatClient:
                                       latency, attempt, finish)
             self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
                           "status": status, "error_code": last_err.code, "error": last_err.message,
-                          "attempt": attempt, "ok": False})
+                          "attempt": attempt, "ok": False, **({"rate_headers": rate_h} if rate_h else {})})
             if last_err.code == "NETWORK" and outages < 20 and self.outage_max_s > 0:
                 # the network, or a login portal answering for the provider, is down: wait until the real provider
                 # answers over valid TLS, then retry the same request.  Outage time does not use up retries.

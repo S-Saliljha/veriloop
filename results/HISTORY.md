@@ -905,3 +905,17 @@ confounded by the budget and every v2 table says so.
 **Prompt version v5 (E1).** `PROMPT_VERSIONS = {"v4": "v4", "v5": "v5"}`: v4 arms keep `SUBSET_RULES` and prompt version v4 (unchanged); arms with grammar v5 use `SUBSET_RULES_V5` (prompt version v5).
 Every sample records `grammar` and `prompt_version`, `spec_file`/`spec_version`, `mode` and `max_tokens`; every campaign `results.json` and report header records `arm`, `grammar`, `prompt_version`,
 `spec_file`, `mode`, `max_tokens`, `timeout_s`; `--resume` refuses to change any of them. Each campaign now also scores its kept properties on the DEV mutants (E4, free consistency check; held-out stays the score).
+
+## 2026-11-16: gpt-oss moves to Cerebras for the v2 campaign (reviewer's ruling 21:25, owner has $5 of Cerebras credit)
+
+**Why.** On Groq's free tier a request may hold at most 8,000 tokens (prompt + reply budget). With the v5 rules and the spec_v2 examples the gpt-oss prompt is about 2,350-2,720 tokens, so a
+6,000-token reply budget does not fit (E2, E3), and one reduced budget for the whole ladder would have changed what v1's 6,000 meant. Cerebras serves `gpt-oss-120b` (the same open weights) with a
+65k context and no such cap; prices on the owner's account: $0.35 per million input tokens, $0.75 per million output tokens. The reviewer's pessimistic estimate for everything left that uses gpt-oss is
+about $1.65, so $5 covers it about three times.
+**Consequences.** All v2 gpt-oss arms (E1-E3) and route C run on Cerebras at a 6,000 reply budget, plus a new baseline E0b (grammar v4, spec v1, whole mode, `--feedback 3`: route A and route B) so
+the whole ladder and the route B vs route C comparison sit on one provider at one budget. Route C (F6a) runs on the E0b samples. The v1 Groq results stay v1 results; E0b against v1's E0 shows the
+provider effect (same weights, different provider). **The v2 gpt-oss conclusions are Cerebras-only.** Nemotron (NVIDIA, 20,000) is unchanged.
+**Engineering.** `cerebras` preset in `llm.PRESETS` (`CEREBRAS_API_KEY`, default model `gpt-oss-120b`); the account is on the "limited credits" tier, so requests to it are paced (13 s apart, 5 per
+minute is the documented limit) and the rate-limit headers of every reply are recorded in the cassette (never the key); rate-limit waits are infrastructure. Spend guard (`veriloop/spend.py`): every
+priced request is ledgered (`ledger/spend_cerebras.jsonl`, tokens x price; the API does not expose the remaining credit) and a request is refused with a typed `SPEND_CAP` error if the running total
+plus its worst-case cost would pass $4 (auto-recharge stays OFF); every `results.json` records the running dollar total.
