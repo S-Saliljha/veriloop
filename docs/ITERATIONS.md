@@ -382,3 +382,8 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 
 **Changed:** `veriloop/llm.py` (`cerebras` preset, `MIN_INTERVAL_S` pacing shared per provider, `rate_headers` in cassette entries), new `veriloop/spend.py` (ledger, cap $4, `SPEND_CAP`), `campaign.py` (`spend_usd` in `results.json`), `__main__.py` (`gen-sva --grammar`); `tests/test_spend_and_pacing.py` (6 tests against a local fake provider: preset, pacing, headers logged and key never written, ledger = tokens x price, guard sends nothing past the cap, unpriced providers unguarded).
 **Check without tokens:** `list-models --provider cerebras` -> `gpt-oss-120b`, `qwen-3.8-27b` (the key works; it is read from the user-level `CEREBRAS_API_KEY`, this app's process does not inherit it until restarted, so Cerebras commands are run from PowerShell after loading it into the process, never echoed).
+
+### 2026-11-16: full suite before the first v2 arm; route-C driver (no model call by the driver yet)
+
+**Full suite:** `python -m pytest -q` = 217 passed (27 min), before the first arm.
+**Built:** `veriloop/route_c.py` + CLI `route-c`, `tests/test_route_c_driver.py` (scripted client: only OK route-A samples are refined, held-out A and C are scored in one matrix, route B shown beside them, resume does not refine again). `_results_dir` collision fix.

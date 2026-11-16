@@ -90,6 +90,13 @@ def main(argv=None) -> int:
                    help="with --resume: regenerate samples that failed on infrastructure "
                         "(PROVIDER_ERROR / INFRA_ERROR) and rescore their designs")
     s.add_argument("--no-sva", action="store_true"); s.add_argument("--no-repair", action="store_true")
+    s = sub.add_parser("route-c", help="route C: refine a finished campaign's samples against DEV mutants, score on held-out")
+    s.add_argument("source", help="results folder of the finished campaign (arm) whose route-A samples are refined")
+    s.add_argument("--models", nargs="+"); s.add_argument("--designs", nargs="+")
+    s.add_argument("--rounds", type=int, default=2); s.add_argument("--batch", type=int, default=3)
+    s.add_argument("--max-tokens", type=int, default=6000); s.add_argument("--followup-max-tokens", type=int, default=None)
+    s.add_argument("--timeout", type=int, default=None); s.add_argument("--arm", default="")
+    s.add_argument("--resume", help="continue a crashed route-C run in this results folder")
     s = sub.add_parser("rescore", help="re-score a finished campaign into a new folder (no API calls)")
     s.add_argument("campaign", help="results folder of the finished campaign")
     s.add_argument("--replay", nargs=4, action="append", default=[], metavar=("DESIGN", "MODEL", "SAMPLE", "LINES"),
@@ -212,6 +219,15 @@ def main(argv=None) -> int:
             replays.append((dn, spec, int(smp), int(start), int(end or start)))
         out = rescore_campaign(Path(a.campaign), replays)
         print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
+        return 0
+
+    if a.cmd == "route-c":
+        from .route_c import run_route_c
+        out = run_route_c(Path(a.source), models=a.models, designs=a.designs, rounds=a.rounds, batch=a.batch,
+                          max_tokens=a.max_tokens, followup_max_tokens=a.followup_max_tokens, timeout_s=a.timeout,
+                          arm=a.arm, resume=Path(a.resume) if a.resume else None)
+        print((out / "report.md").read_text())
         print(f"results: {out}")
         return 0
 

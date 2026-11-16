@@ -927,3 +927,11 @@ plus its worst-case cost would pass $4 (auto-recharge stays OFF); every `results
 The uart_tx E2-style prompt is **3,272 tokens** on the provider's own count (estimated 2,604 from characters: spec_v2's example tables tokenise worse than prose), so it would not have fitted Groq's
 8,000-token request cap with a 6,000 reply budget, and the "fit the prompts" plan would have had to remove about 1,300 tokens. No rate-limit headers were captured (gen-sva keeps no cassette; the `/models`
 endpoint sends none): the first campaign run records them.
+
+## 2026-11-16: route-C driver and a run-folder collision fix
+
+`python -m veriloop route-c <campaign folder> [--models ...] [--designs ...] [--rounds 2] [--batch 3] [--max-tokens 6000] [--arm ...] [--resume ...]` (`veriloop/route_c.py`) refines every OK route-A
+sample of a finished campaign against DEV mutants (`gen_sva.refine_route_c`), scores route A and route C (`<model>::s<k>+mutant_refine`) on the sealed HELD-OUT mutants in one kill matrix per design, shows route B of
+the same first answer beside them if the source ran it, and records dev kills before/after, proven new properties, infrastructure per request, tables skipped (with the reason) and the dollar total. One checkpoint per
+sample; `--resume` skips finished ones. Held-out mutants are never shown to the model. Reported separately from route A (reference-informed).
+Run folders are named by the second; two campaigns started in the same second collided (`FileExistsError`: the Nemotron E0 start failed at once while E0b was starting); `_results_dir` now adds a numeric suffix. No result was affected.

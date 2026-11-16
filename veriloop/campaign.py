@@ -42,6 +42,10 @@ ABLATIONS = {"fifo": "control_only", "rr_arbiter": "safety_only", "uart_tx": "no
 def _results_dir(kind: str) -> Path:
     stamp = _dt.datetime.now().strftime("%m%d-%H%M%S")
     d = ROOT / "results" / f"{stamp}_{kind}"
+    n = 1
+    while d.exists():                       # two runs started in the same second must not collide (found 2026-11-16)
+        n += 1
+        d = ROOT / "results" / f"{stamp}_{kind}_{n}"
     d.mkdir(parents=True, exist_ok=False)
     return d
 

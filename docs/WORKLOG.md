@@ -1273,3 +1273,11 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 
 ### 2026-11-16 21:43 IST (clock read): housekeeping after the smoke tests
 A first commit of the smoke-test entries also staged the two reviewer-owned files (`docs/NEXT_STEPS.md`, `docs/V2_SPEC.md`) by mistake (`git add -A docs`); I undid it before anything else (`git reset --soft`, unstaged both) and recommitted without them; they are untracked again, unchanged. The spend ledger `ledger/spend_cerebras.jsonl` (tokens and dollars only, no key) is now committed so every dollar is traceable.
+
+### 2026-11-16 22:26 IST (clock read): owner: "go for the full suite and the two baseline runs" and "while they run build the route c driver"
+
+**Read:** NEXT_STEPS 22:00 (go: full suite, then E0b gpt-oss on Cerebras with `--feedback 3` and E0 Nemotron on NVIDIA, which may run at the same time; log each arm in ITERATIONS; stop for a short reviewer look; build the route-C driver meanwhile).
+**Full suite:** 217 passed (27m26s), 21:55 start.
+**Runs started 22:23 IST:** E0b: `python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --feedback 3 --arm E0b --grammar v4 --spec spec.md --mode whole` (PowerShell, key loaded into the process, output to the temp file e0b.txt) -> folder `results/1116-222344_campaign`. E0: `... --models nvidia:nvidia/nemotron-3-ultra-550b-a55b ... --arm E0 --grammar v4 --spec spec.md --mode whole --max-tokens 20000 --timeout 1800` started at the same second and **failed at once with FileExistsError (both campaigns wanted the same results folder name)**: fixed `_results_dir` (numeric suffix) and restarted E0 at ~22:27 (its folder is the next one listed by `ls results`). Dead end logged; nothing was lost.
+**Route-C driver built** while they run: `veriloop/route_c.py`, `route-c` CLI, `tests/test_route_c_driver.py` (1 test, passed, 2m25s). It is not run yet (needs the finished E0b folder; reviewer's ruling: route C runs on the E0b samples).
+**Not done:** both arms still running; per-arm numbers go to ITERATIONS when they finish; then stop for the reviewer's look. Commit: code and docs only (no run folders yet).
