@@ -77,9 +77,9 @@ def run_baseline(designs: list[str] = DESIGNS) -> Path:
     return out
 
 
-def _client(spec: str, cassette: Path) -> ChatClient:
+def _client(spec: str, cassette: Path, timeout_s: int | None = None) -> ChatClient:
     provider, _, model = spec.partition(":")
-    return ChatClient(provider, model or None, cassette=cassette)
+    return ChatClient(provider, model or None, cassette=cassette, timeout_s=timeout_s)
 
 
 def repair_cases(design, n: int) -> list[dict]:
@@ -217,7 +217,7 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
     for f in sorted((src / "gens").glob("*.json")):
         shutil.copy2(f, gens_out / f.name)
     report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "feedback_rounds",
-                                  "spec_file", "mode") if k in old}
+                                  "spec_file", "mode", "max_tokens") if k in old}
     report.update(rescored_from=src.name, replayed=[], sva={}, repair=old.get("repair", {}),
                   infra_errors=list(old.get("infra_errors", [])), truncated_samples=[])
     # the campaign's cassettes: in src itself, or in the campaign that src was rescored from
@@ -251,7 +251,8 @@ def rescore_campaign(src: Path, replays=(), *, temperature: float = 0.3) -> Path
                         new = generate_sva(d, ReplayClient(sub), sample=s, temperature=temperature,
                                            feedback_rounds=report.get("feedback_rounds", 0),
                                            spec_file=report.get("spec_file", "spec.md"),
-                                           mode=report.get("mode", "whole"))
+                                           mode=report.get("mode", "whole"),
+                                           max_tokens=report.get("max_tokens", 6000))
                     except Exception as exc:  # noqa: BLE001
                         new = GenResult(model=f"replay:{spec}", sample=s, run_dir="", status="INFRA_ERROR",
                                         error=f"{type(exc).__name__}: {str(exc)[:300]}")
@@ -413,7 +414,7 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
     campaign = ROOT / "results" / old.get("rescored_from", src.name)
     out = _results_dir("rescore")
     (out / "gens").mkdir()
-    report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "spec_file", "mode")
+    report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "spec_file", "mode", "max_tokens")
               if k in old}
     report.update(feedback_rounds=0, rescored_from=src.name, route_a_replay=True, replayed=[], changes=[],
                   sva={}, repair=old.get("repair", {}), infra_errors=list(old.get("infra_errors", [])))
@@ -440,7 +441,8 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
                 client = _RouteAReplay(sub)
                 try:
                     g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=0,
-                                    spec_file=report.get("spec_file", "spec.md"), mode=report.get("mode", "whole"))
+                                    spec_file=report.get("spec_file", "spec.md"), mode=report.get("mode", "whole"),
+                                    max_tokens=report.get("max_tokens", 6000))
                 except Exception as exc:  # noqa: BLE001
                     g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
                                   error=f"{type(exc).__name__}: {str(exc)[:300]}")
@@ -476,7 +478,8 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
 def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: int = 3, repair_n: int = 6,
                  do_sva: bool = True, do_repair: bool = True, temperature: float = 0.3,
                  feedback: int = 0, resume: Path | None = None, retry_failed: bool = False,
-                 spec_file: str = "spec.md", mode: str = "whole") -> Path:
+                 spec_file: str = "spec.md", mode: str = "whole", max_tokens: int = 6000,
+                 timeout_s: int | None = None) -> Path:
     """Run a campaign.  Progress is saved after every step; ``resume`` continues a
     crashed campaign in its own folder, skipping finished generations and designs.
 
@@ -494,11 +497,11 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
     gens_dir = out / "gens"
     gens_dir.mkdir(parents=True, exist_ok=True)
     report = {"models": models, "designs": designs, "samples": samples, "repair_cases_per_design": repair_n,
-              "feedback_rounds": feedback, "spec_file": spec_file, "mode": mode, "sva": {}, "repair": {}, "infra_errors": []}
+              "feedback_rounds": feedback, "spec_file": spec_file, "mode": mode, "max_tokens": max_tokens, "timeout_s": timeout_s, "sva": {}, "repair": {}, "infra_errors": []}
     if resume and (out / "results.json").exists():
         old = json.loads((out / "results.json").read_text(encoding="utf-8"))
         # Resuming with different settings would mix two experiments in one report.
-        for k in ("models", "samples", "feedback_rounds", "spec_file", "mode"):
+        for k in ("models", "samples", "feedback_rounds", "spec_file", "mode", "max_tokens", "timeout_s"):
             if k in old and old[k] != report[k]:
                 raise ValueError(f"--resume settings differ from the campaign's: {k} was {old[k]!r}, "
                                  f"now {report[k]!r}")
@@ -535,10 +538,11 @@ def run_campaign(models: list[str], designs: list[str] = DESIGNS, *, samples: in
                             while (keep := ckpt.with_name(f"{ckpt.stem}.failed{n}.json")).exists():
                                 n += 1
                             ckpt.replace(keep)
-                        client = _client(spec, cassettes / f"{dn}__{safe_name(spec)}.jsonl")
+                        cpath = cassettes / f"{dn}__{safe_name(spec)}.jsonl"
+                        client = _client(spec, cpath) if timeout_s is None else _client(spec, cpath, timeout_s)
                         try:
                             g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=feedback,
-                                         spec_file=spec_file, mode=mode)
+                                         spec_file=spec_file, mode=mode, max_tokens=max_tokens)
                         except Exception as exc:  # noqa: BLE001 - one model's failure must not end the campaign
                             g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
                                           error=f"{type(exc).__name__}: {str(exc)[:300]}")

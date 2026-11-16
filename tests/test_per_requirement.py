@@ -65,3 +65,11 @@ def test_a_provider_error_makes_the_sample_incomplete_not_a_model_failure(tmp_pa
 def test_unknown_mode_is_refused(tmp_path):
     with pytest.raises(ValueError, match="unknown mode"):
         generate_sva(load_design(ARB), ScriptedClient([]), run_dir=tmp_path / "g", mode="bogus")
+
+
+def test_reply_budget_is_recorded_in_the_result(tmp_path):
+    from veriloop.llm import ProviderError as PE
+    r = generate_sva(load_design(ARB), ScriptedClient([PE("TRUNCATED", "cut")]), run_dir=tmp_path / "g", max_tokens=20000)
+    assert r.max_tokens == 20000
+    r2 = generate_sva(load_design(ARB), ScriptedClient([PE("TRUNCATED", "cut")]), run_dir=tmp_path / "g2")
+    assert r2.max_tokens == 6000

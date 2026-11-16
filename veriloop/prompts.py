@@ -156,6 +156,30 @@ Output ONLY one fenced `sva` code block containing the corrected properties.
 
 {items}"""
 
+# Route C (V2_SPEC F3, added 2026-11-16): mutation-guided refinement.  A NEW constant; no existing prompt changes.
+SVA_MUTANT = """\
+You wrote SystemVerilog assertions from the specification below.
+{context}
+
+Specification:
+-----
+{spec}
+-----
+
+Your current properties (all proven true on a design that meets the specification):
+{kept_properties}
+
+Each table below shows an input sequence on which a design that MEETS the
+specification (columns "correct") and a design with a BUG (columns "buggy")
+produce different outputs. None of your properties notices the difference.
+For each table, work out which requirement the buggy behaviour breaks, and write
+NEW properties that every correct design satisfies and that this buggy behaviour
+violates. Use new labels starting with a_c_ (e.g. a_c_r5_...). Don't repeat or change
+your current properties. If a difference can't be expressed in the subset, skip it.
+Output ONLY one fenced `sva` code block with the new properties.
+
+{tables}"""
+
 REPAIR_SYSTEM = """\
 You are a senior RTL design engineer fixing a bug in SystemVerilog RTL. You make the
 smallest change that makes the design meet its specification. You do not add

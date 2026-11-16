@@ -368,3 +368,8 @@ python -m veriloop repair-report results/p5_groq; python -m veriloop repair-comp
 
 **Changed:** `veriloop/gen_sva.py` (`split_requirements`, `mode`), `campaign.py` and `__main__.py` (`--mode`, recorded and checked on resume); `tests/test_per_requirement.py` (5 tests: split incl. sub-bullets and not the Examples section; 6 requirements -> 6 requests each with the full spec and its requirement text, merged; one TRUNCATED request -> TRUNCATED; provider error -> PROVIDER_ERROR; unknown mode refused).
 **Results:** the 5 new tests pass; full-suite count is logged in WORKLOG. NVIDIA model list for H1 written to WORKLOG (no tokens used).
+
+### 2026-11-16: V2_SPEC step F (route C) building blocks (no API)
+
+**Changed:** new `veriloop/distinguish.py` (F1), `SVA_MUTANT` in `prompts.py` (F3), `refine_route_c` in `gen_sva.py` (F4), `tests/test_distinguish.py` (4 tests: table columns/ending/reference columns equal an independent reference simulation; no table for an equivalent design; scripted route C adds a killing property, drops a golden failure, never shows held-out ids or RTL; an infrastructure failure is not a model failure). Also `gen-sva`/`campaign --max-tokens`, `--timeout`, recorded in results (needed for the H smoke test).
+**Rendered request for REVIEW GATE F:** `results/1116-1646_routec_render/request_1_gemma_uart_tx_s0.txt` (Gemma uart_tx sample 0, E0 v1 answers; 5 dev kills, survivors shown in batches of 3).

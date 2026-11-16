@@ -854,3 +854,22 @@ R<k>: <text>. Every label must start with a_r<k>_ or c_r<k>_. Other requirements
 pipeline continues exactly as before (gate, the same fix rounds over all rejected items, label de-duplication, golden check, coverage). Same reply budget per
 request as whole mode. If any request fails (PROVIDER_ERROR or TRUNCATED) the sample has that infrastructure status, never a model failure, and is retryable with
 `--retry-failed`. Usage is recorded per request as `sva_generate_r<k>`. Whether the mode helps is measured later in the campaign arms (E); nothing has been run.
+
+## 2026-11-16: route C, mutation-guided refinement (V2_SPEC F1-F4, F7): built, not yet run against a model
+
+**Purpose.** A sample's properties miss some DEV mutants. For each missed dev mutant the equivalence checker gives an input sequence on which the
+correct design and the buggy design differ; route C shows the model that sequence as a table (inputs, correct outputs, buggy outputs; never any RTL, never the
+mutant id or description) and asks for NEW properties that a correct design satisfies and the buggy behaviour violates. New properties pass the same gate (same fix
+rounds), label de-duplication and golden check. The enlarged set is scored on the sealed HELD-OUT mutants (label `<model>::s<k>+mutant_refine`), so the score
+measures whether learning from dev bugs generalises to unseen bugs.
+**Leakage caveat.** Like route B, route C is reported separately, never as the headline: the tables show the correct design's behaviour, which leaks information
+about the reference. It uses dev mutants only; held-out mutants are never used, shown or looked at (a test asserts that no held-out id and no RTL appears in any request).
+**Method finding (found while building F1).** In a formal counterexample waveform of the miter, the registered outputs of a row are one clock behind the inputs of
+the same row, compared with an ordinary simulation that samples outputs at the rising edge before the edge's update (the convention properties and the spec
+examples use). A table taken straight from the waveform would disagree with how a property reads the same ports. So `veriloop/distinguish.py` takes only the INPUT
+sequence from the formal trace and re-simulates both designs on it (Icarus); the tables show simulated outputs, and the sequence is kept only if the simulation shows a
+difference (care conditions respected, unknown X values not counted as differences). A dev mutant with no such table (e.g. one that only differs through an
+unreset register) is not shown and is listed as `no_table`. Route B's counterexample tables (`vcd.port_table`) were NOT changed by this entry; their output/input
+alignment was not re-examined here.
+**Built.** `distinguishing_table` (F1), `SVA_MUTANT` prompt (F3, new constant), `refine_route_c` in `gen_sva.py` (F4; per round: mutants shown, proposed / gated / proven /
+golden-failed counts, dev kills before and after; infrastructure rules as route B), tests (F7). Scoring (F5) and the runs (F6) belong to step E.

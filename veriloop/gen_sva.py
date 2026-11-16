@@ -34,7 +34,8 @@ from .design import Design, elaborate_ports
 from .evidence import new_run_dir, short_model, write_json
 from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, PROVEN, REACHED, run_formal
 from .llm import ProviderError
-from .prompts import PROMPT_VERSION, SUBSET_RULES, SUBSET_RULES_V5, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_SYSTEM, SVA_USER
+from .prompts import (PROMPT_VERSION, SUBSET_RULES, SUBSET_RULES_V5, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_MUTANT,
+                      SVA_SYSTEM, SVA_USER)
 from .sva_subset import (MAX_HELPERS, PortInfo, SvaSubsetError, _is_helper_item, history_window, parse_helper,
                          parse_property, split_items, used_helpers, validate, validate_helper)
 from .vcd import port_table
@@ -58,6 +59,7 @@ class GenResult:
     sample: int
     run_dir: str
     spec_file: str = "spec.md"
+    max_tokens: int = 6000                  # reply budget of the generation request(s); labelled in results when not 6000
     mode: str = "whole"                     # "whole" = one request for the whole spec; "per_requirement" = one request per R<k>
     spec_version: str = "v1"               # "v1" = spec.md, "v2" = spec_v2.md (examples added), else the file name
     prompt_version: str = PROMPT_VERSION
@@ -180,9 +182,11 @@ def _safe_split(text: str) -> list[str]:
 
 
 def generate_sva(design: Design, client, *, sample: int = 0, temperature: float = 0.3,
-                 max_tokens: int = 6000, followup_max_tokens: int = 4000, fix_rounds: int = 2,
+                 max_tokens: int = 6000, followup_max_tokens: int | None = None, fix_rounds: int = 2,
                  feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None,
                  grammar: str = "v4", spec_file: str = "spec.md", mode: str = "whole") -> GenResult:
+    if followup_max_tokens is None:         # fix/feedback replies: 4000, or the same larger budget when the caller raised it
+        followup_max_tokens = 4000 if max_tokens <= 6000 else max_tokens
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}; use one of {MODES}")
     if grammar == "v5" and feedback_rounds > 0:
@@ -191,7 +195,7 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     hl: list = []                            # accepted helper registers: (Helper, text)
     rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
     rd.mkdir(parents=True, exist_ok=True)
-    res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file, mode=mode,
+    res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file, mode=mode, max_tokens=max_tokens,
                     spec_version=SPEC_VERSIONS.get(spec_file, spec_file))
     ports, params = elaborate_ports(design)
     spec = (design.root / spec_file).read_text(encoding="utf-8")
@@ -550,3 +554,168 @@ def feedback_summary(fb: dict) -> dict:
 
 
 POOLABLE_ROUTE_B = ("complete", "nothing_sent")
+
+
+# --------------------------------------------------------------------------------------------------------------
+# Route C: mutation-guided refinement against DEV mutants (V2_SPEC F4).  Reported separately from routes A and B.
+# --------------------------------------------------------------------------------------------------------------
+def _set_text(items, helpers) -> str:
+    """Properties text (used helpers first) for the formal tools."""
+    keep_h = {h.name for h in used_helpers([p for p, _ in items], [h for h, _ in helpers])}
+    lines = [it.strip() for h, it in helpers if h.name in keep_h] + [it.strip() for _, it in items]
+    return "\n\n".join(lines) + "\n"
+
+
+def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: int = 2, batch: int = 3,
+                   grammar: str = "v4", spec_file: str = "spec.md", temperature: float = 0.3,
+                   max_tokens: int = 6000, followup_max_tokens: int | None = None, fix_rounds: int = 2,
+                   run_dir: Path | None = None, sample: int = 0, render_only: bool = False, jobs: int = 2) -> dict:
+    """Show the model tables of DEV mutants its properties miss and collect new properties that kill them.
+
+    ``props_file`` is the sample's route-A kept set (proven on the reference).  Each round: the surviving dev mutants
+    (sorted by id) go to the model, ``batch`` tables per request (never any RTL, never a held-out mutant); new properties
+    pass the gate (with the same fix rounds), label de-duplication and the golden check; kept ones join the set; the dev
+    kill matrix is recomputed and the survivors continue.  A request with no answer (provider error, truncated reply) is
+    infrastructure for its mutants, never a model failure.  Held-out mutants are never used here: scoring them is the
+    caller's job, on the returned ``props_file``.  With ``render_only`` nothing is sent: the first round's requests are
+    returned as text (for review).
+    """
+    from .distinguish import distinguishing_table
+    from .qualify import DEV, load_manifest, run_kill_matrix
+
+    if followup_max_tokens is None:
+        followup_max_tokens = 4000 if max_tokens <= 6000 else max_tokens
+    rd = Path(run_dir) if run_dir else new_run_dir(f"routec_{short_model(client.label)}_s{sample}", design.name)
+    rd.mkdir(parents=True, exist_ok=True)
+    ports, params = elaborate_ports(design)
+    spec = (design.root / spec_file).read_text(encoding="utf-8")
+    rules = SUBSET_RULES_V5 if grammar == "v5" else SUBSET_RULES
+    context = SVA_CONTEXT.format(rules=rules, top=design.top, clock=design.clock, reset_port=design.reset_port,
+                                 reset_level="low" if design.reset_active_low else "high",
+                                 reset_active=design.reset_active_expr, ports=_port_table(ports),
+                                 params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none")
+    hl: list = []
+    keep, bad = _gate(_safe_split(Path(props_file).read_text(encoding="utf-8")), ports, params, grammar, hl)
+    out = {"rounds_max": rounds, "batch": batch, "grammar": grammar, "spec_file": spec_file, "start_props": len(keep),
+           "start_props_rejected_by_gate": [e for _, e in bad], "rounds": [], "infra_errors": [], "dev_killed_start": [],
+           "dev_killed_end": [], "dev_survivors_end": [], "no_table": [], "props_file": ""}
+    manifest = load_manifest(design)
+    rtl_name = next(r for r in design.rtl if r.name == manifest["reference_rtl"]).name
+    n_matrix = [0]
+
+    def dev_matrix():
+        n_matrix[0] += 1
+        km = run_kill_matrix(design, {"set": _set_text(keep, hl)}, split=DEV, jobs=jobs, label="routec_dev",
+                             run_dir=rd / f"devkill_{n_matrix[0]}", full_attribution=False)
+        killed = sorted(r["id"] for r in km["rows"] if r["detectors"]["set"]["outcome"] == "KILLED")
+        surv = sorted(r["id"] for r in km["rows"] if r["detectors"]["set"]["outcome"] == "SURVIVED")
+        return killed, surv, Path(km["run_dir"]) / "mutants"
+
+    killed, survivors, mut_dir = dev_matrix()
+    out["dev_killed_start"] = killed
+    tables: dict[str, str | None] = {}
+
+    def table_for(mid: str) -> str | None:
+        if mid not in tables:
+            tables[mid] = distinguishing_table(design, mut_dir / mid / rtl_name, rd / "tables" / f"m{n_matrix[0]}_{mid}")
+        return tables[mid]
+
+    def ask(msgs, purpose, budget):
+        c = client.complete(msgs, temperature=temperature, max_tokens=budget, purpose=purpose)
+        out.setdefault("usage", []).append(dict(c.usage or {}, purpose=purpose, latency_s=round(c.latency_s, 2)))
+        return c.text
+
+    rendered = []
+    for rnd in range(1, rounds + 1):
+        todo = [m for m in survivors if table_for(m) is not None]
+        for m in survivors:
+            if tables.get(m) is None and m not in out["no_table"]:
+                out["no_table"].append(m)
+        if not todo:
+            break
+        rec = {"round": rnd, "survivors_in": list(survivors), "batches": [], "proposed": 0, "gated": 0, "proven": 0,
+               "golden_failed": 0, "vacuous": 0, "bounded": 0, "tool_errors": 0, "infra": 0}
+        names = {p.name for p, _ in keep}
+        for b in range(0, len(todo), max(1, batch)):
+            chunk = todo[b:b + batch]
+            blocks = "\n\n".join(f"Table {i}:\n{table_for(m)}" for i, m in enumerate(chunk, 1))
+            kept_text = "\n".join(it.strip() for it in _set_text(keep, hl).split("\n\n"))
+            user = SVA_MUTANT.format(context=context, spec=spec, kept_properties=kept_text, tables=blocks)
+            msgs = [{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": user}]
+            tag = f"{rnd}_{b // batch + 1}"
+            entry = {"batch": b // batch + 1, "mutants_shown": list(chunk)}
+            if render_only:
+                rendered.append({"round": rnd, "batch": b // batch + 1, "request": SVA_SYSTEM + "\n\n" + user,
+                                 "mutants_shown": list(chunk)})
+                rec["batches"].append(entry)
+                continue
+            try:
+                reply = ask(msgs, f"sva_mutant_{tag}", max_tokens)
+            except ProviderError as exc:
+                entry["infra"] = f"{exc.code}: {str(exc)[:200]}"
+                rec["infra"] += len(chunk)
+                out["infra_errors"].append({"round": rnd, "batch": entry["batch"], "error": entry["infra"]})
+                rec["batches"].append(entry)
+                continue
+            (rd / f"mutant_{tag}_response_0.txt").write_text(reply, encoding="utf-8")
+            items = _safe_split(extract_block(reply))
+            ok, rejected = _gate(items, ports, params, grammar, hl)
+            for fr in range(1, fix_rounds + 1):
+                if not rejected:
+                    break
+                errs = "\n\n".join(f"Property:\n{it.strip()}\nError: {err}" for it, err in rejected)
+                try:
+                    fix = ask([{"role": "system", "content": SVA_SYSTEM},
+                               {"role": "user", "content": SVA_FIX.format(context=context, errors=errs)}],
+                              f"sva_mutant_{tag}_fix{fr}", followup_max_tokens)
+                except ProviderError as exc:
+                    entry["infra_fix"] = f"{exc.code}: {str(exc)[:200]}"
+                    break
+                ok2, rejected = _gate(_safe_split(extract_block(fix)), ports, params, grammar, hl)
+                ok += ok2
+            entry["gate_rejected"] = [e for _, e in rejected]
+            ok = [(p, it) for p, it in ok if p.kind == "assert"]
+            uniq, seen = [], set(names)
+            for p, it in ok:                                   # new labels only: never replace a current property
+                if p.name in seen:
+                    continue
+                seen.add(p.name)
+                uniq.append((p, it))
+            entry["proposed"] = len(items)
+            entry["gated"] = len(uniq)
+            rec["proposed"] += len(items)
+            rec["gated"] += len(uniq)
+            if uniq:
+                v = _classify(design, uniq, rd / f"golden_{tag}", helpers=hl)
+                if "error" in v:
+                    entry["tool_error"] = v["error"]
+                    rec["tool_errors"] += len(uniq)
+                else:
+                    keep += v["keep"]
+                    names |= {p.name for p, _ in v["keep"]}
+                    entry["proven"] = [p.name for p, _ in v["keep"]]
+                    entry["golden_failed"] = [p.name for p, _ in v["failed"]]
+                    rec["proven"] += len(v["keep"])
+                    rec["golden_failed"] += len(v["failed"])
+                    rec["vacuous"] += len(v["vacuous"])
+                    rec["bounded"] += len(v["bounded"])
+                    rec["tool_errors"] += len(v["errors"])
+            rec["batches"].append(entry)
+        if render_only:
+            out["rendered"] = rendered
+            return out
+        killed, survivors, mut_dir = dev_matrix()
+        tables = {}                                            # mutant files of the previous matrix are not reused
+        rec["dev_killed_after"] = killed
+        rec["dev_survivors_after"] = list(survivors)
+        out["rounds"].append(rec)
+    if render_only:
+        out["rendered"] = rendered
+        return out
+    out["dev_killed_end"], out["dev_survivors_end"] = killed, survivors
+    path = rd / "final_mutant_refine.props"
+    _write_props(path, keep, f"route C (mutation-guided refinement, {rounds} round(s) max, dev mutants only)", hl)
+    out["props_file"] = str(path)
+    out["end_props"] = len(keep)
+    write_json(rd / "route_c.json", out)
+    return out
