@@ -1319,3 +1319,6 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 
 ### 2026-11-17 18:50 IST (clock read): E1 Nemotron finished (alone on machine)
 **Command/folder/numbers:** see ITERATIONS 18:50. Held-out route A arbiter 21/36 (7/12 x3), uart_tx 55/75 (5, 25, 25); 0 truncations, 0 infra; helpers used in uart_tx only (1 each), no ranges. Nemotron spend not in the Cerebras ledger (NVIDIA). Next: reviewer look; gpt-oss E1 needs the owner's go; old-matrix audit tonight.
+
+### 2026-11-17 21:05 IST (clock read): E1 gpt-oss finished (alone on machine)
+**Command/folder/numbers:** see ITERATIONS 21:05. Held-out route A arbiter 23/36, uart_tx 46/75; 0 truncations, 0 infra; ledger $0.2489. Stopped for the reviewer's look; E2 not started; old-matrix audit still pending (tonight, no arm running).

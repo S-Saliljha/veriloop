@@ -1,0 +1,114 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-200229_gensva_gpt-oss-120b_s1",
+  "grammar": "v5",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 22,
+  "gate_rejected_first": 9,
+  "gate_fixed": 9,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r6_starve0",
+    "a_r6_starve1",
+    "a_r6_starve2",
+    "a_r6_starve3"
+  ],
+  "vacuous": [
+    "c_rr_wrap",
+    "a_r1_pri0"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_me",
+    "a_r4_if_req",
+    "a_r4_if_no",
+    "a_r3_req0",
+    "a_r3_req1",
+    "a_r3_req2",
+    "a_r3_req3",
+    "a_r5_ptr0",
+    "a_r5_ptr1",
+    "a_r5_ptr2",
+    "a_r5_ptr3"
+  ],
+  "kept_covers": [
+    "c_reset",
+    "c_one_req0",
+    "c_one_req1",
+    "c_multi_req"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-200229_gensva_gpt-oss-120b_s1\\final.props",
+  "usage": [
+    {
+      "total_tokens": 6746,
+      "completion_tokens": 5165,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4146
+      },
+      "prompt_tokens": 1581,
+      "prompt_tokens_details": {
+        "cached_tokens": 1536
+      },
+      "purpose": "sva_generate",
+      "latency_s": 9.49
+    },
+    {
+      "total_tokens": 4727,
+      "completion_tokens": 3011,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2665
+      },
+      "prompt_tokens": 1716,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 23.23
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}

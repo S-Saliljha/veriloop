@@ -1,0 +1,123 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-200313_gensva_gpt-oss-120b_s2",
+  "grammar": "v5",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 31,
+  "gate_rejected_first": 1,
+  "gate_fixed": 1,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r5_start",
+    "a_r5_0_1",
+    "a_r5_0_2",
+    "a_r5_0_3",
+    "a_r5_1_2",
+    "a_r5_1_3",
+    "a_r5_1_0",
+    "a_r5_2_3",
+    "a_r5_2_0",
+    "a_r5_2_1",
+    "a_r5_3_0",
+    "a_r5_3_1",
+    "a_r5_3_2",
+    "a_r6_starve_0",
+    "a_r6_starve_1",
+    "a_r6_starve_2",
+    "a_r6_starve_3"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_me",
+    "a_r3_req_0",
+    "a_r3_req_1",
+    "a_r3_req_2",
+    "a_r3_req_3",
+    "a_r4_work_any",
+    "a_r4_idle"
+  ],
+  "kept_covers": [
+    "c_reset_low",
+    "c_req_one",
+    "c_req_two",
+    "c_req_all",
+    "c_grant_wrap",
+    "c_starve_scenario"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-200313_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "total_tokens": 7509,
+      "completion_tokens": 5928,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4296
+      },
+      "prompt_tokens": 1581,
+      "prompt_tokens_details": {
+        "cached_tokens": 1536
+      },
+      "purpose": "sva_generate",
+      "latency_s": 13.27
+    },
+    {
+      "total_tokens": 4421,
+      "completion_tokens": 3366,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3315
+      },
+      "prompt_tokens": 1055,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 22.35
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 13,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}
