@@ -1309,3 +1309,6 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 ### 2026-11-17 14:52 IST (clock read): kill-mode PDR limit 120 -> 600 s; starting E0c
 **Files:** veriloop/formal.py (KILL_PDR_TIMEOUT 600), veriloop/campaign.py (report header line), tests/test_llm_pipelines.py (constant), results/HISTORY.md (dated entry). `pytest tests/test_llm_pipelines.py tests/test_campaign_offline.py`: 14 passed, 11 skipped. Full suite not re-run yet (constant only).
 **Not done:** audit of old kill matrices for fall-back survivors and offline 600 s re-runs (pending, overnight, no API).
+
+### 2026-11-17 15:58 IST (clock read): E0c finished (gpt-oss, Cerebras, 20,000, alone on machine)
+**Command/folder/numbers:** see ITERATIONS 15:58. Route A held-out arbiter 23/36, uart_tx 52/75; route B 27/36 and 67/75 (separate); 0 truncations, 0 infra; spend ledger $0.2103. Files: results/1117-143737_campaign, ledger/spend_cerebras.jsonl, docs. Stopping before E1 (needs reviewer look + owner go).

@@ -1,0 +1,168 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-145551_gensva_gpt-oss-120b_s2",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 13,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r2_data_no_change",
+    "a_r4_ignore"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r1_idle",
+    "a_r2_accept",
+    "a_r3_busy_len",
+    "a_r5_tx_timing"
+  ],
+  "kept_covers": [
+    "c_reset_idle",
+    "c_idle",
+    "c_accept",
+    "c_back_to_back",
+    "c_data_bit0_one",
+    "c_data_bit7_zero"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-145551_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "total_tokens": 8366,
+      "completion_tokens": 6987,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 5683
+      },
+      "prompt_tokens": 1379,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280
+      },
+      "purpose": "sva_generate",
+      "latency_s": 24.67
+    },
+    {
+      "total_tokens": 4449,
+      "completion_tokens": 2927,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2819
+      },
+      "prompt_tokens": 1522,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_feedback_1",
+      "latency_s": 3.0
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R4",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r2_data_no_change",
+          "a_r4_ignore"
+        ],
+        "returned": [],
+        "gate_rejected": [
+          "'|->' cannot appear inside a boolean expression (a_r2_data_no_change term 0); a sequence may be parenthesised as a whole, but not mixed into &&, || or other operators"
+        ]
+      }
+    ],
+    "entered": [
+      "a_r2_data_no_change",
+      "a_r4_ignore"
+    ],
+    "near_limit_checks": [],
+    "recovered": [],
+    "still_failing": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r1_idle",
+      "a_r2_accept",
+      "a_r3_busy_len",
+      "a_r5_tx_timing"
+    ],
+    "uncovered_requirements": [
+      "R4",
+      "R6"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-145551_gensva_gpt-oss-120b_s2\\final_feedback.props",
+    "outcomes": {
+      "a_r2_data_no_change": "dropped",
+      "a_r4_ignore": "dropped"
+    },
+    "by_outcome": {
+      "recovered": [],
+      "still_failing": [],
+      "dropped": [
+        "a_r2_data_no_change",
+        "a_r4_ignore"
+      ],
+      "infra": [],
+      "set_aside": []
+    },
+    "route_b_status": "complete",
+    "set_aside_reasons": {},
+    "requests_lost": 0
+  },
+  "near_limit_checks": [
+    {
+      "name": "a_r5_tx_timing",
+      "kind": "assert",
+      "job": "assert_a_r5_tx_timing_pdr",
+      "engine": "abc pdr",
+      "limit_s": 600,
+      "wall_s": 444.72,
+      "status": "PASS",
+      "where": "route A"
+    }
+  ]
+}

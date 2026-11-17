@@ -1,0 +1,367 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-144018_gensva_gpt-oss-120b_s2",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 28,
+  "gate_rejected_first": 3,
+  "gate_fixed": 3,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r5_0",
+    "a_r5_1",
+    "a_r5_2",
+    "a_r5_3",
+    "a_r6_0",
+    "a_r6_1",
+    "a_r6_2",
+    "a_r6_3"
+  ],
+  "vacuous": [
+    "a_r5_start"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_excl",
+    "a_r3_0",
+    "a_r3_1",
+    "a_r3_2",
+    "a_r3_3",
+    "a_r4_some_req",
+    "a_r4_no_req"
+  ],
+  "kept_covers": [
+    "c_req0",
+    "c_req1",
+    "c_req2",
+    "c_req3",
+    "c_grant0",
+    "c_grant1",
+    "c_grant2",
+    "c_grant3",
+    "c_all_req",
+    "c_no_req",
+    "c_wrap"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-144018_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "total_tokens": 7096,
+      "completion_tokens": 5877,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4578
+      },
+      "prompt_tokens": 1219,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_generate",
+      "latency_s": 23.22
+    },
+    {
+      "total_tokens": 2203,
+      "completion_tokens": 1296,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1122
+      },
+      "prompt_tokens": 907,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 19.87
+    },
+    {
+      "total_tokens": 4650,
+      "completion_tokens": 2423,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1985
+      },
+      "prompt_tokens": 2227,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_feedback_1_1",
+      "latency_s": 5.25
+    },
+    {
+      "total_tokens": 3510,
+      "completion_tokens": 1642,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1261
+      },
+      "prompt_tokens": 1868,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_1_2",
+      "latency_s": 16.89
+    },
+    {
+      "total_tokens": 5021,
+      "completion_tokens": 2725,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2245
+      },
+      "prompt_tokens": 2296,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_2_1",
+      "latency_s": 15.93
+    },
+    {
+      "total_tokens": 6024,
+      "completion_tokens": 4277,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4176
+      },
+      "prompt_tokens": 1747,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_2_2",
+      "latency_s": 20.12
+    },
+    {
+      "total_tokens": 2620,
+      "completion_tokens": 1398,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1294
+      },
+      "prompt_tokens": 1222,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_feedback_3",
+      "latency_s": 20.02
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 5,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r5_0",
+          "a_r5_1",
+          "a_r5_2",
+          "a_r5_3",
+          "a_r6_0"
+        ],
+        "returned": [
+          "a_r5_0",
+          "a_r5_1",
+          "a_r5_2",
+          "a_r5_3"
+        ],
+        "gate_rejected": [
+          "'||' before '##' mixes a sequence into a boolean expression: '||' joins boolean expressions, not sequences. Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+        ],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 1,
+        "batch": 2,
+        "sent": [
+          "a_r6_1",
+          "a_r6_2",
+          "a_r6_3",
+          "a_r5_start"
+        ],
+        "returned": [
+          "a_r6_1",
+          "a_r6_2",
+          "a_r6_3",
+          "a_r5_start"
+        ],
+        "gate_rejected": [],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 2,
+        "batch": 1,
+        "sent": [
+          "a_r5_0",
+          "a_r5_1",
+          "a_r5_2",
+          "a_r5_3",
+          "a_r6_1"
+        ],
+        "returned": [
+          "a_r5_0",
+          "a_r5_1",
+          "a_r5_2",
+          "a_r5_3"
+        ],
+        "gate_rejected": [
+          "'or' is a sequence/property operator and is not in the subset (a_r6_1 term 1). Ranged delays ##[m:n] and the sequence operators or/and/intersect/throughout/within are not in the subset. To say 'within N cycles', hold the trigger and look back with $past, e.g. `req ##1 req ##1 req ##1 req |=> g || $past(g) || $past(g,2) || $past(g,3)`"
+        ],
+        "fixed": [
+          "a_r5_0",
+          "a_r5_1",
+          "a_r5_2",
+          "a_r5_3"
+        ],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 2,
+        "batch": 2,
+        "sent": [
+          "a_r6_2",
+          "a_r6_3",
+          "a_r5_start"
+        ],
+        "returned": [
+          "a_r5_start"
+        ],
+        "gate_rejected": [],
+        "fixed": [],
+        "set_aside": [],
+        "set_aside_reason": {}
+      },
+      {
+        "round": 3,
+        "batch": 1,
+        "sent": [
+          "a_r5_start"
+        ],
+        "returned": [],
+        "gate_rejected": [
+          "$past argument must be a port name (optionally with a constant bit-select) in a_r5_start term 0 (got ! rst_n)"
+        ]
+      }
+    ],
+    "entered": [
+      "a_r5_0",
+      "a_r5_1",
+      "a_r5_2",
+      "a_r5_3",
+      "a_r6_0",
+      "a_r6_1",
+      "a_r6_2",
+      "a_r6_3",
+      "a_r5_start"
+    ],
+    "near_limit_checks": [],
+    "recovered": [
+      "a_r5_0",
+      "a_r5_1",
+      "a_r5_2",
+      "a_r5_3"
+    ],
+    "still_failing": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_excl",
+      "a_r3_0",
+      "a_r3_1",
+      "a_r3_2",
+      "a_r3_3",
+      "a_r4_some_req",
+      "a_r4_no_req",
+      "a_r5_0",
+      "a_r5_1",
+      "a_r5_2",
+      "a_r5_3"
+    ],
+    "uncovered_requirements": [
+      "R6"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-144018_gensva_gpt-oss-120b_s2\\final_feedback.props",
+    "outcomes": {
+      "a_r5_0": "recovered",
+      "a_r5_1": "recovered",
+      "a_r5_2": "recovered",
+      "a_r5_3": "recovered",
+      "a_r6_0": "dropped",
+      "a_r6_1": "dropped",
+      "a_r6_2": "dropped",
+      "a_r6_3": "dropped",
+      "a_r5_start": "dropped"
+    },
+    "by_outcome": {
+      "recovered": [
+        "a_r5_0",
+        "a_r5_1",
+        "a_r5_2",
+        "a_r5_3"
+      ],
+      "still_failing": [],
+      "dropped": [
+        "a_r6_0",
+        "a_r6_1",
+        "a_r6_2",
+        "a_r6_3",
+        "a_r5_start"
+      ],
+      "infra": [],
+      "set_aside": []
+    },
+    "route_b_status": "complete",
+    "set_aside_reasons": {},
+    "requests_lost": 0
+  },
+  "near_limit_checks": []
+}

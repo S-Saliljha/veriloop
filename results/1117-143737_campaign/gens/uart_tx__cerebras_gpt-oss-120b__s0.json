@@ -1,0 +1,186 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-144834_gensva_gpt-oss-120b_s0",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "",
+  "proposed": 10,
+  "gate_rejected_first": 3,
+  "gate_fixed": 4,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r3_busy_len",
+    "a_r4_ignore",
+    "a_r5_frame"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_idle",
+    "a_r1_idle_when_not_busy",
+    "a_r2_accept",
+    "a_r2_capture",
+    "a_r6_back2back"
+  ],
+  "kept_covers": [
+    "c_r2_accept",
+    "c_r5_data_varies",
+    "c_r6_back2back"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-144834_gensva_gpt-oss-120b_s0\\final.props",
+  "usage": [
+    {
+      "total_tokens": 19928,
+      "completion_tokens": 18549,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 5489
+      },
+      "prompt_tokens": 1379,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_generate",
+      "latency_s": 8.23
+    },
+    {
+      "total_tokens": 19459,
+      "completion_tokens": 5971,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 5717
+      },
+      "prompt_tokens": 13488,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 40.94
+    },
+    {
+      "total_tokens": 6525,
+      "completion_tokens": 3680,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3457
+      },
+      "prompt_tokens": 2845,
+      "prompt_tokens_details": {
+        "cached_tokens": 384
+      },
+      "purpose": "sva_feedback_1",
+      "latency_s": 26.51
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 1
+    }
+  },
+  "uncovered_requirements": [
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "untraced_asserts": [],
+  "feedback": {
+    "rounds_max": 3,
+    "rounds": [
+      {
+        "round": 1,
+        "batch": 1,
+        "sent": [
+          "a_r3_busy_len",
+          "a_r4_ignore",
+          "a_r5_frame"
+        ],
+        "returned": [
+          "a_r3_busy_len"
+        ],
+        "gate_rejected": [
+          "a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)"
+        ],
+        "fixed": [
+          "a_r3_busy_len"
+        ],
+        "set_aside": [],
+        "set_aside_reason": {}
+      }
+    ],
+    "entered": [
+      "a_r3_busy_len",
+      "a_r4_ignore",
+      "a_r5_frame"
+    ],
+    "near_limit_checks": [],
+    "recovered": [
+      "a_r3_busy_len"
+    ],
+    "still_failing": [],
+    "kept_asserts": [
+      "a_r1_reset_idle",
+      "a_r1_idle_when_not_busy",
+      "a_r2_accept",
+      "a_r2_capture",
+      "a_r6_back2back",
+      "a_r3_busy_len"
+    ],
+    "uncovered_requirements": [
+      "R4",
+      "R5"
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-144834_gensva_gpt-oss-120b_s0\\final_feedback.props",
+    "outcomes": {
+      "a_r3_busy_len": "recovered",
+      "a_r4_ignore": "dropped",
+      "a_r5_frame": "dropped"
+    },
+    "by_outcome": {
+      "recovered": [
+        "a_r3_busy_len"
+      ],
+      "still_failing": [],
+      "dropped": [
+        "a_r4_ignore",
+        "a_r5_frame"
+      ],
+      "infra": [],
+      "set_aside": []
+    },
+    "route_b_status": "complete",
+    "set_aside_reasons": {},
+    "requests_lost": 0
+  },
+  "near_limit_checks": []
+}
