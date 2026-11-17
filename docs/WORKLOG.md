@@ -1322,3 +1322,8 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 
 ### 2026-11-17 21:05 IST (clock read): E1 gpt-oss finished (alone on machine)
 **Command/folder/numbers:** see ITERATIONS 21:05. Held-out route A arbiter 23/36, uart_tx 46/75; 0 truncations, 0 infra; ledger $0.2489. Stopped for the reviewer's look; E2 not started; old-matrix audit still pending (tonight, no arm running).
+
+### 2026-11-17 22:30 IST (clock read): E2 Nemotron started; audit tool written (not run)
+**Read:** NEXT_STEPS 22:05 (go for E2, Nemotron then gpt-oss; old-matrix audit when no arm is running). Owner: run the audit automatically after the Nemotron E2 finishes.
+**Started:** `python -m veriloop campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E2 --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000 --timeout 1800` (alone on the machine; kill limit 600 s).
+**Written while it runs (no heavy job):** veriloop/killaudit.py (lists committed kill matrices with mutants that survived after a PDR fall-back; re-runs only the affected detectors offline at the current 600 s limit into new folders; compares per mutant; report in results/<time>_killaudit). Listing only (cheap) found 5 matrices with such survivors, all uart_tx: `1116-224012_campaign` (held-out; gpt-oss E0b s0: SAH_005_L46, CRP_010_L46, CRP_017_L59) and 4 dev matrices (SAH_001_L25, the mutant in the known reset-spec gap). Matrices before the timing record existed (v1) carry no fall-back data: stated limitation.
