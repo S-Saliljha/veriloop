@@ -1,0 +1,984 @@
+{
+  "models": [
+    "nvidia:nvidia/nemotron-3-ultra-550b-a55b"
+  ],
+  "designs": [
+    "rr_arbiter",
+    "uart_tx"
+  ],
+  "samples": 3,
+  "repair_cases_per_design": 6,
+  "feedback_rounds": 0,
+  "spec_file": "spec.md",
+  "mode": "whole",
+  "max_tokens": 20000,
+  "timeout_s": 1800,
+  "grammar": "v5",
+  "prompt_version": "v5",
+  "arm": "E1",
+  "sva": {
+    "rr_arbiter": {
+      "heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-174805_campaign",
+      "reference": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "tb": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "samples": [
+        {
+          "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-171531_gensva_nemotron-3-ultra-550b-a55b_s0",
+            "grammar": "v5",
+            "spec_file": "spec.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v1",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 20,
+            "gate_rejected_first": 11,
+            "gate_fixed": 7,
+            "gate_dropped": [
+              {
+                "text": "a_r1_priority_after_reset: assert property (@(posedge clk) disable iff (!rst_n) (!$past(rst_n) && ($past(req) != 4'b0)) |-> (grant == (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : 4'b0000)))));",
+                "error": "unbalanced parentheses"
+              },
+              {
+                "text": "a_r5_order_after_0: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0000 && ($past(req) != 4'b0)) |-> (grant == (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : 4'b0000)))));",
+                "error": "unbalanced parentheses"
+              },
+              {
+                "text": "a_r5_order_after_1: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0001 && ($past(req) != 4'b0)) |-> (grant == (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : (($past(req[0])) ? 4'b0001 : 4'b0000)))));",
+                "error": "unbalanced parentheses"
+              },
+              {
+                "text": "a_r5_order_after_2: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0010 && ($past(req) != 4'b0)) |-> (grant == (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : 4'b0000)))));",
+                "error": "unbalanced parentheses"
+              },
+              {
+                "text": "a_r5_order_after_3: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0100 && ($past(req) != 4'b0)) |-> (grant == (($past(req[3])) ? 4'b1000 : (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : 4'b0000)))));",
+                "error": "unbalanced parentheses"
+              },
+              {
+                "text": "a_r5_order_after_4: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b1000 && ($past(req) != 4'b0)) |-> (grant == (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : 4'b0000)))));",
+                "error": "unbalanced parentheses"
+              }
+            ],
+            "golden_failed": [
+              "a_r6_no_starvation_0",
+              "a_r6_no_starvation_1",
+              "a_r6_no_starvation_2",
+              "a_r6_no_starvation_3",
+              "a_r3_grant_subset_req"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset_grant_zero",
+              "a_r2_mutex",
+              "a_r3_grant_only_on_request",
+              "a_r2_one_hot_grant",
+              "a_r4_grant_if_req",
+              "a_r4_no_grant_if_no_req"
+            ],
+            "kept_covers": [
+              "c_r1_reset",
+              "c_r5_full_rotation",
+              "c_r6_request0_granted",
+              "c_r4_work_conserving",
+              "c_r4_no_grant_when_no_req"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-171531_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1584,
+                "completion_tokens": 16299,
+                "total_tokens": 17883,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 14843
+                },
+                "purpose": "sva_generate",
+                "latency_s": 1008.96
+              },
+              {
+                "prompt_tokens": 2183,
+                "completion_tokens": 1425,
+                "total_tokens": 3608,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 356
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 21.15
+              },
+              {
+                "prompt_tokens": 2210,
+                "completion_tokens": 8368,
+                "total_tokens": 10578,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 7365
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 167.04
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R3": {
+                "proposed": 2,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "dev": {
+            "killed": 8,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.6666666666666666,
+            "ci95": [
+              0.3906175873976139,
+              0.8618821601026385
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-173542_gensva_nemotron-3-ultra-550b-a55b_s1",
+            "grammar": "v5",
+            "spec_file": "spec.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v1",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 19,
+            "gate_rejected_first": 4,
+            "gate_fixed": 4,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r6_no_starve_0",
+              "a_r6_no_starve_1",
+              "a_r6_no_starve_2",
+              "a_r6_no_starve_3",
+              "a_r5_rr_ptr0",
+              "a_r5_rr_ptr1",
+              "a_r5_rr_ptr2",
+              "a_r5_rr_ptr3"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant_req",
+              "a_r4_work_conserving_grant",
+              "a_r4_work_conserving_no_grant"
+            ],
+            "kept_covers": [
+              "c_r1_reset",
+              "c_r2_mutex",
+              "c_r3_grant_req",
+              "c_r4_work_conserving",
+              "c_r5_rr_rotation",
+              "c_r6_no_starve"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-173542_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1584,
+                "completion_tokens": 15296,
+                "total_tokens": 16880,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 14050
+                },
+                "purpose": "sva_generate",
+                "latency_s": 312.48
+              },
+              {
+                "prompt_tokens": 1582,
+                "completion_tokens": 3638,
+                "total_tokens": 5220,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3036
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 75.98
+              },
+              {
+                "prompt_tokens": 1111,
+                "completion_tokens": 2381,
+                "total_tokens": 3492,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2307
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 59.41
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 4,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "dev": {
+            "killed": 8,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.6666666666666666,
+            "ci95": [
+              0.3906175873976139,
+              0.8618821601026385
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-174319_gensva_nemotron-3-ultra-550b-a55b_s2",
+            "grammar": "v5",
+            "spec_file": "spec.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v1",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 17,
+            "gate_rejected_first": 1,
+            "gate_fixed": 1,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_round_robin"
+            ],
+            "vacuous": [
+              "c_r1_reset_deassert"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_mutex",
+              "a_r3_grant_only_on_req",
+              "a_r4_work_conserving",
+              "a_r4_no_req_no_grant"
+            ],
+            "kept_covers": [
+              "c_r2_grant_0",
+              "c_r2_grant_1",
+              "c_r2_grant_2",
+              "c_r2_grant_3",
+              "c_r3_grant_req_0",
+              "c_r4_work_conserving",
+              "c_r5_wrap_around",
+              "c_r5_priority_hold",
+              "c_r6_grant_immediate",
+              "c_r6_grant_after_3"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-174319_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1584,
+                "completion_tokens": 14318,
+                "total_tokens": 15902,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 13215
+                },
+                "purpose": "sva_generate",
+                "latency_s": 245.88
+              },
+              {
+                "prompt_tokens": 1478,
+                "completion_tokens": 734,
+                "total_tokens": 2212,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 192
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 6.65
+              },
+              {
+                "prompt_tokens": 1025,
+                "completion_tokens": 1782,
+                "total_tokens": 2807,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1764
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 28.22
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 7,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.5833333333333334,
+            "ci95": [
+              0.3195073356553728,
+              0.8067425380947535
+            ]
+          },
+          "dev": {
+            "killed": 8,
+            "valid": 12,
+            "invalid": 0,
+            "rate": 0.6666666666666666,
+            "ci95": [
+              0.3906175873976139,
+              0.8618821601026385
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 12,
+            "valid": 12
+          },
+          "sva_only_vs_tb": 0
+        }
+      ],
+      "kill_timing": {
+        "ref_props": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.26
+        },
+        "llm::nvidia:nvidia/nemotron-3-ultra-550b-a55b::s0": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 1.43
+        },
+        "llm::nvidia:nvidia/nemotron-3-ultra-550b-a55b::s1": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 1.43
+        },
+        "llm::nvidia:nvidia/nemotron-3-ultra-550b-a55b::s2": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 1.5
+        }
+      },
+      "dev_kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-174929_campaign_dev"
+    },
+    "uart_tx": {
+      "heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-180845_campaign",
+      "reference": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "tb": {
+        "killed": 24,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 0.96,
+        "ci95": [
+          0.8045552759497747,
+          0.9929039496133008
+        ]
+      },
+      "samples": [
+        {
+          "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-175036_gensva_nemotron-3-ultra-550b-a55b_s0",
+            "grammar": "v5",
+            "spec_file": "spec.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v1",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 8,
+            "gate_rejected_first": 1,
+            "gate_fixed": 1,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r5_frame",
+              "a_r4_ignore"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r2_accept_data"
+            ],
+            "kept_covers": [
+              "c_r1_reset",
+              "c_r2_accept",
+              "c_r6_back2back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-175036_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1753,
+                "completion_tokens": 11959,
+                "total_tokens": 13712,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 10995
+                },
+                "purpose": "sva_generate",
+                "latency_s": 212.17
+              },
+              {
+                "prompt_tokens": 1061,
+                "completion_tokens": 969,
+                "total_tokens": 2030,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 920
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 19.24
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R3",
+              "R4",
+              "R5",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 5,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 0.2,
+            "ci95": [
+              0.08860454100652487,
+              0.3913133553653824
+            ]
+          },
+          "dev": {
+            "killed": 2,
+            "valid": 19,
+            "invalid": 0,
+            "rate": 0.10526315789473684,
+            "ci95": [
+              0.029357941395096593,
+              0.313945504948417
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-175439_gensva_nemotron-3-ultra-550b-a55b_s1",
+            "grammar": "v5",
+            "spec_file": "spec.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v1",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 13,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r4_ignore_restart"
+            ],
+            "vacuous": [
+              "c_single_frame"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset_tx",
+              "a_r1_reset_busy",
+              "a_r1_idle",
+              "a_r2_acceptance_busy",
+              "a_r2_acceptance_tx",
+              "a_r3_busy_frame",
+              "a_r5_tx_frame",
+              "a_r6_back2back"
+            ],
+            "kept_covers": [
+              "c_reset",
+              "c_idle",
+              "c_back2back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-175439_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1753,
+                "completion_tokens": 11672,
+                "total_tokens": 13425,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 10445
+                },
+                "purpose": "sva_generate",
+                "latency_s": 187.84
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 3,
+                "kept": 3
+              },
+              "R2": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R3": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 1
+              }
+            },
+            "uncovered_requirements": [
+              "R4"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [
+              {
+                "name": "a_r5_tx_frame",
+                "kind": "assert",
+                "job": "assert_a_r5_tx_frame_pdr",
+                "engine": "abc pdr",
+                "limit_s": 600,
+                "wall_s": 362.96,
+                "status": "PASS",
+                "where": "route A"
+              }
+            ]
+          },
+          "heldout": {
+            "killed": 25,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 1.0,
+            "ci95": [
+              0.8668035060468213,
+              1.0
+            ]
+          },
+          "dev": {
+            "killed": 19,
+            "valid": 19,
+            "invalid": 0,
+            "rate": 1.0,
+            "ci95": [
+              0.8318156346315496,
+              1.0
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        },
+        {
+          "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-180404_gensva_nemotron-3-ultra-550b-a55b_s2",
+            "grammar": "v5",
+            "spec_file": "spec.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v1",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 20,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r1_idle",
+              "a_r2_accept",
+              "a_r2_data_captured",
+              "a_r3_busy_high_start",
+              "a_r3_busy_high_end",
+              "a_r3_busy_low",
+              "a_r5_period0",
+              "a_r5_period1",
+              "a_r5_period2",
+              "a_r5_period3",
+              "a_r5_period4",
+              "a_r5_period5",
+              "a_r5_period6",
+              "a_r5_period7",
+              "a_r5_period8",
+              "a_r5_period9"
+            ],
+            "kept_covers": [
+              "c_r1_reset",
+              "c_r2_single_frame",
+              "c_r6_back2back"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-180404_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+            "usage": [
+              {
+                "prompt_tokens": 1753,
+                "completion_tokens": 9793,
+                "total_tokens": 11546,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 8541
+                },
+                "purpose": "sva_generate",
+                "latency_s": 184.07
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R2": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R3": {
+                "proposed": 3,
+                "kept": 3
+              },
+              "R4": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R5": {
+                "proposed": 10,
+                "kept": 10
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R4",
+              "R6"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": []
+          },
+          "heldout": {
+            "killed": 25,
+            "valid": 25,
+            "invalid": 0,
+            "rate": 1.0,
+            "ci95": [
+              0.8668035060468213,
+              1.0
+            ]
+          },
+          "dev": {
+            "killed": 19,
+            "valid": 19,
+            "invalid": 0,
+            "rate": 1.0,
+            "ci95": [
+              0.8318156346315496,
+              1.0
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 25,
+            "valid": 25
+          },
+          "sva_only_vs_tb": 1
+        }
+      ],
+      "kill_timing": {
+        "ref_props": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 152.19
+        },
+        "llm::nvidia:nvidia/nemotron-3-ultra-550b-a55b::s0": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 1.23
+        },
+        "llm::nvidia:nvidia/nemotron-3-ultra-550b-a55b::s1": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 224.33
+        },
+        "llm::nvidia:nvidia/nemotron-3-ultra-550b-a55b::s2": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 66.64
+        }
+      },
+      "dev_kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-182904_campaign_dev"
+    }
+  },
+  "repair": {},
+  "infra_errors": [],
+  "spend_usd": {
+    "cerebras": 0.210269
+  }
+}

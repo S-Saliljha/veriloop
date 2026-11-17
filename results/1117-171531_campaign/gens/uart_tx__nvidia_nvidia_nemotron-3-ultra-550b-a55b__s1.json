@@ -1,0 +1,99 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-175439_gensva_nemotron-3-ultra-550b-a55b_s1",
+  "grammar": "v5",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 13,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r4_ignore_restart"
+  ],
+  "vacuous": [
+    "c_single_frame"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_tx",
+    "a_r1_reset_busy",
+    "a_r1_idle",
+    "a_r2_acceptance_busy",
+    "a_r2_acceptance_tx",
+    "a_r3_busy_frame",
+    "a_r5_tx_frame",
+    "a_r6_back2back"
+  ],
+  "kept_covers": [
+    "c_reset",
+    "c_idle",
+    "c_back2back"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-175439_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1753,
+      "completion_tokens": 11672,
+      "total_tokens": 13425,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 10445
+      },
+      "purpose": "sva_generate",
+      "latency_s": 187.84
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 3,
+      "kept": 3
+    },
+    "R2": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 1
+    }
+  },
+  "uncovered_requirements": [
+    "R4"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [
+    {
+      "name": "a_r5_tx_frame",
+      "kind": "assert",
+      "job": "assert_a_r5_tx_frame_pdr",
+      "engine": "abc pdr",
+      "limit_s": 600,
+      "wall_s": 362.96,
+      "status": "PASS",
+      "where": "route A"
+    }
+  ]
+}

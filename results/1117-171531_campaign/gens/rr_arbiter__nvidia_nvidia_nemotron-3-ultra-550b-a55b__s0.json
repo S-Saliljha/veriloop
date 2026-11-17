@@ -1,0 +1,142 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-171531_gensva_nemotron-3-ultra-550b-a55b_s0",
+  "grammar": "v5",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 20,
+  "gate_rejected_first": 11,
+  "gate_fixed": 7,
+  "gate_dropped": [
+    {
+      "text": "a_r1_priority_after_reset: assert property (@(posedge clk) disable iff (!rst_n) (!$past(rst_n) && ($past(req) != 4'b0)) |-> (grant == (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : 4'b0000)))));",
+      "error": "unbalanced parentheses"
+    },
+    {
+      "text": "a_r5_order_after_0: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0000 && ($past(req) != 4'b0)) |-> (grant == (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : 4'b0000)))));",
+      "error": "unbalanced parentheses"
+    },
+    {
+      "text": "a_r5_order_after_1: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0001 && ($past(req) != 4'b0)) |-> (grant == (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : (($past(req[0])) ? 4'b0001 : 4'b0000)))));",
+      "error": "unbalanced parentheses"
+    },
+    {
+      "text": "a_r5_order_after_2: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0010 && ($past(req) != 4'b0)) |-> (grant == (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : 4'b0000)))));",
+      "error": "unbalanced parentheses"
+    },
+    {
+      "text": "a_r5_order_after_3: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b0100 && ($past(req) != 4'b0)) |-> (grant == (($past(req[3])) ? 4'b1000 : (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : 4'b0000)))));",
+      "error": "unbalanced parentheses"
+    },
+    {
+      "text": "a_r5_order_after_4: assert property (@(posedge clk) disable iff (!rst_n) (prev_grant == 4'b1000 && ($past(req) != 4'b0)) |-> (grant == (($past(req[0])) ? 4'b0001 : (($past(req[1])) ? 4'b0010 : (($past(req[2])) ? 4'b0100 : (($past(req[3])) ? 4'b1000 : 4'b0000)))));",
+      "error": "unbalanced parentheses"
+    }
+  ],
+  "golden_failed": [
+    "a_r6_no_starvation_0",
+    "a_r6_no_starvation_1",
+    "a_r6_no_starvation_2",
+    "a_r6_no_starvation_3",
+    "a_r3_grant_subset_req"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_grant_zero",
+    "a_r2_mutex",
+    "a_r3_grant_only_on_request",
+    "a_r2_one_hot_grant",
+    "a_r4_grant_if_req",
+    "a_r4_no_grant_if_no_req"
+  ],
+  "kept_covers": [
+    "c_r1_reset",
+    "c_r5_full_rotation",
+    "c_r6_request0_granted",
+    "c_r4_work_conserving",
+    "c_r4_no_grant_when_no_req"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-171531_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1584,
+      "completion_tokens": 16299,
+      "total_tokens": 17883,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 14843
+      },
+      "purpose": "sva_generate",
+      "latency_s": 1008.96
+    },
+    {
+      "prompt_tokens": 2183,
+      "completion_tokens": 1425,
+      "total_tokens": 3608,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 356
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 21.15
+    },
+    {
+      "prompt_tokens": 2210,
+      "completion_tokens": 8368,
+      "total_tokens": 10578,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7365
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 167.04
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R3": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}

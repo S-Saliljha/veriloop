@@ -1,0 +1,120 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-173542_gensva_nemotron-3-ultra-550b-a55b_s1",
+  "grammar": "v5",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 19,
+  "gate_rejected_first": 4,
+  "gate_fixed": 4,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r6_no_starve_0",
+    "a_r6_no_starve_1",
+    "a_r6_no_starve_2",
+    "a_r6_no_starve_3",
+    "a_r5_rr_ptr0",
+    "a_r5_rr_ptr1",
+    "a_r5_rr_ptr2",
+    "a_r5_rr_ptr3"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_mutex",
+    "a_r3_grant_req",
+    "a_r4_work_conserving_grant",
+    "a_r4_work_conserving_no_grant"
+  ],
+  "kept_covers": [
+    "c_r1_reset",
+    "c_r2_mutex",
+    "c_r3_grant_req",
+    "c_r4_work_conserving",
+    "c_r5_rr_rotation",
+    "c_r6_no_starve"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-173542_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1584,
+      "completion_tokens": 15296,
+      "total_tokens": 16880,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 14050
+      },
+      "purpose": "sva_generate",
+      "latency_s": 312.48
+    },
+    {
+      "prompt_tokens": 1582,
+      "completion_tokens": 3638,
+      "total_tokens": 5220,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3036
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 75.98
+    },
+    {
+      "prompt_tokens": 1111,
+      "completion_tokens": 2381,
+      "total_tokens": 3492,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2307
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 59.41
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}

@@ -1316,3 +1316,6 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 ### 2026-11-17 17:30 IST (clock read): reviewer's gate-message fix (17:20); starting E1 Nemotron
 **Read:** NEXT_STEPS 17:20 (go for E1, one model at a time, Nemotron first, kill limit 600 s; message built from the offending text; audit of old matrices tonight, not while an arm runs).
 **Change:** veriloop/sva_subset.py: the select-after-call message is now built from the offending text (`$past(req, 2)[3]` -> "write $past(req[3], 2)"), no design-specific example; tests/test_gate_corpus.py parametrised (4 cases + "tx_data" never in the message): 15 passed, 4 skipped (Yosys-gated ones skipped here: tools not on PATH in this shell). Behaviour of the gate (accept/reject) unchanged; no re-run needed.
+
+### 2026-11-17 18:50 IST (clock read): E1 Nemotron finished (alone on machine)
+**Command/folder/numbers:** see ITERATIONS 18:50. Held-out route A arbiter 21/36 (7/12 x3), uart_tx 55/75 (5, 25, 25); 0 truncations, 0 infra; helpers used in uart_tx only (1 each), no ranges. Nemotron spend not in the Cerebras ledger (NVIDIA). Next: reviewer look; gpt-oss E1 needs the owner's go; old-matrix audit tonight.
