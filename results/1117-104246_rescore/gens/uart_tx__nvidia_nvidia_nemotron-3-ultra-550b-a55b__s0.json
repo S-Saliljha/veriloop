@@ -1,0 +1,93 @@
+{
+  "model": "replay:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-104638_gensva_nemotron-3-ultra-550b-a55b_s0",
+  "grammar": "v4",
+  "spec_file": "spec.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v1",
+  "prompt_version": "v4",
+  "status": "OK",
+  "error": "fix round 1: REPLAY_MISS: sva_fix_1: the rejected set differs from the recording",
+  "proposed": 9,
+  "gate_rejected_first": 2,
+  "gate_fixed": 0,
+  "gate_dropped": [
+    {
+      "text": "a_r1_idle_tx:    assert property (@(posedge clk) disable iff (!rst_n) (!busy) -> (tx == 1'b1));",
+      "error": "logical implication '->' must be inside parentheses, e.g. (a -> b); for a property-level implication use |-> or |=>"
+    },
+    {
+      "text": "// R2/R3/R5: Frame acceptance, busy timing, and frame data integrity (CLKS_PER_BIT = 4)\na_r3_r5_frame: assert property (@(posedge clk) disable iff (!rst_n)\n    (tx_start && !busy) |-> \n    ##1 (busy && tx == 1'b0)                                                    // start bit cycle 1\n    ##1 (busy ",
+      "error": "a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)"
+    }
+  ],
+  "golden_failed": [],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_tx",
+    "a_r1_reset_busy"
+  ],
+  "kept_covers": [
+    "c_reset_idle",
+    "c_frame_accept",
+    "c_frame_end",
+    "c_back_to_back",
+    "c_req_ignored"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1117-104638_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 1381,
+      "completion_tokens": 12575,
+      "total_tokens": 13956,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 11010
+      },
+      "purpose": "sva_generate",
+      "latency_s": 257.11
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R3": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R4": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": []
+}
