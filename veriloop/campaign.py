@@ -322,9 +322,10 @@ class _RouteAReplay(ReplayClient):
     Every round's case is logged in ``rounds``.
     """
 
-    def __init__(self, cassette: Path):
+    def __init__(self, cassette: Path, live=None):
         super().__init__(cassette)
         self.rounds: list[dict] = []
+        self.live = live          # when set, a round with no usable recording is asked of the live model (re-ask)
 
     def complete(self, messages, *, temperature=0.2, max_tokens=4000, purpose=""):
         if not purpose.startswith("sva_fix_"):
@@ -343,6 +344,8 @@ class _RouteAReplay(ReplayClient):
                 owner = lst
                 break
         if hit is None:
+            if self.live is not None:
+                return self._reask(messages, temperature, max_tokens, purpose, now, "no_recording")
             self.rounds.append({"round": purpose, "case": "no_recording", "rejected": now, "new_only": now})
             raise ProviderError("REPLAY_MISS", f"no recorded answer for {purpose}")
         before = rejected_labels((hit.get("request") or {}).get("messages", [{}])[-1].get("content", ""))
@@ -350,9 +353,23 @@ class _RouteAReplay(ReplayClient):
             owner.remove(hit)
             self.rounds.append({"round": purpose, "case": "same_set", "rejected": now})
             return Completion(hit["text"], hit["model"], hit.get("usage", {}), hit.get("latency_s", 0.0))
+        if self.live is not None:
+            return self._reask(messages, temperature, max_tokens, purpose, now, "set_differs", before)
         self.rounds.append({"round": purpose, "case": "set_differs", "rejected": now, "recorded": before,
                             "new_only": sorted(set(now) - set(before))})
         raise ProviderError("REPLAY_MISS", f"{purpose}: the rejected set differs from the recording")
+
+
+def _reask_method(self, messages, temperature, max_tokens, purpose, now, case, before=None):
+    """Ask the live model this one gate-fix round (new answer, forced by a gate change; the first answer is kept)."""
+    rec = {"round": purpose, "case": f"reasked ({case})", "rejected": now}
+    if before is not None:
+        rec["recorded"] = before
+    self.rounds.append(rec)
+    return self.live.complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=purpose)
+
+
+_RouteAReplay._reask = _reask_method
 
 
 def _norm(text: str) -> str:
@@ -409,7 +426,7 @@ def _pdr_timed_out(run_dir: str) -> set[str]:
             if not (d / "sby" / "sby.log").exists()}
 
 
-def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
+def replay_route_a(src: Path, *, temperature: float = 0.3, reask_fix: bool = False) -> Path:
     """Re-score route A of every sample of a re-scored campaign, by cassette replay, with the
     current gate and judge.  No API calls.  Writes a NEW results folder.
 
@@ -425,7 +442,7 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
     report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "spec_file", "mode", "max_tokens",
                                   "grammar", "prompt_version", "timeout_s") if k in old}
     if old.get("arm"):
-        report["arm"] = f"{old['arm']} (route A replay)"
+        report["arm"] = f"{old['arm']} (route A replay)" + (", fix round re-asked after the gate fix" if reask_fix else "")
     report.update(feedback_rounds=0, rescored_from=src.name, route_a_replay=True, replayed=[], changes=[],
                   sva={}, repair=old.get("repair", {}), infra_errors=list(old.get("infra_errors", [])))
     for dn in old.get("sva", {}):
@@ -448,7 +465,11 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
                 sub = out / "replay" / name.replace(".json", ".jsonl")
                 sub.parent.mkdir(exist_ok=True)
                 sub.write_text("\n".join(answers) + "\n", encoding="utf-8")
-                client = _RouteAReplay(sub)
+                live = None
+                if reask_fix:       # only rounds the replay cannot answer go to the model; the cassette of the new asks is separate
+                    live = _client(spec, out / "replay" / name.replace(".json", ".reask.jsonl"),
+                                   *([report["timeout_s"]] if report.get("timeout_s") else []))
+                client = _RouteAReplay(sub, live=live)
                 try:
                     g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=0,
                                     spec_file=report.get("spec_file", "spec.md"), mode=report.get("mode", "whole"),

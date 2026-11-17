@@ -111,3 +111,28 @@ def test_resume_retry_failed_regenerates_only_infra_failures(tmp_path, monkeypat
     # resuming with different settings is refused
     with pytest.raises(ValueError):
         campaign.run_campaign(["fake:model"], ["fifo"], samples=3, do_repair=False, resume=out)
+
+
+def test_route_a_replay_reasks_only_unanswerable_fix_rounds(tmp_path):
+    """With a live client, a fix round whose rejected set differs from the recording is asked live; others replay."""
+    import json as _json
+    from veriloop.campaign import _RouteAReplay
+    from veriloop.llm import ScriptedClient, _request_key
+    msgs = [{"role": "user", "content": "x"}]
+    old_req = "Property:\na1: assert property (x);\nError: bad\n"
+    entry = {"ok": True, "key": "k", "model": "m", "purpose": "sva_fix_1", "text": "OLD", "usage": {},
+             "request": {"messages": [{"role": "user", "content": old_req}]}}
+    cas = tmp_path / "c.jsonl"
+    cas.write_text(_json.dumps(entry) + "\n", encoding="utf-8")
+    live = ScriptedClient(["NEW"])
+    rp = _RouteAReplay(cas, live=live)
+    new_req = "Property:\na1: assert property (x);\nError: bad\nProperty:\nb2: assert property (y);\nError: worse\n"
+    got = rp.complete([{"role": "user", "content": new_req}], purpose="sva_fix_1")
+    assert got.text == "NEW" and rp.rounds[-1]["case"].startswith("reasked")
+    assert len(live.calls) == 1
+    # without a live client the same round is a replay miss
+    rp2 = _RouteAReplay(cas)
+    import pytest
+    from veriloop.llm import ProviderError
+    with pytest.raises(ProviderError):
+        rp2.complete([{"role": "user", "content": new_req}], purpose="sva_fix_1")

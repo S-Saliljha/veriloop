@@ -105,6 +105,9 @@ def main(argv=None) -> int:
     s.add_argument("--route-a-all", action="store_true",
                    help="replay route A of EVERY sample with the current gate and judge (CAMPAIGN must be a "
                         "rescore folder; route B is not re-run)")
+    s.add_argument("--reask-fix", action="store_true",
+                   help="with --route-a-all: a gate-fix round the recording cannot answer (the gate changed) is asked "
+                        "of the live model (API calls, only those rounds; needs the provider key)")
     s = sub.add_parser("repair-run", help="run frozen repair-plan cases with a model (API calls; checkpointed per case)")
     s.add_argument("design"); s.add_argument("--model", required=True)
     s.add_argument("--judge", choices=["full", "weak_ablation"], default="full")
@@ -209,7 +212,7 @@ def main(argv=None) -> int:
         if a.route_a_all:
             if a.replay:
                 ap.error("--route-a-all replays every sample; it does not take --replay")
-            out = replay_route_a(Path(a.campaign))
+            out = replay_route_a(Path(a.campaign), reask_fix=a.reask_fix)
             print((out / "report.md").read_text(encoding="utf-8"))
             print(f"results: {out}")
             return 0

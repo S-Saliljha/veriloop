@@ -1297,3 +1297,11 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 **Full suite:** 224 passed (26m47s, alone on the machine). Commit `e730a98`.
 **E0 replay (no API, idle machine):** `results/1117-104246_rescore`: arbiter 9/12 x3 (unchanged); uart_tx 2/25, 6/25, 2/25 = 10/75 (13%) vs 5, 6, 6 before. **The drop is an artifact of the replay's label-set rule**: the newly rejected frame property changes the rejected set, so the recorded fix answers of samples 0 and 2 no longer match and three properties the model had correctly fixed (`a_r1_idle_tx`, `a_r1_idle`, `a_r3_busy_rise`) are lost: 13% is a lower bound. Details and the proposed remedy (re-ask the gate-fix round for the 3 uart_tx samples: 3 small requests with only the gate errors, a new draw, needs your go) in ITERATIONS.
 **Not done:** E0c (needs the owner's go, alone on the machine); E1 not started; the 3-request fix-round re-ask (new model answers).
+
+### 2026-11-17 14:41 IST (clock read): E0 Nemotron fix round re-asked after the gate fix: uart_tx 75/75, arbiter unchanged
+
+**Read:** NEXT_STEPS 13:40 (approved the 3-request re-ask, then E0c; 600 s kill-mode PDR limit item noted, not yet done).
+**Files:** veriloop/campaign.py (`_RouteAReplay(live=)`, `replay_route_a(reask_fix=)`), veriloop/__main__.py (`--reask-fix`), tests/test_campaign_offline.py (1 test, passed).
+**Command:** `python -m veriloop rescore results\1117-104246_rescore --route-a-all --reask-fix` (alone, tools on PATH). **Folder:** `results/1117-134226_rescore`.
+**Outcome:** 3 live requests (uart_tx s0-s2 sva_fix_1), 0 for rr_arbiter, 0 infra errors. Held-out route A: arbiter 9/12 x3; uart_tx 25/25 x3 (75/75 = 100%); dev 19/19 uart_tx, 11/12 arbiter per sample. Details in ITERATIONS. Full suite not re-run (one test added; the replay path is otherwise unchanged).
+**Open:** the 600 s kill-mode PDR limit change and the list of fall-back survivors in old matrices (NEXT_STEPS item 3) not started; this run still used 120 s. Next: commit, then E0c.
