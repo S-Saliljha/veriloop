@@ -935,3 +935,28 @@ sample of a finished campaign against DEV mutants (`gen_sva.refine_route_c`), sc
 the same first answer beside them if the source ran it, and records dev kills before/after, proven new properties, infrastructure per request, tables skipped (with the reason) and the dollar total. One checkpoint per
 sample; `--resume` skips finished ones. Held-out mutants are never shown to the model. Reported separately from route A (reference-informed).
 Run folders are named by the second; two campaigns started in the same second collided (`FileExistsError`: the Nemotron E0 start failed at once while E0b was starting); `_results_dir` now adds a numeric suffix. No result was affected.
+
+## 2026-11-17: gate bug found by the first v2 arm (Nemotron uart_tx): a bit-select after a sampled function was accepted but cannot be compiled
+
+**Finding (reviewer, from the E0 Nemotron run).** In all three Nemotron uart_tx samples exactly one property ended as TOOL_ERROR: the long frame property (`a_r3_r5_frame`, `a_r5_frame_timing`, `a_r5_frame`).
+Sample 0's, quoted: `a_r3_r5_frame: assert property (@(posedge clk) disable iff (!rst_n) (tx_start && !busy) |-> ##1 (busy && tx == 1'b0) ... ##1 (busy && tx == $past(tx_data, 5)[0]) ...` (the lines continue with
+`$past(tx_data, 6)[0]` ... and then `$past(tx_data, 9)[1]`: it has the CORRECT capture timing that every v1 sample got wrong, a `$past` depth that grows by one per edge). The gate accepted it, the compiler emitted it
+unchanged, and Yosys failed with `vl_props.sv:499: ERROR: syntax error, unexpected '['` (`runs/uart_tx/1116-224559_gensva_nemotron-3-ultra-550b-a55b_s0/golden_formal/assert_a_r3_r5_frame/sby/sby.log`).
+Same class as the 2026-11-14 `->` bug: the gate accepted what the compiler cannot compile. Nemotron's uart_tx 23% is therefore depressed by our bug.
+**Decision by tool, not by opinion.** A native-SVA probe in Vivado XSim: `$past(x, 5)[0]`, `$past(x)[3]` and `$past(x,2)[7:4]` all give `syntax error near '['` (VRFC 10-4982); `$past(x[0], 5)` and `$past(x[7:4], 2)` compile; `((x))[0]` is also rejected.
+So the gate REJECTS a select after a call, with the message `a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)` (same text for `$rose/$fell/$stable/$changed`); `$onehot(x)[0]` and a select after a
+parenthesised expression are rejected with their own messages that say what is allowed. Both grammars (v4 and v5) get the same rule; no property that compiled is affected.
+**Sweep.** The gate corpus was rebuilt from ALL runs (`runs/**`, v1 and v2, properties from gated/final/feedback files and every raw model reply, including the v2 arms): 1,315 distinct property items seen; the gate before the fix accepted
+1,035 of them and **3 of those 1,035 did not compile** (exactly the three Nemotron frame properties); after the fix it accepts 1,032 and **0 of 1,032 fail to compile** (`tests/data/gate_corpus/*.props` regenerated: fifo 97, rr_arbiter 456, uart_tx 479 accepted;
+the old corpus held 660). New tests: the four rejected forms, the parenthesised case, the accepted select-inside form compiling in Yosys. The differential test gets no new leaf (the form is rejected).
+**Consequence for the data.** E0 Nemotron's gate decision on those three properties changes; the offline replay (no API) of E0 into a new folder gives the corrected numbers (next entry); E0 itself stays as recorded.
+
+## 2026-11-17: two process rules and the gpt-oss reply budget for the whole v2 ladder (reviewer's ruling 07:00)
+
+**Rule: arms run one at a time.** No parallel campaigns, and no kill matrix runs while another heavy job does. E0b's uart_tx held-out matrix ran during the Nemotron campaign and had 39 near-limit checks and 6 PDR fall-backs; the survivors after a
+fall-back included three of the four always-missed data-bit mutants (`CRP_010_L46`, `CRP_017_L59`, `SAH_005_L46`). Those E0b uart_tx kill numbers are suspect and are not used for conclusions.
+**Reply budget 20,000 for gpt-oss on Cerebras, the same as Nemotron, for the whole v2 ladder (E0c, E1, E2, E3 and route C).** Reason (infrastructure, not a score): E0b had 2 of 6 answers cut off at 6,000 (5,339 and 5,997 hidden-reasoning tokens); the 6,000
+budget only existed because of Groq's 8k cap, which no longer applies. Both models then have the same budget, which removes the budget confound between them. E0b stays a recorded run (it shows what the 6,000 budget did) but is not the ladder baseline; the
+baseline is **E0c** (`--arm E0c --grammar v4 --spec spec.md --mode whole --max-tokens 20000 --feedback 3`). The v1-vs-E0b "provider effect" waits for E0c (one budget).
+**Pacing for big budgets.** With a 20,000-token reply budget one request can use most of Cerebras's 30,000 tokens per minute, so the client now also waits until the request's tokens (prompt estimate + the whole reply budget) fit in the remaining tokens per
+minute the last reply reported (a wait, not a 429 storm; rate-limit waits are infrastructure).

@@ -46,20 +46,41 @@ PRESETS = {
 }
 
 # Minimum seconds between two requests to a provider (shared by every client in the process), from its rate limit
+TOKENS_PER_MIN = {"cerebras": 30000}         # tokens-per-minute limit; a request is held back until its tokens fit
 MIN_INTERVAL_S = {"cerebras": 13.0}              # 5/min = 12 s; 1 s margin for network jitter
 _LAST_REQUEST: dict[str, float] = {}
+_TOKEN_BUCKET: dict[str, tuple[float, float]] = {}      # provider -> (remaining tokens this minute per its last reply, time of that reply)
 _PACE_LOCK = threading.Lock()
 
 
-def _pace(provider: str, interval: float) -> None:
-    """Wait so that requests to ``provider`` are at least ``interval`` seconds apart (no bursts)."""
+def _pace(provider: str, interval: float, est_tokens: float = 0.0) -> None:
+    """Wait so that requests to ``provider`` are at least ``interval`` seconds apart (no bursts) and, where the provider
+    reports its remaining tokens-per-minute, until this request's tokens (prompt estimate + the whole reply budget, the
+    worst case) fit in what has refilled since the last reply.  A big reply budget therefore spaces requests out instead of
+    drawing a stream of 429s."""
     if interval <= 0:
         return
     with _PACE_LOCK:
         wait = _LAST_REQUEST.get(provider, 0.0) + interval - time.monotonic()
+        limit = TOKENS_PER_MIN.get(provider)
+        if limit and provider in _TOKEN_BUCKET:
+            remaining, at = _TOKEN_BUCKET[provider]
+            have = min(limit, remaining + (time.monotonic() - at) * limit / 60.0)
+            if est_tokens > have:
+                wait = max(wait, (min(est_tokens, limit) - have) * 60.0 / limit + 1.0)
         if wait > 0:
             time.sleep(wait)
         _LAST_REQUEST[provider] = time.monotonic()
+
+
+def _note_tokens(provider: str, rate_h: dict) -> None:
+    """Remember the provider's remaining tokens-per-minute from a reply's headers (for _pace)."""
+    v = (rate_h or {}).get("x-ratelimit-remaining-tokens-minute")
+    if v is not None:
+        try:
+            _TOKEN_BUCKET[provider] = (float(v), time.monotonic())
+        except ValueError:
+            pass
 
 
 def _rate_headers(headers) -> dict:
@@ -238,12 +259,13 @@ class ChatClient:
         while attempt < self.max_retries:
             attempt += 1
             status, raw, wait_hint, rate_h = None, "", None, {}
-            _pace(self.provider, self.min_interval_s)
+            _pace(self.provider, self.min_interval_s, len(data) / 3.0 + max_tokens)
             try:
                 req = urllib.request.Request(f"{self.base_url}/chat/completions", data=data, headers=headers)
                 with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
                     status = resp.status
                     rate_h = _rate_headers(getattr(resp, "headers", None))
+                    _note_tokens(self.provider, rate_h)
                     raw = resp.read(4_000_000).decode("utf-8", errors="replace")
             except urllib.error.HTTPError as exc:
                 status = exc.code

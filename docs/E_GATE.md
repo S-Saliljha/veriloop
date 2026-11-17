@@ -130,3 +130,16 @@ python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter 
 ```
 (`--resume`, `--retry-failed` as before.) The Nemotron commands above are unchanged. One note: E0b with `--feedback 3` is route A + route B on the same first answers; route-B numbers stay out of the résumé until the feedback accounting issue in CLAUDE.md rule 3 is fixed (the reviewer's list says it was fixed in v1 rescoring; the E0b numbers use the current accounting).
 Order: Nemotron E0, E0b, then E1 (both), E2 (both), E3 (both), route C on the E0b samples (needs the route-C driver, built while the first arms run).
+
+---------------------------------------------------------------------------------------------------------------
+## ADDENDUM 2026-11-17: reply budget 20,000 for gpt-oss, arms one at a time, baseline E0c (reviewer's ruling 07:00)
+
+Every `--max-tokens 6000` / "reply budget 6,000" for gpt-oss above is superseded: **gpt-oss on Cerebras uses `--max-tokens 20000` in every arm (E0c, E1, E2, E3, route C)**, the same as Nemotron. The baseline is **E0c** (E0b stays a recorded run). **Arms run one at a time**;
+no kill matrix while another heavy job runs. Commands (PowerShell, key loaded into the process first):
+```
+python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --feedback 3 --arm E0c --grammar v4 --spec spec.md --mode whole --max-tokens 20000
+python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E1 --grammar v5 --spec spec.md --mode whole --max-tokens 20000
+python -m veriloop campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E1 --grammar v5 --spec spec.md --mode whole --max-tokens 20000 --timeout 1800
+(E2: --spec spec_v2.md --arm E2; E3: --spec spec_v2.md --mode per_requirement --arm E3; same two models, one command at a time)
+```
+Cost: gpt-oss only spends the tokens it needs (E0b whole arm: $0.0985); the spend guard assumes the whole reply budget per request (worst case $0.015 for a 20,000 reply) and stops at $4.

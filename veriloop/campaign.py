@@ -422,8 +422,10 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
     campaign = ROOT / "results" / old.get("rescored_from", src.name)
     out = _results_dir("rescore")
     (out / "gens").mkdir()
-    report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "spec_file", "mode", "max_tokens")
-              if k in old}
+    report = {k: old[k] for k in ("models", "designs", "samples", "repair_cases_per_design", "spec_file", "mode", "max_tokens",
+                                  "grammar", "prompt_version", "timeout_s") if k in old}
+    if old.get("arm"):
+        report["arm"] = f"{old['arm']} (route A replay)"
     report.update(feedback_rounds=0, rescored_from=src.name, route_a_replay=True, replayed=[], changes=[],
                   sva={}, repair=old.get("repair", {}), infra_errors=list(old.get("infra_errors", [])))
     for dn in old.get("sva", {}):
@@ -450,7 +452,7 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
                 try:
                     g = generate_sva(d, client, sample=s, temperature=temperature, feedback_rounds=0,
                                     spec_file=report.get("spec_file", "spec.md"), mode=report.get("mode", "whole"),
-                                    max_tokens=report.get("max_tokens", 6000))
+                                    max_tokens=report.get("max_tokens", 6000), grammar=report.get("grammar", "v4"))
                 except Exception as exc:  # noqa: BLE001
                     g = GenResult(model=client.label, sample=s, run_dir="", status="INFRA_ERROR",
                                   error=f"{type(exc).__name__}: {str(exc)[:300]}")
@@ -477,7 +479,8 @@ def replay_route_a(src: Path, *, temperature: float = 0.3) -> Path:
                                               "before": a, "after": b, "reason": why})
                 write_json(out / "results.json", report)
         km = run_kill_matrix(d, _detectors(d, gens), split=HELDOUT, label="rescore", full_attribution=False)
-        report["sva"][dn] = _section(manifest, km, gens)
+        km_dev = run_kill_matrix(d, _detectors(d, gens), split=DEV, label="rescore_dev", full_attribution=False)
+        report["sva"][dn] = _section(manifest, km, gens, km_dev)
         write_json(out / "results.json", report)
     (out / "report.md").write_text(render_campaign(report), encoding="utf-8")
     return out

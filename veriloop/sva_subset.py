@@ -87,6 +87,7 @@ WITHIN_IDIOM_V5 = ("To say 'within N cycles' after a single-event trigger, use a
 SEQUENCE_OPS_MSG_V5 = ("The sequence operators or/and/intersect/throughout/within and unbounded ranges (##[m:$]) are not in "
                        "the subset; a bounded range ##[m:n] is allowed only in a consequent (after |-> or |=>). "
                        + WITHIN_IDIOM_V5)
+SELECT_AFTER_CALL_MSG = "a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)"
 RANGE_NOT_ALLOWED = "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
 RANGE_UNBOUNDED = "unbounded ranges (##[m:$]) are not in the subset; give an upper bound"
 # Verilog/SystemVerilog words a helper register may not be named (the name becomes a Verilog identifier)
@@ -686,6 +687,9 @@ def _analyse_bool(tokens, ports, params, where, grammar="v4") -> list[SampledUse
                     raise SvaSubsetError(f"{t.text} is only allowed on 1-bit signals; {pname} is {width} bits")
                 uses.append(SampledUse(t.text, pname, depth))
                 k = close + 1
+                if k < len(tokens) and tokens[k].text == "[":
+                    # found 2026-11-17: `$past(tx_data, 5)[0]` was accepted but neither Yosys nor Vivado XSim can read it
+                    raise SvaSubsetError(SELECT_AFTER_CALL_MSG)
                 continue
             if t.text in COMBINATIONAL_FUNCS:
                 if k + 1 >= len(tokens) or tokens[k + 1].text != "(":
@@ -696,6 +700,8 @@ def _analyse_bool(tokens, ports, params, where, grammar="v4") -> list[SampledUse
                     raise SvaSubsetError(f"{t.text} argument may not contain system functions in {where}")
                 uses.extend(_analyse_bool(inner, ports, params, where, grammar))
                 k = close + 1
+                if k < len(tokens) and tokens[k].text == "[":
+                    raise SvaSubsetError(f"a bit-select after {t.text}(...) is not allowed; select inside the argument or compare the whole value")
                 continue
             raise SvaSubsetError(f"system function {t.text} is not in the subset (in {where})")
         if t.kind == "id":
@@ -710,6 +716,9 @@ def _analyse_bool(tokens, ports, params, where, grammar="v4") -> list[SampledUse
             if t.text not in ports and t.text not in params:
                 raise SvaSubsetError(f"unknown name {t.text!r} in {where}: properties may use only design "
                                      f"ports and parameters (internal signals are not visible)")
+        elif t.kind == "op" and t.text == "[" and k > 0 and tokens[k - 1].text == ")":
+            raise SvaSubsetError(f"a bit-select can only follow a port or parameter name, not a parenthesised expression ({where}): "
+                                 f"write x[0], or $past(x[0], N) for an earlier value of one bit")
         elif t.kind == "op" and t.text == ".":
             raise SvaSubsetError(f"hierarchical references like a.b are not allowed in {where}: "
                                  f"properties may use only design ports and parameters")

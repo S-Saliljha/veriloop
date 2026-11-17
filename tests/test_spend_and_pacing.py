@@ -99,3 +99,15 @@ def test_unpriced_providers_are_not_guarded(srv, monkeypatch):
     c = ChatClient("groq", "m", base_url=srv.url)
     assert c.complete([{"role": "user", "content": "hi"}], purpose="p").text == "hello"
     assert spend.total("groq") == 0.0
+
+
+def test_a_large_reply_budget_waits_for_the_tokens_per_minute_to_refill(srv, monkeypatch):
+    """The provider reports its remaining tokens per minute; a request whose tokens do not fit is held back (no 429 storm)."""
+    monkeypatch.setattr(llm, "TOKENS_PER_MIN", {"cerebras": 6000})            # refills 100 tokens/s
+    monkeypatch.setattr(llm, "_TOKEN_BUCKET", {})
+    c = ChatClient("cerebras", base_url=srv.url)
+    c.min_interval_s = 0.01
+    llm._TOKEN_BUCKET["cerebras"] = (0.0, time.monotonic())                   # the bucket is empty right now
+    t0 = time.monotonic()
+    c.complete([{"role": "user", "content": "hi"}], max_tokens=300, purpose="t")  # ~300 tokens: needs ~3 s of refill
+    assert time.monotonic() - t0 >= 2.5
