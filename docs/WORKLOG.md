@@ -1305,3 +1305,7 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 **Command:** `python -m veriloop rescore results\1117-104246_rescore --route-a-all --reask-fix` (alone, tools on PATH). **Folder:** `results/1117-134226_rescore`.
 **Outcome:** 3 live requests (uart_tx s0-s2 sva_fix_1), 0 for rr_arbiter, 0 infra errors. Held-out route A: arbiter 9/12 x3; uart_tx 25/25 x3 (75/75 = 100%); dev 19/19 uart_tx, 11/12 arbiter per sample. Details in ITERATIONS. Full suite not re-run (one test added; the replay path is otherwise unchanged).
 **Open:** the 600 s kill-mode PDR limit change and the list of fall-back survivors in old matrices (NEXT_STEPS item 3) not started; this run still used 120 s. Next: commit, then E0c.
+
+### 2026-11-17 14:52 IST (clock read): kill-mode PDR limit 120 -> 600 s; starting E0c
+**Files:** veriloop/formal.py (KILL_PDR_TIMEOUT 600), veriloop/campaign.py (report header line), tests/test_llm_pipelines.py (constant), results/HISTORY.md (dated entry). `pytest tests/test_llm_pipelines.py tests/test_campaign_offline.py`: 14 passed, 11 skipped. Full suite not re-run yet (constant only).
+**Not done:** audit of old kill matrices for fall-back survivors and offline 600 s re-runs (pending, overnight, no API).

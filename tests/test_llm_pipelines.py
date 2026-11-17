@@ -238,7 +238,7 @@ def test_set_aside_keeps_its_reason():
 
 def test_golden_pdr_limit_is_generous_and_kill_limit_unchanged():
     from veriloop.formal import GOLDEN_PDR_TIMEOUT, KILL_PDR_TIMEOUT, FormalReport
-    assert GOLDEN_PDR_TIMEOUT == 600 and KILL_PDR_TIMEOUT == 120
+    assert GOLDEN_PDR_TIMEOUT == 600 and KILL_PDR_TIMEOUT == 600
     r = FormalReport("d", "x", checks=[
         {"name": "p", "kind": "assert", "job": "j", "engine": "abc pdr", "limit_s": 120, "wall_s": 120.3, "status": "TIMEOUT"},
         {"name": "q", "kind": "assert", "job": "j", "engine": "z3", "limit_s": 300, "wall_s": 151.0, "status": "PASS"},

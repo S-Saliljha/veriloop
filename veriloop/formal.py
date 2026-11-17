@@ -142,7 +142,7 @@ _DONE = re.compile(r"DONE \((\w+), rc=(\d+)\)")
 # golden limit is generous.  The kill-mode limit is part of the mutant-equivalence
 # budget of the sealed manifest and is left unchanged.
 GOLDEN_PDR_TIMEOUT = 600
-KILL_PDR_TIMEOUT = 120
+KILL_PDR_TIMEOUT = 600   # 2026-11-17 (reviewer): 120 s cut off long uart_tx checks (bounded fall-back can hide a kill)
 
 
 def _run_job(job_dir: Path, mode: str, depth: int, files: list[Path], timeout: int, engine: str):

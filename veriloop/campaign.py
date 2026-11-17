@@ -629,7 +629,7 @@ def render_campaign(rep: dict) -> str:
             f"spec file {rep.get('spec_file', 'spec.md')}, mode {rep.get('mode', 'whole')}, reply budget "
             f"{rep.get('max_tokens', 6000)} tokens.  "] if rep.get("arm") else []),
          f"Samples per model per design: {rep['samples']}  ",
-         "All LLM-property scores are on the sealed held-out mutants.", ""]
+         "All LLM-property scores are on the sealed held-out mutants.", f"Kill-mode PDR limit: {KILL_PDR_TIMEOUT} s per check.", ""]
     if rep.get("rescored_from") and not rep.get("route_a_replay"):
         L += [f"Re-scored offline (no API calls) from `results/{rep['rescored_from']}` with the current "
               "accounting. Held-out kill rates are carried over unless a sample was replayed below.", ""]
