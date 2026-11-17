@@ -87,7 +87,18 @@ WITHIN_IDIOM_V5 = ("To say 'within N cycles' after a single-event trigger, use a
 SEQUENCE_OPS_MSG_V5 = ("The sequence operators or/and/intersect/throughout/within and unbounded ranges (##[m:$]) are not in "
                        "the subset; a bounded range ##[m:n] is allowed only in a consequent (after |-> or |=>). "
                        + WITHIN_IDIOM_V5)
-SELECT_AFTER_CALL_MSG = "a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)"
+SELECT_AFTER_CALL_MSG = "a bit-select after a sampled function is not allowed; put the select inside the call"
+
+
+def _select_after_call_msg(func: str, target, depth_text: str | None, tokens, k: int) -> str:
+    """Teaching message built from the offending text, e.g. `$past(req, 2)[3]` -> write $past(req[3], 2)."""
+    end = k
+    while end < len(tokens) and tokens[end].text != "]":
+        end += 1
+    sel = "".join(t.text for t in tokens[k:end + 1])
+    inner = "".join(t.text for t in target) + sel
+    fix = f"{func}({inner}{', ' + depth_text if depth_text else ''})"
+    return f"{SELECT_AFTER_CALL_MSG}; write {fix}"
 RANGE_NOT_ALLOWED = "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
 RANGE_UNBOUNDED = "unbounded ranges (##[m:$]) are not in the subset; give an upper bound"
 # Verilog/SystemVerilog words a helper register may not be named (the name becomes a Verilog identifier)
@@ -689,7 +700,8 @@ def _analyse_bool(tokens, ports, params, where, grammar="v4") -> list[SampledUse
                 k = close + 1
                 if k < len(tokens) and tokens[k].text == "[":
                     # found 2026-11-17: `$past(tx_data, 5)[0]` was accepted but neither Yosys nor Vivado XSim can read it
-                    raise SvaSubsetError(SELECT_AFTER_CALL_MSG)
+                    dtxt = str(depth) if (t.text == "$past" and commas) else None
+                    raise SvaSubsetError(_select_after_call_msg(t.text, target, dtxt, tokens, k))
                 continue
             if t.text in COMBINATIONAL_FUNCS:
                 if k + 1 >= len(tokens) or tokens[k + 1].text != "(":

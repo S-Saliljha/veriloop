@@ -1312,3 +1312,7 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 
 ### 2026-11-17 15:58 IST (clock read): E0c finished (gpt-oss, Cerebras, 20,000, alone on machine)
 **Command/folder/numbers:** see ITERATIONS 15:58. Route A held-out arbiter 23/36, uart_tx 52/75; route B 27/36 and 67/75 (separate); 0 truncations, 0 infra; spend ledger $0.2103. Files: results/1117-143737_campaign, ledger/spend_cerebras.jsonl, docs. Stopping before E1 (needs reviewer look + owner go).
+
+### 2026-11-17 17:30 IST (clock read): reviewer's gate-message fix (17:20); starting E1 Nemotron
+**Read:** NEXT_STEPS 17:20 (go for E1, one model at a time, Nemotron first, kill limit 600 s; message built from the offending text; audit of old matrices tonight, not while an arm runs).
+**Change:** veriloop/sva_subset.py: the select-after-call message is now built from the offending text (`$past(req, 2)[3]` -> "write $past(req[3], 2)"), no design-specific example; tests/test_gate_corpus.py parametrised (4 cases + "tx_data" never in the message): 15 passed, 4 skipped (Yosys-gated ones skipped here: tools not on PATH in this shell). Behaviour of the gate (accept/reject) unchanged; no re-run needed.

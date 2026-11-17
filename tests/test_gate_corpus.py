@@ -100,11 +100,15 @@ def test_everything_the_gate_accepts_compiles(dn, tmp_path):
 
 # ---- found 2026-11-17 (Nemotron uart_tx): `$past(tx_data, 5)[0]` was accepted but neither Yosys nor Vivado XSim reads it.
 # Decided by the tool: XSim rejects a select after a call (and after a parenthesised expression), accepts $past(x[0], 5).
-@pytest.mark.parametrize("body", ["req[0] |-> ##5 $past(req, 5)[0] == 1'b1", "req[0] |=> $past(req)[3]",
-                                  "req[0] |=> $past(req, 2)[3:2] == 2'd0", "req[0] |=> $stable(grant)[0]"])
-def test_gate_rejects_a_bit_select_after_a_sampled_function(body):
+@pytest.mark.parametrize("body,fix", [("req[0] |-> ##5 $past(req, 5)[0] == 1'b1", "$past(req[0], 5)"),
+                                      ("req[0] |=> $past(req)[3]", "$past(req[3])"),
+                                      ("req[0] |=> $past(req, 2)[3:2] == 2'd0", "$past(req[3:2], 2)"),
+                                      ("req[0] |=> $stable(grant)[0]", "$stable(grant[0])")])
+def test_gate_rejects_a_bit_select_after_a_sampled_function(body, fix):
+    """The message is built from the offending text, so it never names another design's signal."""
     msg = _gate_msg(f"a: assert property (@(posedge clk) disable iff (!rst_n) {body});")
-    assert msg == "a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)", msg
+    assert msg == f"a bit-select after a sampled function is not allowed; put the select inside the call; write {fix}", msg
+    assert "tx_data" not in msg
 
 
 def test_gate_rejects_a_bit_select_after_a_parenthesised_expression_and_accepts_the_select_inside():
