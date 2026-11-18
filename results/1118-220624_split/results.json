@@ -1,0 +1,1727 @@
+{
+  "source": "1117-215857_campaign",
+  "arm": "E2 + split",
+  "source_arm": "E2",
+  "grammar": "v5",
+  "kill_limit_s": 600,
+  "samples": [
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 0,
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1117-215857_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+      "split_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1118-220624_split\\props\\rr_arbiter__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s0_split.props",
+      "golden_failed": 7,
+      "split": {
+        "split_from": {},
+        "tried": 0,
+        "kept_n": 0,
+        "unsplittable": [
+          "a_r6_starve_0",
+          "a_r6_starve_1",
+          "a_r6_starve_2",
+          "a_r6_starve_3",
+          "a_r5_ptr1",
+          "a_r5_ptr2",
+          "a_r5_ptr3"
+        ],
+        "error": null
+      },
+      "kept_parts": [],
+      "heldout_route_a": {
+        "killed": 11,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.9166666666666666,
+        "ci95": [
+          0.6461140782014047,
+          0.9851352905492264
+        ]
+      },
+      "mutants": {
+        "route_a": {
+          "CRP_002_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CRP_003_L22": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "CRP_004_L22": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CNI_001_L23": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_002_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_g0_req",
+              "a_r3_g1_req"
+            ]
+          },
+          "SAC_003_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CRP_007_L33": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset_grant_zero",
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_004_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "CRP_008_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "CRP_009_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "SAH_002_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CNI_003_L37": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        },
+        "split": {
+          "CRP_002_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CRP_003_L22": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "CRP_004_L22": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CNI_001_L23": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_002_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_g0_req",
+              "a_r3_g1_req"
+            ]
+          },
+          "SAC_003_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CRP_007_L33": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset_grant_zero",
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_004_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "CRP_008_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "CRP_009_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_ptr0"
+            ]
+          },
+          "SAH_002_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_some_req_some_grant"
+            ]
+          },
+          "CNI_003_L37": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        }
+      },
+      "heldout_split": {
+        "killed": 11,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.9166666666666666,
+        "ci95": [
+          0.6461140782014047,
+          0.9851352905492264
+        ]
+      },
+      "dev_route_a": {
+        "killed": 11,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.9166666666666666,
+        "ci95": [
+          0.6461140782014047,
+          0.9851352905492264
+        ]
+      },
+      "dev_split": {
+        "killed": 11,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.9166666666666666,
+        "ci95": [
+          0.6461140782014047,
+          0.9851352905492264
+        ]
+      }
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 1,
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1118-074154_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+      "split_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1118-220624_split\\props\\rr_arbiter__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s1_split.props",
+      "golden_failed": 5,
+      "split": {
+        "split_from": {},
+        "tried": 0,
+        "kept_n": 0,
+        "unsplittable": [
+          "a_r5_rr_order",
+          "a_r6_no_starve_0",
+          "a_r6_no_starve_1",
+          "a_r6_no_starve_2",
+          "a_r6_no_starve_3"
+        ],
+        "error": null
+      },
+      "kept_parts": [],
+      "heldout_route_a": {
+        "killed": 7,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.5833333333333334,
+        "ci95": [
+          0.3195073356553728,
+          0.8067425380947535
+        ]
+      },
+      "mutants": {
+        "route_a": {
+          "CRP_002_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CRP_003_L22": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_004_L22": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CNI_001_L23": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_002_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_grant_req"
+            ]
+          },
+          "SAC_003_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CRP_007_L33": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset",
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_004_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_008_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_009_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "SAH_002_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CNI_003_L37": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        },
+        "split": {
+          "CRP_002_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CRP_003_L22": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_004_L22": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CNI_001_L23": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_002_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_grant_req"
+            ]
+          },
+          "SAC_003_L24": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CRP_007_L33": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset",
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_004_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_008_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_009_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "SAH_002_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r4_work_conserving_req"
+            ]
+          },
+          "CNI_003_L37": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        }
+      },
+      "heldout_split": {
+        "killed": 7,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.5833333333333334,
+        "ci95": [
+          0.3195073356553728,
+          0.8067425380947535
+        ]
+      },
+      "dev_route_a": {
+        "killed": 8,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.6666666666666666,
+        "ci95": [
+          0.3906175873976139,
+          0.8618821601026385
+        ]
+      },
+      "dev_split": {
+        "killed": 8,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.6666666666666666,
+        "ci95": [
+          0.3906175873976139,
+          0.8618821601026385
+        ]
+      }
+    },
+    {
+      "design": "rr_arbiter",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 2,
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1118-074716_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+      "split_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1118-220624_split\\props\\rr_arbiter__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s2_split.props",
+      "golden_failed": 4,
+      "split": {
+        "split_from": {},
+        "tried": 0,
+        "kept_n": 0,
+        "unsplittable": [
+          "a_r6_no_starve_0",
+          "a_r6_no_starve_1",
+          "a_r6_no_starve_2",
+          "a_r6_no_starve_3"
+        ],
+        "error": null
+      },
+      "kept_parts": [],
+      "heldout_route_a": {
+        "killed": 2,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.16666666666666666,
+        "ci95": [
+          0.04696414761482223,
+          0.44803635738467273
+        ]
+      },
+      "mutants": {
+        "route_a": {
+          "CRP_002_L21": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_003_L22": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_004_L22": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CNI_001_L23": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_002_L24": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "SAC_003_L24": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_007_L33": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset",
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_004_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_008_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_009_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "SAH_002_L36": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CNI_003_L37": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        },
+        "split": {
+          "CRP_002_L21": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_003_L22": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_004_L22": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CNI_001_L23": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_002_L24": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "SAC_003_L24": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_007_L33": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset",
+              "a_r2_mutex"
+            ]
+          },
+          "AOR_004_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_008_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_009_L34": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "SAH_002_L36": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CNI_003_L37": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        }
+      },
+      "heldout_split": {
+        "killed": 2,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.16666666666666666,
+        "ci95": [
+          0.04696414761482223,
+          0.44803635738467273
+        ]
+      },
+      "dev_route_a": {
+        "killed": 4,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.3333333333333333,
+        "ci95": [
+          0.13811783989736134,
+          0.609382412602386
+        ]
+      },
+      "dev_split": {
+        "killed": 4,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.3333333333333333,
+        "ci95": [
+          0.13811783989736134,
+          0.609382412602386
+        ]
+      }
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 0,
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-075454_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+      "split_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1118-220624_split\\props\\uart_tx__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s0_split.props",
+      "golden_failed": 1,
+      "split": {
+        "split_from": {},
+        "tried": 0,
+        "kept_n": 0,
+        "unsplittable": [
+          "a_r4_ignore"
+        ],
+        "error": null
+      },
+      "kept_parts": [],
+      "heldout_route_a": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "mutants": {
+        "route_a": {
+          "SAC_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "ROR_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "CRP_001_L26": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle",
+              "a_r1_reset"
+            ]
+          },
+          "CNI_002_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_003_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "SAH_004_L44": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_005_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "CRP_010_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "SAH_006_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "AOR_001_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_012_L53": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_013_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_014_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_007_L55": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy"
+            ]
+          },
+          "CRP_015_L56": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "AOR_002_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_016_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "AOR_003_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "CRP_017_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "SAH_010_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_018_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CNI_006_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "ROR_005_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_012_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy"
+            ]
+          },
+          "CRP_020_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy"
+            ]
+          }
+        },
+        "split": {
+          "SAC_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "ROR_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "CRP_001_L26": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle",
+              "a_r1_reset"
+            ]
+          },
+          "CNI_002_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_003_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "SAH_004_L44": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_005_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "CRP_010_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "SAH_006_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "AOR_001_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_012_L53": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_013_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_014_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_007_L55": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy"
+            ]
+          },
+          "CRP_015_L56": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "AOR_002_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_016_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "AOR_003_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "CRP_017_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_frame"
+            ]
+          },
+          "SAH_010_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CRP_018_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "CNI_006_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "ROR_005_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy",
+              "a_r5_frame"
+            ]
+          },
+          "SAH_012_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy"
+            ]
+          },
+          "CRP_020_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy"
+            ]
+          }
+        }
+      },
+      "heldout_split": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "dev_route_a": {
+        "killed": 18,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      },
+      "dev_split": {
+        "killed": 18,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      }
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 1,
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-080627_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+      "split_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1118-220624_split\\props\\uart_tx__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s1_split.props",
+      "golden_failed": 1,
+      "split": {
+        "split_from": {},
+        "tried": 0,
+        "kept_n": 0,
+        "unsplittable": [
+          "a_r3_busy_fall"
+        ],
+        "error": null
+      },
+      "kept_parts": [],
+      "heldout_route_a": {
+        "killed": 22,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 0.88,
+        "ci95": [
+          0.7004380781662651,
+          0.9583325864293191
+        ]
+      },
+      "mutants": {
+        "route_a": {
+          "SAC_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle_tx",
+              "a_r2_acceptance"
+            ]
+          },
+          "ROR_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset_busy"
+            ]
+          },
+          "CRP_001_L26": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset_tx"
+            ]
+          },
+          "CNI_002_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_acceptance"
+            ]
+          },
+          "SAH_003_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle_tx",
+              "a_r2_acceptance"
+            ]
+          },
+          "SAH_004_L44": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "SAH_005_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_0"
+            ]
+          },
+          "CRP_010_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_0"
+            ]
+          },
+          "SAH_006_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_0",
+              "a_r5_data_bit_1"
+            ]
+          },
+          "AOR_001_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_start_bit"
+            ]
+          },
+          "CRP_012_L53": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_013_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_014_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_7"
+            ]
+          },
+          "SAH_007_L55": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_015_L56": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle_tx"
+            ]
+          },
+          "AOR_002_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_2",
+              "a_r5_data_bit_3"
+            ]
+          },
+          "CRP_016_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_2",
+              "a_r5_data_bit_3"
+            ]
+          },
+          "AOR_003_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_017_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "SAH_010_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_018_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CNI_006_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_stop_bit"
+            ]
+          },
+          "ROR_005_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_stop_bit"
+            ]
+          },
+          "SAH_012_L70": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_020_L70": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        },
+        "split": {
+          "SAC_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle_tx",
+              "a_r2_acceptance"
+            ]
+          },
+          "ROR_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset_busy"
+            ]
+          },
+          "CRP_001_L26": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_reset_tx"
+            ]
+          },
+          "CNI_002_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_acceptance"
+            ]
+          },
+          "SAH_003_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle_tx",
+              "a_r2_acceptance"
+            ]
+          },
+          "SAH_004_L44": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "SAH_005_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_0"
+            ]
+          },
+          "CRP_010_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_0"
+            ]
+          },
+          "SAH_006_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_0",
+              "a_r5_data_bit_1"
+            ]
+          },
+          "AOR_001_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_start_bit"
+            ]
+          },
+          "CRP_012_L53": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_013_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_014_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_7"
+            ]
+          },
+          "SAH_007_L55": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_015_L56": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle_tx"
+            ]
+          },
+          "AOR_002_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_2",
+              "a_r5_data_bit_3"
+            ]
+          },
+          "CRP_016_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_2",
+              "a_r5_data_bit_3"
+            ]
+          },
+          "AOR_003_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_017_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "SAH_010_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CRP_018_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data_bit_1"
+            ]
+          },
+          "CNI_006_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_stop_bit"
+            ]
+          },
+          "ROR_005_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_stop_bit"
+            ]
+          },
+          "SAH_012_L70": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          },
+          "CRP_020_L70": {
+            "outcome": "SURVIVED",
+            "killed_by": []
+          }
+        }
+      },
+      "heldout_split": {
+        "killed": 22,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 0.88,
+        "ci95": [
+          0.7004380781662651,
+          0.9583325864293191
+        ]
+      },
+      "dev_route_a": {
+        "killed": 18,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      },
+      "dev_split": {
+        "killed": 18,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      }
+    },
+    {
+      "design": "uart_tx",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 2,
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-081159_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+      "split_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1118-220624_split\\props\\uart_tx__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s2_split.props",
+      "golden_failed": 0,
+      "split": {
+        "split_from": {},
+        "tried": 0,
+        "kept_n": 0,
+        "unsplittable": []
+      },
+      "kept_parts": [],
+      "heldout_route_a": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "mutants": {
+        "route_a": {
+          "SAC_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "ROR_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle",
+              "a_r1_reset"
+            ]
+          },
+          "CRP_001_L26": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle",
+              "a_r1_reset"
+            ]
+          },
+          "CNI_002_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_accept",
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_003_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "SAH_004_L44": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_005_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data0"
+            ]
+          },
+          "CRP_010_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data0"
+            ]
+          },
+          "SAH_006_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "AOR_001_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_012_L53": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_013_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_014_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_007_L55": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_015_L56": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "AOR_002_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_016_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "AOR_003_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data1",
+              "a_r5_data2"
+            ]
+          },
+          "CRP_017_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data1",
+              "a_r5_data2"
+            ]
+          },
+          "SAH_010_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_018_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CNI_006_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "ROR_005_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_012_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_020_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          }
+        },
+        "split": {
+          "SAC_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "ROR_001_L21": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle",
+              "a_r1_reset"
+            ]
+          },
+          "CRP_001_L26": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle",
+              "a_r1_reset"
+            ]
+          },
+          "CNI_002_L34": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r2_accept",
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_003_L36": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "SAH_004_L44": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_005_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data0"
+            ]
+          },
+          "CRP_010_L46": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data0"
+            ]
+          },
+          "SAH_006_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "AOR_001_L48": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_012_L53": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_013_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_014_L54": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_007_L55": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_015_L56": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r1_idle"
+            ]
+          },
+          "AOR_002_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_016_L58": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "AOR_003_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data1",
+              "a_r5_data2"
+            ]
+          },
+          "CRP_017_L59": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r5_data1",
+              "a_r5_data2"
+            ]
+          },
+          "SAH_010_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_018_L62": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CNI_006_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "ROR_005_L66": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "SAH_012_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          },
+          "CRP_020_L70": {
+            "outcome": "KILLED",
+            "killed_by": [
+              "a_r3_busy_low"
+            ]
+          }
+        }
+      },
+      "heldout_split": {
+        "killed": 25,
+        "valid": 25,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8668035060468213,
+          1.0
+        ]
+      },
+      "dev_route_a": {
+        "killed": 19,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8318156346315496,
+          1.0
+        ]
+      },
+      "dev_split": {
+        "killed": 19,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.8318156346315496,
+          1.0
+        ]
+      }
+    }
+  ],
+  "designs": {
+    "rr_arbiter": {
+      "heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+      "kill_matrix_heldout": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1118-220624_split_heldout",
+      "kill_matrix_dev": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1118-220807_split_dev"
+    },
+    "uart_tx": {
+      "heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+      "kill_matrix_heldout": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-220940_split_heldout",
+      "kill_matrix_dev": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-231455_split_dev"
+    }
+  }
+}

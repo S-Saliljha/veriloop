@@ -473,3 +473,9 @@ exactly the pipeline's own step), after which the corrected frame property (the 
 **Diagnostic (no held-out use):** kept / gate-dropped after fixes / golden-failed / tool errors: arbiter s0 5/0/8/0, s1 7/0/3/0, s2 4/0/8/0; uart_tx s0 13/0/2/0, s1 17/2/2/0, s2 14/0/2/0. Helpers: arbiter s1 (1), uart_tx all three (1 each). Ranges: arbiter s1 4, uart_tx s0 10, s1 13.
 **Infrastructure:** 0 truncations, 0 provider errors; 0 near-limit, 0 PDR fall-backs. Cerebras ledger $0.3024 (E2 about $0.05).
 **Reading (provisional):** for gpt-oss, spec_v2 examples lifted uart_tx clearly (46 -> 69 of 75; all three samples now kill most or all of the data-bit mutants; E0c had 52) while the arbiter did not (23 -> 19 of 36; s0 fell to 3/12 with 8 golden-failed of 13). Same pattern as Nemotron (uart_tx up, arbiter flat or down). Arbiter line-34 mutants: not yet checked (E5). Nothing tuned from held-out.
+
+### 2026-11-19: V3 steps S and U run offline (term splitting; union of k)
+**Commands:** `python -m veriloop rescore <folder> --split-terms` for E0c, E0 re-ask, E1 gpt-oss, E1 Nemotron, E2 gpt-oss, E2 Nemotron, v1 (one after another, alone, no API); then `python -m veriloop union-report` on each split folder.
+**Folders:** `results/1118-153225_split`, `1118-162939_split`, `1118-170015_split`, `1118-185057_split`, `1118-202111_split`, `1118-220624_split`, `1119-000410_split`; union folders `results/1119-0220*_union` to `1119-0225*_union` (the first pass lost one name to a same-minute clash; re-run later).
+**Held-out pooled, route A -> + split:** uart_tx v1 91 -> 102 of 125; E0c 52 -> 52; E0 re-ask 75 -> 75; E1 gpt-oss 46 -> 62; E1 Nemotron 55 -> 72; E2 gpt-oss 69 -> 69; E2 Nemotron 72 -> 72 (of 75). rr_arbiter: unchanged everywhere. Infrastructure errors: 0 (no API used).
+**Union of 3 (uart_tx):** 100%, 100%, 100%, 88% (E1 gpt-oss, same with split), 100%, 100%; arbiter 58-92% (unchanged by split). See HISTORY 2026-11-19.

@@ -1351,3 +1351,9 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 **U1/U2 code:** veriloop/union.py: `union_report` also accepts a `+ split` folder (route A vs + split, per sample and pipeline = union of k); the standard table is relabelled "PER SAMPLE" / "PIPELINE = union of all k samples". Not yet run (no heavy job beside the batch); `import veriloop.union` ok.
 
 ### 2026-11-18 15:33 IST (clock read): correction: the previous entry is headed 15:50 but the clock read 15:33 when it was written.
+
+### 2026-11-19 02:26 IST: V3 S6 done: seven split rescores + union reports (offline)
+Files: results/HISTORY.md, docs/ITERATIONS.md, results/*_split (7), results/1119-02*_union (7). Commands: rescore --split-terms x7; union-report x7 (one same-minute folder clash, re-run). Outcome: see HISTORY 2026-11-19; uart_tx gains in E1 and v1 Gemma, none on arbiter. Full pytest running. Not committed yet.
+
+### 2026-11-19 03:01 IST: full suite after V3 S/U: 230 passed (35 min); committing S6 results
+Files: results/*_split, results/1119-02*_union, HISTORY, ITERATIONS. Stopping at REVIEW GATE S.

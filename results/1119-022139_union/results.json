@@ -1,0 +1,163 @@
+{
+ "source": "1117-134226_rescore",
+ "variant": "split",
+ "kill_limit_s": 600,
+ "designs": {
+  "rr_arbiter": {
+   "valid": 12,
+   "models": {
+    "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+     "k": 3,
+     "route_a": {
+      "samples": 3,
+      "single": {
+       "each": [
+        [
+         9,
+         12
+        ],
+        [
+         9,
+         12
+        ],
+        [
+         9,
+         12
+        ]
+       ],
+       "mean": 0.75
+      },
+      "pairs": {
+       "count": 3,
+       "mean": 0.75,
+       "min": 0.75,
+       "max": 0.75
+      },
+      "all": {
+       "killed": 9,
+       "valid": 12,
+       "rate": 0.75,
+       "ci95": [
+        0.46768966087934005,
+        0.9110599603710386
+       ]
+      }
+     },
+     "split": {
+      "samples": 3,
+      "single": {
+       "each": [
+        [
+         9,
+         12
+        ],
+        [
+         9,
+         12
+        ],
+        [
+         9,
+         12
+        ]
+       ],
+       "mean": 0.75
+      },
+      "pairs": {
+       "count": 3,
+       "mean": 0.75,
+       "min": 0.75,
+       "max": 0.75
+      },
+      "all": {
+       "killed": 9,
+       "valid": 12,
+       "rate": 0.75,
+       "ci95": [
+        0.46768966087934005,
+        0.9110599603710386
+       ]
+      }
+     }
+    }
+   }
+  },
+  "uart_tx": {
+   "valid": 25,
+   "models": {
+    "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+     "k": 3,
+     "route_a": {
+      "samples": 3,
+      "single": {
+       "each": [
+        [
+         25,
+         25
+        ],
+        [
+         25,
+         25
+        ],
+        [
+         25,
+         25
+        ]
+       ],
+       "mean": 1.0
+      },
+      "pairs": {
+       "count": 3,
+       "mean": 1.0,
+       "min": 1.0,
+       "max": 1.0
+      },
+      "all": {
+       "killed": 25,
+       "valid": 25,
+       "rate": 1.0,
+       "ci95": [
+        0.8668035060468213,
+        1.0
+       ]
+      }
+     },
+     "split": {
+      "samples": 3,
+      "single": {
+       "each": [
+        [
+         25,
+         25
+        ],
+        [
+         25,
+         25
+        ],
+        [
+         25,
+         25
+        ]
+       ],
+       "mean": 1.0
+      },
+      "pairs": {
+       "count": 3,
+       "mean": 1.0,
+       "min": 1.0,
+       "max": 1.0
+      },
+      "all": {
+       "killed": 25,
+       "valid": 25,
+       "rate": 1.0,
+       "ci95": [
+        0.8668035060468213,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
