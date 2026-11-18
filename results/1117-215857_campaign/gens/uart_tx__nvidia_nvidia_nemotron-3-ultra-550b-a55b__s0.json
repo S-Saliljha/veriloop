@@ -1,0 +1,111 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-075454_gensva_nemotron-3-ultra-550b-a55b_s0",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 10,
+  "gate_rejected_first": 3,
+  "gate_fixed": 3,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r4_ignore"
+  ],
+  "vacuous": [
+    "c_r3_busy"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r1_idle",
+    "a_r5_frame",
+    "a_r3_busy"
+  ],
+  "kept_covers": [
+    "c_r1_reset",
+    "c_r2_accept",
+    "c_r6_back2back",
+    "c_r5_frame"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-075454_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 3368,
+      "completion_tokens": 12374,
+      "total_tokens": 15742,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 10705
+      },
+      "purpose": "sva_generate",
+      "latency_s": 121.13
+    },
+    {
+      "prompt_tokens": 1940,
+      "completion_tokens": 13878,
+      "total_tokens": 15818,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 13009
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 204.84
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R2",
+    "R4",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [
+    {
+      "name": "a_r5_frame",
+      "kind": "assert",
+      "job": "assert_a_r5_frame_pdr",
+      "engine": "abc pdr",
+      "limit_s": 600,
+      "wall_s": 355.86,
+      "status": "PASS",
+      "where": "route A"
+    }
+  ]
+}

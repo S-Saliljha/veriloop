@@ -1329,3 +1329,7 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 **Written while it runs (no heavy job):** veriloop/killaudit.py (lists committed kill matrices with mutants that survived after a PDR fall-back; re-runs only the affected detectors offline at the current 600 s limit into new folders; compares per mutant; report in results/<time>_killaudit). Listing only (cheap) found 5 matrices with such survivors, all uart_tx: `1116-224012_campaign` (held-out; gpt-oss E0b s0: SAH_005_L46, CRP_010_L46, CRP_017_L59) and 4 dev matrices (SAH_001_L25, the mutant in the known reset-spec gap). Matrices before the timing record existed (v1) carry no fall-back data: stated limitation.
 
 ### 2026-11-17 21:59 IST (clock read): correction: the previous entry's time "22:30" was wrong; the clock read 21:59 when it was written.
+
+### 2026-11-18 09:20 IST (clock read): E2 Nemotron finished; audit of old kill matrices started
+**E2:** numbers in ITERATIONS 09:20 (arbiter 20/36, uart_tx 72/75; 0 truncations, 0 infra). Folder results/1117-215857_campaign.
+**Started (alone on the machine, offline, no API):** `python -m veriloop.killaudit` (5 matrices with fall-back survivors, re-run at 600 s into new folders; report in results/<time>_killaudit).
