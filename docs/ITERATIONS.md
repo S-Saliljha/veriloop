@@ -465,3 +465,11 @@ exactly the pipeline's own step), after which the corrected frame property (the 
 
 ### 2026-11-18 10:10 IST: audit of old kill matrices at 600 s (offline, no API)
 **Command:** `python -m veriloop.killaudit` (alone on the machine). **Folder:** `results/1118-091913_killaudit`; new matrices `runs/uart_tx/1118-09*_killaudit600`. 5 old matrices had survivors after a fall-back (1 held-out, 4 dev, all uart_tx); **0 outcomes changed** at 600 s; 1 PDR still fell back in one dev re-run (SAH_001_L25, spec-gap mutant). Details in HISTORY 2026-11-18. No change to any reported number.
+
+### 2026-11-18 11:22 IST: E2, gpt-oss-120b on Cerebras (grammar v5, prompt v5, spec_v2.md, whole, route A only, budget 20,000)
+**Command:** `python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 3 --no-repair --arm E2 --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000` (alone on the machine, kill-mode PDR limit 600 s). **Folder:** `results/1118-101140_campaign`.
+**Held-out route A, per sample:** rr_arbiter 3/12, 9/12, 7/12 (pooled 19/36 = 53% [37-68%]); uart_tx 19/25, 25/25, 25/25 (pooled 69/75 = 92% [84-96%]). gpt-oss E1: arbiter 23/36 (7,9,7), uart_tx 46/75 (6,18,22); E0c: 23/36 and 52/75 (6,21,25). Samples share mutants (intervals too narrow); the arbiter spread (3/12 to 9/12) is wide.
+**Dev kills (E4):** rr_arbiter 3/12, 11/12, 8/12; uart_tx 16/19, 18/19, 18/19.
+**Diagnostic (no held-out use):** kept / gate-dropped after fixes / golden-failed / tool errors: arbiter s0 5/0/8/0, s1 7/0/3/0, s2 4/0/8/0; uart_tx s0 13/0/2/0, s1 17/2/2/0, s2 14/0/2/0. Helpers: arbiter s1 (1), uart_tx all three (1 each). Ranges: arbiter s1 4, uart_tx s0 10, s1 13.
+**Infrastructure:** 0 truncations, 0 provider errors; 0 near-limit, 0 PDR fall-backs. Cerebras ledger $0.3024 (E2 about $0.05).
+**Reading (provisional):** for gpt-oss, spec_v2 examples lifted uart_tx clearly (46 -> 69 of 75; all three samples now kill most or all of the data-bit mutants; E0c had 52) while the arbiter did not (23 -> 19 of 36; s0 fell to 3/12 with 8 golden-failed of 13). Same pattern as Nemotron (uart_tx up, arbiter flat or down). Arbiter line-34 mutants: not yet checked (E5). Nothing tuned from held-out.

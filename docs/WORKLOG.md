@@ -1336,3 +1336,6 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 
 ### 2026-11-18 10:10 IST (clock read): kill-matrix audit finished: 0 changed outcomes
 **Command:** `python -m veriloop.killaudit`; folder results/1118-091913_killaudit (+ runs/uart_tx/1118-09*_killaudit600). HISTORY and ITERATIONS entries written. gpt-oss E2 waits for the owner's go.
+
+### 2026-11-18 11:22 IST (clock read): E2 gpt-oss finished (alone on machine)
+**Numbers/folder:** ITERATIONS 11:22; results/1118-101140_campaign: arbiter 19/36, uart_tx 69/75; 0 truncations, 0 infra; ledger $0.3024. Stopped for the reviewer's look; E3 not started (needs the owner's go).
