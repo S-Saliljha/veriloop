@@ -516,6 +516,56 @@ def parse_property(text: str, default_name: str = "p", grammar: str = "v4") -> P
     return Property(name, kind, clock, disable, ant, implication, cons, source=source, alternatives=alts, grammar=grammar)
 
 
+def _seq_text(terms: list[Term]) -> str:
+    """Terms at absolute offsets -> `T0 ##d1 T1 ...` (the first term's own offset is not printed)."""
+    out, prev = [], None
+    for t in terms:
+        out.append(t.text if prev is None else f"##{t.offset - prev} {t.text}")
+        prev = t.offset
+    return " ".join(out)
+
+
+def property_text(p: Property) -> str:
+    """Print a Property back as subset text (V3_SPEC S2).
+
+    A property with a range (``alternatives``) is returned as its recorded source: it has no single term list.
+    Choice made: an implication is always printed as ``|->`` with an explicit ``##k`` before the consequent, where
+    k = (first consequent offset) - (last antecedent offset); for ``|=>`` that is k >= 1, the same check."""
+    if p.alternatives:
+        return p.source
+    head = f"{p.name}: {p.kind} property (@(posedge {p.clock}) "
+    if p.disable:
+        head += f"disable iff ({p.disable_text}) "
+    if p.implication is None:
+        return head + _seq_text(p.antecedent) + ");"
+    last = max(t.offset for t in p.antecedent)
+    cons, prev = [], last
+    for i, t in enumerate(p.consequent):
+        d = t.offset - prev
+        cons.append((f"##{d} " if (d > 0 or i > 0) else "") + t.text)
+        prev = t.offset
+    return head + f"{_seq_text(p.antecedent)} |-> {' '.join(cons)});"
+
+
+def split_consequent(p: Property) -> list[Property]:
+    """Split an implication with a fixed-delay, multi-term consequent into one property per consequent term (V3_SPEC S1).
+
+    `A |-> T1 ##d1 T2 ##d2 T3` holds exactly when `A |-> T1`, `A |-> ##d1 T2` and `A |-> ##(d1+d2) T3` all hold, each
+    consequent term being checked at its own (absolute) offset.  Soundness (S3): every part is IMPLIED by the original
+    property, and the AND of the parts equals the original except near reset: a part reads a shorter history window, so after
+    a reset it is judged a few edges earlier, never more weakly.  Only parts PROVEN on the reference are kept by the caller,
+    so scoring stays sound.  Not split: covers, plain asserts, a consequent of one term, ranges (``alternatives``)."""
+    if p.kind != "assert" or p.implication not in ("|->", "|=>") or len(p.consequent) < 2 or p.alternatives:
+        return [p]
+    parts = []
+    for k, term in enumerate(p.consequent):
+        q = Property(f"{p.name}__t{k}", p.kind, p.clock, p.disable, list(p.antecedent), p.implication, [term],
+                     grammar=p.grammar)
+        q.source = " ".join(property_text(q).split())
+        parts.append(q)
+    return parts
+
+
 HELPER_FORM = "helper NAME [W-1:0] = EXPR when COND;"
 
 

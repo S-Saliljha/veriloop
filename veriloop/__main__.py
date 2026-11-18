@@ -105,6 +105,9 @@ def main(argv=None) -> int:
     s.add_argument("--route-a-all", action="store_true",
                    help="replay route A of EVERY sample with the current gate and judge (CAMPAIGN must be a "
                         "rescore folder; route B is not re-run)")
+    s.add_argument("--split-terms", action="store_true",
+                   help="term splitting (V3_SPEC S5): split the asserts that failed the golden check into one property per "
+                        "consequent term, keep the proven parts, score route A and route A + split (no API)")
     s.add_argument("--reask-fix", action="store_true",
                    help="with --route-a-all: a gate-fix round the recording cannot answer (the gate changed) is asked "
                         "of the live model (API calls, only those rounds; needs the provider key)")
@@ -209,6 +212,12 @@ def main(argv=None) -> int:
 
     if a.cmd == "rescore":
         from .campaign import replay_route_a, rescore_campaign
+        if a.split_terms:
+            from .split_rescore import split_rescore
+            out = split_rescore(Path(a.campaign))
+            print((out / "report.md").read_text(encoding="utf-8"))
+            print(f"results: {out}")
+            return 0
         if a.route_a_all:
             if a.replay:
                 ap.error("--route-a-all replays every sample; it does not take --replay")

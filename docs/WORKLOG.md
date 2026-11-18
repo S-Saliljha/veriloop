@@ -1339,3 +1339,9 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 
 ### 2026-11-18 11:22 IST (clock read): E2 gpt-oss finished (alone on machine)
 **Numbers/folder:** ITERATIONS 11:22; results/1118-101140_campaign: arbiter 19/36, uart_tx 69/75; 0 truncations, 0 infra; ledger $0.3024. Stopped for the reviewer's look; E3 not started (needs the owner's go).
+
+### 2026-11-18 (clock read below): V3 step S built: term splitting (S1-S5 code + tests); runs not started
+**Read:** NEXT_STEPS 15:15 (NEW DIRECTION: follow docs/V3_SPEC.md; E3 and route C paused; stop at gate S and gate D) and V3_SPEC (S, U, D, M, R).
+**Files:** veriloop/sva_subset.py (`property_text`, `split_consequent`; S3 soundness note in the docstring), veriloop/gen_sva.py (`split_failed`, `generate_sva(split_terms=)`, `GenResult.split`), veriloop/split_rescore.py (new: `rescore --split-terms`, report), veriloop/__main__.py (flag), tests/test_split_terms.py (new).
+**Choices made:** (1) `property_text` prints every implication as `|->` with an explicit `##k` (same check as `|=>`; for a range property it returns the recorded source); (2) the split rescore does NOT re-run the base route-A golden verdict: it uses the recorded final.props as is and golden-checks only the parts of the asserts recorded as golden_failed, so the only difference between the two columns is the kept parts; (3) both columns are scored in one kill matrix at the 600 s limit.
+**Tests:** `pytest tests/test_split_terms.py tests/test_gate_corpus.py` (tools on PATH) 24 passed: round-trip of every non-range corpus property, every part compiles, a uart_tx property with one wrong last term keeps its correct first term (ScriptedClient). Full suite not re-run yet.
