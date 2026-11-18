@@ -1349,3 +1349,5 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 ### 2026-11-18 15:50 IST (clock read): V3 step U code (union report for any arm and for + split); split batch running
 **Started (alone, offline, background):** `python -m veriloop rescore <folder> --split-terms` for E0c (1117-143737_campaign), E0 re-ask (1117-134226_rescore), E1 gpt-oss (1117-200209_campaign), E1 Nemotron (1117-171531_campaign), E2 gpt-oss (1118-101140_campaign), E2 Nemotron (1117-215857_campaign), v1 (1115-091512_rescore), one after another, log split_batch.log (scratch). Each writes results/<time>_split.
 **U1/U2 code:** veriloop/union.py: `union_report` also accepts a `+ split` folder (route A vs + split, per sample and pipeline = union of k); the standard table is relabelled "PER SAMPLE" / "PIPELINE = union of all k samples". Not yet run (no heavy job beside the batch); `import veriloop.union` ok.
+
+### 2026-11-18 15:33 IST (clock read): correction: the previous entry is headed 15:50 but the clock read 15:33 when it was written.
