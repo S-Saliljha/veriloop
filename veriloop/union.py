@@ -99,7 +99,7 @@ def render(rep: dict) -> str:
     for dn, d in rep["designs"].items():
         n = d["valid"]
         L += [f"## {dn} ({n} valid held-out mutants)", "",
-              "| Group | Samples | Single sample: each (mean) | Union of every 2 samples (mean) | Union of all samples |",
+              "| Group | k (samples) | PER SAMPLE: each (mean) | Union of every 2 samples (mean) | PIPELINE = union of all k samples |",
               "|---|---|---|---|---|"]
         for name, g in [*d["models"].items(), ("both models", d["both"])]:
             each = ", ".join(f"{k}/{n}" for k, n in g["single"]["each"])
@@ -133,10 +133,54 @@ def render(rep: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+def split_union(r: dict) -> dict:
+    """Union scores of a term-splitting folder (``rescore --split-terms``): route A and route A + split, per model."""
+    rep = {"source": r["source"], "variant": "split", "kill_limit_s": r.get("kill_limit_s"), "designs": {}}
+    for dn, entry in r["designs"].items():
+        km = _load_matrix(Path(entry["kill_matrix_heldout"]))
+        rows = km["rows"]
+        n = len(rows)
+        d = {"valid": n, "models": {}}
+        for model in sorted({x["model"] for x in r["samples"] if x["design"] == dn}):
+            ks = sorted(x["sample"] for x in r["samples"] if x["design"] == dn and x["model"] == model)
+            d["models"][model] = {"k": len(ks)}
+            for tag, suffix in (("route_a", ""), ("split", "+split")):
+                sets = [{x["id"] for x in rows if x["detectors"][f"{model}::s{k}{suffix}"]["outcome"] == "KILLED"} for k in ks]
+                d["models"][model][tag] = _summary(sets, n)
+        rep["designs"][dn] = d
+    return rep
+
+
+def render_split_union(rep: dict) -> str:
+    L = ["# Per sample vs pipeline (union of k samples): route A and route A + term splitting, held-out", "",
+         f"Source `{rep['source']}`. **Per sample** = the mean over single samples; **pipeline = union of k** = the properties of all k "
+         "OK samples together (a mutant is killed if any property fails; all kept properties are proven on the reference, so the union "
+         "is sound). No sample is selected by held-out results. Samples share the same mutants: intervals are too narrow.", ""]
+    for dn, d in rep["designs"].items():
+        n = d["valid"]
+        L += [f"## {dn} ({n} valid held-out mutants)", "",
+              "| Model | k | Per sample, route A | Per sample, + split | Pipeline (union of k), route A | Pipeline (union of k), + split |",
+              "|---|---|---|---|---|---|"]
+        for m, g in d["models"].items():
+            ra, sp = g["route_a"], g["split"]
+            each = lambda x: ", ".join(f"{a}/{n}" for a, n in x["single"]["each"]) + f" ({100 * x['single']['mean']:.0f}%)"
+            L.append(f"| {m} | {g['k']} | {each(ra)} | {each(sp)} | {fmt_rate(ra['all']['killed'], n)} | {fmt_rate(sp['all']['killed'], n)} |")
+        L.append("")
+    return "\n".join(L) + "\n"
+
+
 def union_report(src: Path, out: Path) -> dict:
-    """Write ``out/results.json`` and ``out/report.md`` for the route-A union scores of results folder ``src``."""
+    """Write ``out/results.json`` and ``out/report.md`` for the route-A union scores of results folder ``src``.
+
+    Works on campaign and rescore folders of any arm (v1 and v2) and on a ``+ split`` folder (term splitting, V3_SPEC U1)."""
     src, out = Path(src), Path(out)
     r = json.loads((src / "results.json").read_text(encoding="utf-8"))
+    if r.get("source_arm") is not None and "kill_limit_s" in r:           # a term-splitting folder
+        rep = split_union(r)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "results.json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
+        (out / "report.md").write_text(render_split_union(rep), encoding="utf-8")
+        return rep
     rep = {"source": src.name, "models": r["models"], "designs": {dn: design_union(sec, r["models"])
                                                                    for dn, sec in r["sva"].items()}}
     out.mkdir(parents=True, exist_ok=True)
@@ -211,7 +255,7 @@ def _sets_for(sec: dict, model: str) -> list[set[str]]:
 def run_union(src: Path, out: Path, sanity: tuple[tuple[str, str], ...] = ()) -> dict:
     """``union_report`` plus the A2 sanity runs (design, model); the report and results.json include them."""
     rep = union_report(src, out)
-    if sanity:
+    if sanity and rep.get("variant") != "split":
         rep["sanity"] = [union_sanity(src, d, m, out) for d, m in sanity]
         Path(out, "results.json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
         Path(out, "report.md").write_text(render(rep), encoding="utf-8")
