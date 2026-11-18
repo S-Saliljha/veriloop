@@ -1333,3 +1333,6 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 ### 2026-11-18 09:20 IST (clock read): E2 Nemotron finished; audit of old kill matrices started
 **E2:** numbers in ITERATIONS 09:20 (arbiter 20/36, uart_tx 72/75; 0 truncations, 0 infra). Folder results/1117-215857_campaign.
 **Started (alone on the machine, offline, no API):** `python -m veriloop.killaudit` (5 matrices with fall-back survivors, re-run at 600 s into new folders; report in results/<time>_killaudit).
+
+### 2026-11-18 10:10 IST (clock read): kill-matrix audit finished: 0 changed outcomes
+**Command:** `python -m veriloop.killaudit`; folder results/1118-091913_killaudit (+ runs/uart_tx/1118-09*_killaudit600). HISTORY and ITERATIONS entries written. gpt-oss E2 waits for the owner's go.

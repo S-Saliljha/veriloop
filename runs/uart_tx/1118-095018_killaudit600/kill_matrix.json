@@ -1,0 +1,496 @@
+{
+  "design": "uart_tx",
+  "split": "dev",
+  "heldout_seal": "553e38db6a2254716d62f7d702a5ae50b406e9b93a7c8029bd0b89c116f14ef1",
+  "manifest_counts": {
+    "VALID": 44,
+    "EQUIVALENT": 4,
+    "LIKELY_EQUIVALENT": 0,
+    "STILLBORN": 2,
+    "EQUIV_ERROR": 0
+  },
+  "detectors": [
+    "ref_props"
+  ],
+  "detector_inputs": {
+    "ref_props": "c1dad2e03ac041c6b3d9ea7a386b9d540fee1cc15d4d90832629ba18b696e9ea"
+  },
+  "summary": {
+    "dev": {
+      "ref_props": {
+        "killed": 18,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      },
+      "combined": {
+        "killed": 18,
+        "valid": 19,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      }
+    },
+    "all": {
+      "ref_props": {
+        "killed": 18,
+        "valid": 19,
+        "invalid": 0,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      },
+      "combined": {
+        "killed": 18,
+        "valid": 19,
+        "rate": 0.9473684210526315,
+        "ci95": [
+          0.7536078466345479,
+          0.99064824750947
+        ]
+      }
+    }
+  },
+  "timing": {
+    "ref_props": {
+      "near_limit_checks": 0,
+      "pdr_fell_back": 0,
+      "survived_after_fallback": [],
+      "max_wall_s": 97.99
+    }
+  },
+  "rows": [
+    {
+      "id": "SAH_001_L25",
+      "family": "SAH",
+      "split": "dev",
+      "description": "state keeps its old value (missing update)",
+      "line": 25,
+      "detectors": {
+        "ref_props": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 13,
+            "max_wall_s": 97.99,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_005_L33",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant 1'b1 -> 1'b0",
+      "line": 33,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_idle_high"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.2,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAH_002_L35",
+      "family": "SAH",
+      "split": "dev",
+      "description": "shreg keeps its old value (missing update)",
+      "line": 35,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.33,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_006_L37",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant 1'b0 -> 1'b1",
+      "line": 37,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_accept"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.29,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_007_L38",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant '0 -> '1",
+      "line": 38,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0",
+            "a_start_bit"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.41,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CNI_003_L42",
+      "family": "CNI",
+      "split": "dev",
+      "description": "negate condition (tick == LAST_TICK)",
+      "line": 42,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0",
+            "a_start_bit"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.35,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "ROR_002_L42",
+      "family": "ROR",
+      "split": "dev",
+      "description": "operator == -> !=",
+      "line": 42,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0",
+            "a_start_bit"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.33,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_008_L43",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant '0 -> '1",
+      "line": 43,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.18,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_009_L45",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant '0 -> '1",
+      "line": 45,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit1",
+            "a_data_bit2"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.48,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_011_L48",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant 1'b1 -> 1'b0",
+      "line": 48,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.19,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CNI_004_L52",
+      "family": "CNI",
+      "split": "dev",
+      "description": "negate condition (tick == LAST_TICK)",
+      "line": 52,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.18,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "ROR_003_L52",
+      "family": "ROR",
+      "split": "dev",
+      "description": "operator == -> !=",
+      "line": 52,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.16,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CNI_005_L54",
+      "family": "CNI",
+      "split": "dev",
+      "description": "negate condition (bit_idx == 3'd7)",
+      "line": 54,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit1",
+            "a_data_bit2"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.42,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "ROR_004_L54",
+      "family": "ROR",
+      "split": "dev",
+      "description": "operator == -> !=",
+      "line": 54,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit1",
+            "a_data_bit2"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.52,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAH_008_L58",
+      "family": "SAH",
+      "split": "dev",
+      "description": "bit_idx keeps its old value (missing update)",
+      "line": 58,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit2"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.92,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAH_009_L59",
+      "family": "SAH",
+      "split": "dev",
+      "description": "tx keeps its old value (missing update)",
+      "line": 59,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit1",
+            "a_data_bit2"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.52,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "AOR_004_L62",
+      "family": "AOR",
+      "split": "dev",
+      "description": "operator + -> -",
+      "line": 62,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_data_bit0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.32,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAH_011_L68",
+      "family": "SAH",
+      "split": "dev",
+      "description": "state keeps its old value (missing update)",
+      "line": 68,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_stop_bit"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 12,
+            "max_wall_s": 72.15,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "AOR_005_L70",
+      "family": "AOR",
+      "split": "dev",
+      "description": "operator + -> -",
+      "line": 70,
+      "detectors": {
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_stop_bit"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 12,
+            "max_wall_s": 47.8,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    }
+  ],
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-095018_killaudit600"
+}

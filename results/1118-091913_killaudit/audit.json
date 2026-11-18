@@ -1,0 +1,99 @@
+{
+  "limit_s": 600,
+  "matrices": [
+    {
+      "matrix": "runs\\uart_tx\\1116-224012_campaign",
+      "design": "uart_tx",
+      "split": "heldout",
+      "survivors_before": {
+        "llm::cerebras:gpt-oss-120b::s0": [
+          "SAH_005_L46",
+          "CRP_010_L46",
+          "CRP_017_L59"
+        ]
+      },
+      "props_not_found": [],
+      "changes": [],
+      "new_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-091936_killaudit600",
+      "fell_back_now": {
+        "llm::cerebras:gpt-oss-120b::s0": 0
+      }
+    },
+    {
+      "matrix": "runs\\uart_tx\\1116-230955_campaign_dev",
+      "design": "uart_tx",
+      "split": "dev",
+      "survivors_before": {
+        "ref_props": [
+          "SAH_001_L25"
+        ]
+      },
+      "props_not_found": [],
+      "changes": [],
+      "new_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-092453_killaudit600",
+      "fell_back_now": {
+        "ref_props": 0
+      }
+    },
+    {
+      "matrix": "runs\\uart_tx\\1116-231930_campaign_dev",
+      "design": "uart_tx",
+      "split": "dev",
+      "survivors_before": {
+        "ref_props": [
+          "SAH_001_L25"
+        ],
+        "llm::cerebras:gpt-oss-120b::s0": [
+          "SAH_001_L25"
+        ],
+        "llm::cerebras:gpt-oss-120b::s0+fb": [
+          "SAH_001_L25"
+        ],
+        "llm::cerebras:gpt-oss-120b::s2+fb": [
+          "SAH_001_L25"
+        ]
+      },
+      "props_not_found": [],
+      "changes": [],
+      "new_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-093010_killaudit600",
+      "fell_back_now": {
+        "ref_props": 0,
+        "llm::cerebras:gpt-oss-120b::s0": 0,
+        "llm::cerebras:gpt-oss-120b::s0+fb": 0,
+        "llm::cerebras:gpt-oss-120b::s2+fb": 0
+      }
+    },
+    {
+      "matrix": "runs\\uart_tx\\1117-105919_rescore_dev",
+      "design": "uart_tx",
+      "split": "dev",
+      "survivors_before": {
+        "ref_props": [
+          "SAH_001_L25"
+        ]
+      },
+      "props_not_found": [],
+      "changes": [],
+      "new_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-095018_killaudit600",
+      "fell_back_now": {
+        "ref_props": 0
+      }
+    },
+    {
+      "matrix": "runs\\uart_tx\\1117-152513_campaign_dev",
+      "design": "uart_tx",
+      "split": "dev",
+      "survivors_before": {
+        "llm::cerebras:gpt-oss-120b::s2": [
+          "SAH_001_L25"
+        ]
+      },
+      "props_not_found": [],
+      "changes": [],
+      "new_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-095517_killaudit600",
+      "fell_back_now": {
+        "llm::cerebras:gpt-oss-120b::s2": 1
+      }
+    }
+  ]
+}

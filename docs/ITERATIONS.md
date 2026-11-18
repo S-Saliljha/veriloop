@@ -462,3 +462,6 @@ exactly the pipeline's own step), after which the corrected frame property (the 
 **Diagnostic (no held-out use):** kept / gate-dropped after fixes / golden-failed / tool errors: arbiter s0 9/0/7/0, s1 5/0/5/0, s2 2/1/4/0; uart_tx s0 4/0/1/0, s1 15/0/1/0, s2 15/0/0/0. Helpers: arbiter s0 (1), uart_tx all three (1 each); no ranges anywhere.
 **Infrastructure:** 0 truncations, 0 provider errors; uart_tx kill checks 3 near limit, 0 PDR fall-backs; 1 golden near limit (a_r5_frame).
 **Reading (provisional):** spec examples did not lift Nemotron on average (arbiter 56%, uart_tx 96% vs E1 58%/73%, E0 75%/100%); uart_tx s0 recovered (5 -> 25) and arbiter s0 reached 11/12, the best arbiter sample of any arm so far, but arbiter s2 fell to 2/12 (2 kept asserts). Whether the arbiter line-34 mutants were killed in s0 is for E5. Nothing tuned from held-out.
+
+### 2026-11-18 10:10 IST: audit of old kill matrices at 600 s (offline, no API)
+**Command:** `python -m veriloop.killaudit` (alone on the machine). **Folder:** `results/1118-091913_killaudit`; new matrices `runs/uart_tx/1118-09*_killaudit600`. 5 old matrices had survivors after a fall-back (1 held-out, 4 dev, all uart_tx); **0 outcomes changed** at 600 s; 1 PDR still fell back in one dev re-run (SAH_001_L25, spec-gap mutant). Details in HISTORY 2026-11-18. No change to any reported number.
