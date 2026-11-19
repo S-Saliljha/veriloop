@@ -1386,3 +1386,7 @@ Command: step 1 as posted above (exit 0, log e2more_gptoss.log). All 10 samples 
 Held-out route A: rr_arbiter s0-s4 7/12, 9/12, 7/12, 3/12, 9/12 (pooled 35/60 = 58%, CI 46-70%); uart_tx 22/25, 6/25, 25/25, 22/25, 19/25 (pooled 94/125 = 75%, CI 67-82%). Golden checks near limit: 0; kill checks near limit: 0, 0 PDR fall-backs.
 Dev indicators (results/1119-141507_indicators): uart_tx data path captured 4/5; rr_arbiter reset priority 0/5.
 Spend (Cerebras ledger, cumulative): $0.376 of the $4 cap. Not yet committed/scored further; next is step 2 (offline split rescore).
+
+### 2026-11-19 17:26 IST: R2 step 2 finished: split rescore of E2more gpt-oss, results/1119-141522_split
+Command: python -m veriloop rescore results\1119-120251_campaign --split-terms (exit 0, offline, no API).
+Outcome: splitting changed no held-out or dev number on any of the 10 samples. Failed asserts per sample: rr_arbiter 5/4/6/7/5, uart_tx 12/1/2/2/3; only uart_tx s3 had splittable parts (1 failed prop, 38 parts tried, 37 kept) and its kill count stayed 22/25. Pooled held-out unchanged: rr_arbiter 35/60, uart_tx 94/125. The three arbiter line-34 mutants are killed by none of the 5 samples. Next: step 3 (route D).

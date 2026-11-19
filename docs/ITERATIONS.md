@@ -491,3 +491,6 @@ exactly the pipeline's own step), after which the corrected frame property (the 
 ### 2026-11-19 14:15: R2 step 1, E2more gpt-oss (arm E2more, grammar v5, spec_v2, 5 samples, route A only)
 Command: python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 5 --no-repair --arm E2more --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000
 Folder: results/1119-120251_campaign. Held-out pooled: rr_arbiter 35/60 = 58% [46-70%]; uart_tx 94/125 = 75% [67-82%]. Infra errors 0. Dev indicators: uart_tx 4/5, rr_arbiter 0/5. Spend total $0.376.
+
+### 2026-11-19 17:26: R2 step 2, term-split rescore of E2more gpt-oss
+Command: python -m veriloop rescore results\1119-120251_campaign --split-terms. Folder: results/1119-141522_split. No change in any held-out/dev kill count (pooled rr_arbiter 35/60, uart_tx 94/125); 0 infra errors.
