@@ -1,0 +1,198 @@
+{
+  "design": "uart_tx",
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 0,
+  "source": "1118-101140_campaign",
+  "source_sample": 0,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-101731_gensva_gpt-oss-120b_s0\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1118-101731_gensva_gpt-oss-120b_s0\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 20,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [
+      "R3",
+      "R6"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r2_capture",
+          "a_r4_no_change"
+        ],
+        "skipped_unspecified": 114,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r2_capture": [
+            "E1",
+            3
+          ],
+          "a_r4_no_change": [
+            "E2",
+            3
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r2_capture",
+              "a_r4_no_change"
+            ],
+            "nudged": [
+              "R3",
+              "R6"
+            ],
+            "infra": "TRUNCATED: TRUNCATED: the reply was cut off by the 20000-token reply budget (20000 completion tokens, 8186 of them hidden reasoning)"
+          }
+        ],
+        "replaced": [],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 1
+      },
+      {
+        "round": 2,
+        "failing": [
+          "a_r2_capture",
+          "a_r4_no_change"
+        ],
+        "skipped_unspecified": 114,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r2_capture": [
+            "E1",
+            3
+          ],
+          "a_r4_no_change": [
+            "E2",
+            3
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r2_capture",
+              "a_r4_no_change"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r2_capture",
+          "a_r4_no_change"
+        ],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [
+      {
+        "round": 1,
+        "request": 1,
+        "error": "TRUNCATED: TRUNCATED: the reply was cut off by the 20000-token reply budget (20000 completion tokens, 8186 of them hidden reasoning)"
+      }
+    ],
+    "usage": [
+      {
+        "total_tokens": 5843,
+        "completion_tokens": 2254,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 2167
+        },
+        "prompt_tokens": 3589,
+        "prompt_tokens_details": {
+          "cached_tokens": 3584
+        },
+        "purpose": "sva_example_2_1",
+        "latency_s": 27.4
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1119-172642_routed_run\\runs\\uart_tx\\cerebras_gpt-oss-120b_s0\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "examples_failing_end": [
+      "a_r2_capture"
+    ],
+    "end_props": 20,
+    "golden_failed": [
+      "a_r2_capture"
+    ],
+    "vacuous": [],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r1_idle",
+      "a_r2_accept",
+      "a_r5_start",
+      "a_r5_data0",
+      "a_r5_data1",
+      "a_r5_data2",
+      "a_r5_data3",
+      "a_r5_data4",
+      "a_r5_data5",
+      "a_r5_data6",
+      "a_r5_data7",
+      "a_r5_stop",
+      "a_r4_no_change"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R2": {
+        "proposed": 2,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 0,
+        "kept": 0
+      },
+      "R4": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R5": {
+        "proposed": 10,
+        "kept": 10
+      },
+      "R6": {
+        "proposed": 0,
+        "kept": 0
+      }
+    },
+    "uncovered_requirements": [
+      "R3",
+      "R6"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r2_capture"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

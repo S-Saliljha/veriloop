@@ -1,0 +1,236 @@
+{
+  "design": "uart_tx",
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 6,
+  "source": "1119-120251_campaign",
+  "source_sample": 3,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1119-122207_gensva_gpt-oss-120b_s3\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1119-122207_gensva_gpt-oss-120b_s3\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 26,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [
+      "R6"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [],
+        "skipped_unspecified": 134,
+        "unchecked_icarus": [],
+        "first_violation": {},
+        "requests": [
+          {
+            "request": 1,
+            "sent": [],
+            "nudged": [
+              "R6"
+            ],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [],
+        "dropped": [],
+        "added": [
+          "a_r6_back_to_back"
+        ],
+        "gate_rejected": [],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [],
+        "skipped_unspecified": 134,
+        "unchecked_icarus": [],
+        "first_violation": {},
+        "requests": [],
+        "replaced": [],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "total_tokens": 4461,
+        "completion_tokens": 1342,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1295
+        },
+        "prompt_tokens": 3119,
+        "prompt_tokens_details": {
+          "cached_tokens": 3072
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 1.73
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1119-172642_routed_run\\runs\\uart_tx\\cerebras_gpt-oss-120b_s6\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "examples_failing_end": [],
+    "end_props": 27,
+    "golden_failed": [
+      "a_r4_ignore",
+      "a_r3_busy"
+    ],
+    "vacuous": [],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r1_idle",
+      "a_r2_accept",
+      "a_r5_start",
+      "a_r5_bit0",
+      "a_r5_bit1",
+      "a_r5_bit2",
+      "a_r5_bit3",
+      "a_r5_bit4",
+      "a_r5_bit5",
+      "a_r5_bit6",
+      "a_r5_bit7",
+      "a_r5_stop",
+      "a_r6_back_to_back"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 1,
+        "kept": 0
+      },
+      "R4": {
+        "proposed": 1,
+        "kept": 0
+      },
+      "R5": {
+        "proposed": 10,
+        "kept": 10
+      },
+      "R6": {
+        "proposed": 1,
+        "kept": 1
+      }
+    },
+    "uncovered_requirements": [
+      "R3",
+      "R4"
+    ],
+    "split": {
+      "split_from": {
+        "a_r3_busy": [
+          "a_r3_busy__t0",
+          "a_r3_busy__t1",
+          "a_r3_busy__t2",
+          "a_r3_busy__t3",
+          "a_r3_busy__t4",
+          "a_r3_busy__t5",
+          "a_r3_busy__t6",
+          "a_r3_busy__t7",
+          "a_r3_busy__t8",
+          "a_r3_busy__t9",
+          "a_r3_busy__t10",
+          "a_r3_busy__t11",
+          "a_r3_busy__t12",
+          "a_r3_busy__t13",
+          "a_r3_busy__t14",
+          "a_r3_busy__t15",
+          "a_r3_busy__t16",
+          "a_r3_busy__t17",
+          "a_r3_busy__t18",
+          "a_r3_busy__t19",
+          "a_r3_busy__t20",
+          "a_r3_busy__t21",
+          "a_r3_busy__t22",
+          "a_r3_busy__t23",
+          "a_r3_busy__t24",
+          "a_r3_busy__t25",
+          "a_r3_busy__t26",
+          "a_r3_busy__t27",
+          "a_r3_busy__t28",
+          "a_r3_busy__t29",
+          "a_r3_busy__t30",
+          "a_r3_busy__t31",
+          "a_r3_busy__t32",
+          "a_r3_busy__t33",
+          "a_r3_busy__t34",
+          "a_r3_busy__t35",
+          "a_r3_busy__t36"
+        ]
+      },
+      "tried": 38,
+      "kept_n": 37,
+      "unsplittable": [
+        "a_r4_ignore"
+      ],
+      "error": null,
+      "parts_failed": [
+        "a_r3_busy__t37"
+      ],
+      "parts_vacuous": [],
+      "parts_bounded": [],
+      "parts_errors": [],
+      "kept_names": [
+        "a_r3_busy__t0",
+        "a_r3_busy__t1",
+        "a_r3_busy__t2",
+        "a_r3_busy__t3",
+        "a_r3_busy__t4",
+        "a_r3_busy__t5",
+        "a_r3_busy__t6",
+        "a_r3_busy__t7",
+        "a_r3_busy__t8",
+        "a_r3_busy__t9",
+        "a_r3_busy__t10",
+        "a_r3_busy__t11",
+        "a_r3_busy__t12",
+        "a_r3_busy__t13",
+        "a_r3_busy__t14",
+        "a_r3_busy__t15",
+        "a_r3_busy__t16",
+        "a_r3_busy__t17",
+        "a_r3_busy__t18",
+        "a_r3_busy__t19",
+        "a_r3_busy__t20",
+        "a_r3_busy__t21",
+        "a_r3_busy__t22",
+        "a_r3_busy__t23",
+        "a_r3_busy__t24",
+        "a_r3_busy__t25",
+        "a_r3_busy__t26",
+        "a_r3_busy__t27",
+        "a_r3_busy__t28",
+        "a_r3_busy__t29",
+        "a_r3_busy__t30",
+        "a_r3_busy__t31",
+        "a_r3_busy__t32",
+        "a_r3_busy__t33",
+        "a_r3_busy__t34",
+        "a_r3_busy__t35",
+        "a_r3_busy__t36"
+      ],
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1119-172642_routed_run\\runs\\uart_tx\\cerebras_gpt-oss-120b_s6\\final_examples_split.props"
+    }
+  }
+}

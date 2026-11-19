@@ -494,3 +494,7 @@ Folder: results/1119-120251_campaign. Held-out pooled: rr_arbiter 35/60 = 58% [4
 
 ### 2026-11-19 17:26: R2 step 2, term-split rescore of E2more gpt-oss
 Command: python -m veriloop rescore results\1119-120251_campaign --split-terms. Folder: results/1119-141522_split. No change in any held-out/dev kill count (pooled rr_arbiter 35/60, uart_tx 94/125); 0 infra errors.
+
+### 2026-11-19 23:56: R2 step 3, route D on 8 gpt-oss samples (arm D, 2 rounds, batch 5)
+Command: python -m veriloop route-d results\1118-101140_campaign results\1119-120251_campaign --models cerebras:gpt-oss-120b --arm D --max-tokens 20000. Folder: results/1119-172642_routed_run.
+Held-out pooled (8 samples): rr_arbiter A 54/96 -> D 58/96 (60% [50-70%]); uart_tx A 163/200 (82%) -> D 191/200 (96% [92-98%]); split adds nothing. Infra 1 truncation. Spend $0.445. Route D reported separately from route A.
