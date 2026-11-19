@@ -1357,3 +1357,9 @@ Files: results/HISTORY.md, docs/ITERATIONS.md, results/*_split (7), results/1119
 
 ### 2026-11-19 03:01 IST: full suite after V3 S/U: 230 passed (35 min); committing S6 results
 Files: results/*_split, results/1119-02*_union, HISTORY, ITERATIONS. Stopping at REVIEW GATE S.
+
+### 2026-11-19 10:10 IST: V3 step D built: example_oracle.py, route_d.py, SVA_EXAMPLE prompt, CLI route-d-render / oracle-audit, tests/test_route_d.py
+Files: veriloop/example_oracle.py, veriloop/route_d.py, veriloop/prompts.py (new constants only), veriloop/__main__.py, tests/test_route_d.py, results/HISTORY.md, docs/ITERATIONS.md. Commands: pytest tests/test_route_d.py (13 passed); oracle-audit (1119-100458_oracle_audit); route-d-render x2 (1119-100916_routed, 1119-101026_routed). Dead ends: fill-only unknown handling gave false positives (10 vs 1 golden failure); fixed with x-run term values; deleted my own 4 wrong scratch render folders. Full pytest running; not committed yet. Stopping at REVIEW GATE D after the commit.
+
+### 2026-11-19 10:44 IST: full suite after step D: 243 passed (33 min); committing D
+Stopping at REVIEW GATE D.

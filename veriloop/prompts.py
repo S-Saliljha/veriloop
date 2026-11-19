@@ -183,6 +183,30 @@ Output ONLY one fenced `sva` code block with the new properties.
 
 {tables}"""
 
+# Route D (V3_SPEC D3/D4, added 2026-11-19): feedback from the spec's own worked examples.  A NEW constant; no existing
+# prompt changes (PROMPT_VERSION stays).  It shows nothing but the spec, the model's own properties and rows of the spec's
+# example tables: no reference counterexample, no mutant, no RTL.
+SVA_EXAMPLE = """\
+You wrote SystemVerilog assertions from the specification below.
+{context}
+
+Specification:
+-----
+{spec}
+-----
+
+The worked examples in the specification show behaviour that every correct design has. {intro}
+Output ONLY one fenced `sva` code block containing the corrected or new properties.
+
+{items}"""
+
+SVA_EXAMPLE_INTRO_FAIL = (
+    "Some of your properties FAIL on an example, so they contradict the specification there. For each one, work out which "
+    "part of the specification you misread, then write a corrected property with the SAME label, or leave it out if it "
+    "cannot be expressed in the subset.")
+SVA_EXAMPLE_INTRO_NUDGE_ONLY = "Some requirements have no assertion yet."
+SVA_EXAMPLE_NUDGE = "No assertion was written for {reqs}: add assertions for them (labels {labels})."
+
 REPAIR_SYSTEM = """\
 You are a senior RTL design engineer fixing a bug in SystemVerilog RTL. You make the
 smallest change that makes the design meet its specification. You do not add

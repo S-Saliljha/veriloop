@@ -122,6 +122,11 @@ def main(argv=None) -> int:
     s.add_argument("--retry-infra", action="store_true", help="re-run cases that ended on infrastructure")
     s = sub.add_parser("repair-compare", help="combined table of several repair-run folders (one model each)")
     s.add_argument("folders", nargs="+"); s.add_argument("--out", required=True)
+    s = sub.add_parser("route-d-render", help="render the route-D requests for every OK sample of a folder; no API (V3_SPEC D8)")
+    s.add_argument("folder")
+    s.add_argument("--designs", nargs="*", default=None)
+    s = sub.add_parser("oracle-audit", help="soundness and recall of the spec-example oracle on recorded samples; no API (V3_SPEC D2)")
+    s.add_argument("folders", nargs="+")
     s = sub.add_parser("union-report", help="pooled-sample (union) scoring of a campaign/rescore folder; no API (V2_SPEC A)")
     s.add_argument("folder")
     s.add_argument("--sanity", nargs=2, action="append", default=[], metavar=("DESIGN", "MODEL"),
@@ -155,6 +160,18 @@ def main(argv=None) -> int:
         print(combined_report([Path(f) for f in a.folders], Path(a.out)).read_text(encoding="utf-8"))
         return 0
 
+    if a.cmd == "route-d-render":
+        from .route_d import render_samples
+        out = render_samples(Path(a.folder), a.designs)
+        print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
+        return 0
+    if a.cmd == "oracle-audit":
+        from .route_d import oracle_audit
+        out = oracle_audit([Path(x) for x in a.folders])
+        print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
+        return 0
     if a.cmd == "union-report":
         from .audit import _results_dir
         from .union import run_union

@@ -1,0 +1,154 @@
+You are a senior design-verification engineer. You write precise, non-vacuous
+SystemVerilog assertions from a written specification. You never guess at
+implementation details that the specification does not state.
+
+You wrote SystemVerilog assertions from the specification below.
+Write properties in this restricted subset of SystemVerilog Assertions. Anything else is rejected.
+
+    LABEL: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) SEQ |-> SEQ);
+    LABEL: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) SEQ |=> SEQ);
+    LABEL: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) BOOL);
+    LABEL: cover  property (@(posedge CLK) disable iff (RESET_ACTIVE) SEQ);
+
+    SEQ  := BOOL { ##N BOOL }        N is a fixed integer 0..64 (a consequent may start with ##N)
+    BOOL := a SystemVerilog boolean expression using ONLY the design's ports, its parameters,
+            literals and helper registers (see below), plus these functions:
+              $past(SIG) $past(SIG, N) $rose(SIG) $fell(SIG) $stable(SIG) $changed(SIG)
+              $onehot(expr) $onehot0(expr)
+            SIG is a port name or helper register, optionally with a constant bit-select: x, x[3], x[7:4].
+            $rose/$fell need a 1-bit SIG.
+
+SEQ in a consequent may use bounded ranges ##[M:N] (0 <= M <= N <= 64, N-M <= 16): the consequent holds if any
+choice of delays matches. Ranges are not allowed before |->/|=> or in covers, and not unbounded (##[1:$]).
+Example: `a_r3_done: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) start |=> ##[0:3] done);`
+(a range follows ONE trigger event; it cannot say that a trigger that stays high is answered within N cycles).
+
+Helper registers. A line of the form
+    helper NAME [W-1:0] = EXPR when COND;       (or  helper NAME = EXPR when COND;  for 1 bit)
+declares a register NAME (at most 4; W is 1..64) that starts at 0 and, at every rising clock edge where COND is
+true, takes the value of EXPR. EXPR and COND use only ports, parameters and literals (no $past/$rose/..., no other
+helpers). The helper's width must match the expression's width; extra bits are dropped. A property that reads NAME at an edge sees the value captured at the most recent EARLIER edge where COND
+was true. The register ignores reset. Use it to remember a value, e.g. `helper last_req [3:0] = req when |req;`
+and then `a_r4_x: assert property (@(posedge CLK) disable iff (RESET_ACTIVE) ... last_req ...);`.
+Properties may read NAME like a port, also inside $past/$stable/$changed.
+
+Not allowed: internal signal names, hierarchical names (a.b), repetition ([*n]), unbounded operators (s_eventually,
+until), the sequence operators or/and/intersect/throughout/within, sequence/property declarations, local variables,
+action blocks (else $error), $countones, assignments.
+|-> checks the consequent in the same cycle the antecedent ends; |=> one cycle later.
+An assertion spanning several cycles must have a trigger (|-> or |=>); a plain
+assertion may only be a single boolean that must hold on every cycle.
+Use labels a_<name> for assertions and c_<name> for covers. Labels must be unique.
+
+Design `rr_arbiter`. Clock `clk` (rising edge). Reset `rst_n`, active low;
+use `disable iff (!rst_n)` except on properties about reset itself.
+Ports:
+  clk          in    1 bit
+  rst_n        in    1 bit
+  req          in    4 bits
+  grant        out   4 bits
+Parameter values: N = 4
+
+Specification:
+-----
+# Round-robin arbiter — specification
+
+Grants one shared resource to one of `N` requesters per cycle, rotating
+priority so that no requester can be starved.
+
+## Parameters
+
+| Name | Default | Meaning |
+|---|---|---|
+| `N` | 4 | Number of requesters (2 to 8) |
+
+## Ports
+
+| Port | Dir | Width | Meaning |
+|---|---|---|---|
+| `clk` | in | 1 | Clock; everything happens on its rising edge |
+| `rst_n` | in | 1 | Asynchronous reset, active low |
+| `req` | in | `N` | `req[i]` = requester *i* wants the resource |
+| `grant` | out | `N` | Registered grant; `grant[i]` = requester *i* owns the resource this cycle |
+
+## Requirements
+
+* **R1 Reset.** While `rst_n` is low, `grant` is 0. After reset, requester 0 has the highest priority.
+* **R2 Mutual exclusion.** At most one bit of `grant` is 1.
+* **R3 Grant only on request.** `grant` is computed from the `req` value sampled at the previous rising edge. If `grant[i]` is 1, then `req[i]` was 1 at the previous edge.
+* **R4 Work conserving.** If any `req` bit was 1 at the previous edge, some `grant` bit is 1. If no `req` bit was 1, `grant` is 0.
+* **R5 Round-robin order.** After requester *i* is granted, priority for the next grant starts at requester *i+1* (wrapping to 0 after `N-1`) and moves upward. When nothing is granted, the priority order does not change.
+* **R6 No starvation.** A requester whose request stays high is granted within `N` cycles.
+
+## Examples
+
+Worked examples of the requirements above (they were checked against the reference design by simulation). Each row is one rising clock edge; inputs are the values the design sees at that edge, outputs are the values seen at that edge before the edge's update. `-` means not specified.
+
+### Example E1: all four requesters request from edge 2 on  (requirements: R1, R5)
+After reset, requester 0 has the highest priority. All four request from edge 2 on and keep requesting; the grant is registered, so the first grant appears at edge 3 (it is computed from the `req` seen at edge 2). The grants then rotate 0, 1, 2, 3, 0.
+
+| edge | rst_n | req | grant |
+|---|---|---|---|
+| 0 | 0 | 4'b0000 | 4'b0000 |
+| 1 | 0 | 4'b0000 | 4'b0000 |
+| 2 | 1 | 4'b1111 | 4'b0000 |
+| 3 | 1 | 4'b1111 | 4'b0001 |
+| 4 | 1 | 4'b1111 | 4'b0010 |
+| 5 | 1 | 4'b1111 | 4'b0100 |
+| 6 | 1 | 4'b1111 | 4'b1000 |
+| 7 | 1 | 4'b1111 | 4'b0001 |
+
+### Example E2: a single request is granted at the next edge  (requirements: R3, R4)
+Requester 2 requests at edge 3 only. The grant for requester 2 appears at edge 4, the next edge, and is gone at edge 5 because no request was present at edge 4. With no request at all, `grant` is 0.
+
+| edge | rst_n | req | grant |
+|---|---|---|---|
+| 0 | 0 | 4'b0000 | 4'b0000 |
+| 1 | 0 | 4'b0000 | 4'b0000 |
+| 2 | 1 | 4'b0000 | 4'b0000 |
+| 3 | 1 | 4'b0100 | 4'b0000 |
+| 4 | 1 | 4'b0000 | 4'b0100 |
+| 5 | 1 | 4'b0000 | 4'b0000 |
+
+### Example E3: idle edges do not change the priority  (requirements: R5)
+Requester 2 is granted (edge 3). Two edges follow with no request (3 and 4), which leaves the priority order unchanged: it still starts at requester 3. When requesters 1 and 3 request together at edge 5, requester 3 wins at edge 6.
+
+| edge | rst_n | req | grant |
+|---|---|---|---|
+| 0 | 0 | 4'b0000 | 4'b0000 |
+| 1 | 0 | 4'b0000 | 4'b0000 |
+| 2 | 1 | 4'b0100 | 4'b0000 |
+| 3 | 1 | 4'b0000 | 4'b0100 |
+| 4 | 1 | 4'b0000 | 4'b0000 |
+| 5 | 1 | 4'b1010 | 4'b0000 |
+| 6 | 1 | 4'b0000 | 4'b1000 |
+| 7 | 1 | 4'b0000 | 4'b0000 |
+
+### Example E4: a requester that keeps requesting is granted within N edges  (requirements: R6)
+Requester 0 is granted at edge 3, then keeps its request high while requesters 1, 2 and 3 also request (from edge 3). Every other requester is served first, and requester 0 is granted again at edge 7, which is N = 4 edges after edge 3.
+
+| edge | rst_n | req | grant |
+|---|---|---|---|
+| 0 | 0 | 4'b0000 | 4'b0000 |
+| 1 | 0 | 4'b0000 | 4'b0000 |
+| 2 | 1 | 4'b0001 | 4'b0000 |
+| 3 | 1 | 4'b1111 | 4'b0001 |
+| 4 | 1 | 4'b1111 | 4'b0010 |
+| 5 | 1 | 4'b1111 | 4'b0100 |
+| 6 | 1 | 4'b1111 | 4'b1000 |
+| 7 | 1 | 4'b1111 | 4'b0001 |
+| 8 | 1 | 4'b1111 | 4'b0010 |
+
+-----
+
+The worked examples in the specification show behaviour that every correct design has. Some of your properties FAIL on an example, so they contradict the specification there. For each one, work out which part of the specification you misread, then write a corrected property with the SAME label, or leave it out if it cannot be expressed in the subset.
+Output ONLY one fenced `sva` code block containing the corrected or new properties.
+
+Property:
+a_r6_no_starve_3: assert property (@(posedge clk) disable iff (!rst_n) (req[3] && $past(req[3]) && $past(req[3],2) && $past(req[3],3)) |-> ($past(grant[3]) || $past(grant[3],2) || $past(grant[3],3) || $past(grant[3],4)));
+Your property fails on Example E1 at edge 6, so it contradicts the specification there. Correct it (same label) or drop it.
+Rows of Example E1 from edge 6 to edge 6 (rows marked ... are not specified):
+| edge | rst_n | req | grant |
+|---|---|---|---|
+| 5 | 1 | 4'b1111 | 4'b0100 |
+| 6 | 1 | 4'b1111 | 4'b1000 |
