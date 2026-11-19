@@ -120,6 +120,7 @@ def test_rows_shown_are_rows_of_the_spec_table(tmp_path):
                          render_only=True)
     req = out["rendered"][0]["request"]
     spec = (d.root / "spec_v2.md").read_text(encoding="utf-8")
+    assert "Rows of Example E1, edges 1 to 3 (the property's window, including the edges it looks back at" in req
     shown = [l for l in req.splitlines() if re.match(r"^\| \d+ \| ", l)]
     assert shown and all(l in spec.splitlines() for l in shown)
 

@@ -1363,3 +1363,6 @@ Files: veriloop/example_oracle.py, veriloop/route_d.py, veriloop/prompts.py (new
 
 ### 2026-11-19 10:44 IST: full suite after step D: 243 passed (33 min); committing D
 Stopping at REVIEW GATE D.
+
+### 2026-11-19 10:54 IST: V3 M1: indicator dev-mutant lists logged in HISTORY BEFORE computing anything
+uart_tx data path: SAH_002_L35, CRP_009_L45, SAH_008_L58, SAH_009_L59, CNI_005_L54, ROR_004_L54. rr_arbiter reset priority: SAH_001_L34 (only candidate). Also: route D wording fix (rows header) per NEXT_STEPS; recall numbers by design from oracle audit: uart_tx 19/30 (63

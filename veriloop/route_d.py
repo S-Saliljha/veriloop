@@ -59,12 +59,19 @@ def example_rows_text(trace: Trace, start: int, fail: int) -> str:
     return "\n".join(lines)
 
 
+def first_shown_edge(trace: Trace, start: int) -> int:
+    """Edge of the first row example_rows_text shows (the last listed row before the attempt, else the start)."""
+    before = [r["edge"] for r in trace.example.rows if r is not None and r["edge"] < start]
+    return before[-1] if before else start
+
+
 def failing_item_text(trace: Trace, p, text: str, v: Violation) -> str:
     start = max(0, v.edge - p.length)
     return (f"Property:\n{text.strip()}\n"
             f"Your property fails on Example {trace.name} at edge {v.edge}, so it contradicts the specification there. "
             f"Correct it (same label) or drop it.\n"
-            f"Rows of Example {trace.name} from edge {start} to edge {v.edge} (rows marked ... are not specified):\n"
+            f"Rows of Example {trace.name}, edges {first_shown_edge(trace, start)} to {v.edge} (the property's window, "
+            f"including the edges it looks back at; rows marked ... are not specified):\n"
             f"{example_rows_text(trace, start, v.edge)}")
 
 
