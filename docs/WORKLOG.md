@@ -1368,3 +1368,15 @@ Stopping at REVIEW GATE D.
 uart_tx data path: SAH_002_L35, CRP_009_L45, SAH_008_L58, SAH_009_L59, CNI_005_L54, ROR_004_L54. rr_arbiter reset priority: SAH_001_L34 (only candidate). Also: route D wording fix (rows header) per NEXT_STEPS; recall numbers by design from oracle audit: uart_tx 19/30 (63
 ### 2026-11-19 11:04 IST: V3 M done in code, route-D driver built, gate-D wording fixed; waiting for the owner go on R2
 Files: veriloop/indicators.py, veriloop/route_d_driver.py, veriloop/route_d.py (rows header), veriloop/__main__.py, tests/test_indicators.py, tests/test_route_d_driver.py, tests/test_route_d.py, results/HISTORY.md, docs/ITERATIONS.md. Commands: pytest on the three new/changed test files (17 passed); indicators run (1119-105521_indicators). No API calls. Dead end: first indicators run listed route-B columns; filtered them (rule 3) and deleted that scratch folder 1119-105507_indicators. Not committed yet.
+
+### 2026-11-19 12:02 IST: R2 approved by the owner (gpt-oss first, then Nemotron, one at a time): exact commands, posted BEFORE starting
+Environment for every command (PowerShell, alone on the machine, kill-mode PDR limit 600 s): `. C:\oss-cad-suite\oss-cad-suite\environment.ps1`; keys are already in the user environment (not printed).
+**gpt-oss on Cerebras**
+1. `python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 5 --no-repair --arm E2more --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000` (E2 settings; samples numbered 0-4 in its folder, s3-s7 when pooled with E2 `results/1118-101140_campaign`)
+2. `python -m veriloop rescore <E2more gpt-oss folder> --split-terms` (offline)
+3. `python -m veriloop route-d results\1118-101140_campaign <E2more gpt-oss folder> --models cerebras:gpt-oss-120b --arm D --max-tokens 20000`
+**Nemotron on NVIDIA (after all of the above has finished)**
+4. `python -m veriloop campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --designs rr_arbiter uart_tx --samples 5 --no-repair --arm E2more --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000 --timeout 1800` (pools with E2 `results/1117-215857_campaign`)
+5. `python -m veriloop rescore <E2more Nemotron folder> --split-terms`
+6. `python -m veriloop route-d results\1117-215857_campaign <E2more Nemotron folder> --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800`
+Rules: one command at a time; a crashed campaign or route-D run continues with `--resume <its folder>`; infrastructure errors (provider, truncation, timeout) are never model failures. Starting step 1 now.
