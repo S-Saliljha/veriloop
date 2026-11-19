@@ -1400,3 +1400,7 @@ Indicators (results/1119-235616_indicators): uart_tx data path captured, route A
 ### 2026-11-20 02:07 IST: R2 step 4 finished: E2more Nemotron (5 more samples per design), results/1119-235635_campaign
 Command: step 4 as posted (adds --timeout 1800; exit 0, ~2.2 h wall). 8 of 10 samples OK; rr_arbiter s0 and s2 TRUNCATED at the 20000-token reply budget (18654 and 20000 hidden-reasoning tokens): infrastructure, not counted as model failures, not re-sampled (no decision taken; the reviewer can ask for it).
 Held-out route A: rr_arbiter s1/s3/s4 3/12, 7/12, 7/12 (pooled over 3 samples 17/36 = 47% [32-63%]); uart_tx s0-s4 22/25, 22/25, 25/25, 6/25, 25/25 (pooled 100/125 = 80% [72-86%]). Spend: NVIDIA not in the Cerebras ledger. Next: step 5 (split rescore).
+
+### 2026-11-20 04:22 IST: R2 step 5 finished: split rescore of E2more Nemotron, results/1120-020745_split
+Command: python -m veriloop rescore results\1119-235635_campaign --split-terms (exit 0, offline).
+Pooled held-out: rr_arbiter 17/36 unchanged with split (no splittable parts); uart_tx route A 100/125 = 80% -> +split 116/125 = 93% [87-96%]. The whole gain is uart_tx s3: 6/25 -> 22/25 (10 of 12 failed asserts kept some part, 40 tried / 30 kept); s1 had 1 splittable prop with no kill change. Next: step 6 (route D, Nemotron, --timeout 1800).

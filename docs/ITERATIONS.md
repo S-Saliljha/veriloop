@@ -501,3 +501,6 @@ Held-out pooled (8 samples): rr_arbiter A 54/96 -> D 58/96 (60% [50-70%]); uart_
 
 ### 2026-11-20 02:07: R2 step 4, E2more Nemotron (arm E2more, grammar v5, spec_v2, 5 samples, route A)
 Folder: results/1119-235635_campaign. Held-out pooled: rr_arbiter 17/36 = 47% [32-63%] (3 of 5 samples; 2 truncated = infra); uart_tx 100/125 = 80% [72-86%]. 
+
+### 2026-11-20 04:22: R2 step 5, term-split rescore of E2more Nemotron
+Command: python -m veriloop rescore results\1119-235635_campaign --split-terms. Folder: results/1120-020745_split. uart_tx pooled held-out 100/125 -> 116/125 (93%) with split (s3: 6/25 -> 22/25); rr_arbiter 17/36 unchanged. Infra 0.
