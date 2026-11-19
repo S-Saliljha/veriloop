@@ -1,0 +1,93 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1120-005222_gensva_nemotron-3-ultra-550b-a55b_s2",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 7,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r1_idle",
+    "a_r2_r3_r5_frame"
+  ],
+  "kept_covers": [
+    "c_r1_reset_idle",
+    "c_r5_start_and_first_data",
+    "c_r5_stop_and_idle",
+    "c_r6_back_to_back"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1120-005222_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 3368,
+      "completion_tokens": 9752,
+      "total_tokens": 13120,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 8718
+      },
+      "purpose": "sva_generate",
+      "latency_s": 134.93
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R4",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [
+    {
+      "name": "a_r2_r3_r5_frame",
+      "kind": "assert",
+      "job": "assert_a_r2_r3_r5_frame_pdr",
+      "engine": "abc pdr",
+      "limit_s": 600,
+      "wall_s": 404.38,
+      "status": "PASS",
+      "where": "route A"
+    }
+  ],
+  "split": {}
+}

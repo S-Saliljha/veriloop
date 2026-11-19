@@ -1,0 +1,99 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 3,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1120-001326_gensva_nemotron-3-ultra-550b-a55b_s3",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 10,
+  "gate_rejected_first": 3,
+  "gate_fixed": 2,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r5_rr_order"
+  ],
+  "vacuous": [
+    "c_e1_rotating",
+    "c_e2_single",
+    "c_e3_idle_priority",
+    "c_e4_starvation"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_mutex",
+    "a_r3_grant_req",
+    "a_r4_work_conserving",
+    "a_r4_idle"
+  ],
+  "kept_covers": [],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1120-001326_gensva_nemotron-3-ultra-550b-a55b_s3\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 2856,
+      "completion_tokens": 12246,
+      "total_tokens": 15102,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 10874
+      },
+      "purpose": "sva_generate",
+      "latency_s": 141.58
+    },
+    {
+      "prompt_tokens": 1742,
+      "completion_tokens": 9512,
+      "total_tokens": 11254,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 8756
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 140.43
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}
