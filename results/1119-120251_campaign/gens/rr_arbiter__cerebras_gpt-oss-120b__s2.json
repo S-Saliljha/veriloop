@@ -1,0 +1,141 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1119-120441_gensva_gpt-oss-120b_s2",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 20,
+  "gate_rejected_first": 7,
+  "gate_fixed": 3,
+  "gate_dropped": [
+    {
+      "text": "c_r6_starve0 : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (req[0] && $stable(req[0])) ##[0:3] grant[0]\n);",
+      "error": "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
+    },
+    {
+      "text": "c_r6_starve1 : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (req[1] && $stable(req[1])) ##[0:3] grant[1]\n);",
+      "error": "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
+    },
+    {
+      "text": "c_r6_starve2 : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (req[2] && $stable(req[2])) ##[0:3] grant[2]\n);",
+      "error": "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
+    },
+    {
+      "text": "c_r6_starve3 : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (req[3] && $stable(req[3])) ##[0:3] grant[3]\n);",
+      "error": "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
+    }
+  ],
+  "golden_failed": [
+    "a_r1_prio0",
+    "a_r6_0",
+    "a_r6_1",
+    "a_r6_2",
+    "a_r6_3",
+    "a_r5_order"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_me",
+    "a_r3_req",
+    "a_r4_wc"
+  ],
+  "kept_covers": [
+    "c_r1_reset",
+    "c_r2_onehot",
+    "c_r2_zero",
+    "c_r3_example",
+    "c_r5_seq",
+    "c_r4_busy"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1119-120441_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "total_tokens": 7745,
+      "completion_tokens": 5096,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4152
+      },
+      "prompt_tokens": 2649,
+      "prompt_tokens_details": {
+        "cached_tokens": 2560
+      },
+      "purpose": "sva_generate",
+      "latency_s": 14.84
+    },
+    {
+      "total_tokens": 3954,
+      "completion_tokens": 2376,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1971
+      },
+      "prompt_tokens": 1578,
+      "prompt_tokens_details": {
+        "cached_tokens": 896
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 24.0
+    },
+    {
+      "total_tokens": 1714,
+      "completion_tokens": 485,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 290
+      },
+      "prompt_tokens": 1229,
+      "prompt_tokens_details": {
+        "cached_tokens": 896
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 20.75
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

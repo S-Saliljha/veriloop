@@ -1,0 +1,116 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 4,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1119-122430_gensva_gpt-oss-120b_s4",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 24,
+  "gate_rejected_first": 1,
+  "gate_fixed": 1,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r2_capture",
+    "a_r3_busy_mid",
+    "a_r3_busy_end"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_tx_idle",
+    "a_r1_idle_tx",
+    "a_r2_accept_busy",
+    "a_r3_busy_start",
+    "a_r4_no_restart",
+    "a_r5_start_bit",
+    "a_r5_bit0",
+    "a_r5_bit1",
+    "a_r5_bit2",
+    "a_r5_bit3",
+    "a_r5_bit4",
+    "a_r5_bit5",
+    "a_r5_bit6",
+    "a_r5_bit7",
+    "a_r5_stop_bit"
+  ],
+  "kept_covers": [
+    "c_idle",
+    "c_accept",
+    "c_back_to_back",
+    "c_data_bit0_1",
+    "c_data_bit0_0",
+    "c_start_bit"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\uart_tx\\1119-122430_gensva_gpt-oss-120b_s4\\final.props",
+  "usage": [
+    {
+      "total_tokens": 9206,
+      "completion_tokens": 5934,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 4822
+      },
+      "prompt_tokens": 3272,
+      "prompt_tokens_details": {
+        "cached_tokens": 3200
+      },
+      "purpose": "sva_generate",
+      "latency_s": 4.39
+    },
+    {
+      "total_tokens": 1418,
+      "completion_tokens": 359,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 312
+      },
+      "prompt_tokens": 1059,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 22.26
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 3,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 10,
+      "kept": 10
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

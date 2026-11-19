@@ -1,0 +1,97 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 3,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1119-120546_gensva_gpt-oss-120b_s3",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 19,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r4_wc_req",
+    "a_r5_rotate_all",
+    "a_r5_prio_stable",
+    "a_r6_starve_0",
+    "a_r6_starve_1",
+    "a_r6_starve_2",
+    "a_r6_starve_3"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_me",
+    "a_r3_req",
+    "a_r4_wc_idle"
+  ],
+  "kept_covers": [
+    "c_reset_deassert",
+    "c_all_req",
+    "c_single_req_0",
+    "c_single_req_1",
+    "c_single_req_2",
+    "c_single_req_3",
+    "c_idle",
+    "c_rotating"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1119-120546_gensva_gpt-oss-120b_s3\\final.props",
+  "usage": [
+    {
+      "total_tokens": 6750,
+      "completion_tokens": 4101,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3217
+      },
+      "prompt_tokens": 2649,
+      "prompt_tokens_details": {
+        "cached_tokens": 2560
+      },
+      "purpose": "sva_generate",
+      "latency_s": 19.43
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 2,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 4,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

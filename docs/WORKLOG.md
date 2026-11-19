@@ -1380,3 +1380,9 @@ Environment for every command (PowerShell, alone on the machine, kill-mode PDR l
 5. `python -m veriloop rescore <E2more Nemotron folder> --split-terms`
 6. `python -m veriloop route-d results\1117-215857_campaign <E2more Nemotron folder> --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800`
 Rules: one command at a time; a crashed campaign or route-D run continues with `--resume <its folder>`; infrastructure errors (provider, truncation, timeout) are never model failures. Starting step 1 now.
+
+### 2026-11-19 14:15 IST: R2 step 1 finished: E2more gpt-oss (5 more samples per design), results/1119-120251_campaign
+Command: step 1 as posted above (exit 0, log e2more_gptoss.log). All 10 samples status OK, 0 infra errors, no truncation.
+Held-out route A: rr_arbiter s0-s4 7/12, 9/12, 7/12, 3/12, 9/12 (pooled 35/60 = 58%, CI 46-70%); uart_tx 22/25, 6/25, 25/25, 22/25, 19/25 (pooled 94/125 = 75%, CI 67-82%). Golden checks near limit: 0; kill checks near limit: 0, 0 PDR fall-backs.
+Dev indicators (results/1119-141507_indicators): uart_tx data path captured 4/5; rr_arbiter reset priority 0/5.
+Spend (Cerebras ledger, cumulative): $0.376 of the $4 cap. Not yet committed/scored further; next is step 2 (offline split rescore).

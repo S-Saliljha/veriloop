@@ -487,3 +487,7 @@ exactly the pipeline's own step), after which the corrected frame property (the 
 ### 2026-11-19: V3 M2 and the route-D driver (no model run)
 **Commands:** `python -m veriloop indicators results\1117-143737_campaign results\1117-134226_rescore results\1117-200209_campaign results\1117-171531_campaign results\1118-101140_campaign results\1117-215857_campaign` -> `results/1119-105521_indicators`. Tests: `tests/test_route_d.py`, `test_route_d_driver.py`, `test_indicators.py` (17 passed); the full suite was last run at step D (243 passed) and is run again before the first paid run.
 **Indicators (dev only):** uart_tx data path captured 2/3, 3/3, 2/3, 2/3, 3/3, 3/3 (E0c gpt-oss, E0 Nemotron, E1 gpt-oss, E1 Nemotron, E2 gpt-oss, E2 Nemotron); rr_arbiter reset priority 0/3 except E2 Nemotron 1/3.
+
+### 2026-11-19 14:15: R2 step 1, E2more gpt-oss (arm E2more, grammar v5, spec_v2, 5 samples, route A only)
+Command: python -m veriloop campaign --models cerebras:gpt-oss-120b --designs rr_arbiter uart_tx --samples 5 --no-repair --arm E2more --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000
+Folder: results/1119-120251_campaign. Held-out pooled: rr_arbiter 35/60 = 58% [46-70%]; uart_tx 94/125 = 75% [67-82%]. Infra errors 0. Dev indicators: uart_tx 4/5, rr_arbiter 0/5. Spend total $0.376.
