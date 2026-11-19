@@ -97,6 +97,13 @@ def main(argv=None) -> int:
     s.add_argument("--max-tokens", type=int, default=6000); s.add_argument("--followup-max-tokens", type=int, default=None)
     s.add_argument("--timeout", type=int, default=None); s.add_argument("--arm", default="")
     s.add_argument("--resume", help="continue a crashed route-C run in this results folder")
+    s = sub.add_parser("route-d", help="route D: spec-example feedback on finished route-A samples, score on held-out and dev (V3_SPEC R2)")
+    s.add_argument("sources", nargs="+", help="finished campaign folders with the same grammar/spec (e.g. E2 and E2more); sample numbers continue across them")
+    s.add_argument("--models", nargs="+"); s.add_argument("--designs", nargs="+")
+    s.add_argument("--rounds", type=int, default=2); s.add_argument("--batch", type=int, default=5)
+    s.add_argument("--max-tokens", type=int, default=20000)
+    s.add_argument("--timeout", type=int, default=None); s.add_argument("--arm", default="")
+    s.add_argument("--resume", help="continue a crashed route-D run in this results folder")
     s = sub.add_parser("rescore", help="re-score a finished campaign into a new folder (no API calls)")
     s.add_argument("campaign", help="results folder of the finished campaign")
     s.add_argument("--replay", nargs=4, action="append", default=[], metavar=("DESIGN", "MODEL", "SAMPLE", "LINES"),
@@ -126,6 +133,8 @@ def main(argv=None) -> int:
     s.add_argument("folder")
     s.add_argument("--designs", nargs="*", default=None)
     s = sub.add_parser("oracle-audit", help="soundness and recall of the spec-example oracle on recorded samples; no API (V3_SPEC D2)")
+    s.add_argument("folders", nargs="+")
+    s = sub.add_parser("indicators", help="behaviour indicators per sample from the dev matrices; no API (V3_SPEC M)")
     s.add_argument("folders", nargs="+")
     s = sub.add_parser("union-report", help="pooled-sample (union) scoring of a campaign/rescore folder; no API (V2_SPEC A)")
     s.add_argument("folder")
@@ -169,6 +178,12 @@ def main(argv=None) -> int:
     if a.cmd == "oracle-audit":
         from .route_d import oracle_audit
         out = oracle_audit([Path(x) for x in a.folders])
+        print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
+        return 0
+    if a.cmd == "indicators":
+        from .indicators import run_indicators
+        out = run_indicators([Path(x) for x in a.folders])
         print((out / "report.md").read_text(encoding="utf-8"))
         print(f"results: {out}")
         return 0
@@ -251,6 +266,13 @@ def main(argv=None) -> int:
         print(f"results: {out}")
         return 0
 
+    if a.cmd == "route-d":
+        from .route_d_driver import run_route_d
+        out = run_route_d([Path(x) for x in a.sources], models=a.models, designs=a.designs, rounds=a.rounds, batch=a.batch,
+                          max_tokens=a.max_tokens, timeout_s=a.timeout, arm=a.arm, resume=Path(a.resume) if a.resume else None)
+        print((out / "report.md").read_text())
+        print(f"results: {out}")
+        return 0
     if a.cmd == "route-c":
         from .route_c import run_route_c
         out = run_route_c(Path(a.source), models=a.models, designs=a.designs, rounds=a.rounds, batch=a.batch,

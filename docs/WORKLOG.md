@@ -1366,3 +1366,5 @@ Stopping at REVIEW GATE D.
 
 ### 2026-11-19 10:54 IST: V3 M1: indicator dev-mutant lists logged in HISTORY BEFORE computing anything
 uart_tx data path: SAH_002_L35, CRP_009_L45, SAH_008_L58, SAH_009_L59, CNI_005_L54, ROR_004_L54. rr_arbiter reset priority: SAH_001_L34 (only candidate). Also: route D wording fix (rows header) per NEXT_STEPS; recall numbers by design from oracle audit: uart_tx 19/30 (63
+### 2026-11-19 11:04 IST: V3 M done in code, route-D driver built, gate-D wording fixed; waiting for the owner go on R2
+Files: veriloop/indicators.py, veriloop/route_d_driver.py, veriloop/route_d.py (rows header), veriloop/__main__.py, tests/test_indicators.py, tests/test_route_d_driver.py, tests/test_route_d.py, results/HISTORY.md, docs/ITERATIONS.md. Commands: pytest on the three new/changed test files (17 passed); indicators run (1119-105521_indicators). No API calls. Dead end: first indicators run listed route-B columns; filtered them (rule 3) and deleted that scratch folder 1119-105507_indicators. Not committed yet.
