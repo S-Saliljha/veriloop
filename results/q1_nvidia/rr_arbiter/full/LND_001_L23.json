@@ -1,0 +1,103 @@
+{
+ "design": "rr_arbiter",
+ "case": "LND_001_L23",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "LND",
+ "judge": "full",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "LND_001_L23",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "COMPILE",
+    "detail": "COMPILE: results\\q1_nvidia\\rr_arbiter\\full\\work\\LND_001_L23\\attempt_1\\rr_arbiter.sv:23:31: error: cannot refer to automatic variable 'k' from static initializer",
+    "lines_changed": 10,
+    "tb_status": "",
+    "props_failed": []
+   },
+   {
+    "n": 2,
+    "outcome": "COMPILE",
+    "detail": "COMPILE: results\\q1_nvidia\\rr_arbiter\\full\\work\\LND_001_L23\\attempt_2\\rr_arbiter.sv:22:9: error: declaration must come before all statements in the block",
+    "lines_changed": 13,
+    "tb_status": "",
+    "props_failed": []
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 2824 testbench check(s) failed\n\nFirst testbench errors:\n  t=80000 grant mismatch req=0100 grant=0000 exp=0100\n  t=90000 grant mismatch req=1100 grant=0000 exp=1000\n  t=100000 grant mismatch req=0100 grant=0000 exp=0100\n\nAll specification properties hold.",
+    "lines_changed": 13,
+    "tb_status": "FAIL",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_no_starve_0",
+   "a_no_starve_2",
+   "a_reset_priority",
+   "a_work_conserving"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_nvidia\\rr_arbiter\\full\\work\\LND_001_L23",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "prompt_tokens": 1544,
+    "completion_tokens": 2429,
+    "total_tokens": 3973,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2054
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 50.98
+   },
+   {
+    "prompt_tokens": 1533,
+    "completion_tokens": 1868,
+    "total_tokens": 3401,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1490
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 22.53
+   },
+   {
+    "prompt_tokens": 1602,
+    "completion_tokens": 448,
+    "total_tokens": 2050,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 70
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 7.07
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

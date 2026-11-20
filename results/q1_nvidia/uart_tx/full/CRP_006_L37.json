@@ -1,0 +1,123 @@
+{
+ "design": "uart_tx",
+ "case": "CRP_006_L37",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "CRP",
+ "judge": "full",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "CRP_006_L37",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "CORRECT",
+  "solved_at": 3,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 464 testbench check(s) failed\n\nFirst testbench errors:\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=330000 tx mismatch age=29 byte=38 tx=1 busy=1\n  t=410000 tx mismatch age=37 byte=38 tx=0 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_data_bit0: a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |-> ##5 tx ",
+    "lines_changed": 16,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_stop_bit"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 567 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=1\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=330000 tx mismatch age=29 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 31,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 30,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_accept",
+   "a_start_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_nvidia\\uart_tx\\full\\work\\CRP_006_L37",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "prompt_tokens": 1758,
+    "completion_tokens": 10293,
+    "total_tokens": 12051,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 9604
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 154.11
+   },
+   {
+    "prompt_tokens": 2991,
+    "completion_tokens": 9411,
+    "total_tokens": 12402,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8791
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 153.68
+   },
+   {
+    "prompt_tokens": 2788,
+    "completion_tokens": 16128,
+    "total_tokens": 18916,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 15471
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 332.73
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

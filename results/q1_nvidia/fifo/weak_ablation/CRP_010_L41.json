@@ -1,0 +1,54 @@
+{
+ "design": "fifo",
+ "case": "CRP_010_L41",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "CRP",
+ "judge": "weak_ablation",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "CRP_010_L41",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 5,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_count_down"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_nvidia\\fifo\\weak_ablation\\work\\CRP_010_L41",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "prompt_tokens": 1656,
+    "completion_tokens": 1510,
+    "total_tokens": 3166,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1012
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 20.53
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}

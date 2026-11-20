@@ -1435,3 +1435,9 @@ Commands: step A as posted (loop over fifo, rr_arbiter, uart_tx x full, weak_abl
 Full judge: 34/37 = 92% [79-97%] solved (fifo 12/12, rr_arbiter 12/12, uart_tx 10/13); realistic 19/19, mutant 15/18; 0 PLAUSIBLE_INCORRECT of 34 visible passes. Unsolved (VISIBLE_FAIL x3 attempts): uart_tx ROR_003_L52, ROR_004_L54, SAH_002_L35.
 Weak judge: 19/20 = 95% [76-99%] solved; 1 PLAUSIBLE_INCORRECT of 20 visible passes (uart_tx ROR_003_L52, third attempt). RESET_ONLY 0. Single- vs multi-line: full 28/31 vs 6/6, weak 18/19 vs 1/1 (multi-line n small).
 Spend: Cerebras ledger now see ledger (cap $4). Not yet compared with P5 (repair-compare to be run after Nemotron). Scratch log deleted. Next: Nemotron (B).
+
+### 2026-11-20 16:54 IST: Q1 B finished: Nemotron (NVIDIA, 20,000) repair, results/q1_nvidia; combined comparison
+Commands: step B as posted (exit 0, ~3.5 h), `python -m veriloop repair-report results\q1_nvidia`, `python -m veriloop repair-compare results/p5_groq results/p5_nvidia results/q1_cerebras results/q1_nvidia --out results/q1_combined.md`.
+Nemotron: full 33/35 = 94% upper / 33/37 = 89% lower (2 truncations, uart_tx RB_UART_3 and RB_UART_5, infrastructure, not re-run: a re-run of a 20,000-token cut-off would just repeat it); weak 20/20 = 100%; 0 PLAUSIBLE_INCORRECT. Unsolved: rr_arbiter LND_001_L23, RB_ARB_2. Failed calls: 1 SERVER, 5 NETWORK, all recovered. Hidden reasoning: median 3,360, max 17,943 (the two cut-offs 20,000).
+Caveat found: the repair-compare header says "reply budget 4,800 for both"; wrong for these rows (tool text, not edited by hand). To fix before quoting.
+Q1 complete. Not done: RESUME v2 draft; full suite rerun after v3_summary (only indicators tests run); the compare-header fix.

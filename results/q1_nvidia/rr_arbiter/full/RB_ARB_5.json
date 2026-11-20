@@ -1,0 +1,124 @@
+{
+ "design": "rr_arbiter",
+ "case": "RB_ARB_5",
+ "kind": "realistic",
+ "size": "multi-line",
+ "category": "wrong timing",
+ "judge": "full",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_ARB_5",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "CORRECT",
+  "solved_at": 3,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "COMPILE",
+    "detail": "COMPILE: results\\q1_nvidia\\rr_arbiter\\full\\work\\RB_ARB_5\\attempt_1\\rr_arbiter.sv:24:31: error: cannot refer to automatic variable 'k' from static initializer",
+    "lines_changed": 38,
+    "tb_status": "",
+    "props_failed": []
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 3376 testbench check(s) failed\n\nFirst testbench errors:\n  t=40000 grant mismatch req=1111 grant=0000 exp=0001\n  t=50000 grant mismatch req=0000 grant=0001 exp=0000\n  t=80000 grant mismatch req=0100 grant=0000 exp=0100\n\nSpecification properties that FAIL formally on this design:\n  a_grant_needs_req: a_grant_needs_req: assert property (@(posedge clk) disable iff (!rst_n) (gra",
+    "lines_changed": 37,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_grant_needs_req",
+     "a_idle_no_grant",
+     "a_next_in_order_0",
+     "a_next_in_order_3",
+     "a_no_starve_0",
+     "a_no_starve_2",
+     "a_reset_priority",
+     "a_rotate_0",
+     "a_rotate_1",
+     "a_rotate_2",
+     "a_rotate_3",
+     "a_work_conserving"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 34,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_grant_needs_req",
+   "a_idle_no_grant",
+   "a_next_in_order_0",
+   "a_next_in_order_3",
+   "a_no_starve_0",
+   "a_no_starve_2",
+   "a_reset_priority",
+   "a_rotate_0",
+   "a_rotate_1",
+   "a_rotate_2",
+   "a_rotate_3",
+   "a_work_conserving"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_nvidia\\rr_arbiter\\full\\work\\RB_ARB_5",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "prompt_tokens": 1588,
+    "completion_tokens": 2824,
+    "total_tokens": 4412,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2371
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 56.5
+   },
+   {
+    "prompt_tokens": 1605,
+    "completion_tokens": 2959,
+    "total_tokens": 4564,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2500
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 37.22
+   },
+   {
+    "prompt_tokens": 2229,
+    "completion_tokens": 10306,
+    "total_tokens": 12535,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 9879
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 147.94
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "design": "fifo",
+ "case": "RB_FIFO_1",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "forgotten reset",
+ "judge": "full",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_FIFO_1",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 3,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_head_stable",
+   "a_write_empty_visible"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_nvidia\\fifo\\full\\work\\RB_FIFO_1",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "prompt_tokens": 1780,
+    "completion_tokens": 8994,
+    "total_tokens": 10774,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8478
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 127.87
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}
