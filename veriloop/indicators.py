@@ -48,7 +48,8 @@ def folder_indicators(folder: Path) -> list[dict]:
         missing = [i for i in ids if i not in by_id]
         if missing:
             raise ValueError(f"{dn}: indicator mutants {missing} are not in the dev matrix {mpath}")
-        alias = ((r.get("designs") or {}).get(dn) or {}).get("aliases") or {}   # route-D driver: identical property sets are judged once
+        dd = r.get("designs")
+        alias = ((dd.get(dn) if isinstance(dd, dict) else None) or {}).get("aliases") or {}   # route-D driver: identical property sets are judged once
         dets = {d for x in km["rows"] for d in x["detectors"] if _DET.match(d)} | {a for a in alias if _DET.match(a)}
         for d in sorted(dets):
             m = _DET.match(d)
