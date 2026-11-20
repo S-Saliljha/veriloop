@@ -275,7 +275,7 @@ E2 Nemotron 20/36 and 72/75 (`1118-220624_split`). Differences between arms at n
 ### 10.2 RTL repair, Q1 (both v2 models; same frozen repair plans and cases as P5; repair prompt r2; up to 3 attempts; one run per case)
 
 n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 for both v2 models (P5: 4,800). Folders `results/q1_cerebras` (`86f255a`) and
-`results/q1_nvidia` (`decd9f8`); comparison `results/q1_combined_v2.md` (corrected header, committed with this draft; the first `results/q1_combined.md`,
+`results/q1_nvidia` (`decd9f8`); comparison `results/q1_combined_v2.md` (corrected header, commit `a1ff384`; the first `results/q1_combined.md`,
 `decd9f8`, has a wrong header line and is not to be quoted).
 
 | Judge | Model (folder; reply budget) | Scored | Solved: upper bound (cut-off excluded) | Solved: lower bound (cut-off = failure) | Plausible-but-wrong, of the visible passes |
