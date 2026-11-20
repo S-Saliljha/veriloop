@@ -136,6 +136,9 @@ def main(argv=None) -> int:
     s.add_argument("folders", nargs="+")
     s = sub.add_parser("indicators", help="behaviour indicators per sample from the dev matrices; no API (V3_SPEC M)")
     s.add_argument("folders", nargs="+")
+    s = sub.add_parser("v3-summary", help="R3 summary of the v3 SVA arms from route-d and split folders; no API (V3_SPEC R3)")
+    s.add_argument("--routed", nargs="+", required=True)
+    s.add_argument("--splits", nargs="+", required=True)
     s = sub.add_parser("union-report", help="pooled-sample (union) scoring of a campaign/rescore folder; no API (V2_SPEC A)")
     s.add_argument("folder")
     s.add_argument("--sanity", nargs=2, action="append", default=[], metavar=("DESIGN", "MODEL"),
@@ -178,6 +181,12 @@ def main(argv=None) -> int:
     if a.cmd == "oracle-audit":
         from .route_d import oracle_audit
         out = oracle_audit([Path(x) for x in a.folders])
+        print((out / "report.md").read_text(encoding="utf-8"))
+        print(f"results: {out}")
+        return 0
+    if a.cmd == "v3-summary":
+        from .v3_summary import run_summary
+        out = run_summary([Path(x) for x in a.routed], [Path(x) for x in a.splits])
         print((out / "report.md").read_text(encoding="utf-8"))
         print(f"results: {out}")
         return 0

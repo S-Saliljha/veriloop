@@ -1416,3 +1416,9 @@ Commit 1ab0aef claimed the indicators test passed; it did not: older results.jso
 
 ### 2026-11-20 11:16 IST: full test suite after R2 and the indicators fix
 Command: python -m pytest -q. Outcome: 247 passed, 0 failed (13 warnings), 1 h 02 min (slower than the usual ~4 min because the route-D driver and end-to-end tests run Icarus/SymbiYosys). No code changed by this run. R2 is complete; R3 not started.
+
+### 2026-11-20 12:02 IST: R3 summary built and alias test added
+Files: new veriloop/v3_summary.py and CLI `v3-summary`; tests/test_indicators.py (+1 test: aliases count for every sample); results/HISTORY.md (R3 entry; E3 and route C dropped for v2).
+Command: python -m veriloop v3-summary --routed results/1119-172642_routed_run results/1120-042241_routed_run --splits results/1118-202111_split results/1119-141522_split results/1118-220624_split results/1120-020745_split -> results/1120-120216_v3_summary (offline, no API). tests/test_indicators.py: 2 passed.
+Numbers: see HISTORY (held-out pooled and union of k per variant, indicators, golden failures/gate drops/coverage per sample). All matrix counts cross-checked against the route-D records (the code raises on a mismatch).
+Not done: the RESUME v2 draft (NEXT_STEPS says it follows R3); full suite not rerun after v3_summary (only the indicators tests).

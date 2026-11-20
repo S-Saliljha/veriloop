@@ -507,3 +507,6 @@ Command: python -m veriloop rescore results\1119-235635_campaign --split-terms. 
 
 ### 2026-11-20 10:11: R2 step 6, route D on 8 Nemotron samples; indicators alias fix
 Command: python -m veriloop route-d results\1117-215857_campaign results\1119-235635_campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800. Folder: results/1120-042241_routed_run. Held-out: uart_tx A 172/200 (86%) -> D 200/200 (100%); rr_arbiter (6 samples) A 37/72 (51%) -> D 48/72 (67%). Infra 0. Indicators (results/1120-101044_indicators): see WORKLOG. veriloop/indicators.py: resolve aliases.
+
+### 2026-11-20 12:02: R3 summary (offline)
+Command: python -m veriloop v3-summary --routed ... --splits ... Folder: results/1120-120216_v3_summary. Pooled held-out: uart_tx gpt-oss A 82% -> D 96%, Nemotron A 86% -> D 100%; rr_arbiter gpt-oss A 56% -> D 60%, Nemotron A 51% -> D 67% (n = 8; arbiter Nemotron n = 6). Union of k: uart_tx 25/25 everywhere; arbiter gpt-oss 9/12, Nemotron A 11/12 -> D 12/12. Infra: 2 Nemotron arbiter truncations, 1 gpt-oss route-D truncation.

@@ -12,3 +12,22 @@ def test_indicators_on_recorded_e2_folder_skip_route_b_and_use_listed_mutants():
     uart = sorted((r["sample"], r["captured"]) for r in rows if r["design"] == "uart_tx")
     assert uart == [(0, True), (1, True), (2, True)]
     assert all(set(r["kills"]) <= set(INDICATORS[r["design"]][1]) for r in rows)
+
+
+def test_route_d_aliases_count_for_every_sample_they_stand_for(tmp_path):
+    """Identical property sets are judged once (driver aliases); every aliased sample/variant must still be counted."""
+    import json
+    from veriloop.indicators import INDICATORS, folder_indicators
+    ids = INDICATORS["rr_arbiter"][1]
+    mk = tmp_path / "dev_matrix"
+    mk.mkdir()
+    det = lambda o: {"outcome": o}
+    rows = [{"id": ids[0], "detectors": {"ref_props": det("SURVIVED"), "m::s0": det("SURVIVED"),
+                                         "m::s0+examples": det("KILLED"), "m::s1": det("SURVIVED")}}]
+    (mk / "kill_matrix.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    res = {"designs": {"rr_arbiter": {"kill_matrix_dev": str(mk), "aliases": {
+        "m::s0+examples_split": "m::s0+examples", "m::s1+examples": "m::s1", "m::s1+examples_split": "m::s1"}}}}
+    (tmp_path / "results.json").write_text(json.dumps(res), encoding="utf-8")
+    got = {(x["variant"], x["sample"]): x["captured"] for x in folder_indicators(tmp_path)}
+    assert got == {("route A", 0): False, ("route A", 1): False, ("examples", 0): True, ("examples", 1): False,
+                   ("examples_split", 0): True, ("examples_split", 1): False}
