@@ -123,9 +123,13 @@ def combined_report(folders: list[Path], out: Path) -> Path:
     runs = []
     for f in folders:
         rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(f).glob("*/*/*.json")) if ".failed" not in p.name]
-        runs.append((rows[0]["model"] if rows else Path(f).name, rows, Path(f).name))
+        budget = "/".join(f"{x:,}" for x in sorted({r["max_tokens"] for r in rows})) or "?"
+        ver = "/".join(sorted({r["result"]["repair_prompt_version"] for r in rows})) or "?"
+        runs.append((rows[0]["model"] if rows else Path(f).name, rows, f"`{Path(f).name}`, reply budget {budget}, prompt {ver}"))
     L = ["# Repair campaign: both models", "",
-         "Same frozen plans, repair prompt r2, reply budget 4,800 for both; one run per case, so n is the number of case-runs; "
+         "Same frozen plans and cases in every folder; the repair prompt and the reply budget are those of each folder (shown in its row, "
+         "read from its results, and they can differ between rows: compare rows with different budgets only as labelled); "
+         "one run per case, so n is the number of case-runs; "
          "Wilson 95% intervals. The models differ in provider (and so in tokenizer, queueing and hidden reasoning) as well as "
          "in weights: a difference between them is NOT attributable to the model alone. Cut-off replies are infrastructure; "
          "each solved rate is shown as an upper bound (cut-off excluded) and a lower bound (cut-off counted as failures).", "",
@@ -136,7 +140,7 @@ def combined_report(folders: list[Path], out: Path) -> Path:
             t = tally([r for r in rows if r["judge"] == jn])
             b = bounds(t)
             wi = fmt_rate(t["plausible_incorrect"], t["visible_pass"]) if t["visible_pass"] else "-"
-            L.append(f"| {jn} | {model} (`{folder}`) | {t['scored']} | {_rate(b['upper'])} | {_rate(b['lower'])} | "
+            L.append(f"| {jn} | {model} ({folder}) | {t['scored']} | {_rate(b['upper'])} | {_rate(b['lower'])} | "
                      f"{t['visible_pass']} | {wi} | {t['truncated']} | {t['infra'] - t['truncated']} |")
     L += ["", "## uart_tx under the weak judge", "", "| Model | Case-runs | Solved | Not equivalent (plausible but wrong) | Cut off / errors |", "|---|---|---|---|---|"]
     for model, rows, _ in runs:

@@ -82,3 +82,4 @@ def test_combined_report_puts_both_models_side_by_side_with_their_bounds(tmp_pat
     nv = next(l for l in md.splitlines() if l.startswith("| weak_ablation | nvidia:y"))
     assert "1/3 = 33%" in nv and "2/3 = 67%" in nv                              # 1 solved; 2 of 3 visible passes wrong
     assert "NOT attributable to the model alone" in md
+    assert "4,800 for both" not in md and "(`a`, reply budget 4,800, prompt r2)" in ga          # budget and prompt come from each folder

@@ -1441,3 +1441,8 @@ Commands: step B as posted (exit 0, ~3.5 h), `python -m veriloop repair-report r
 Nemotron: full 33/35 = 94% upper / 33/37 = 89% lower (2 truncations, uart_tx RB_UART_3 and RB_UART_5, infrastructure, not re-run: a re-run of a 20,000-token cut-off would just repeat it); weak 20/20 = 100%; 0 PLAUSIBLE_INCORRECT. Unsolved: rr_arbiter LND_001_L23, RB_ARB_2. Failed calls: 1 SERVER, 5 NETWORK, all recovered. Hidden reasoning: median 3,360, max 17,943 (the two cut-offs 20,000).
 Caveat found: the repair-compare header says "reply budget 4,800 for both"; wrong for these rows (tool text, not edited by hand). To fix before quoting.
 Q1 complete. Not done: RESUME v2 draft; full suite rerun after v3_summary (only indicators tests run); the compare-header fix.
+
+### 2026-11-20 22:08 IST: NEXT_STEPS items 1 and 2 done
+1. Hand check of gpt-oss PLAUSIBLE_INCORRECT (uart_tx ROR_003_L52, weak, attempt 3): diff against the reference, post-hoc full judge (script in the session scratchpad, calls repair.collect_evidence with FULL_JUDGE on the saved candidate): testbench FAIL (424 checks), 8/8 data-bit props fail. Family differs from Gemma's (timing of data bits by one clock, not capture of live tx_data). Written in HISTORY. Nothing in results/ changed.
+2. repair-compare header fix: veriloop/repair_report.py + tests/test_repair_report.py (6 passed); new file results/q1_combined_v2.md. Commit follows.
+Next: item 3 (full suite, background), then item 4 (RESUME v2 draft), then stop for review.
