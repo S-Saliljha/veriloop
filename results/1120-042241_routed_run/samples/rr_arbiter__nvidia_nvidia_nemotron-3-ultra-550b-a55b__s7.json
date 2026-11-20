@@ -1,0 +1,109 @@
+{
+  "design": "rr_arbiter",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 7,
+  "source": "1119-235635_campaign",
+  "source_sample": 4,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1120-001817_gensva_nemotron-3-ultra-550b-a55b_s4\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1120-001817_gensva_nemotron-3-ultra-550b-a55b_s4\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 16,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {},
+        "requests": [],
+        "replaced": [],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1120-042241_routed_run\\runs\\rr_arbiter\\nvidia_nvidia_nemotron-3-ultra-550b-a55b_s7\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "examples_failing_end": [],
+    "end_props": 16,
+    "golden_failed": [
+      "a_r6_no_starve_0",
+      "a_r6_no_starve_1",
+      "a_r6_no_starve_2",
+      "a_r6_no_starve_3",
+      "a_r5_rr_order"
+    ],
+    "vacuous": [
+      "a_r1_ptr_after_reset"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_mutex",
+      "a_r3_grant_implies_past_req",
+      "a_r4_work_conserving"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 2,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R4": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R5": {
+        "proposed": 1,
+        "kept": 0
+      },
+      "R6": {
+        "proposed": 4,
+        "kept": 0
+      }
+    },
+    "uncovered_requirements": [
+      "R5",
+      "R6"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r6_no_starve_0",
+        "a_r6_no_starve_1",
+        "a_r6_no_starve_2",
+        "a_r6_no_starve_3",
+        "a_r5_rr_order"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

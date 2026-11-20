@@ -1,0 +1,1255 @@
+{
+  "indicators": {
+    "uart_tx": {
+      "name": "data path captured",
+      "mutants": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    "rr_arbiter": {
+      "name": "reset priority captured",
+      "mutants": [
+        "SAH_001_L34"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 3,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 3,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 5,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 5,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 5,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 5,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 5,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 5,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1119-172642_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_001_L34"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_001_L34"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_001_L34"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_001_L34"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_001_L34"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "rr_arbiter",
+      "indicator": "reset priority captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 5,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 5,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 5,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    {
+      "folder": "1120-042241_routed_run",
+      "design": "uart_tx",
+      "indicator": "data path captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    }
+  ]
+}

@@ -504,3 +504,6 @@ Folder: results/1119-235635_campaign. Held-out pooled: rr_arbiter 17/36 = 47% [3
 
 ### 2026-11-20 04:22: R2 step 5, term-split rescore of E2more Nemotron
 Command: python -m veriloop rescore results\1119-235635_campaign --split-terms. Folder: results/1120-020745_split. uart_tx pooled held-out 100/125 -> 116/125 (93%) with split (s3: 6/25 -> 22/25); rr_arbiter 17/36 unchanged. Infra 0.
+
+### 2026-11-20 10:11: R2 step 6, route D on 8 Nemotron samples; indicators alias fix
+Command: python -m veriloop route-d results\1117-215857_campaign results\1119-235635_campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800. Folder: results/1120-042241_routed_run. Held-out: uart_tx A 172/200 (86%) -> D 200/200 (100%); rr_arbiter (6 samples) A 37/72 (51%) -> D 48/72 (67%). Infra 0. Indicators (results/1120-101044_indicators): see WORKLOG. veriloop/indicators.py: resolve aliases.

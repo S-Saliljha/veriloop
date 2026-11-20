@@ -1,0 +1,215 @@
+{
+  "design": "rr_arbiter",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 4,
+  "source": "1119-235635_campaign",
+  "source_sample": 1,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1120-000045_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1120-000045_gensva_nemotron-3-ultra-550b-a55b_s1\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 20,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r4_work_conserving",
+          "a_r4_no_req_no_grant",
+          "a_r5_priority_0",
+          "a_r5_priority_1",
+          "a_r5_priority_2",
+          "a_r5_priority_3"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r4_no_req_no_grant": [
+            "E1",
+            3
+          ],
+          "a_r5_priority_0": [
+            "E1",
+            4
+          ],
+          "a_r5_priority_1": [
+            "E1",
+            5
+          ],
+          "a_r5_priority_2": [
+            "E1",
+            6
+          ],
+          "a_r5_priority_3": [
+            "E1",
+            7
+          ],
+          "a_r4_work_conserving": [
+            "E2",
+            5
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r4_work_conserving",
+              "a_r4_no_req_no_grant",
+              "a_r5_priority_0",
+              "a_r5_priority_1",
+              "a_r5_priority_2"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          },
+          {
+            "request": 2,
+            "sent": [
+              "a_r5_priority_3"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r4_no_req_no_grant",
+          "a_r4_work_conserving",
+          "a_r5_priority_0",
+          "a_r5_priority_1",
+          "a_r5_priority_2",
+          "a_r5_priority_3"
+        ],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {},
+        "requests": [],
+        "replaced": [],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "prompt_tokens": 3907,
+        "completion_tokens": 8572,
+        "total_tokens": 12479,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8164
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 98.06
+      },
+      {
+        "prompt_tokens": 3051,
+        "completion_tokens": 8937,
+        "total_tokens": 11988,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8820
+        },
+        "purpose": "sva_example_1_2",
+        "latency_s": 81.78
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1120-042241_routed_run\\runs\\rr_arbiter\\nvidia_nvidia_nemotron-3-ultra-550b-a55b_s4\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "examples_failing_end": [],
+    "end_props": 20,
+    "golden_failed": [
+      "a_r6_no_starvation_0",
+      "a_r6_no_starvation_1",
+      "a_r6_no_starvation_2",
+      "a_r6_no_starvation_3",
+      "a_r4_work_conserving",
+      "a_r5_priority_1",
+      "a_r5_priority_2",
+      "a_r5_priority_3"
+    ],
+    "vacuous": [
+      "a_r1_reset_priority_zero"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset_grant_zero",
+      "a_r2_mutex",
+      "a_r3_grant_implies_past_req",
+      "a_r4_no_req_no_grant",
+      "a_r5_priority_0"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 2,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R4": {
+        "proposed": 2,
+        "kept": 1
+      },
+      "R5": {
+        "proposed": 4,
+        "kept": 1
+      },
+      "R6": {
+        "proposed": 4,
+        "kept": 0
+      }
+    },
+    "uncovered_requirements": [
+      "R6"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r6_no_starvation_0",
+        "a_r6_no_starvation_1",
+        "a_r6_no_starvation_2",
+        "a_r6_no_starvation_3",
+        "a_r4_work_conserving",
+        "a_r5_priority_1",
+        "a_r5_priority_2",
+        "a_r5_priority_3"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

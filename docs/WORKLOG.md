@@ -1404,3 +1404,9 @@ Held-out route A: rr_arbiter s1/s3/s4 3/12, 7/12, 7/12 (pooled over 3 samples 17
 ### 2026-11-20 04:22 IST: R2 step 5 finished: split rescore of E2more Nemotron, results/1120-020745_split
 Command: python -m veriloop rescore results\1119-235635_campaign --split-terms (exit 0, offline).
 Pooled held-out: rr_arbiter 17/36 unchanged with split (no splittable parts); uart_tx route A 100/125 = 80% -> +split 116/125 = 93% [87-96%]. The whole gain is uart_tx s3: 6/25 -> 22/25 (10 of 12 failed asserts kept some part, 40 tried / 30 kept); s1 had 1 splittable prop with no kill change. Next: step 6 (route D, Nemotron, --timeout 1800).
+
+### 2026-11-20 10:11 IST: R2 step 6 finished: route D on 8 Nemotron samples, results/1120-042241_routed_run; indicators alias fix
+Command: python -m veriloop route-d results\1117-215857_campaign results\1119-235635_campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800 (exit 0, ~6 h wall). 0 infra errors, 0 driver errors.
+Pooled held-out: uart_tx (8 samples) route A 172/200 = 86% [81-90%] -> route D 200/200 = 100% [98-100%], split adds nothing; rr_arbiter (6 samples: E2more s0 and s2 truncated, so labels s3 and s5 absent) route A 37/72 = 51% [40-63%] -> route D 48/72 = 67% [55-76%], split adds nothing. Gains: arbiter s4 (3/12 -> 11/12) and s6, uart_tx s6 (6/25 -> 25/25). Intervals too narrow (shared mutants).
+Code change: veriloop/indicators.py now resolves the driver's aliases (identical property sets judged once), so route-D columns count every sample. tests/test_indicators.py passes. Indicators (1120-101044_indicators, both routed runs): uart_tx data path captured, gpt-oss A 7/8 -> D 8/8, Nemotron A 7/8 -> D 8/8; rr_arbiter reset priority, gpt-oss 0/8 -> 0/8, Nemotron A 1/6 -> D 2/6 (s0, s4). The earlier gpt-oss indicator numbers in this log with the caveat are superseded by these.
+Not done: full test suite not rerun since the new tests; R3 summary not started.

@@ -48,12 +48,14 @@ def folder_indicators(folder: Path) -> list[dict]:
         missing = [i for i in ids if i not in by_id]
         if missing:
             raise ValueError(f"{dn}: indicator mutants {missing} are not in the dev matrix {mpath}")
-        dets = {d for x in km["rows"] for d in x["detectors"] if _DET.match(d)}
+        alias = ((r.get("designs") or {}).get(dn) or {}).get("aliases") or {}   # route-D driver: identical property sets are judged once
+        dets = {d for x in km["rows"] for d in x["detectors"] if _DET.match(d)} | {a for a in alias if _DET.match(a)}
         for d in sorted(dets):
             m = _DET.match(d)
             if m["var"] == "+fb":                 # route B (counterexample feedback): not quoted until its accounting is fixed
                 continue
-            killed = [i for i in ids if by_id[i]["detectors"][d]["outcome"] == "KILLED"]
+            src = alias.get(d, d)
+            killed = [i for i in ids if by_id[i]["detectors"][src]["outcome"] == "KILLED"]
             rows.append({"folder": Path(folder).name, "design": dn, "indicator": name, "model": m["model"],
                          "variant": (m["var"] or "").lstrip("+") or "route A", "sample": int(m["k"]),
                          "captured": bool(killed), "kills": killed})
