@@ -1,0 +1,62 @@
+{
+ "design": "rr_arbiter",
+ "case": "LOR_001_L23",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "LOR",
+ "judge": "full",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "LOR_001_L23",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 3,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_grant_needs_req",
+   "a_idle_no_grant",
+   "a_onehot0",
+   "a_rotate_0",
+   "a_rotate_1",
+   "a_rotate_2",
+   "a_rotate_3"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_cerebras\\rr_arbiter\\full\\work\\LOR_001_L23",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 2707,
+    "completion_tokens": 1231,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 827
+    },
+    "prompt_tokens": 1476,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 1.34
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

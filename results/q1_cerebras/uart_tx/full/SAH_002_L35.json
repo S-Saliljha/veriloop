@@ -1,0 +1,149 @@
+{
+ "design": "uart_tx",
+ "case": "SAH_002_L35",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "SAH",
+ "judge": "full",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "SAH_002_L35",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 669 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=1\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=330000 tx mismatch age=29 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 46,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 567 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=1\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=330000 tx mismatch age=29 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 30,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 2123 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=0\n  t=50000 busy mismatch age=1 byte=38 tx=1 busy=0\n  t=60000 tx mismatch age=2 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n  ",
+    "lines_changed": 50,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   }
+  ],
+  "evidence_props_failed": [
+   "a_data_bit0",
+   "a_data_bit1",
+   "a_data_bit2",
+   "a_data_bit3",
+   "a_data_bit4",
+   "a_data_bit5",
+   "a_data_bit6",
+   "a_data_bit7"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_cerebras\\uart_tx\\full\\work\\SAH_002_L35",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 11261,
+    "completion_tokens": 9102,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 8320
+    },
+    "prompt_tokens": 2159,
+    "prompt_tokens_details": {
+     "cached_tokens": 896
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 6.72
+   },
+   {
+    "total_tokens": 12286,
+    "completion_tokens": 9451,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 8778
+    },
+    "prompt_tokens": 2835,
+    "prompt_tokens_details": {
+     "cached_tokens": 128
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 18.25
+   },
+   {
+    "total_tokens": 8574,
+    "completion_tokens": 5801,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 5045
+    },
+    "prompt_tokens": 2773,
+    "prompt_tokens_details": {
+     "cached_tokens": 896
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 16.89
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

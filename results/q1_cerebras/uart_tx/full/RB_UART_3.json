@@ -1,0 +1,97 @@
+{
+ "design": "uart_tx",
+ "case": "RB_UART_3",
+ "kind": "realistic",
+ "size": "multi-line",
+ "category": "request not ignored while busy",
+ "judge": "full",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_UART_3",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 2,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 1272 testbench check(s) failed\n\nFirst testbench errors:\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=270000 tx mismatch age=23 byte=38 tx=0 busy=1\n  t=280000 tx mismatch age=24 byte=38 tx=0 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_data_bit0: a_data_bit0: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |-> ##5 tx",
+    "lines_changed": 4,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 10,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_data_bit0",
+   "a_data_bit1",
+   "a_data_bit2",
+   "a_data_bit3",
+   "a_data_bit4",
+   "a_data_bit5",
+   "a_data_bit6",
+   "a_data_bit7"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_cerebras\\uart_tx\\full\\work\\RB_UART_3",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 8310,
+    "completion_tokens": 6124,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 5440
+    },
+    "prompt_tokens": 2186,
+    "prompt_tokens_details": {
+     "cached_tokens": 128
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 4.41
+   },
+   {
+    "total_tokens": 5987,
+    "completion_tokens": 3047,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 2351
+    },
+    "prompt_tokens": 2940,
+    "prompt_tokens_details": {
+     "cached_tokens": 128
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 3.35
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

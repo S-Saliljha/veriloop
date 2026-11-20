@@ -1,0 +1,112 @@
+{
+ "design": "uart_tx",
+ "case": "ROR_003_L52",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "ROR",
+ "judge": "weak_ablation",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "ROR_003_L52",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "PLAUSIBLE_INCORRECT",
+  "solved_at": null,
+  "equivalence": "DIFFERENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Specification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n  a_start_bit: a_start_bit: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> !tx ##1 !tx ##1 !tx ##1 !tx ##1 busy);\n\nCounterexample for a_accept (port values at each rising clock edge):\ncycle | busy | rs",
+    "lines_changed": 7,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_accept",
+     "a_start_bit"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Specification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n  a_start_bit: a_start_bit: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> !tx ##1 !tx ##1 !tx ##1 !tx ##1 busy);\n\nCounterexample for a_accept (port values at each rising clock edge):\ncycle | busy | rs",
+    "lines_changed": 23,
+    "tb_status": "NOT_RUN",
+    "props_failed": [
+     "a_accept",
+     "a_start_bit"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "PLAUSIBLE_INCORRECT",
+    "detail": "distinguishing input sequence exists (PDR)",
+    "lines_changed": 24,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_cerebras\\uart_tx\\weak_ablation\\work\\ROR_003_L52",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 4604,
+    "completion_tokens": 3121,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 2434
+    },
+    "prompt_tokens": 1483,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 2.54
+   },
+   {
+    "total_tokens": 9247,
+    "completion_tokens": 6860,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 6166
+    },
+    "prompt_tokens": 2387,
+    "prompt_tokens_details": {
+     "cached_tokens": 128
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 5.0
+   },
+   {
+    "total_tokens": 9245,
+    "completion_tokens": 6829,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 6119
+    },
+    "prompt_tokens": 2416,
+    "prompt_tokens_details": {
+     "cached_tokens": 1408
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 5.78
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": "DIFFERENT"
+ }
+}

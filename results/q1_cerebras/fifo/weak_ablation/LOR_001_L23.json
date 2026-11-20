@@ -1,0 +1,59 @@
+{
+ "design": "fifo",
+ "case": "LOR_001_L23",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "LOR",
+ "judge": "weak_ablation",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "LOR_001_L23",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 3,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_count_down",
+   "a_count_hold",
+   "a_count_range",
+   "a_count_up"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_cerebras\\fifo\\weak_ablation\\work\\LOR_001_L23",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 2904,
+    "completion_tokens": 1124,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 610
+    },
+    "prompt_tokens": 1780,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 4.5
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}

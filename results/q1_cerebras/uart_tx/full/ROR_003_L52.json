@@ -1,0 +1,140 @@
+{
+ "design": "uart_tx",
+ "case": "ROR_003_L52",
+ "kind": "mutant",
+ "size": "single-line",
+ "category": "ROR",
+ "judge": "full",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "ROR_003_L52",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 3345 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=0\n  t=50000 busy mismatch age=1 byte=38 tx=1 busy=0\n  t=120000 tx mismatch age=8 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 7,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit",
+     "a_stop_bit"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 103 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=1\n  t=1440000 tx mismatch age=1 byte=e8 tx=1 busy=1\n  t=2160000 tx mismatch age=1 byte=cb tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 7,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_start_bit"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 527 testbench check(s) failed\n\nFirst testbench errors:\n  t=50000 tx mismatch age=1 byte=38 tx=1 busy=1\n  t=210000 tx mismatch age=17 byte=38 tx=0 busy=1\n  t=330000 tx mismatch age=29 byte=38 tx=1 busy=1\n\nSpecification properties that FAIL formally on this design:\n  a_accept: a_accept: assert property (@(posedge clk) disable iff (!rst_n) tx_start && !busy |=> busy && !tx);\n ",
+    "lines_changed": 24,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_accept",
+     "a_data_bit0",
+     "a_data_bit1",
+     "a_data_bit2",
+     "a_data_bit3",
+     "a_data_bit4",
+     "a_data_bit5",
+     "a_data_bit6",
+     "a_data_bit7",
+     "a_start_bit"
+    ]
+   }
+  ],
+  "evidence_props_failed": [
+   "a_data_bit0",
+   "a_data_bit1",
+   "a_data_bit2",
+   "a_data_bit3",
+   "a_data_bit4",
+   "a_data_bit5",
+   "a_data_bit6",
+   "a_data_bit7",
+   "a_stop_bit"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q1_cerebras\\uart_tx\\full\\work\\ROR_003_L52",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 4707,
+    "completion_tokens": 2550,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 1840
+    },
+    "prompt_tokens": 2157,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 2.52
+   },
+   {
+    "total_tokens": 6036,
+    "completion_tokens": 3272,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 2606
+    },
+    "prompt_tokens": 2764,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 16.14
+   },
+   {
+    "total_tokens": 7091,
+    "completion_tokens": 4592,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 3892
+    },
+    "prompt_tokens": 2499,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 3.85
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}
