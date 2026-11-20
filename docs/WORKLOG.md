@@ -1413,3 +1413,6 @@ Not done: full test suite not rerun since the new tests; R3 summary not started.
 
 ### 2026-11-20 10:12 IST: correction to the entry above: indicators fix had a bug, now fixed
 Commit 1ab0aef claimed the indicators test passed; it did not: older results.json files have a list under "designs" and the new alias lookup called .get on it (AttributeError). Fixed with an isinstance check; tests/test_indicators.py now passes (1 passed). The route-D indicator numbers in the entry above came from the working path (routed folders have dict designs). A re-check run left one extra indicators folder (1120-101140_indicators, Nemotron routed run only); I could not delete it (blocked), so it stays and is committed as an ordinary run.
+
+### 2026-11-20 11:16 IST: full test suite after R2 and the indicators fix
+Command: python -m pytest -q. Outcome: 247 passed, 0 failed (13 warnings), 1 h 02 min (slower than the usual ~4 min because the route-D driver and end-to-end tests run Icarus/SymbiYosys). No code changed by this run. R2 is complete; R3 not started.
