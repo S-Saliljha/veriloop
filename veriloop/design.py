@@ -11,7 +11,8 @@ A design directory holds ``design.json``::
       "reset": {"port": "rst_n", "active_low": true},
       "tb": {"files": ["tb/fifo_tb.sv"], "top": "fifo_tb", "min_checks": 1000, "timeout_s": 60},
       "props": "props/fifo.props",
-      "formal": {"depth": 12}
+      "formal": {"depth": 12},
+      "assumptions": {"file": "props/fifo.assume", "sha256": "<hex>"}      (optional; see assumptions.py)
     }
 
 Paths are relative to the design directory.
@@ -42,6 +43,8 @@ class Design:
     props_file: Path | None
     formal_depth: int
     extra: dict = field(default_factory=dict)
+    assumptions_file: Path | None = None      # sealed environment assumptions (assumptions.py); never written by a model
+    assumptions_sha256: str = ""
 
     @property
     def reset_active_expr(self) -> str:
@@ -75,7 +78,9 @@ def load_design(path: str | Path) -> Design:
         props_file=(root / m["props"]).resolve() if m.get("props") else None,
         formal_depth=int(formal.get("depth", 10)),
         extra={k: v for k, v in m.items() if k not in
-               {"name", "top", "rtl", "params", "clock", "reset", "tb", "props", "formal"}},
+               {"name", "top", "rtl", "params", "clock", "reset", "tb", "props", "formal", "assumptions"}},
+        assumptions_file=(root / m["assumptions"]["file"]).resolve() if m.get("assumptions") else None,
+        assumptions_sha256=str((m.get("assumptions") or {}).get("sha256", "")),
     )
 
 

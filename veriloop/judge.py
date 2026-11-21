@@ -22,6 +22,7 @@ import time
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
+from .assumptions import AssumptionError, with_assumptions
 from .design import Design, elaborate_ports, ElaborationError
 from .evidence import new_run_dir, sha256_file, sha256_text, tool_versions, write_json
 from .safety import screen_files
@@ -110,9 +111,10 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
         text = props_text if props_text is not None else (
             design.props_file.read_text(encoding="utf-8") if design.props_file else "")
         try:
+            text = with_assumptions(design, text)   # sealed environment assumptions: a testbench that breaks them is INCONCLUSIVE
             helpers, props = parse_items(text, READ_GRAMMAR)
             monitor = compile_monitor(props, ports, params, helpers=used_helpers(props, helpers))
-        except SvaSubsetError as exc:
+        except (SvaSubsetError, AssumptionError) as exc:
             return finish(INTERNAL_ERROR, f"property file rejected by the subset gate: {exc}")
         (rd / "props.sva").write_text(text, encoding="utf-8")
         (rd / "vl_props.sv").write_text(monitor, encoding="utf-8")

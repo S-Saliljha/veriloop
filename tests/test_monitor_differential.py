@@ -93,7 +93,7 @@ def _random_trace(rng, n):
     return tr
 
 
-def _simulate(monitor, trace, tmp_path):
+def _simulate(monitor, trace, tmp_path, tag="VL_SVA_FAIL"):
     lines = ["`timescale 1ns/1ns", "module diff_tb;", "  reg clk = 0; reg rst_n, a, b; reg [3:0] x, y;",
              "  vl_props u (.clk(clk), .rst_n(rst_n), .a(a), .b(b), .x(x), .y(y));", "  initial begin"]
     for s in trace:
@@ -106,7 +106,7 @@ def _simulate(monitor, trace, tmp_path):
                    check=True, capture_output=True, text=True)
     out = subprocess.run(["vvp", "-n", str(exe)], check=True, capture_output=True, text=True).stdout
     got: dict[str, list[int]] = {}
-    for m in re.finditer(r"\[VL_SVA_FAIL\] (\w+) t=(\d+)", out):
+    for m in re.finditer(rf"\[{tag}\] (\w+) t=(\d+)", out):
         got.setdefault(m.group(1), []).append((int(m.group(2)) - 5) // 10)
     return got
 
@@ -131,6 +131,32 @@ def test_monitor_matches_reference_semantics(seed, tmp_path):
         total_expected += len(expected)
         assert got.get(name, []) == expected, f"{name}: {sv_items[int(name[1:])]}"
     assert total_expected > 20, "the random trace should make plenty of properties fail"
+
+
+@pytest.mark.skipif(not shutil.which("iverilog"), reason="needs Icarus Verilog")
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_assume_monitor_matches_reference_semantics(seed, tmp_path):
+    """P1: an `assume` is checked in simulation exactly like an assert (same failing edges), but reported as VL_ASSUME_FAIL, so a
+    testbench that drives illegal traffic is caught on the same edges where the property would fail."""
+    rng = random.Random(100 + seed)
+    sv_items, refs = [], {}
+    for k in range(30):
+        name = f"env_p{k}"
+        sv, ref = _random_property(rng, name)
+        sv_items.append(sv.replace(": assert property", ": assume property", 1))
+        refs[name] = ref
+    props = parse_file("\n".join(sv_items))
+    assert all(p.kind == "assume" for p in props)
+    monitor = compile_monitor(props, PORTS, {})
+    trace = _random_trace(rng, 400)
+    assert _simulate(monitor, trace, tmp_path, "VL_SVA_FAIL") == {}                       # assumes never print as asserts
+    got = _simulate(monitor, trace, tmp_path, "VL_ASSUME_FAIL")
+    total = 0
+    for name, ref in refs.items():
+        expected = failing_edges(ref, trace)
+        total += len(expected)
+        assert got.get(name, []) == expected, f"{name}: {sv_items[int(name[5:])]}"
+    assert total > 20
 
 
 X_PROPS = """

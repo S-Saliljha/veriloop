@@ -36,6 +36,7 @@ from pathlib import Path
 
 from .design import Design, elaborate_ports, ElaborationError
 from .evidence import new_run_dir, sha256_file, sha256_text, tool_versions, write_json
+from .assumptions import AssumptionError, with_assumptions
 from .safety import screen_files
 from .sva_subset import READ_GRAMMAR, Property, compile_monitor, parse_items, used_helpers
 
@@ -220,6 +221,10 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         return done("COMPILE_ERROR: " + str(exc).splitlines()[0])
 
     text = props_text if props_text is not None else design.props_file.read_text(encoding="utf-8")
+    try:
+        text = with_assumptions(design, text)       # the design's sealed environment assumptions, if it has any
+    except AssumptionError as exc:
+        return done("ASSUMPTIONS: " + str(exc))
     record["inputs"]["props"] = sha256_text(text)
     helpers, props = parse_items(text, READ_GRAMMAR)
     assumes = [p for p in props if p.kind == "assume"]

@@ -136,6 +136,10 @@ def main(argv=None) -> int:
     s.add_argument("folders", nargs="+")
     s = sub.add_parser("indicators", help="behaviour indicators per sample from the dev matrices; no API (V3_SPEC M)")
     s.add_argument("folders", nargs="+")
+    s = sub.add_parser("assumptions-check", help="check (and with --seal, hash) a design's environment assumptions; no API (V3 P1)")
+    s.add_argument("design")
+    s.add_argument("--seal", action="store_true", help="write the sha256 of the assumptions file into design.json (after review)")
+    s.add_argument("--no-sim", action="store_true", help="skip the reference testbench run")
     s = sub.add_parser("v3-summary", help="R3 summary of the v3 SVA arms from route-d and split folders; no API (V3_SPEC R3)")
     s.add_argument("--routed", nargs="+", required=True)
     s.add_argument("--splits", nargs="+", required=True)
@@ -184,6 +188,23 @@ def main(argv=None) -> int:
         print((out / "report.md").read_text(encoding="utf-8"))
         print(f"results: {out}")
         return 0
+    if a.cmd == "assumptions-check":
+        from .assumptions import check_assumptions, seal
+        from .design import load_design
+        from .audit import _results_dir
+        if a.seal:
+            print(f"sealed: {seal(Path(a.design))}")
+        d = load_design(a.design)
+        out = _results_dir(f"assumptions_{d.name}")
+        rep = check_assumptions(d, out=out, simulate=not a.no_sim)
+        print(f"design {rep['design']}: {len(rep['assumptions'])} assumption(s)")
+        for n, r in rep.get("covers", {}).items():
+            print(f"  {n}: {r['status']}")
+        if "testbench" in rep:
+            print(f"  testbench: {rep['testbench']['status']}, assumption failures {rep['testbench']['assume_failures'] or 'none'}")
+        print(f"ok: {rep['ok']}  ({rep.get('error', '')})")
+        print(f"results: {out}")
+        return 0 if rep["ok"] else 1
     if a.cmd == "v3-summary":
         from .v3_summary import run_summary
         out = run_summary([Path(x) for x in a.routed], [Path(x) for x in a.splits])

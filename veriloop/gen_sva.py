@@ -384,12 +384,17 @@ def split_failed(design: Design, failed, run_dir: Path, helpers=()) -> dict:
 
 def _classify(design: Design, items, run_dir: Path, helpers=()) -> dict:
     """Formally check items on the reference and sort them (see module docstring, step 4)."""
+    # A model's own `assume` never reaches the formal run: it would constrain every other property's check (the environment is
+    # fixed by the design's sealed assumptions file, assumptions.py).  Such items are only reported, in out["assumes"].
+    model_assumes = [(p, it) for p, it in items if p.kind == "assume"]
+    items = [(p, it) for p, it in items if p.kind != "assume"]
     text = "\n\n".join([*(it.strip() for _, it in helpers), *(it.strip() for _, it in items)]) + "\n"
     formal = run_formal(design, props_text=text, run_dir=run_dir)
     if formal.error:
         return {"error": formal.error}
     status = {(r.kind, r.name): r for r in formal.results}
     out = {k: [] for k in ("keep", "failed", "vacuous", "bounded", "errors", "assumes")}
+    out["assumes"] += model_assumes
     out["near_limit"] = formal.near_limit()
     for p, it in items:
         if p.kind == "assert":

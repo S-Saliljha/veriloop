@@ -1460,3 +1460,8 @@ docs/RESUME.md only. (1) Route B described as reference-informed, reported in th
 
 ### 2026-11-21 19:13 IST: RESUME section 10 marked FROZEN v2 (commit 15adc5e); HISTORY entry
 docs/RESUME.md header and status line, results/HISTORY.md. Next: Q2 (APB timer) at P1, stopping at the P2 spec review before any RTL.
+
+### 2026-11-21 19:28 IST: Q2 / Phase 2 P1 done: sealed environment assumptions
+Files: new veriloop/assumptions.py; veriloop/design.py (assumptions_file/sha256 from design.json), formal.py and judge.py (merge sealed assumptions into every property text), gen_sva.py (_classify: model assume kept out of the formal run), __main__.py (assumptions-check [--seal] [--no-sim]); tests/test_assumptions.py (new, 8), tests/test_monitor_differential.py (+1 test x 3 seeds); results/HISTORY.md.
+Commands: python -m pytest -q tests/test_assumptions.py tests/test_monitor_differential.py -> 17 passed; related suites 92 passed (7 min 26 s). Regression test confirmed to FAIL with the gen_sva fix stashed.
+Found: a model's assume reached the golden formal run (fixed; 0 of 508 recorded property files had one; no number changes). Not done: equiv.py with assumptions (before the first APB repair); full suite rerun (do after P2 files). Next: P2, the APB timer spec draft (spec.md only, no RTL), then stop for the spec review.
