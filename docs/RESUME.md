@@ -222,7 +222,7 @@ same held-out mutants, so the trials are not independent and the intervals are n
 **Status.** Draft, not frozen. Every number below is read from a committed results folder (named beside it, with the commit that
 added it, taken from `git log`). n is stated each time; pooled and union intervals share the same mutants, so they are **narrower than the
 real uncertainty**. Route A (no feedback) stays the headline; route D and the split are reported next to it, never in place of it.
-Route-B (`+feedback`) numbers are not quoted anywhere in this section (their accounting issue, HISTORY 2026-11-13, is still open).
+Route B (counterexample feedback) is reference-informed (its counterexamples come from the reference design), so it is reported in the v1 sections (its accounting was fixed on 2026-11-14, `2b99906`, rescore `06eb8af`) and not in this one; v2's reference-free feedback is route D.
 v2 uses two models: `cerebras:gpt-oss-120b` and `nvidia:nvidia/nemotron-3-ultra-550b-a55b` (Gemma and gpt-oss-on-Groq are v1 models).
 
 ### 10.1 SVA generation, final v2 configuration (E2: grammar v5, spec with checked worked examples, whole mode, 20,000-token reply budget)
@@ -257,7 +257,7 @@ What the methods do (all offline or reference-free; details in HISTORY 2026-11-1
   21 of 79 arbiter asserts): fixes the UART's bad draws (gpt-oss s4 6/25 -> 25/25; Nemotron s6 6/25 -> 25/25) and helps the arbiter in few samples (gpt-oss one, Nemotron two).
 * **Behaviour indicators** (dev split only; the mutant lists were fixed in HISTORY 2026-11-19 *before* any sample was examined): uart_tx "data path captured" is
   7/8 on route A and 8/8 on route D for both models; rr_arbiter "reset priority captured" is gpt-oss 0/8 -> 0/8 and Nemotron 1/6 -> 2/6 (Wilson for 2/6: 10-70%).
-* Requirement R6 (back-to-back) stays unchecked in almost every arbiter sample (coverage table in the R3 report).
+* Requirement R6 of the arbiter ("No starvation") stays unchecked in almost every arbiter sample (coverage table in the R3 report).
 
 **The arbiter-versus-UART contrast (the finding).** On the UART the failures are *fixable by input and method changes*: a bad draw is one wrong late term
 (split) or a contradiction with a worked example (route D), and both models reach 96-100% pooled. On the arbiter the failures are *logic errors that no
@@ -267,8 +267,7 @@ statement about these two designs and these n samples, not a general law, and no
 
 **Dropped arms, and why.** Route C (reference-informed, like route B) and E3 (per-requirement generation) were built and tested but **not run**; dropped for
 v2 by the reviewer (HISTORY 2026-11-20): sampling noise beats prompt-level changes, two method changes (split, route D) explain the UART, the arbiter's failures
-are logic errors none of the input changes moved, E3 is another input change and route C another reference-informed route. Route B is not quoted (accounting
-issue open). The earlier arms are the path to E2 (route A, per-sample pooled, n = 3 each): E0c gpt-oss 23/36 arbiter and 52/75 uart_tx (`1118-153225_split`);
+are logic errors none of the input changes moved, E3 is another input change and route C another reference-informed route. Route B is reference-informed and stays in the v1 sections. The earlier arms are the path to E2 (route A, per-sample pooled, n = 3 each): E0c gpt-oss 23/36 arbiter and 52/75 uart_tx (`1118-153225_split`);
 E1 gpt-oss 23/36 and 46/75 (`1118-170015_split`); E1 Nemotron 21/36 and 55/75 (`1118-185057_split`); E2 gpt-oss 19/36 and 69/75 (`1118-202111_split`);
 E2 Nemotron 20/36 and 72/75 (`1118-220624_split`). Differences between arms at n = 3 are within sampling noise.
 
@@ -297,9 +296,7 @@ n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 
 * **Unsolved under the full judge.** gpt-oss: uart_tx `ROR_003_L52`, `ROR_004_L54`, `SAH_002_L35` (3 attempts each, VISIBLE_FAIL). Nemotron: rr_arbiter `LND_001_L23`, `RB_ARB_2`.
   By kind (full judge, upper bound): realistic gpt-oss 19/19, Nemotron 16/17; mutant gpt-oss 15/18, Nemotron 17/18. Single- vs multi-line (full, upper bound): gpt-oss 28/31 vs 6/6,
   Nemotron 28/30 vs 5/5 (the multi-line n is small).
-* **The plausible-but-wrong counts, per model (weak judge, of the visible passes):** Gemma 4/20; gpt-oss on Groq 0/18 in the committed report (the reviewer's note says 0/17: to
-  reconcile before quoting); gpt-oss on Cerebras 1/20; Nemotron 0/20. Two of Gemma's (`AOR_004_L62`, `RB_UART_7`) were hand-checked in P5 and read the live `tx_data[0]` instead of the byte
-  latched at acceptance (an R2 error); the other two are not hand-checked in this draft. **gpt-oss's one** (uart_tx `ROR_003_L52`, third attempt) is a different family: it fixes the stop-bit
+* **The plausible-but-wrong counts, per model (weak judge, of the visible passes):** Gemma 4/20; gpt-oss on Groq 0/18 (the frozen v1 section 4 and the committed report agree); gpt-oss on Cerebras 1/20; Nemotron 0/20. All 4 of Gemma's were hand-checked in v1 (section 4 above): the same `tx <= tx_data[0]` change in all 4, reading the live `tx_data[0]` instead of the byte latched at acceptance (an R2 error); the full judge rejects 4 of 4 (`results/1116-114703_posthoc_full_judge`). **gpt-oss's one** (uart_tx `ROR_003_L52`, third attempt) is a different family: it fixes the stop-bit
   bug but rewrites the data path so every data bit appears one clock late (an R5 timing error); the equivalence check says DIFFERENT, also with reset held inactive. Post-hoc (labelled, not
   part of the campaign) the full judge rejects it: the testbench fails 424 checks and all 8 data-bit properties fail formally. HISTORY 2026-11-20. What they share: the weak judge has
   no data-bit properties, so it cannot see data-path damage.
@@ -311,7 +308,7 @@ n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 
 
 | Bug (how found) | Effect | Fix | Commit / entry |
 |---|---|---|---|
-| **Select-after-call gate bug**: a bit-select after a sampled function was accepted by the gate and left to XSim to decide | Properties that the formal tools and a simulator read differently could reach the judge | The gate rejects it, with a message built from the offending text; corpus rebuilt from all runs; route-A replay with the label-set rule (a lower bound: it loses 3 recorded fixes) | `e730a98`, `8136f83`; `6c0a264` |
+| **Select-after-call gate bug**: the gate ACCEPTED `$past(tx_data, 5)[0]` (a bit-select directly after a sampled function); the compiler emitted it unchanged and Yosys failed with `syntax error, unexpected '['`, so the property ended as TOOL_ERROR. In all 3 Nemotron E0 uart_tx samples that was the long frame property, the one with the CORRECT capture timing | Nemotron E0 uart_tx read 23% (17/75), depressed by our own bug; Vivado XSim then showed the form is not legal SVA (`syntax error near '['`) | The gate now REJECTS it with a teaching message built from the offending text; corpus rebuilt from all runs. With the gate-fix round re-asked, Nemotron E0 uart_tx is 75/75 (the 13% route-A replay was a floor caused by the replay's label-set rule, which loses 3 recorded fixes) | `4140acd` (E0 as run), `e730a98`, `8136f83`, `6c0a264` (replay), `ed0dd63` (re-ask) |
 | **Kill limit**: some mutant checks ended on a PDR fall-back, so a "survivor" might be an undecided check | A timeout could pass for a survivor | Kill-mode PDR limit 600 s; audit of old kill matrices at 600 s: **0 changed outcomes** | `fe8d8b0`, `e33d78d`, `745fa59` |
 | **Budget and provider labelling**: gpt-oss moved from Groq (4,800-token budget, cut-offs) to Cerebras (20,000); the repair comparison header claimed "4,800 for both" | A cross-provider difference could be read as a model difference; truncation as failure | Budget, provider and prompt version are shown per row, read from each folder; truncation is infrastructure with upper and lower bounds; the wrong header was fixed and the file regenerated as a new file | `d8706e7`, `a1ff384` |
 | **Indicator alias undercount**: route D's driver judges identical property sets once, but the indicators tool did not resolve the aliases | Route-D indicator rows undercounted samples | Aliases resolved; two regression tests (a first fix crashed on the list-shaped `designs` field of old results, caught by the test and logged as a correction) | `1ab0aef`, `2c5e2b1`, `10aee47` |
@@ -319,7 +316,6 @@ n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 
 | **Icarus limitation** (`!|grant`): Icarus cannot parse a unary operator before a reduction | Such properties cannot be played on the examples | Listed as `unchecked_icarus`, still golden-checked; the monitor generator is unchanged | HISTORY 2026-11-19 |
 
 ### 10.4 Open items, not claims
-* Route-B numbers: not quoted until the feedback accounting is fixed (HISTORY 2026-11-13).
-* The gpt-oss-on-Groq weak-judge denominator (18 in the report, 17 in the reviewer's note): to reconcile before quoting. Two of Gemma's four plausible-but-wrong repairs are not hand-checked in this draft.
+* Route B is reference-informed and is reported in the v1 sections (accounting fixed 2026-11-14, `2b99906`, `06eb8af`), not here; v2's reference-free feedback is route D.
 * The arbiter's three line-34 mutants stay unkilled by gpt-oss in all 8 samples.
 * The APB timer (Phase 2) does not exist yet: nothing in this section is about it.
