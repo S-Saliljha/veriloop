@@ -217,9 +217,9 @@ same held-out mutants, so the trials are not independent and the intervals are n
 
 ---
 
-## 10. v2 results (DRAFT for the reviewer, 2026-11-20; sections 1-9 above stay frozen)
+## 10. v2 results (FROZEN v2, 2026-11-21, commit `15adc5e`; sections 1-9 above stay frozen)
 
-**Status.** Draft, not frozen. Every number below is read from a committed results folder (named beside it, with the commit that
+**Status.** Frozen as of commit `15adc5e` (reviewer's five corrections applied; the results folders cited are committed there or earlier). From now on any change to a number in this section needs a dated entry in `results/HISTORY.md` first. Every number below is read from a committed results folder (named beside it, with the commit that
 added it, taken from `git log`). n is stated each time; pooled and union intervals share the same mutants, so they are **narrower than the
 real uncertainty**. Route A (no feedback) stays the headline; route D and the split are reported next to it, never in place of it.
 Route B (counterexample feedback) is reference-informed (its counterexamples come from the reference design), so it is reported in the v1 sections (its accounting was fixed on 2026-11-14, `2b99906`, rescore `06eb8af`) and not in this one; v2's reference-free feedback is route D.

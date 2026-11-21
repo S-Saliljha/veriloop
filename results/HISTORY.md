@@ -1018,3 +1018,6 @@ Chosen by reading the dev mutants' descriptions and RTL lines only (`designs/*/m
 
 ## 2026-11-20: Q1 item 2: repair-compare header fixed
 `veriloop/repair_report.py` `combined_report`: the header claimed "reply budget 4,800 for both", which is wrong for the Q1 rows. The reply budget and prompt version now come from each folder's results and appear in each row (`p5_*`: 4,800; `q1_*`: 20,000), and the header says rows with different budgets are compared only as labelled. Test updated. Regenerated into a NEW file, `results/q1_combined_v2.md` (`results/q1_combined.md` is kept as first generated, with the wrong header text; do not quote it).
+
+## 2026-11-21: RESUME section 10 (v2 results) FROZEN at commit 15adc5e
+Reviewer's five corrections applied (route B is reference-informed and lives in the v1 sections, its accounting having been fixed on 2026-11-14; arbiter R6 is "No starvation"; all 4 of Gemma's plausible-but-wrong repairs were hand-checked in v1; gpt-oss Groq weak = 0/18; the select-after-call row rewritten). No number changed. The v2 headline: SVA route D, uart_tx gpt-oss 191/200 = 96%, Nemotron 200/200 = 100%, rr_arbiter gpt-oss 58/96 = 60%, Nemotron 48/72 = 67% (route A: 82%, 86%, 56%, 51%); repair Q1 full judge gpt-oss 34/37, Nemotron 33/35 upper / 33/37 lower, weak judge plausible-but-wrong 1/20 and 0/20.
