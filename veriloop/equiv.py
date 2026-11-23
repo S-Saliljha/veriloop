@@ -11,6 +11,10 @@ with the same free inputs, start both in reset, and assert that their outputs
 match at every clock edge.  SymbiYosys then searches for an input sequence
 that makes the outputs differ.
 
+Environment assumptions: if the design has sealed assumptions (``assumptions.py``), the miter is constrained by them (the monitor
+watches the shared inputs), so a mutant or candidate that differs only when the master breaks the protocol is EQUIVALENT.  Mutant
+manifest, repair grading, realistic bugs and the distinguishing-trace tool all go through ``check_equivalence``.
+
 Care conditions: a specification sometimes leaves an output undefined
 (the FIFO's ``rd_data`` while ``empty``).  ``design.json`` may list
 ``"equiv": {"care": {"rd_data": "!empty"}}``, and that output is compared only
@@ -29,9 +33,10 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from .assumptions import AssumptionError, load_assumptions
 from .design import Design, elaborate_ports
 from .formal import _run_job, _find_trace, _error_line
-from .sva_subset import tokenize
+from .sva_subset import compile_monitor, tokenize
 
 EQUIVALENT, BOUNDED_EQUIVALENT, DIFFERENT, ERROR = "EQUIVALENT", "BOUNDED_EQUIVALENT", "DIFFERENT", "ERROR"
 
@@ -58,7 +63,7 @@ def _rewrite_ids(expr: str, ports, prefix: str) -> str:
     return " ".join(out)
 
 
-def miter_text(design: Design, ports, cand_module: str, reset_held_inactive: bool = False) -> str:
+def miter_text(design: Design, ports, cand_module: str, reset_held_inactive: bool = False, env: bool = False) -> str:
     ins = [p for p in ports.values() if p.direction == "in"]
     outs = [p for p in ports.values() if p.direction != "in"]
     care = (design.extra.get("equiv") or {}).get("care", {})
@@ -76,6 +81,12 @@ def miter_text(design: Design, ports, cand_module: str, reset_held_inactive: boo
     # difference that needs reset (unspecified by some specs) from a real one.
     hold = (f"    always @(*) if (!vl_init) assume (!({design.reset_active_expr}));\n"
             if reset_held_inactive else "")
+    # Sealed environment assumptions (assumptions.py): the monitor watches the shared inputs (and the reference's outputs), so a
+    # difference that needs a master that breaks the protocol is not a difference (the miter's inputs are constrained like the design's).
+    envi = ""
+    if env:
+        conn_e = ", ".join(f".{p.name}({p.name})" for p in ins) + ", " + ", ".join(f".{p.name}(r_{p.name})" for p in outs)
+        envi = f"    vl_env_props env_i ({conn_e});\n"
     checks = []
     for p in outs:
         cond = care.get(p.name)
@@ -87,7 +98,7 @@ def miter_text(design: Design, ports, cand_module: str, reset_held_inactive: boo
 {wires}
     {design.top} {ovs}ref_i ({conn_r});
     {cand_module} {ovs}cand_i ({conn_c});
-    reg vl_init = 1'b1;
+{envi}    reg vl_init = 1'b1;
     always @(posedge {design.clock}) vl_init <= 1'b0;
     always @(*) if (vl_init) assume ({design.reset_active_expr});
 {hold}    always @(posedge {design.clock}) begin
@@ -118,8 +129,17 @@ def check_equivalence(design: Design, candidate_rtl: Path, work_dir: Path, *, de
     cand_path = work_dir / "candidate.sv"
     cand_path.write_text(cand_text, encoding="utf-8")
     top_path = work_dir / "vl_miter.sv"
-    top_path.write_text(miter_text(design, ports, cand_name, reset_held_inactive), encoding="utf-8")
-    files = [*design.rtl, cand_path, top_path]
+    env_files = []
+    try:
+        env_props = load_assumptions(design)
+    except AssumptionError as exc:
+        return EquivResult(ERROR, "ASSUMPTIONS: " + str(exc))
+    if env_props:
+        env_path = work_dir / "vl_env_props.sv"
+        env_path.write_text(compile_monitor(env_props, ports, design.params, module_name="vl_env_props"), encoding="utf-8")
+        env_files = [env_path]
+    top_path.write_text(miter_text(design, ports, cand_name, reset_held_inactive, env=bool(env_props)), encoding="utf-8")
+    files = [*design.rtl, cand_path, *env_files, top_path]
     # 1. PDR/IC3: complete in both directions (a proof or a distinguishing trace),
     #    and far faster than unrolling two copies of a memory for many cycles.
     status, log, wall = _run_job(work_dir / "pdr", "prove", 60, files, timeout, "abc pdr")

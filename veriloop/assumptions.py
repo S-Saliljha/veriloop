@@ -22,9 +22,12 @@ Rules (they keep the judge honest):
   then returns INCONCLUSIVE ("the testbench violated environment assumptions"), never PASS.  ``check_assumptions`` runs the reference
   design's testbench and reports it.
 
-Formal and simulation add the assumptions to every property file automatically (``with_assumptions``), so the reference properties,
-a model's properties, the ablation sets and the mutant kill checks all see the same environment.  Equivalence checking of repair
-candidates does not use them yet (it needs the monitor on the miter's shared inputs); that is added before the first APB repair run.
+Formal, simulation AND equivalence checking add the assumptions: every property run (reference proofs, a model's golden check, the
+ablation sets, the mutant kill checks), the equivalence checks that build the mutant manifest and grade repairs (``equiv.py``
+puts the monitor on the miter's shared inputs, so a mutant or candidate that differs only when the master breaks the protocol is
+EQUIVALENT), and the testbench run.  The mutant manifest records the assumptions' hash and refuses to load under other ones.
+The file may also hold hand-written ``reach_*`` covers (a scenario the assumptions must leave possible, e.g. "reset falls right after
+a setup edge"); they are run by ``check_assumptions`` only, never merged into property runs.
 """
 from __future__ import annotations
 
@@ -40,6 +43,7 @@ class AssumptionError(RuntimeError):
 
 
 LABEL_PREFIX = "env_"
+COVER_PREFIX = "reach_"           # hand-written extra covers (a scenario the assumptions must leave possible); sealed with the file, run only by check_assumptions
 
 
 def _text(design) -> str:
@@ -68,13 +72,21 @@ def load_assumptions(design) -> list[Property]:
     if helpers:
         raise AssumptionError("the assumptions file may not define helper registers")
     for p in props:
+        if p.kind == "cover":
+            if not p.name.startswith(COVER_PREFIX):
+                raise AssumptionError(f"{p.name}: hand-written covers in the assumptions file must be labelled {COVER_PREFIX!r}...")
+            continue
         if p.kind != "assume":
-            raise AssumptionError(f"{p.name}: the assumptions file holds `assume property` items only (found {p.kind})")
+            raise AssumptionError(f"{p.name}: the assumptions file holds `assume property` items (and `reach_*` covers) only (found {p.kind})")
         if not p.name.startswith(LABEL_PREFIX):
             raise AssumptionError(f"{p.name}: assumption labels must start with {LABEL_PREFIX!r}")
         if p.alternatives:
             raise AssumptionError(f"{p.name}: ranged delays are not supported in assumptions")
     return props
+
+
+def _assumes(design) -> list[Property]:
+    return [p for p in load_assumptions(design) if p.kind == "assume"]
 
 
 def with_assumptions(design, props_text: str) -> str:
@@ -84,7 +96,7 @@ def with_assumptions(design, props_text: str) -> str:
     a label starting with ``env_``."""
     if design.assumptions_file is None:
         return props_text
-    own = load_assumptions(design)
+    own = _assumes(design)
     if not own:
         return props_text
     try:
@@ -97,7 +109,7 @@ def with_assumptions(design, props_text: str) -> str:
     clash = [p.name for p in props if p.name.startswith(LABEL_PREFIX)]
     if clash:
         raise AssumptionError(f"labels starting with {LABEL_PREFIX!r} are reserved for the assumptions: {clash}")
-    return props_text.rstrip() + "\n\n" + _text(design).strip() + "\n"
+    return props_text.rstrip() + "\n\n" + "\n".join(p.source.strip() for p in own) + "\n"
 
 
 def reach_cover(p: Property) -> str:
@@ -135,13 +147,15 @@ def check_assumptions(design, *, out: Path | None = None, depth: int | None = No
     from .formal import REACHED, run_formal
     from .judge import PASS, run_sim
 
-    props = load_assumptions(design)
+    allp = load_assumptions(design)
+    props = [p for p in allp if p.kind == "assume"]
+    hand = [p for p in allp if p.kind == "cover"]
     rep = {"design": design.name, "file": str(design.assumptions_file), "sha256": sha256_file(design.assumptions_file),
            "assumptions": [{"name": p.name, "source": p.source} for p in props], "covers": {}, "ok": False}
     if not props:
         rep["error"] = "no assumptions"
         return rep
-    covers = "\n".join(reach_cover(p) for p in props) + "\n"
+    covers = "\n".join([*(reach_cover(p) for p in props), *(p.source.strip() for p in hand)]) + "\n"
     rep["cover_text"] = covers
     f = run_formal(design, props_text=covers, vacuity=False, lemmas=False, pdr=False, depth=depth, run_dir=(out / "formal") if out else None)
     if f.error:
@@ -150,7 +164,7 @@ def check_assumptions(design, *, out: Path | None = None, depth: int | None = No
     rep["covers"] = {r.name: {"status": r.status, "detail": r.detail} for r in f.results if r.kind == "cover"}
     unreached = sorted(n for n, r in rep["covers"].items() if r["status"] != REACHED)
     rep["unreached"] = unreached
-    rep["all_reached"] = len(rep["covers"]) == len(props) and not unreached
+    rep["all_reached"] = len(rep["covers"]) == len(props) + len(hand) and not unreached
     if simulate:
         sv = run_sim(design, with_props=True, run_dir=(out / "sim") if out else None)
         rep["testbench"] = {"status": sv.status, "assume_failures": dict(sv.assume_failures), "reasons": list(sv.reasons)}

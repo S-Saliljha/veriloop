@@ -91,7 +91,7 @@ def test_a_model_cannot_bring_its_own_assumptions_or_use_reserved_labels(tmp_pat
 
 
 def test_the_assumptions_file_holds_labelled_assumes_only(tmp_path):
-    with pytest.raises(AssumptionError, match="assume property. items only"):
+    with pytest.raises(AssumptionError, match="items .and .reach_"):
         load_assumptions(_toy(tmp_path, "env_x: assert property (@(posedge clk) a |=> y);"))
     (tmp_path / "b").mkdir()
     with pytest.raises(AssumptionError, match="labels must start with"):
@@ -153,3 +153,66 @@ def test_a_model_written_assume_never_reaches_the_formal_run(tmp_path):
     out = _classify(d, items, tmp_path / "cl")
     assert [p.name for p, _ in out["failed"]] == ["a_false"]                    # still FAILS: the assume did not constrain it
     assert [p.name for p, _ in out["assumes"]] == ["env_free"] and out["keep"] == []
+
+
+CAND_IGNORES_B = TOY_RTL.replace("y <= a & b;", "y <= a;")           # differs from the reference only when b = 0
+
+
+@needs_tools
+def test_a_candidate_that_differs_only_when_the_master_breaks_the_rules_is_equivalent(tmp_path):
+    """Every equivalence path (mutant manifest, repair grading, realistic bugs, distinguishing traces) goes through
+    check_equivalence: under the sealed assumption b = 1 the candidate is EQUIVALENT; without it, DIFFERENT."""
+    from veriloop.equiv import DIFFERENT, EQUIVALENT, check_equivalence
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    cand = tmp_path / "cand.sv"
+    cand.write_text(CAND_IGNORES_B)
+    with_env = _toy(tmp_path / "a", ENV_B)
+    assert check_equivalence(with_env, cand, tmp_path / "e1").status == EQUIVALENT
+    free = _toy(tmp_path / "b", None)
+    assert check_equivalence(free, cand, tmp_path / "e2").status == DIFFERENT
+
+
+@needs_tools
+def test_a_mutant_that_differs_only_under_illegal_traffic_survives_the_kill_check(tmp_path):
+    """Kill matrices: a property that respects the protocol cannot kill a mutant whose difference needs an illegal master."""
+    kill = "p_nb: assert property (@(posedge clk) disable iff (!rst_n) !b |=> !y);"      # true for the reference with or without b = 1
+    (tmp_path / "m").mkdir()
+    (tmp_path / "f").mkdir()
+    mut = tmp_path / "mut.sv"
+    mut.write_text(CAND_IGNORES_B)
+    for sub, assume, expect in (("m", ENV_B, "PROVEN"), ("f", None, "FAILED")):
+        d = _toy(tmp_path / sub, assume)
+        dm = d.with_rtl([mut])
+        r = run_formal(dm, props_text=kill + "\n", mode="kill", run_dir=tmp_path / f"k_{sub}")
+        st = {x.name: x.status for x in r.results if x.kind == "assert"}["p_nb"]
+        assert st == expect or (expect == "PROVEN" and st in ("PROVEN", "BOUNDED")), (sub, st)       # b is never 0: the mutant survives
+
+
+def test_the_mutant_manifest_checks_the_assumptions_it_was_built_under(tmp_path):
+    import hashlib
+    from veriloop import qualify
+    from veriloop.evidence import sha256_file
+    d = _toy(tmp_path, ENV_B)
+    mp = qualify.manifest_path(d)
+    mp.parent.mkdir(parents=True, exist_ok=True)
+    man = {"reference_rtl": d.rtl[0].name, "reference_sha256": sha256_file(d.rtl[0]), "assumptions_sha256": d.assumptions_sha256,
+           "mutants": [], "heldout_seal": hashlib.sha256(b"").hexdigest()}
+    mp.write_text(json.dumps(man))
+    assert qualify.load_manifest(d)["assumptions_sha256"] == d.assumptions_sha256
+    man["assumptions_sha256"] = "0" * 64                                     # built under other assumptions
+    mp.write_text(json.dumps(man))
+    with pytest.raises(qualify.ManifestError, match="environment assumptions differ"):
+        qualify.load_manifest(d)
+
+
+@needs_tools
+def test_hand_written_reach_covers_run_in_the_check_but_never_in_other_runs(tmp_path):
+    scenario = "reach_a_then_not_b: cover property (@(posedge clk) a ##1 !a);"
+    d = _toy(tmp_path, ENV_B + "\n" + scenario)
+    assert "reach_a_then_not_b" not in with_assumptions(d, PROP + "\n")          # only the assume items are merged into property runs
+    rep = check_assumptions(d, simulate=False, out=tmp_path / "o")
+    assert rep["all_reached"] and "reach_a_then_not_b" in rep["covers"] and "reach_env_b_high" in rep["covers"]
+    (tmp_path / "x").mkdir()
+    with pytest.raises(AssumptionError, match="must be labelled"):
+        load_assumptions(_toy(tmp_path / "x", ENV_B + "\nsomecover: cover property (@(posedge clk) a);"))

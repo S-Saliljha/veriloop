@@ -131,6 +131,7 @@ def build_manifest(design: Design, *, salt: str = "veriloop-v1", jobs: int = 2, 
         "design": design.name,
         "reference_rtl": rtl.name,
         "reference_sha256": sha256_file(rtl),
+        "assumptions_sha256": design.assumptions_sha256,      # the environment the "valid" verdicts were decided under ("" = none)
         "salt": salt,
         "generated_in": str(rd),
         "counts": {s: sum(1 for e in entries if e["status"] == s)
@@ -154,6 +155,8 @@ def load_manifest(design: Design) -> dict:
     rtl = next(r for r in design.rtl if r.name == m["reference_rtl"])
     if sha256_file(rtl) != m["reference_sha256"]:
         raise ManifestError("reference RTL changed since the manifest was sealed; mutants no longer apply")
+    if m.get("assumptions_sha256", "") != design.assumptions_sha256:
+        raise ManifestError("the environment assumptions differ from those the manifest was built under; rebuild the manifest")
     src = rtl.read_bytes()
     held = []
     for e in m["mutants"]:
