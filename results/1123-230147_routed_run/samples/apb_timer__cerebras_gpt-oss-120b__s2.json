@@ -1,0 +1,296 @@
+{
+  "design": "apb_timer",
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "source": "1123-213337_campaign",
+  "source_sample": 2,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 26,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r3_load_rd",
+          "a_r3_value_rd",
+          "a_r3_status_rd",
+          "a_r3_ctrl_rd",
+          "a_r5_load_wr",
+          "a_r8_irq",
+          "a_r8_noirq"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_load_wr": [
+            "E1",
+            5
+          ],
+          "a_r8_noirq": [
+            "E1",
+            5
+          ],
+          "a_r3_value_rd": [
+            "E1",
+            7
+          ],
+          "a_r3_status_rd": [
+            "E1",
+            9
+          ],
+          "a_r8_irq": [
+            "E1",
+            9
+          ],
+          "a_r3_ctrl_rd": [
+            "E2",
+            9
+          ],
+          "a_r3_load_rd": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_load_rd",
+              "a_r3_value_rd",
+              "a_r3_status_rd",
+              "a_r3_ctrl_rd",
+              "a_r5_load_wr"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          },
+          {
+            "request": 2,
+            "sent": [
+              "a_r8_irq",
+              "a_r8_noirq"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r5_load_wr",
+          "a_r8_irq",
+          "a_r8_noirq"
+        ],
+        "dropped": [
+          "a_r3_ctrl_rd",
+          "a_r3_load_rd",
+          "a_r3_status_rd",
+          "a_r3_value_rd"
+        ],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [
+          "a_r5_load_wr",
+          "a_r8_irq"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_load_wr": [
+            "E1",
+            9
+          ],
+          "a_r8_irq": [
+            "E1",
+            9
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r5_load_wr",
+              "a_r8_irq"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r5_load_wr"
+        ],
+        "dropped": [
+          "a_r8_irq"
+        ],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "total_tokens": 10078,
+        "completion_tokens": 2221,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 2102
+        },
+        "prompt_tokens": 7857,
+        "prompt_tokens_details": {
+          "cached_tokens": 6272
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 25.75
+      },
+      {
+        "total_tokens": 8498,
+        "completion_tokens": 1666,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1442
+        },
+        "prompt_tokens": 6832,
+        "prompt_tokens_details": {
+          "cached_tokens": 6272
+        },
+        "purpose": "sva_example_1_2",
+        "latency_s": 38.3
+      },
+      {
+        "total_tokens": 3089,
+        "completion_tokens": 1739,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1603
+        },
+        "prompt_tokens": 1350,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "purpose": "sva_example_1_2_fix1",
+        "latency_s": 28.11
+      },
+      {
+        "total_tokens": 8573,
+        "completion_tokens": 1446,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1337
+        },
+        "prompt_tokens": 7127,
+        "prompt_tokens_details": {
+          "cached_tokens": 6272
+        },
+        "purpose": "sva_example_2_1",
+        "latency_s": 29.28
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-230147_routed_run\\runs\\apb_timer\\cerebras_gpt-oss-120b_s2\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "examples_failing_end": [
+      "a_r5_load_wr"
+    ],
+    "end_props": 21,
+    "golden_failed": [
+      "a_r5_status_wr_clear",
+      "a_r5_status_wr_noeffect",
+      "a_r7_flag_set",
+      "a_r7_auto_reload",
+      "a_r7_one_shot",
+      "a_r8_noirq",
+      "a_r5_load_wr"
+    ],
+    "vacuous": [
+      "a_r6_decr",
+      "a_r6_nochange"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_ready",
+      "a_r4_err_no",
+      "a_r3_unmapped_rd",
+      "a_r4_err",
+      "a_r5_ctrl_wr"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R4": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R5": {
+        "proposed": 4,
+        "kept": 1
+      },
+      "R6": {
+        "proposed": 2,
+        "kept": 0
+      },
+      "R7": {
+        "proposed": 3,
+        "kept": 0
+      },
+      "R8": {
+        "proposed": 1,
+        "kept": 0
+      }
+    },
+    "uncovered_requirements": [
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r5_status_wr_clear",
+        "a_r5_status_wr_noeffect",
+        "a_r7_flag_set",
+        "a_r7_auto_reload",
+        "a_r7_one_shot",
+        "a_r8_noirq",
+        "a_r5_load_wr"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

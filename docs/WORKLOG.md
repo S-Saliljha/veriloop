@@ -1527,3 +1527,9 @@ Next: A2 (split rescore).
 
 ### 2026-11-23 23:01 IST: APB A2 finished: split rescore of the gpt-oss samples, results/1123-222603_split
 Command: python -m veriloop rescore results\1123-213337_campaign --split-terms (exit 0, offline, ~35 min). Splitting changed no held-out or dev count on any of the 8 samples: pooled 79/344 = 23% [19-28%] both ways. The failed asserts are single-term logic errors (failed asserts per sample 5-14; only s3 and s5 had splittable parts: 6 parts tried, 0 kept). Next: A3 (route D).
+
+### 2026-11-24 00:05 IST: APB A3 + A4 done: route D on gpt-oss (8 samples), indicators, v3-summary
+Files: results/1123-230147_routed_run, results/1124-000533_indicators, results/1124-000534_v3_summary (new folders; nothing hand-edited). Scratch apb_a3.log deleted.
+Commands: python -m veriloop route-d results\1123-213337_campaign --models cerebras:gpt-oss-120b --arm D --max-tokens 20000; python -m veriloop indicators <A1> <A3>; python -m veriloop v3-summary --routed <A3> --splits <A2>.
+Outcome (held-out, pooled 8 samples): route A 79/344 = 23% [19-28%]; route D 102/344 = 30% [25-35%]; route D + split 102/344 = 30%. 0 infra errors. Indicator "counting and expiry captured": route A 0/8, route D 1/8 (s1). Cerebras ledger 0.702 -> 0.833 (cap 4). v3-summary worked unchanged for one design.
+Uncertain: route D gain is real but small; s1 gains most (23% -> 44%).

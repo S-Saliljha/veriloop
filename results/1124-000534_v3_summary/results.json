@@ -1,0 +1,1166 @@
+{
+  "routed": [
+    "1123-230147_routed_run"
+  ],
+  "splits": [
+    "1123-222603_split"
+  ],
+  "designs": {
+    "apb_timer": {
+      "valid": 43,
+      "models": {
+        "cerebras:gpt-oss-120b": {
+          "samples": [
+            {
+              "sample": 0,
+              "source": "1123-213337_campaign",
+              "source_sample": 0,
+              "kills": {
+                "route_a": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 28,
+                "gate_rejected_first": 13,
+                "gate_dropped": 0,
+                "golden_failed": 5,
+                "kept_asserts": 6,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 0,
+                "kept_asserts": 6,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7",
+                  "R8"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 5
+              }
+            },
+            {
+              "sample": 1,
+              "source": "1123-213337_campaign",
+              "source_sample": 1,
+              "kills": {
+                "route_a": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CNI_009_L74",
+                  "CNI_010_L76",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_014_L76",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "CNI_009_L74",
+                  "CNI_010_L76",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_014_L76",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 26,
+                "gate_rejected_first": 15,
+                "gate_dropped": 2,
+                "golden_failed": 12,
+                "kept_asserts": 8,
+                "uncovered": [
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 3,
+                "kept_asserts": 11,
+                "uncovered": [
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 10
+              }
+            },
+            {
+              "sample": 2,
+              "source": "1123-213337_campaign",
+              "source_sample": 2,
+              "kills": {
+                "route_a": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 26,
+                "gate_rejected_first": 24,
+                "gate_dropped": 0,
+                "golden_failed": 12,
+                "kept_asserts": 6,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 7,
+                "kept_asserts": 6,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 7
+              }
+            },
+            {
+              "sample": 3,
+              "source": "1123-213337_campaign",
+              "source_sample": 3,
+              "kills": {
+                "route_a": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_030_L69",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_030_L69",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 31,
+                "gate_rejected_first": 10,
+                "gate_dropped": 7,
+                "golden_failed": 7,
+                "kept_asserts": 5,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 6,
+                "kept_asserts": 6,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 6
+              }
+            },
+            {
+              "sample": 4,
+              "source": "1123-213337_campaign",
+              "source_sample": 4,
+              "kills": {
+                "route_a": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 23,
+                "gate_rejected_first": 0,
+                "gate_dropped": 0,
+                "golden_failed": 5,
+                "kept_asserts": 8,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 4,
+                "kept_asserts": 10,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 4
+              }
+            },
+            {
+              "sample": 5,
+              "source": "1123-213337_campaign",
+              "source_sample": 5,
+              "kills": {
+                "route_a": [
+                  "LOR_001_L22",
+                  "LOR_008_L29",
+                  "LOR_009_L29"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "LOR_001_L22",
+                  "LOR_008_L29",
+                  "LOR_009_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 26,
+                "gate_rejected_first": 12,
+                "gate_dropped": 14,
+                "golden_failed": 8,
+                "kept_asserts": 3,
+                "uncovered": [
+                  "R3",
+                  "R5",
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 5,
+                "kept_asserts": 5,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7",
+                  "R8"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 5
+              }
+            },
+            {
+              "sample": 6,
+              "source": "1123-213337_campaign",
+              "source_sample": 6,
+              "kills": {
+                "route_a": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_030_L69",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_030_L69",
+                  "LOR_001_L22",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 29,
+                "gate_rejected_first": 16,
+                "gate_dropped": 4,
+                "golden_failed": 13,
+                "kept_asserts": 9,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 6,
+                "kept_asserts": 16,
+                "uncovered": [
+                  "R6",
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 11
+              }
+            },
+            {
+              "sample": 7,
+              "source": "1123-213337_campaign",
+              "source_sample": 7,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29"
+                ]
+              },
+              "route_a": {
+                "proposed": 31,
+                "gate_rejected_first": 13,
+                "gate_dropped": 0,
+                "golden_failed": 14,
+                "kept_asserts": 9,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 2,
+                "kept_asserts": 13,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 12
+              }
+            }
+          ],
+          "summary": {
+            "route_a": {
+              "samples": 8,
+              "single": {
+                "each": [
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    10,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    10,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    3,
+                    43
+                  ],
+                  [
+                    10,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ]
+                ],
+                "mean": 0.22965116279069767
+              },
+              "pairs": {
+                "count": 28,
+                "mean": 0.26993355481727577,
+                "min": 0.23255813953488372,
+                "max": 0.32558139534883723
+              },
+              "all": {
+                "killed": 14,
+                "valid": 43,
+                "rate": 0.32558139534883723,
+                "ci95": [
+                  0.2049311518177982,
+                  0.47484067493449045
+                ]
+              }
+            },
+            "route_a_split": {
+              "samples": 8,
+              "single": {
+                "each": [
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    10,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    10,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    3,
+                    43
+                  ],
+                  [
+                    10,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ]
+                ],
+                "mean": 0.22965116279069767
+              },
+              "pairs": {
+                "count": 28,
+                "mean": 0.26993355481727577,
+                "min": 0.23255813953488372,
+                "max": 0.32558139534883723
+              },
+              "all": {
+                "killed": 14,
+                "valid": 43,
+                "rate": 0.32558139534883723,
+                "ci95": [
+                  0.2049311518177982,
+                  0.47484067493449045
+                ]
+              }
+            },
+            "examples": {
+              "samples": 8,
+              "single": {
+                "each": [
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    19,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ]
+                ],
+                "mean": 0.29651162790697677
+              },
+              "pairs": {
+                "count": 28,
+                "mean": 0.3579734219269103,
+                "min": 0.2558139534883721,
+                "max": 0.5116279069767442
+              },
+              "all": {
+                "killed": 24,
+                "valid": 43,
+                "rate": 0.5581395348837209,
+                "ci95": [
+                  0.4110735806551171,
+                  0.6956691437607867
+                ]
+              }
+            },
+            "examples_split": {
+              "samples": 8,
+              "single": {
+                "each": [
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    19,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    11,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ],
+                  [
+                    13,
+                    43
+                  ]
+                ],
+                "mean": 0.29651162790697677
+              },
+              "pairs": {
+                "count": 28,
+                "mean": 0.3579734219269103,
+                "min": 0.2558139534883721,
+                "max": 0.5116279069767442
+              },
+              "all": {
+                "killed": 24,
+                "valid": 43,
+                "rate": 0.5581395348837209,
+                "ci95": [
+                  0.4110735806551171,
+                  0.6956691437607867
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "spend": {
+    "1123-230147_routed_run": {
+      "before": {
+        "cerebras": 0.701976
+      },
+      "after": {
+        "cerebras": 0.833479
+      }
+    }
+  },
+  "indicators": [
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 3,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 3,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 5,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 5,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 5,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1123-230147_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "cerebras:gpt-oss-120b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": false,
+      "kills": []
+    }
+  ]
+}

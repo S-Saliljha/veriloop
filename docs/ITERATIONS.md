@@ -510,3 +510,8 @@ Command: python -m veriloop route-d results\1117-215857_campaign results\1119-23
 
 ### 2026-11-20 12:02: R3 summary (offline)
 Command: python -m veriloop v3-summary --routed ... --splits ... Folder: results/1120-120216_v3_summary. Pooled held-out: uart_tx gpt-oss A 82% -> D 96%, Nemotron A 86% -> D 100%; rr_arbiter gpt-oss A 56% -> D 60%, Nemotron A 51% -> D 67% (n = 8; arbiter Nemotron n = 6). Union of k: uart_tx 25/25 everywhere; arbiter gpt-oss 9/12, Nemotron A 11/12 -> D 12/12. Infra: 2 Nemotron arbiter truncations, 1 gpt-oss route-D truncation.
+
+### 2026-11-24 00:05 IST: APB A3/A4: route D (gpt-oss) and indicators
+Commands: route-d results\1123-213337_campaign --models cerebras:gpt-oss-120b --arm D --max-tokens 20000; indicators; v3-summary.
+Folders: results/1123-230147_routed_run, results/1124-000533_indicators, results/1124-000534_v3_summary.
+Held-out pooled (8 samples): route A 79/344 = 23% [19-28%]; route D 102/344 = 30% [25-35%]; D+split 30%. Infra errors 0. Indicator 0/8 (A) vs 1/8 (D).

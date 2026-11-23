@@ -1,0 +1,382 @@
+{
+  "design": "apb_timer",
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 4,
+  "source": "1123-213337_campaign",
+  "source_sample": 4,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213857_gensva_gpt-oss-120b_s4\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213857_gensva_gpt-oss-120b_s4\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 23,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r3_load_read",
+          "a_r3_ctrl_read",
+          "a_r5_load_write",
+          "a_r5_ctrl_write"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_load_write": [
+            "E1",
+            3
+          ],
+          "a_r5_ctrl_write": [
+            "E1",
+            5
+          ],
+          "a_r3_ctrl_read": [
+            "E2",
+            9
+          ],
+          "a_r3_load_read": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_load_read",
+              "a_r3_ctrl_read",
+              "a_r5_load_write",
+              "a_r5_ctrl_write"
+            ],
+            "nudged": [
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r3_ctrl_read",
+          "a_r3_load_read",
+          "a_r5_ctrl_write",
+          "a_r5_load_write"
+        ],
+        "dropped": [],
+        "added": [
+          "a_r6_count_down",
+          "a_r6_hold",
+          "a_r7_auto_reload",
+          "a_r7_flag_set",
+          "a_r7_one_shot",
+          "a_r8_irq"
+        ],
+        "gate_rejected": [],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [
+          "a_r3_load_read",
+          "a_r3_ctrl_read",
+          "a_r5_load_write",
+          "a_r5_ctrl_write",
+          "a_r6_count_down",
+          "a_r6_hold",
+          "a_r7_auto_reload",
+          "a_r7_one_shot",
+          "a_r7_flag_set",
+          "a_r8_irq"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_load_write": [
+            "E1",
+            4
+          ],
+          "a_r5_ctrl_write": [
+            "E1",
+            6
+          ],
+          "a_r6_hold": [
+            "E1",
+            8
+          ],
+          "a_r7_flag_set": [
+            "E1",
+            8
+          ],
+          "a_r7_auto_reload": [
+            "E1",
+            9
+          ],
+          "a_r8_irq": [
+            "E1",
+            10
+          ],
+          "a_r6_count_down": [
+            "E1",
+            11
+          ],
+          "a_r3_ctrl_read": [
+            "E2",
+            9
+          ],
+          "a_r7_one_shot": [
+            "E2",
+            9
+          ],
+          "a_r3_load_read": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_load_read",
+              "a_r3_ctrl_read",
+              "a_r5_load_write",
+              "a_r5_ctrl_write",
+              "a_r6_count_down"
+            ],
+            "nudged": [],
+            "gate_rejected": [
+              "too many helper registers; at most 4",
+              "too many helper registers; at most 4",
+              "unknown name 'load_write_cond' in a_r3_load_read term 1: properties may use only design ports and parameters (internal signals are not visible)"
+            ]
+          },
+          {
+            "request": 2,
+            "sent": [
+              "a_r6_hold",
+              "a_r7_auto_reload",
+              "a_r7_one_shot",
+              "a_r7_flag_set",
+              "a_r8_irq"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r5_ctrl_write",
+          "a_r5_load_write",
+          "a_r6_hold",
+          "a_r7_auto_reload",
+          "a_r7_one_shot"
+        ],
+        "dropped": [
+          "a_r3_ctrl_read",
+          "a_r3_load_read",
+          "a_r6_count_down",
+          "a_r7_flag_set",
+          "a_r8_irq"
+        ],
+        "added": [],
+        "gate_rejected": [
+          "too many helper registers; at most 4",
+          "too many helper registers; at most 4",
+          "unknown name 'load_write_cond' in a_r3_load_read term 1: properties may use only design ports and parameters (internal signals are not visible)"
+        ],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "total_tokens": 12129,
+        "completion_tokens": 4581,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 3555
+        },
+        "prompt_tokens": 7548,
+        "prompt_tokens_details": {
+          "cached_tokens": 6272
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 17.38
+      },
+      {
+        "total_tokens": 2837,
+        "completion_tokens": 1530,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1393
+        },
+        "prompt_tokens": 1307,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "purpose": "sva_example_1_1_fix1",
+        "latency_s": 28.76
+      },
+      {
+        "total_tokens": 10997,
+        "completion_tokens": 2911,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 2642
+        },
+        "prompt_tokens": 8086,
+        "prompt_tokens_details": {
+          "cached_tokens": 6400
+        },
+        "purpose": "sva_example_2_1",
+        "latency_s": 31.9
+      },
+      {
+        "total_tokens": 2659,
+        "completion_tokens": 1442,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1278
+        },
+        "prompt_tokens": 1217,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "purpose": "sva_example_2_1_fix1",
+        "latency_s": 29.11
+      },
+      {
+        "total_tokens": 2421,
+        "completion_tokens": 1164,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 1006
+        },
+        "prompt_tokens": 1257,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "purpose": "sva_example_2_1_fix2",
+        "latency_s": 20.1
+      },
+      {
+        "total_tokens": 13886,
+        "completion_tokens": 5651,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 5124
+        },
+        "prompt_tokens": 8235,
+        "prompt_tokens_details": {
+          "cached_tokens": 6400
+        },
+        "purpose": "sva_example_2_2",
+        "latency_s": 34.02
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-230147_routed_run\\runs\\apb_timer\\cerebras_gpt-oss-120b_s4\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "examples_failing_end": [
+      "a_r6_hold",
+      "a_r7_auto_reload"
+    ],
+    "end_props": 24,
+    "golden_failed": [
+      "a_r5_status_write_clear",
+      "a_r6_hold",
+      "a_r7_auto_reload",
+      "a_r7_one_shot"
+    ],
+    "vacuous": [
+      "c_expiry_autoreload",
+      "c_expiry_oneshot"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_ready",
+      "a_r3_value_read",
+      "a_r3_status_read",
+      "a_r3_unmapped_read",
+      "a_r4_err_unmapped",
+      "a_r4_err_mapped",
+      "a_r5_value_write_ignored",
+      "a_r5_load_write",
+      "a_r5_ctrl_write"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 3,
+        "kept": 3
+      },
+      "R4": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R5": {
+        "proposed": 4,
+        "kept": 3
+      },
+      "R6": {
+        "proposed": 1,
+        "kept": 0
+      },
+      "R7": {
+        "proposed": 2,
+        "kept": 0
+      },
+      "R8": {
+        "proposed": 0,
+        "kept": 0
+      }
+    },
+    "uncovered_requirements": [
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r5_status_write_clear",
+        "a_r6_hold",
+        "a_r7_auto_reload",
+        "a_r7_one_shot"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "design": "apb_timer",
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 5,
+  "source": "1123-213337_campaign",
+  "source_sample": 5,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 16,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r3_read_value",
+          "a_r3_prdata_zero",
+          "a_r4_err_unmapped",
+          "a_r5_load_write",
+          "a_r5_ctrl_write"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_load_write": [
+            "E1",
+            6
+          ],
+          "a_r3_prdata_zero": [
+            "E1",
+            7
+          ],
+          "a_r3_read_value": [
+            "E1",
+            8
+          ],
+          "a_r5_ctrl_write": [
+            "E1",
+            8
+          ],
+          "a_r4_err_unmapped": [
+            "E3",
+            6
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_read_value",
+              "a_r3_prdata_zero",
+              "a_r4_err_unmapped",
+              "a_r5_load_write",
+              "a_r5_ctrl_write"
+            ],
+            "nudged": [
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "gate_rejected": [
+              "$past argument must be a single port name or a constant bit-select of one in a_r6_count_decrement term 0 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 0 ])",
+              "$past argument must be a single port name or a constant bit-select of one in a_r7_expiry_flag term 0 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 0 ])",
+              "$past argument must be a single port name or a constant bit-select of one in a_r7_expiry_reload term 0 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 0 ])",
+              "$past argument must be a single port name or a constant bit-select of one in a_r8_irq term 1 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 2 ])"
+            ]
+          }
+        ],
+        "replaced": [
+          "a_r3_prdata_zero",
+          "a_r4_err_unmapped",
+          "a_r5_ctrl_write",
+          "a_r5_load_write"
+        ],
+        "dropped": [
+          "a_r3_read_value"
+        ],
+        "added": [],
+        "gate_rejected": [
+          "$past argument must be a single port name or a constant bit-select of one in a_r6_count_decrement term 0 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 0 ])",
+          "$past argument must be a single port name or a constant bit-select of one in a_r7_expiry_flag term 0 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 0 ])",
+          "$past argument must be a single port name or a constant bit-select of one in a_r7_expiry_reload term 0 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 0 ])",
+          "$past argument must be a single port name or a constant bit-select of one in a_r8_irq term 1 (got pwrite && psel && penable && paddr == 4'h4 && pwdata [ 2 ])"
+        ],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [
+          "a_r5_load_write",
+          "a_r5_ctrl_write"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_load_write": [
+            "E1",
+            5
+          ],
+          "a_r5_ctrl_write": [
+            "E1",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r5_load_write",
+              "a_r5_ctrl_write"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r5_ctrl_write",
+          "a_r5_load_write"
+        ],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "total_tokens": 13616,
+        "completion_tokens": 5474,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 4447
+        },
+        "prompt_tokens": 8142,
+        "prompt_tokens_details": {
+          "cached_tokens": 6272
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 30.14
+      },
+      {
+        "total_tokens": 4782,
+        "completion_tokens": 2866,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 2289
+        },
+        "prompt_tokens": 1916,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "purpose": "sva_example_1_1_fix1",
+        "latency_s": 30.92
+      },
+      {
+        "total_tokens": 4902,
+        "completion_tokens": 3112,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 2541
+        },
+        "prompt_tokens": 1790,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "purpose": "sva_example_1_1_fix2",
+        "latency_s": 25.42
+      },
+      {
+        "total_tokens": 9928,
+        "completion_tokens": 2837,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0,
+          "reasoning_tokens": 2605
+        },
+        "prompt_tokens": 7091,
+        "prompt_tokens_details": {
+          "cached_tokens": 6272
+        },
+        "purpose": "sva_example_2_1",
+        "latency_s": 31.74
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-230147_routed_run\\runs\\apb_timer\\cerebras_gpt-oss-120b_s5\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "examples_failing_end": [
+      "a_r5_load_write"
+    ],
+    "end_props": 15,
+    "golden_failed": [
+      "a_r3_read_load",
+      "a_r3_read_ctrl",
+      "a_r5_status_write_clear",
+      "a_r5_load_write",
+      "a_r5_ctrl_write"
+    ],
+    "vacuous": [],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset",
+      "a_r2_ready",
+      "a_r4_err_mapped",
+      "a_r3_prdata_zero",
+      "a_r4_err_unmapped"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 3,
+        "kept": 1
+      },
+      "R4": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R5": {
+        "proposed": 3,
+        "kept": 0
+      },
+      "R6": {
+        "proposed": 0,
+        "kept": 0
+      },
+      "R7": {
+        "proposed": 0,
+        "kept": 0
+      },
+      "R8": {
+        "proposed": 0,
+        "kept": 0
+      }
+    },
+    "uncovered_requirements": [
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "split": {
+      "split_from": {
+        "a_r5_status_write_clear": []
+      },
+      "tried": 2,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r3_read_load",
+        "a_r3_read_ctrl",
+        "a_r5_load_write",
+        "a_r5_ctrl_write"
+      ],
+      "error": null,
+      "parts_failed": [
+        "a_r5_status_write_clear__t0",
+        "a_r5_status_write_clear__t1"
+      ],
+      "parts_vacuous": [],
+      "parts_bounded": [],
+      "parts_errors": [],
+      "kept_names": []
+    }
+  }
+}
