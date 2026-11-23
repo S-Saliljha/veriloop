@@ -1,0 +1,70 @@
+{
+ "status": "DRAFT: for the reviewer's check; not frozen (no hashes yet).",
+ "reference_rtl": "rtl/apb_timer.sv",
+ "bugs": [
+  {
+   "id": "RB_APB_1",
+   "category": "write priority lost at expiry",
+   "description": "A write to LOAD at the expiry edge loses to the auto-reload: the count reloads the old LOAD value instead of taking the written one (R5, R7).",
+   "file": "bugs/RB_APB_1.sv",
+   "lines_changed": 7,
+   "size": "multi-line"
+  },
+  {
+   "id": "RB_APB_2",
+   "category": "clear beats set",
+   "description": "A STATUS write of 1 at the expiry edge clears the flag instead of the expiry setting it (set must win, R7).",
+   "file": "bugs/RB_APB_2.sv",
+   "lines_changed": 3,
+   "size": "multi-line"
+  },
+  {
+   "id": "RB_APB_3",
+   "category": "missing state transition",
+   "description": "A one-shot timer never stops: expiry does not clear enable, so the timer keeps expiring (R7).",
+   "file": "bugs/RB_APB_3.sv",
+   "lines_changed": 2,
+   "size": "multi-line"
+  },
+  {
+   "id": "RB_APB_4",
+   "category": "address decode ignores low bits",
+   "description": "The CTRL write decode looks only at paddr[3:2], so writes to the unmapped addresses 5, 6 and 7 change CTRL (R4, R5).",
+   "file": "bugs/RB_APB_4.sv",
+   "lines_changed": 1,
+   "size": "single-line"
+  },
+  {
+   "id": "RB_APB_5",
+   "category": "forgotten reset",
+   "description": "LOAD is not cleared by reset, so it keeps its old value across a reset (R1).",
+   "file": "bugs/RB_APB_5.sv",
+   "lines_changed": 1,
+   "size": "single-line"
+  },
+  {
+   "id": "RB_APB_6",
+   "category": "interrupt not gated",
+   "description": "irq follows the flag whatever irq_enable says (R8).",
+   "file": "bugs/RB_APB_6.sv",
+   "lines_changed": 1,
+   "size": "single-line"
+  },
+  {
+   "id": "RB_APB_7",
+   "category": "read data in the setup phase",
+   "description": "prdata is driven at the setup edge of a read, not only at the access edge (R3).",
+   "file": "bugs/RB_APB_7.sv",
+   "lines_changed": 1,
+   "size": "single-line"
+  },
+  {
+   "id": "RB_APB_8",
+   "category": "write priority lost (CTRL)",
+   "description": "A CTRL write at the expiry edge of a one-shot loses to the one-shot stop: enable is cleared although software wrote it (R7).",
+   "file": "bugs/RB_APB_8.sv",
+   "lines_changed": 5,
+   "size": "multi-line"
+  }
+ ]
+}

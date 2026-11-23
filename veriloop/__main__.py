@@ -190,7 +190,6 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "assumptions-check":
         from .assumptions import check_assumptions, seal
-        from .design import load_design
         from .audit import _results_dir
         if a.seal:
             print(f"sealed: {seal(Path(a.design))}")
