@@ -26,3 +26,4 @@ Fixed list, written by hand; the table below is appended by the tool.
 | 2026-11-14 23:18 | rr_arbiter | RB_ARB_4 | state update when idle | reference properties | testbench | DIFFERENT | `runs/rr_arbiter/1114-231626_bugcheck` |
 | 2026-11-14 23:29 | uart_tx | RB_UART_6 | forgotten reset | testbench | reference properties | DIFFERENT | `runs/uart_tx/1114-231812_bugcheck` |
 | 2026-11-23 21:08 | apb_timer | RB_APB_2 | clear beats set | reference properties | testbench | DIFFERENT | `runs/apb_timer/1123-210435_bugcheck` |
+| 2026-11-23 21:18 | apb_timer | RB_APB_2 | clear beats set | reference properties | testbench | DIFFERENT | `runs/apb_timer/1123-211414_bugcheck` |

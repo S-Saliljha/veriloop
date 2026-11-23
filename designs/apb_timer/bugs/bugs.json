@@ -1,5 +1,5 @@
 {
- "status": "DRAFT: for the reviewer's check; not frozen (no hashes yet).",
+ "status": "FROZEN: hashed on LF-normalised text; do not edit. Write a new bug set instead.",
  "reference_rtl": "rtl/apb_timer.sv",
  "bugs": [
   {
@@ -8,7 +8,8 @@
    "description": "A write to LOAD at the expiry edge loses to the auto-reload: the count reloads the old LOAD value instead of taking the written one (R5, R7).",
    "file": "bugs/RB_APB_1.sv",
    "lines_changed": 7,
-   "size": "multi-line"
+   "size": "multi-line",
+   "sha256": "0129c7258ea3bbc02e11cabe535b77203b1d6de5f1a91e9042ee3cf7169b3f7c"
   },
   {
    "id": "RB_APB_2",
@@ -16,7 +17,8 @@
    "description": "A STATUS write of 1 at the expiry edge clears the flag instead of the expiry setting it (set must win, R7).",
    "file": "bugs/RB_APB_2.sv",
    "lines_changed": 3,
-   "size": "multi-line"
+   "size": "multi-line",
+   "sha256": "2f40fbf8ef0e238da8210fc6fcf4094a8c34d53e3fdf9adb582e030b9cee8619"
   },
   {
    "id": "RB_APB_3",
@@ -24,7 +26,8 @@
    "description": "A one-shot timer never stops: expiry does not clear enable, so the timer keeps expiring (R7).",
    "file": "bugs/RB_APB_3.sv",
    "lines_changed": 2,
-   "size": "multi-line"
+   "size": "multi-line",
+   "sha256": "6dc95fef04705898fd5bd356d149f8f5b8ebf5129725258295518c0702ac41a0"
   },
   {
    "id": "RB_APB_4",
@@ -32,7 +35,8 @@
    "description": "The CTRL write decode looks only at paddr[3:2], so writes to the unmapped addresses 5, 6 and 7 change CTRL (R4, R5).",
    "file": "bugs/RB_APB_4.sv",
    "lines_changed": 1,
-   "size": "single-line"
+   "size": "single-line",
+   "sha256": "dac5de964978936787eb5851b9b5ea879d179f39f18eb48cb77c1042214df6fd"
   },
   {
    "id": "RB_APB_5",
@@ -40,7 +44,8 @@
    "description": "LOAD is not cleared by reset, so it keeps its old value across a reset (R1).",
    "file": "bugs/RB_APB_5.sv",
    "lines_changed": 1,
-   "size": "single-line"
+   "size": "single-line",
+   "sha256": "7baaa5832e3c9368dcbf4465d2ba7238ef74c651d0a6c139468486c589f69910"
   },
   {
    "id": "RB_APB_6",
@@ -48,7 +53,8 @@
    "description": "irq follows the flag whatever irq_enable says (R8).",
    "file": "bugs/RB_APB_6.sv",
    "lines_changed": 1,
-   "size": "single-line"
+   "size": "single-line",
+   "sha256": "4c302abe35b3f53765fa27fd3839103c4e08047ee6487ad15be96f75713101ec"
   },
   {
    "id": "RB_APB_7",
@@ -56,7 +62,8 @@
    "description": "prdata is driven at the setup edge of a read, not only at the access edge (R3).",
    "file": "bugs/RB_APB_7.sv",
    "lines_changed": 1,
-   "size": "single-line"
+   "size": "single-line",
+   "sha256": "df71d1fbb5650e07e954b9febea888e818e4d2fa720aea73d7731920742638cf"
   },
   {
    "id": "RB_APB_8",
@@ -64,7 +71,12 @@
    "description": "A CTRL write at the expiry edge of a one-shot loses to the one-shot stop: enable is cleared although software wrote it (R7).",
    "file": "bugs/RB_APB_8.sv",
    "lines_changed": 5,
-   "size": "multi-line"
+   "size": "multi-line",
+   "sha256": "af22860a0b5bb60bc79bca24416d888ae40ae784757ce43535f85604d99078de"
   }
- ]
+ ],
+ "reference_sha256_lf": "3dadbb9a5d6114dbee6b5e833486d5f3872ff812ed945d73e7e123a5a796992b",
+ "seal": "401412ee7875cc0cfcdf192db4ed4b173ebf904e02318cabd660d1cd23671c46",
+ "frozen_at": "2026-11-23 21:18",
+ "frozen_check": "runs/apb_timer/1123-211414_bugcheck/bugcheck.json"
 }

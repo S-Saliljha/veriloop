@@ -1,0 +1,177 @@
+{
+  "design": "apb_timer",
+  "status": "DRAFT: for the reviewer's check; not frozen (no hashes yet).",
+  "rows": [
+    {
+      "id": "RB_APB_1",
+      "category": "write priority lost at expiry",
+      "lines_changed": 7,
+      "size": "multi-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_load_value_running",
+        "a_load_zero_running"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    },
+    {
+      "id": "RB_APB_2",
+      "category": "clear beats set",
+      "lines_changed": 3,
+      "size": "multi-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": false
+    },
+    {
+      "id": "RB_APB_3",
+      "category": "missing state transition",
+      "lines_changed": 2,
+      "size": "multi-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_oneshot_stops"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    },
+    {
+      "id": "RB_APB_4",
+      "category": "address decode ignores low bits",
+      "lines_changed": 1,
+      "size": "single-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_count_dec",
+        "a_count_hold",
+        "a_flag_clear",
+        "a_flag_set",
+        "a_flag_write_zero",
+        "a_irq_gate",
+        "a_irq_status",
+        "a_load_value_running",
+        "a_load_value_stopped",
+        "a_oneshot_stops",
+        "a_rd_ctrl",
+        "a_reload",
+        "a_value_write_ignored"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    },
+    {
+      "id": "RB_APB_5",
+      "category": "forgotten reset",
+      "lines_changed": 1,
+      "size": "single-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_rd_load",
+        "a_reload_zero"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    },
+    {
+      "id": "RB_APB_6",
+      "category": "interrupt not gated",
+      "lines_changed": 1,
+      "size": "single-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_irq_gate",
+        "a_irq_status"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    },
+    {
+      "id": "RB_APB_7",
+      "category": "read data in the setup phase",
+      "lines_changed": 1,
+      "size": "single-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_prdata_idle"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    },
+    {
+      "id": "RB_APB_8",
+      "category": "write priority lost (CTRL)",
+      "lines_changed": 5,
+      "size": "multi-line",
+      "compiles": true,
+      "ports_same": true,
+      "duplicate_of": "",
+      "tb_status": "FAIL",
+      "props_failed": [
+        "a_count_dec",
+        "a_flag_set",
+        "a_load_value_running",
+        "a_rd_ctrl",
+        "a_reload"
+      ],
+      "visible_caught": true,
+      "equivalence": "DIFFERENT",
+      "fair_case": true,
+      "problem": "",
+      "tb_caught": true,
+      "props_caught": true
+    }
+  ],
+  "fair": 8,
+  "total": 8
+}
