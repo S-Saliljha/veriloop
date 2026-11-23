@@ -1,0 +1,5 @@
+*.json text eol=lf
+*.md text eol=lf
+*.sv text eol=lf
+*.props text eol=lf
+*.assume text eol=lf
