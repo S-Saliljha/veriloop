@@ -1,0 +1,192 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 5,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 26,
+  "gate_rejected_first": 12,
+  "gate_fixed": 0,
+  "gate_dropped": [
+    {
+      "text": "// Helper registers (max 4)\nhelper last_status = prdata[0] when (psel && penable && !pwrite && paddr == 4'hC);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper last_count[7:0] = prdata when (psel && penable && !pwrite && paddr == 4'h8);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper ctrl_reg[7:0] = pwdata when (psel && penable && pwrite && paddr == 4'h0);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper last_load[7:0] = pwdata when (psel && penable && pwrite && paddr == 4'h8);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "// -----------------------------------------------------------------------------\n// STATUS (flag)\na_r3_read_status : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (psel && penable && !pwrite && paddr == 4'hC)\n    |=> (prdata == {7'b0, last_status})\n);",
+      "error": "unknown name 'last_status' in a_r3_read_status term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "// -----------------------------------------------------------------------------\n// R6 \u2013 counting behaviour (checked on consecutive VALUE reads)\na_r6_count_down : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (psel && penable && !pwrite && paddr == 4'h8 &&\n     ctrl_reg[0] == 1'b1 &&",
+      "error": "unknown name 'ctrl_reg' in a_r6_count_down term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r6_no_count_when_disabled : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (psel && penable && !pwrite && paddr == 4'h8 &&\n     ctrl_reg[0] == 1'b0 &&\n     !(psel && penable && pwrite && paddr == 4'h0))\n    |=> ##1 (psel && penable && !pwrite && paddr == 4'h8)\n        ##1 (prdata ==",
+      "error": "unknown name 'ctrl_reg' in a_r6_no_count_when_disabled term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "// -----------------------------------------------------------------------------\n// R7 \u2013 expiry handling\n// Flag set on expiry\na_r7_flag_set : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && $past(last_count) == 8'b0 &&\n     !(psel && penable && pwrite && paddr ",
+      "error": "unknown name 'ctrl_reg' in a_r7_flag_set term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "// Auto\u2011reload case\na_r7_auto_reload : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && $past(last_count) == 8'b0 && ctrl_reg[1] == 1'b1 &&\n     !(psel && penable && pwrite && paddr == 4'h0))\n    |=> ##1 (psel && penable && !pwrite && paddr == 4'h8)\n        ##1 (",
+      "error": "unknown name 'ctrl_reg' in a_r7_auto_reload term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "// One\u2011shot case \u2013 count stays zero and enable cleared\na_r7_one_shot : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && $past(last_count) == 8'b0 && ctrl_reg[1] == 1'b0 &&\n     !(psel && penable && pwrite && paddr == 4'h0))\n    |=> ##1 (psel && penable && !pwrite",
+      "error": "unknown name 'ctrl_reg' in a_r7_one_shot term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "// -----------------------------------------------------------------------------\n// R8 \u2013 interrupt generation\na_r8_irq : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (irq == (last_status && ctrl_reg[2]))\n);",
+      "error": "unknown name 'last_status' in a_r8_irq term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "// -----------------------------------------------------------------------------\n// Covers\nc_auto_reload : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && ctrl_reg[1] == 1'b1 && $past(last_count) == 8'b0)\n);",
+      "error": "unknown name 'ctrl_reg' in c_auto_reload term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "c_one_shot : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && ctrl_reg[1] == 1'b0 && $past(last_count) == 8'b0)\n);",
+      "error": "unknown name 'ctrl_reg' in c_one_shot term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "c_irq_enabled : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[2] == 1'b1 && last_status == 1'b1)\n);",
+      "error": "unknown name 'ctrl_reg' in c_irq_enabled term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_read_load",
+    "a_r3_read_ctrl",
+    "a_r3_read_value",
+    "a_r3_prdata_zero",
+    "a_r4_err_unmapped",
+    "a_r5_load_write",
+    "a_r5_ctrl_write",
+    "a_r5_status_write_clear"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_ready",
+    "a_r4_err_mapped"
+  ],
+  "kept_covers": [
+    "c_write_load",
+    "c_write_ctrl",
+    "c_write_status_clr",
+    "c_read_value",
+    "c_unmapped_access"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5\\final.props",
+  "usage": [
+    {
+      "total_tokens": 13868,
+      "completion_tokens": 7421,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 5310
+      },
+      "prompt_tokens": 6447,
+      "prompt_tokens_details": {
+        "cached_tokens": 6400
+      },
+      "purpose": "sva_generate",
+      "latency_s": 21.34
+    },
+    {
+      "total_tokens": 5666,
+      "completion_tokens": 3358,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2352
+      },
+      "prompt_tokens": 2308,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 29.68
+    },
+    {
+      "total_tokens": 6151,
+      "completion_tokens": 3699,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2693
+      },
+      "prompt_tokens": 2452,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 26.03
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 0
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 3,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R3",
+    "R5",
+    "R6",
+    "R7",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

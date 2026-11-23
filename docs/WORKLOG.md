@@ -1520,3 +1520,7 @@ Indicator list for apb_timer logged in HISTORY BEFORE computing (6 dev mutants: 
  C1: 24 case-runs, ~30-45 min, ~$0.07-0.15 (Q1: 57 case-runs cost $0.16 in 1 h). C2: ~1.5-2.5 h (Q1: 57 case-runs took 3.5 h).
 Risks, said up front: (1) campaign, route-d and indicators were only run on fifo/rr_arbiter/uart_tx so far; the APB-specific parts (grammar v5 helpers with ternary, 11-column examples) passed the offline checks above but a first run may need a fix, which I would log, and not touch prompts, grammar or the held-out set (sealed). (2) Held-out mutants stay sealed: no prompt, grammar or environment change from APB held-out results. (3) Route A is the headline; routes D and split are reported separately; infrastructure is never a model failure.
 Waiting for the owner's go (which of A, B, C first; the reviewer's order is A, then B, then C).
+
+### 2026-11-23 22:26 IST: APB A1 finished: gpt-oss SVA campaign, results/1123-213337_campaign
+Command: A1 as posted (exit 0, ~52 min wall: 21:33-22:25). 8 of 8 samples OK, 0 infrastructure errors, no truncation. Route A held-out per sample (of 43 valid): 11, 10, 11, 10, 11, 3, 10, 13; pooled 79/344 = 23% [19-28%]. The hand-written reference properties kill 41/43 = 95% and the testbench 43/43. Cerebras ledger 0.609 -> 0.702 (+$0.093). Many properties fail the golden check (5-14 per sample) and every sample leaves R7 and R8 without a kept assert.
+Next: A2 (split rescore).

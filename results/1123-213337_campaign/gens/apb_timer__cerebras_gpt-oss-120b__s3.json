@@ -1,0 +1,172 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 3,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213733_gensva_gpt-oss-120b_s3",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 31,
+  "gate_rejected_first": 10,
+  "gate_fixed": 0,
+  "gate_dropped": [
+    {
+      "text": "// -----------------------------------------------------------------------------\n// R6 \u2013 Counting behaviour\n// -----------------------------------------------------------------------------\na_r6_count_down: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(pwrite && paddr == 4'h0 ",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r6_count_down term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+    },
+    {
+      "text": "// count decremented\n\na_r6_count_hold_when_disabled: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( !$past(pwrite && paddr == 4'h0 && pwdata[0] == 1'b1)              // enable_bit == 0\n      && !(psel && penable && pwrite && paddr == 4'h0) )               // not a control write\n    ",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r6_count_hold_when_disabled term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+    },
+    {
+      "text": "// count holds\n\n// -----------------------------------------------------------------------------\n// R7 \u2013 Expiry handling (flag, auto\u2011reload, one\u2011shot)\n// -----------------------------------------------------------------------------\na_r7_flag_set: assert property (\n    @(posedge clk) disable iff (!rs",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r7_flag_set term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+    },
+    {
+      "text": "// flag set\n\na_r7_auto_reload: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(pwrite && paddr == 4'h0 && pwdata[0] == 1'b1)               // enable_bit == 1\n      && $past(prdata) == 8'b0                                          // last_count == 0\n      && $past(pwrite && padd",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r7_auto_reload term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+    },
+    {
+      "text": "// returns load value\n\na_r7_one_shot_stop: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(pwrite && paddr == 4'h0 && pwdata[0] == 1'b1)               // enable_bit == 1\n      && $past(prdata) == 8'b0                                          // last_count == 0\n      && $past(pw",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r7_one_shot_stop term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+    },
+    {
+      "text": "// timer stopped\n\n// -----------------------------------------------------------------------------\n// R8 \u2013 Interrupt generation\n// -----------------------------------------------------------------------------\na_r8_irq: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(prdata[0]) ",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r8_irq term 0 (got pwrite && paddr == 4'h0 && pwdata [ 2 ] == 1'b1)"
+    },
+    {
+      "text": "a_r8_irq_clears_when_flag_cleared: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(prdata[0]) == 1'b0                                            // last_status_flag == 0\n      || $past(pwrite && paddr == 4'h0 && pwdata[2] == 1'b0) )          // irq_enable_bit == 0\n    |-> (irq ",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r8_irq_clears_when_flag_cleared term 0 (got pwrite && paddr == 4'h0 && pwdata [ 2 ] == 1'b0)"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_load_read",
+    "a_r3_ctrl_read",
+    "a_r3_value_read",
+    "a_r3_status_read",
+    "a_r5_load_write",
+    "a_r5_ctrl_write",
+    "a_r5_status_write_clear"
+  ],
+  "vacuous": [
+    "a_r1_reset_load",
+    "a_r1_reset_ctrl",
+    "a_r1_reset_value",
+    "a_r1_reset_status"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_vals",
+    "a_r2_ready",
+    "a_r3_unmapped_read",
+    "a_r4_unmapped_err",
+    "a_r4_mapped_no_err"
+  ],
+  "kept_covers": [
+    "c_load_write",
+    "c_ctrl_write_enable",
+    "c_ctrl_write_auto_reload",
+    "c_ctrl_write_irq_enable",
+    "c_status_write_clear",
+    "c_unmapped_access",
+    "c_irq_asserted",
+    "c_flag_set"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213733_gensva_gpt-oss-120b_s3\\final.props",
+  "usage": [
+    {
+      "total_tokens": 11144,
+      "completion_tokens": 4697,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2511
+      },
+      "prompt_tokens": 6447,
+      "prompt_tokens_details": {
+        "cached_tokens": 6400
+      },
+      "purpose": "sva_generate",
+      "latency_s": 11.6
+    },
+    {
+      "total_tokens": 4163,
+      "completion_tokens": 2148,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1509
+      },
+      "prompt_tokens": 2015,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 28.75
+    },
+    {
+      "total_tokens": 5138,
+      "completion_tokens": 3157,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2167
+      },
+      "prompt_tokens": 1981,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 24.61
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 5,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 5,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 3,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6",
+    "R7",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

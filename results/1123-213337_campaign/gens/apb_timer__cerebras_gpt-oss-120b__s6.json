@@ -1,0 +1,163 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 6,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214058_gensva_gpt-oss-120b_s6",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 29,
+  "gate_rejected_first": 16,
+  "gate_fixed": 14,
+  "gate_dropped": [
+    {
+      "text": "a_assert1: assert property (@(posedge clk) disable iff (!rst_n) SEQ |-> SEQ);",
+      "error": "unknown name 'SEQ' in a_assert1 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_assert2: assert property (@(posedge clk) disable iff (!rst_n) SEQ |=> SEQ);",
+      "error": "unknown name 'SEQ' in a_assert2 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_assert3: assert property (@(posedge clk) disable iff (!rst_n) BOOL);",
+      "error": "unknown name 'BOOL' in a_assert3 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "c_cover1:  cover  property (@(posedge clk) disable iff (!rst_n) SEQ);",
+      "error": "unknown name 'SEQ' in c_cover1 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_load_read",
+    "a_r3_value_read",
+    "a_r3_status_read",
+    "a_r5_load_write",
+    "a_r5_status_write_clear",
+    "a_r3_ctrl_read",
+    "a_r6_count_down",
+    "a_r6_count_hold",
+    "a_r7_flag_set",
+    "a_r7_auto_reload",
+    "a_r7_one_shot_stop",
+    "a_r8_irq_gen",
+    "a_r8_irq_clear"
+  ],
+  "vacuous": [],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_prdata_reset",
+    "a_r1_pslverr_reset",
+    "a_r1_irq_reset",
+    "a_r1_pready_reset",
+    "a_r2_pready_always",
+    "a_r5_ctrl_write",
+    "a_r3_unmapped_read",
+    "a_r4_pslverr_unmapped",
+    "a_r4_pslverr_mapped"
+  ],
+  "kept_covers": [
+    "c_load_write",
+    "c_ctrl_write",
+    "c_status_write",
+    "c_irq_active",
+    "c_unmapped_write",
+    "c_auto_reload",
+    "c_one_shot"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214058_gensva_gpt-oss-120b_s6\\final.props",
+  "usage": [
+    {
+      "total_tokens": 9933,
+      "completion_tokens": 3486,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1534
+      },
+      "prompt_tokens": 6447,
+      "prompt_tokens_details": {
+        "cached_tokens": 6400
+      },
+      "purpose": "sva_generate",
+      "latency_s": 18.63
+    },
+    {
+      "total_tokens": 6724,
+      "completion_tokens": 4130,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 3083
+      },
+      "prompt_tokens": 2594,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 31.33
+    },
+    {
+      "total_tokens": 2782,
+      "completion_tokens": 1668,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1564
+      },
+      "prompt_tokens": 1114,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 22.7
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 5,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 3,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 2,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 3,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 2,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6",
+    "R7",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

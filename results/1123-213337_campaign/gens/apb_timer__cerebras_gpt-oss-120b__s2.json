@@ -1,0 +1,129 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 26,
+  "gate_rejected_first": 24,
+  "gate_fixed": 17,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r3_load_rd",
+    "a_r3_value_rd",
+    "a_r3_status_rd",
+    "a_r3_ctrl_rd",
+    "a_r5_load_wr",
+    "a_r5_status_wr_clear",
+    "a_r5_status_wr_noeffect",
+    "a_r7_flag_set",
+    "a_r7_auto_reload",
+    "a_r7_one_shot",
+    "a_r8_irq",
+    "a_r8_noirq"
+  ],
+  "vacuous": [
+    "a_r6_decr",
+    "a_r6_nochange"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_ready",
+    "a_r4_err_no",
+    "a_r3_unmapped_rd",
+    "a_r4_err",
+    "a_r5_ctrl_wr"
+  ],
+  "kept_covers": [
+    "c_read_value",
+    "c_irq_active",
+    "c_write_load",
+    "c_write_ctrl",
+    "c_expiry_auto",
+    "c_unmapped_err"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2\\final.props",
+  "usage": [
+    {
+      "total_tokens": 13378,
+      "completion_tokens": 6931,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 5102
+      },
+      "prompt_tokens": 6447,
+      "prompt_tokens_details": {
+        "cached_tokens": 6400
+      },
+      "purpose": "sva_generate",
+      "latency_s": 11.38
+    },
+    {
+      "total_tokens": 9589,
+      "completion_tokens": 6506,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 5119
+      },
+      "prompt_tokens": 3083,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 33.65
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 5,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 2,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 3,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 2,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6",
+    "R7",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

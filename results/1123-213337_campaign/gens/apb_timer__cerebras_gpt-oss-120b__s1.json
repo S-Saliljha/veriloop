@@ -1,0 +1,152 @@
+{
+  "model": "cerebras:gpt-oss-120b",
+  "sample": 1,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213447_gensva_gpt-oss-120b_s1",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 26,
+  "gate_rejected_first": 15,
+  "gate_fixed": 12,
+  "gate_dropped": [
+    {
+      "text": "// Helper registers (capture control and load values)\nhelper ctrl_reg [2:0] = {pwdata[2], pwdata[1], pwdata[0]}\n    when (psel && penable && pwrite && paddr == 4'h4);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper load_reg [7:0] = pwdata\n    when (psel && penable && pwrite && paddr == 4'h8);",
+      "error": "too many helper registers; at most 4"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_load_read",
+    "a_r3_value_read",
+    "a_r3_status_read",
+    "a_r5_load_write",
+    "a_r5_status_write_clear",
+    "a_r3_ctrl_read",
+    "a_r5_ctrl_write",
+    "a_r6_count_hold",
+    "a_r7_flag_set",
+    "a_r7_auto_reload",
+    "a_r7_one_shot_stop",
+    "a_r8_irq"
+  ],
+  "vacuous": [
+    "a_r6_count_down"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_pready",
+    "a_r5_status_write_no_effect",
+    "a_r5_value_write_ignored",
+    "a_r6_load_priority",
+    "a_r3_unmapped_read",
+    "a_r4_unmapped_err",
+    "a_r4_unmapped_err_set"
+  ],
+  "kept_covers": [
+    "c_cover_load_write",
+    "c_cover_ctrl_write",
+    "c_cover_value_read",
+    "c_cover_status_read",
+    "c_cover_auto_reload"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213447_gensva_gpt-oss-120b_s1\\final.props",
+  "usage": [
+    {
+      "total_tokens": 10954,
+      "completion_tokens": 4507,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2622
+      },
+      "prompt_tokens": 6447,
+      "prompt_tokens_details": {
+        "cached_tokens": 6400
+      },
+      "purpose": "sva_generate",
+      "latency_s": 18.14
+    },
+    {
+      "total_tokens": 5515,
+      "completion_tokens": 3081,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 1976
+      },
+      "prompt_tokens": 2434,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 31.02
+    },
+    {
+      "total_tokens": 5163,
+      "completion_tokens": 2977,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0,
+        "reasoning_tokens": 2185
+      },
+      "prompt_tokens": 2186,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 26.27
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 5,
+      "kept": 1
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 5,
+      "kept": 2
+    },
+    "R6": {
+      "proposed": 3,
+      "kept": 1
+    },
+    "R7": {
+      "proposed": 3,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 1,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R7",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

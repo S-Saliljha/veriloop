@@ -1,0 +1,1563 @@
+{
+  "models": [
+    "cerebras:gpt-oss-120b"
+  ],
+  "designs": [
+    "apb_timer"
+  ],
+  "samples": 8,
+  "repair_cases_per_design": 6,
+  "feedback_rounds": 0,
+  "spec_file": "spec_v2.md",
+  "mode": "whole",
+  "max_tokens": 20000,
+  "timeout_s": null,
+  "grammar": "v5",
+  "prompt_version": "v5",
+  "arm": "APB-E2",
+  "sva": {
+    "apb_timer": {
+      "heldout_seal": "6002eaf717f56db46266b0843d0e00ec91a6dc6e12ccab03f7527752e2de8f19",
+      "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214401_campaign",
+      "reference": {
+        "killed": 41,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.9534883720930233,
+        "ci95": [
+          0.8454422407613695,
+          0.9871510096826803
+        ]
+      },
+      "tb": {
+        "killed": 43,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.9179874299767729,
+          1.0
+        ]
+      },
+      "samples": [
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "0",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 0,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213337_gensva_gpt-oss-120b_s0",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 28,
+            "gate_rejected_first": 13,
+            "gate_fixed": 12,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r3_load_read",
+              "a_r3_ctrl_read",
+              "a_r7_one_shot_stop",
+              "a_r8_irq_cond",
+              "a_r8_irq_off"
+            ],
+            "vacuous": [
+              "a_r1_load_zero",
+              "a_r1_ctrl_zero",
+              "a_r1_value_zero",
+              "a_r1_status_zero",
+              "a_r3_value_read_load",
+              "a_r5_status_clear",
+              "a_r7_expiry_flag",
+              "a_r7_auto_reload",
+              "a_r6_count_decr"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_ready",
+              "a_r3_unmapped_read",
+              "a_r4_err_unmapped",
+              "a_r4_err_mapped",
+              "a_r3_status_read"
+            ],
+            "kept_covers": [
+              "c_write_load",
+              "c_write_ctrl",
+              "c_read_value",
+              "c_read_status",
+              "c_unmapped",
+              "c_auto_reload",
+              "c_one_shot",
+              "c_irq"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213337_gensva_gpt-oss-120b_s0\\final.props",
+            "usage": [
+              {
+                "total_tokens": 13801,
+                "completion_tokens": 7354,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 5280
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "purpose": "sva_generate",
+                "latency_s": 3.83
+              },
+              {
+                "total_tokens": 7156,
+                "completion_tokens": 4490,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 3427
+                },
+                "prompt_tokens": 2666,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 31.76
+              },
+              {
+                "total_tokens": 2040,
+                "completion_tokens": 825,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 698
+                },
+                "prompt_tokens": 1215,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 22.36
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 5,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 5,
+                "kept": 2
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 2,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 11,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.2558139534883721,
+            "ci95": [
+              0.14929365877065542,
+              0.40238689868254857
+            ]
+          },
+          "dev": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "1",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 1,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213447_gensva_gpt-oss-120b_s1",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 26,
+            "gate_rejected_first": 15,
+            "gate_fixed": 12,
+            "gate_dropped": [
+              {
+                "text": "// Helper registers (capture control and load values)\nhelper ctrl_reg [2:0] = {pwdata[2], pwdata[1], pwdata[0]}\n    when (psel && penable && pwrite && paddr == 4'h4);",
+                "error": "too many helper registers; at most 4"
+              },
+              {
+                "text": "helper load_reg [7:0] = pwdata\n    when (psel && penable && pwrite && paddr == 4'h8);",
+                "error": "too many helper registers; at most 4"
+              }
+            ],
+            "golden_failed": [
+              "a_r3_load_read",
+              "a_r3_value_read",
+              "a_r3_status_read",
+              "a_r5_load_write",
+              "a_r5_status_write_clear",
+              "a_r3_ctrl_read",
+              "a_r5_ctrl_write",
+              "a_r6_count_hold",
+              "a_r7_flag_set",
+              "a_r7_auto_reload",
+              "a_r7_one_shot_stop",
+              "a_r8_irq"
+            ],
+            "vacuous": [
+              "a_r6_count_down"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_pready",
+              "a_r5_status_write_no_effect",
+              "a_r5_value_write_ignored",
+              "a_r6_load_priority",
+              "a_r3_unmapped_read",
+              "a_r4_unmapped_err",
+              "a_r4_unmapped_err_set"
+            ],
+            "kept_covers": [
+              "c_cover_load_write",
+              "c_cover_ctrl_write",
+              "c_cover_value_read",
+              "c_cover_status_read",
+              "c_cover_auto_reload"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213447_gensva_gpt-oss-120b_s1\\final.props",
+            "usage": [
+              {
+                "total_tokens": 10954,
+                "completion_tokens": 4507,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 2622
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 18.14
+              },
+              {
+                "total_tokens": 5515,
+                "completion_tokens": 3081,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 1976
+                },
+                "prompt_tokens": 2434,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 31.02
+              },
+              {
+                "total_tokens": 5163,
+                "completion_tokens": 2977,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 2185
+                },
+                "prompt_tokens": 2186,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 26.27
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 5,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 5,
+                "kept": 2
+              },
+              "R6": {
+                "proposed": 3,
+                "kept": 1
+              },
+              "R7": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 1,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 10,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.23255813953488372,
+            "ci95": [
+              0.1315353846924483,
+              0.37744808299439414
+            ]
+          },
+          "dev": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "2",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 2,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 26,
+            "gate_rejected_first": 24,
+            "gate_fixed": 17,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r3_load_rd",
+              "a_r3_value_rd",
+              "a_r3_status_rd",
+              "a_r3_ctrl_rd",
+              "a_r5_load_wr",
+              "a_r5_status_wr_clear",
+              "a_r5_status_wr_noeffect",
+              "a_r7_flag_set",
+              "a_r7_auto_reload",
+              "a_r7_one_shot",
+              "a_r8_irq",
+              "a_r8_noirq"
+            ],
+            "vacuous": [
+              "a_r6_decr",
+              "a_r6_nochange"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_ready",
+              "a_r4_err_no",
+              "a_r3_unmapped_rd",
+              "a_r4_err",
+              "a_r5_ctrl_wr"
+            ],
+            "kept_covers": [
+              "c_read_value",
+              "c_irq_active",
+              "c_write_load",
+              "c_write_ctrl",
+              "c_expiry_auto",
+              "c_unmapped_err"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2\\final.props",
+            "usage": [
+              {
+                "total_tokens": 13378,
+                "completion_tokens": 6931,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 5102
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 11.38
+              },
+              {
+                "total_tokens": 9589,
+                "completion_tokens": 6506,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 5119
+                },
+                "prompt_tokens": 3083,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 33.65
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 5,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 2,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 2,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 11,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.2558139534883721,
+            "ci95": [
+              0.14929365877065542,
+              0.40238689868254857
+            ]
+          },
+          "dev": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "3",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 3,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213733_gensva_gpt-oss-120b_s3",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 31,
+            "gate_rejected_first": 10,
+            "gate_fixed": 0,
+            "gate_dropped": [
+              {
+                "text": "// -----------------------------------------------------------------------------\n// R6 \u2013 Counting behaviour\n// -----------------------------------------------------------------------------\na_r6_count_down: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(pwrite && paddr == 4'h0 ",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r6_count_down term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+              },
+              {
+                "text": "// count decremented\n\na_r6_count_hold_when_disabled: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( !$past(pwrite && paddr == 4'h0 && pwdata[0] == 1'b1)              // enable_bit == 0\n      && !(psel && penable && pwrite && paddr == 4'h0) )               // not a control write\n    ",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r6_count_hold_when_disabled term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+              },
+              {
+                "text": "// count holds\n\n// -----------------------------------------------------------------------------\n// R7 \u2013 Expiry handling (flag, auto\u2011reload, one\u2011shot)\n// -----------------------------------------------------------------------------\na_r7_flag_set: assert property (\n    @(posedge clk) disable iff (!rs",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r7_flag_set term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+              },
+              {
+                "text": "// flag set\n\na_r7_auto_reload: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(pwrite && paddr == 4'h0 && pwdata[0] == 1'b1)               // enable_bit == 1\n      && $past(prdata) == 8'b0                                          // last_count == 0\n      && $past(pwrite && padd",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r7_auto_reload term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+              },
+              {
+                "text": "// returns load value\n\na_r7_one_shot_stop: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(pwrite && paddr == 4'h0 && pwdata[0] == 1'b1)               // enable_bit == 1\n      && $past(prdata) == 8'b0                                          // last_count == 0\n      && $past(pw",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r7_one_shot_stop term 0 (got pwrite && paddr == 4'h0 && pwdata [ 0 ] == 1'b1)"
+              },
+              {
+                "text": "// timer stopped\n\n// -----------------------------------------------------------------------------\n// R8 \u2013 Interrupt generation\n// -----------------------------------------------------------------------------\na_r8_irq: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(prdata[0]) ",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r8_irq term 0 (got pwrite && paddr == 4'h0 && pwdata [ 2 ] == 1'b1)"
+              },
+              {
+                "text": "a_r8_irq_clears_when_flag_cleared: assert property (\n    @(posedge clk) disable iff (!rst_n)\n    ( $past(prdata[0]) == 1'b0                                            // last_status_flag == 0\n      || $past(pwrite && paddr == 4'h0 && pwdata[2] == 1'b0) )          // irq_enable_bit == 0\n    |-> (irq ",
+                "error": "$past argument must be a single port name or a constant bit-select of one in a_r8_irq_clears_when_flag_cleared term 0 (got pwrite && paddr == 4'h0 && pwdata [ 2 ] == 1'b0)"
+              }
+            ],
+            "golden_failed": [
+              "a_r3_load_read",
+              "a_r3_ctrl_read",
+              "a_r3_value_read",
+              "a_r3_status_read",
+              "a_r5_load_write",
+              "a_r5_ctrl_write",
+              "a_r5_status_write_clear"
+            ],
+            "vacuous": [
+              "a_r1_reset_load",
+              "a_r1_reset_ctrl",
+              "a_r1_reset_value",
+              "a_r1_reset_status"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset_vals",
+              "a_r2_ready",
+              "a_r3_unmapped_read",
+              "a_r4_unmapped_err",
+              "a_r4_mapped_no_err"
+            ],
+            "kept_covers": [
+              "c_load_write",
+              "c_ctrl_write_enable",
+              "c_ctrl_write_auto_reload",
+              "c_ctrl_write_irq_enable",
+              "c_status_write_clear",
+              "c_unmapped_access",
+              "c_irq_asserted",
+              "c_flag_set"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213733_gensva_gpt-oss-120b_s3\\final.props",
+            "usage": [
+              {
+                "total_tokens": 11144,
+                "completion_tokens": 4697,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 2511
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 11.6
+              },
+              {
+                "total_tokens": 4163,
+                "completion_tokens": 2148,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 1509
+                },
+                "prompt_tokens": 2015,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 28.75
+              },
+              {
+                "total_tokens": 5138,
+                "completion_tokens": 3157,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 2167
+                },
+                "prompt_tokens": 1981,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 24.61
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 5,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 5,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 10,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.23255813953488372,
+            "ci95": [
+              0.1315353846924483,
+              0.37744808299439414
+            ]
+          },
+          "dev": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "4",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 4,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213857_gensva_gpt-oss-120b_s4",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 23,
+            "gate_rejected_first": 0,
+            "gate_fixed": 0,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r3_load_read",
+              "a_r3_ctrl_read",
+              "a_r5_load_write",
+              "a_r5_ctrl_write",
+              "a_r5_status_write_clear"
+            ],
+            "vacuous": [
+              "c_expiry_autoreload",
+              "c_expiry_oneshot"
+            ],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_ready",
+              "a_r3_value_read",
+              "a_r3_status_read",
+              "a_r3_unmapped_read",
+              "a_r4_err_unmapped",
+              "a_r4_err_mapped",
+              "a_r5_value_write_ignored"
+            ],
+            "kept_covers": [
+              "c_load_write",
+              "c_ctrl_write",
+              "c_read_load",
+              "c_read_ctrl",
+              "c_read_value",
+              "c_read_status",
+              "c_unmapped_access",
+              "c_irq_generated"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213857_gensva_gpt-oss-120b_s4\\final.props",
+            "usage": [
+              {
+                "total_tokens": 12002,
+                "completion_tokens": 5555,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 3844
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 13.05
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 5,
+                "kept": 3
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 11,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.2558139534883721,
+            "ci95": [
+              0.14929365877065542,
+              0.40238689868254857
+            ]
+          },
+          "dev": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "5",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 5,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 26,
+            "gate_rejected_first": 12,
+            "gate_fixed": 0,
+            "gate_dropped": [
+              {
+                "text": "// Helper registers (max 4)\nhelper last_status = prdata[0] when (psel && penable && !pwrite && paddr == 4'hC);",
+                "error": "too many helper registers; at most 4"
+              },
+              {
+                "text": "helper last_count[7:0] = prdata when (psel && penable && !pwrite && paddr == 4'h8);",
+                "error": "too many helper registers; at most 4"
+              },
+              {
+                "text": "helper ctrl_reg[7:0] = pwdata when (psel && penable && pwrite && paddr == 4'h0);",
+                "error": "too many helper registers; at most 4"
+              },
+              {
+                "text": "helper last_load[7:0] = pwdata when (psel && penable && pwrite && paddr == 4'h8);",
+                "error": "too many helper registers; at most 4"
+              },
+              {
+                "text": "// -----------------------------------------------------------------------------\n// STATUS (flag)\na_r3_read_status : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (psel && penable && !pwrite && paddr == 4'hC)\n    |=> (prdata == {7'b0, last_status})\n);",
+                "error": "unknown name 'last_status' in a_r3_read_status term 1: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "// -----------------------------------------------------------------------------\n// R6 \u2013 counting behaviour (checked on consecutive VALUE reads)\na_r6_count_down : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (psel && penable && !pwrite && paddr == 4'h8 &&\n     ctrl_reg[0] == 1'b1 &&",
+                "error": "unknown name 'ctrl_reg' in a_r6_count_down term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "a_r6_no_count_when_disabled : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (psel && penable && !pwrite && paddr == 4'h8 &&\n     ctrl_reg[0] == 1'b0 &&\n     !(psel && penable && pwrite && paddr == 4'h0))\n    |=> ##1 (psel && penable && !pwrite && paddr == 4'h8)\n        ##1 (prdata ==",
+                "error": "unknown name 'ctrl_reg' in a_r6_no_count_when_disabled term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "// -----------------------------------------------------------------------------\n// R7 \u2013 expiry handling\n// Flag set on expiry\na_r7_flag_set : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && $past(last_count) == 8'b0 &&\n     !(psel && penable && pwrite && paddr ",
+                "error": "unknown name 'ctrl_reg' in a_r7_flag_set term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "// Auto\u2011reload case\na_r7_auto_reload : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && $past(last_count) == 8'b0 && ctrl_reg[1] == 1'b1 &&\n     !(psel && penable && pwrite && paddr == 4'h0))\n    |=> ##1 (psel && penable && !pwrite && paddr == 4'h8)\n        ##1 (",
+                "error": "unknown name 'ctrl_reg' in a_r7_auto_reload term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "// One\u2011shot case \u2013 count stays zero and enable cleared\na_r7_one_shot : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && $past(last_count) == 8'b0 && ctrl_reg[1] == 1'b0 &&\n     !(psel && penable && pwrite && paddr == 4'h0))\n    |=> ##1 (psel && penable && !pwrite",
+                "error": "unknown name 'ctrl_reg' in a_r7_one_shot term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "// -----------------------------------------------------------------------------\n// R8 \u2013 interrupt generation\na_r8_irq : assert property (\n    @(posedge clk) disable iff (!rst_n)\n    (irq == (last_status && ctrl_reg[2]))\n);",
+                "error": "unknown name 'last_status' in a_r8_irq term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "// -----------------------------------------------------------------------------\n// Covers\nc_auto_reload : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && ctrl_reg[1] == 1'b1 && $past(last_count) == 8'b0)\n);",
+                "error": "unknown name 'ctrl_reg' in c_auto_reload term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "c_one_shot : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[0] == 1'b1 && ctrl_reg[1] == 1'b0 && $past(last_count) == 8'b0)\n);",
+                "error": "unknown name 'ctrl_reg' in c_one_shot term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "c_irq_enabled : cover property (\n    @(posedge clk) disable iff (!rst_n)\n    (ctrl_reg[2] == 1'b1 && last_status == 1'b1)\n);",
+                "error": "unknown name 'ctrl_reg' in c_irq_enabled term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              }
+            ],
+            "golden_failed": [
+              "a_r3_read_load",
+              "a_r3_read_ctrl",
+              "a_r3_read_value",
+              "a_r3_prdata_zero",
+              "a_r4_err_unmapped",
+              "a_r5_load_write",
+              "a_r5_ctrl_write",
+              "a_r5_status_write_clear"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_reset",
+              "a_r2_ready",
+              "a_r4_err_mapped"
+            ],
+            "kept_covers": [
+              "c_write_load",
+              "c_write_ctrl",
+              "c_write_status_clr",
+              "c_read_value",
+              "c_unmapped_access"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5\\final.props",
+            "usage": [
+              {
+                "total_tokens": 13868,
+                "completion_tokens": 7421,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 5310
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 21.34
+              },
+              {
+                "total_tokens": 5666,
+                "completion_tokens": 3358,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 2352
+                },
+                "prompt_tokens": 2308,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 29.68
+              },
+              {
+                "total_tokens": 6151,
+                "completion_tokens": 3699,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 2693
+                },
+                "prompt_tokens": 2452,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 26.03
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 1
+              },
+              "R5": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 0,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 0,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R3",
+              "R5",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 3,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.06976744186046512,
+            "ci95": [
+              0.024011153791962503,
+              0.18609268553034927
+            ]
+          },
+          "dev": {
+            "killed": 3,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.06976744186046512,
+            "ci95": [
+              0.024011153791962503,
+              0.18609268553034927
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "6",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 6,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214058_gensva_gpt-oss-120b_s6",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 29,
+            "gate_rejected_first": 16,
+            "gate_fixed": 14,
+            "gate_dropped": [
+              {
+                "text": "a_assert1: assert property (@(posedge clk) disable iff (!rst_n) SEQ |-> SEQ);",
+                "error": "unknown name 'SEQ' in a_assert1 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "a_assert2: assert property (@(posedge clk) disable iff (!rst_n) SEQ |=> SEQ);",
+                "error": "unknown name 'SEQ' in a_assert2 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "a_assert3: assert property (@(posedge clk) disable iff (!rst_n) BOOL);",
+                "error": "unknown name 'BOOL' in a_assert3 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              },
+              {
+                "text": "c_cover1:  cover  property (@(posedge clk) disable iff (!rst_n) SEQ);",
+                "error": "unknown name 'SEQ' in c_cover1 term 0: properties may use only design ports and parameters (internal signals are not visible)"
+              }
+            ],
+            "golden_failed": [
+              "a_r3_load_read",
+              "a_r3_value_read",
+              "a_r3_status_read",
+              "a_r5_load_write",
+              "a_r5_status_write_clear",
+              "a_r3_ctrl_read",
+              "a_r6_count_down",
+              "a_r6_count_hold",
+              "a_r7_flag_set",
+              "a_r7_auto_reload",
+              "a_r7_one_shot_stop",
+              "a_r8_irq_gen",
+              "a_r8_irq_clear"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_prdata_reset",
+              "a_r1_pslverr_reset",
+              "a_r1_irq_reset",
+              "a_r1_pready_reset",
+              "a_r2_pready_always",
+              "a_r5_ctrl_write",
+              "a_r3_unmapped_read",
+              "a_r4_pslverr_unmapped",
+              "a_r4_pslverr_mapped"
+            ],
+            "kept_covers": [
+              "c_load_write",
+              "c_ctrl_write",
+              "c_status_write",
+              "c_irq_active",
+              "c_unmapped_write",
+              "c_auto_reload",
+              "c_one_shot"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214058_gensva_gpt-oss-120b_s6\\final.props",
+            "usage": [
+              {
+                "total_tokens": 9933,
+                "completion_tokens": 3486,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 1534
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 18.63
+              },
+              {
+                "total_tokens": 6724,
+                "completion_tokens": 4130,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 3083
+                },
+                "prompt_tokens": 2594,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 31.33
+              },
+              {
+                "total_tokens": 2782,
+                "completion_tokens": 1668,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 1564
+                },
+                "prompt_tokens": 1114,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 22.7
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 5,
+                "kept": 1
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 3,
+                "kept": 1
+              },
+              "R6": {
+                "proposed": 2,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 2,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 10,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.23255813953488372,
+            "ci95": [
+              0.1315353846924483,
+              0.37744808299439414
+            ]
+          },
+          "dev": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        },
+        {
+          "model": "cerebras:gpt-oss-120b",
+          "sample": "7",
+          "route": "plain",
+          "gen": {
+            "model": "cerebras:gpt-oss-120b",
+            "sample": 7,
+            "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214236_gensva_gpt-oss-120b_s7",
+            "grammar": "v5",
+            "spec_file": "spec_v2.md",
+            "max_tokens": 20000,
+            "mode": "whole",
+            "spec_version": "v2",
+            "prompt_version": "v5",
+            "status": "OK",
+            "error": "",
+            "proposed": 31,
+            "gate_rejected_first": 13,
+            "gate_fixed": 11,
+            "gate_dropped": [],
+            "golden_failed": [
+              "a_r3_read_load",
+              "a_r3_read_ctrl",
+              "a_r5_ctrl_enable",
+              "a_r5_ctrl_autoreload",
+              "a_r5_ctrl_irqen",
+              "a_r5_status_clear",
+              "a_r6_count_down",
+              "a_r7_flag_set",
+              "a_r7_reload",
+              "a_r7_one_shot",
+              "a_r8_irq_set",
+              "a_r8_irq_clear",
+              "a_r3_read_value",
+              "a_r3_read_status"
+            ],
+            "vacuous": [],
+            "tool_errors": [],
+            "kept_asserts": [
+              "a_r1_prdata_reset",
+              "a_r1_pslverr_reset",
+              "a_r1_irq_reset",
+              "a_r1_pready_reset",
+              "a_r2_pready",
+              "a_r3_read_unmapped",
+              "a_r3_prdata_idle",
+              "a_r4_pslverr_unmapped",
+              "a_r4_pslverr_mapped"
+            ],
+            "kept_covers": [
+              "c_load_write",
+              "c_ctrl_write",
+              "c_value_read",
+              "c_status_read",
+              "c_unmapped_access",
+              "c_irq_generation",
+              "c_expiry_auto",
+              "c_expiry_one_shot"
+            ],
+            "bounded_only": [],
+            "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214236_gensva_gpt-oss-120b_s7\\final.props",
+            "usage": [
+              {
+                "total_tokens": 13384,
+                "completion_tokens": 6937,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 4905
+                },
+                "prompt_tokens": 6447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 6400
+                },
+                "purpose": "sva_generate",
+                "latency_s": 6.53
+              },
+              {
+                "total_tokens": 6159,
+                "completion_tokens": 3837,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 3059
+                },
+                "prompt_tokens": 2322,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_1",
+                "latency_s": 30.19
+              },
+              {
+                "total_tokens": 2144,
+                "completion_tokens": 832,
+                "completion_tokens_details": {
+                  "accepted_prediction_tokens": 0,
+                  "rejected_prediction_tokens": 0,
+                  "reasoning_tokens": 640
+                },
+                "prompt_tokens": 1312,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1024
+                },
+                "purpose": "sva_fix_2",
+                "latency_s": 22.06
+              }
+            ],
+            "requirements": {
+              "R1": {
+                "proposed": 4,
+                "kept": 4
+              },
+              "R2": {
+                "proposed": 1,
+                "kept": 1
+              },
+              "R3": {
+                "proposed": 6,
+                "kept": 2
+              },
+              "R4": {
+                "proposed": 2,
+                "kept": 2
+              },
+              "R5": {
+                "proposed": 4,
+                "kept": 0
+              },
+              "R6": {
+                "proposed": 1,
+                "kept": 0
+              },
+              "R7": {
+                "proposed": 3,
+                "kept": 0
+              },
+              "R8": {
+                "proposed": 2,
+                "kept": 0
+              }
+            },
+            "uncovered_requirements": [
+              "R5",
+              "R6",
+              "R7",
+              "R8"
+            ],
+            "untraced_asserts": [],
+            "feedback": {},
+            "near_limit_checks": [],
+            "split": {}
+          },
+          "heldout": {
+            "killed": 13,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.3023255813953488,
+            "ci95": [
+              0.18601827946182872,
+              0.4510564575240983
+            ]
+          },
+          "dev": {
+            "killed": 14,
+            "valid": 43,
+            "invalid": 0,
+            "rate": 0.32558139534883723,
+            "ci95": [
+              0.2049311518177982,
+              0.47484067493449045
+            ]
+          },
+          "heldout_with_tb": {
+            "killed": 43,
+            "valid": 43
+          },
+          "sva_only_vs_tb": 0
+        }
+      ],
+      "kill_timing": {
+        "ref_props": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 196.03
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.85
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.87
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.69
+        },
+        "llm::cerebras:gpt-oss-120b::s3": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.64
+        },
+        "llm::cerebras:gpt-oss-120b::s4": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.93
+        },
+        "llm::cerebras:gpt-oss-120b::s5": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.51
+        },
+        "llm::cerebras:gpt-oss-120b::s6": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.68
+        },
+        "llm::cerebras:gpt-oss-120b::s7": {
+          "near_limit_checks": 0,
+          "pdr_fell_back": 0,
+          "survived_after_fallback": [],
+          "max_wall_s": 2.93
+        }
+      },
+      "dev_kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-221351_campaign_dev"
+    }
+  },
+  "repair": {},
+  "infra_errors": [],
+  "spend_usd": {
+    "cerebras": 0.701976
+  }
+}
