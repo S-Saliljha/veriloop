@@ -13,6 +13,9 @@ Fixed list, written by hand; the table below is appended by the tool.
 |---|---|---|---|---|---|
 | uart_tx | CRP_001_L26 | `tx` resets low | testbench | reference properties | the testbench does not check outputs during reset |
 | uart_tx | SAH_001_L25 | state not reset | reference properties | testbench | the properties are disabled during reset (`disable iff`) |
+| apb_timer | CRP_016_L48 | the count resets to 1 instead of 0 (dev) | reference properties | testbench | R1's second sentence (registers hold 0 after reset until written) is not checked by any reference property: the registers are visible only through reads, and the properties are disabled while reset is low (HISTORY 2026-11-23) |
+| apb_timer | CRP_017_L49 | `enable` resets to 1 instead of 0 (held-out) | reference properties | testbench | R1's second sentence (registers hold 0 after reset until written) is not checked by any reference property: the registers are visible only through reads, and the properties are disabled while reset is low (HISTORY 2026-11-23) |
+| apb_timer | CRP_020_L52 | `flag` resets to 1 instead of 0 (held-out) | reference properties | testbench | R1's second sentence (registers hold 0 after reset until written) is not checked by any reference property: the registers are visible only through reads, and the properties are disabled while reset is low (HISTORY 2026-11-23) |
 
 ## Realistic bugs (P4b b), appended by `bugs-check`
 

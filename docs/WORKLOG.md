@@ -1483,3 +1483,6 @@ STOPPED before sealing, as instructed. For the reviewer's baseline check: mutant
 
 ### 2026-11-23 19:09 IST: correction to the P3 entry: the 3 missed mutants
 Checked against the RTL: CRP_016_L48 = count resets to 1, CRP_017_L49 = enable resets to 1, CRP_020_L52 = flag resets to 1 (HISTORY had a wrong description of the first two; corrected there by an appended bullet).
+
+### 2026-11-23 20:06 IST: APB timer: examples E1-E5 written and checked (5/5 PASS); escapes documented
+Files: designs/apb_timer/spec_v2.md (new; spec.md plus the Examples section), docs/JUDGE_ESCAPES.md (3 rows), results/HISTORY.md. Command: python -m veriloop spec-examples designs/apb_timer (tools loaded) -> E1-E5 PASS. Traces were predicted by hand from the spec before the first run; no disagreement, so neither RTL nor spec changed. Next: full test suite (item 3), then seal the manifest and freeze the weak judge (item 4).
