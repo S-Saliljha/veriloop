@@ -1486,3 +1486,7 @@ Checked against the RTL: CRP_016_L48 = count resets to 1, CRP_017_L49 = enable r
 
 ### 2026-11-23 20:06 IST: APB timer: examples E1-E5 written and checked (5/5 PASS); escapes documented
 Files: designs/apb_timer/spec_v2.md (new; spec.md plus the Examples section), docs/JUDGE_ESCAPES.md (3 rows), results/HISTORY.md. Command: python -m veriloop spec-examples designs/apb_timer (tools loaded) -> E1-E5 PASS. Traces were predicted by hand from the spec before the first run; no disagreement, so neither RTL nor spec changed. Next: full test suite (item 3), then seal the manifest and freeze the weak judge (item 4).
+
+### 2026-11-23 20:55 IST: APB timer sealed; weak judge frozen; full suite 263 passed
+Full suite (python -m pytest -q, tools loaded) at commit 9228310: 263 passed, 0 failed, 47 min 54 s. load_manifest(designs/apb_timer) verified OK. Seal hashes logged in HISTORY: held-out seal 6002eaf717f56db46266b0843d0e00ec91a6dc6e12ccab03f7527752e2de8f19, reference RTL 3dadbb9a5d6114dbee6b5e833486d5f3872ff812ed945d73e7e123a5a796992b, assumptions 5e34ee358f9d432c830823dfcf14bb159deeae614b117f26df5ea998a423f215. Weak judge = ablation_no_counting (frozen). Scratch log suite_apb.log deleted.
+Not done: item 5 (P4b realistic bugs for apb_timer, DRAFT for the reviewer, then the repair plan after review) and everything after (SVA and repair campaigns on apb_timer). Nothing is half-done.
