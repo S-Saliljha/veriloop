@@ -1524,3 +1524,6 @@ Waiting for the owner's go (which of A, B, C first; the reviewer's order is A, t
 ### 2026-11-23 22:26 IST: APB A1 finished: gpt-oss SVA campaign, results/1123-213337_campaign
 Command: A1 as posted (exit 0, ~52 min wall: 21:33-22:25). 8 of 8 samples OK, 0 infrastructure errors, no truncation. Route A held-out per sample (of 43 valid): 11, 10, 11, 10, 11, 3, 10, 13; pooled 79/344 = 23% [19-28%]. The hand-written reference properties kill 41/43 = 95% and the testbench 43/43. Cerebras ledger 0.609 -> 0.702 (+$0.093). Many properties fail the golden check (5-14 per sample) and every sample leaves R7 and R8 without a kept assert.
 Next: A2 (split rescore).
+
+### 2026-11-23 23:01 IST: APB A2 finished: split rescore of the gpt-oss samples, results/1123-222603_split
+Command: python -m veriloop rescore results\1123-213337_campaign --split-terms (exit 0, offline, ~35 min). Splitting changed no held-out or dev count on any of the 8 samples: pooled 79/344 = 23% [19-28%] both ways. The failed asserts are single-term logic errors (failed asserts per sample 5-14; only s3 and s5 had splittable parts: 6 parts tried, 0 kept). Next: A3 (route D).
