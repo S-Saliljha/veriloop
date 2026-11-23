@@ -19,6 +19,8 @@ from .stats import fmt_rate
 INDICATORS = {
     "uart_tx": ("data path captured", ["SAH_002_L35", "CRP_009_L45", "SAH_008_L58", "SAH_009_L59", "CNI_005_L54", "ROR_004_L54"]),
     "rr_arbiter": ("reset priority captured", ["SAH_001_L34"]),
+    # apb_timer (V3 Q2): chosen 2026-11-23 from the DEV mutants' descriptions and RTL lines only, before any APB sample existed
+    "apb_timer": ("counting and expiry captured", ["LOR_007_L26", "CRP_005_L26", "ROR_007_L59", "SAH_003_L60", "CRP_024_L60", "LND_004_L70"]),
 }
 _DET = re.compile(r"^(?:llm::)?(?P<model>.+?)::s(?P<k>\d+)(?P<var>\+\w+)?$")
 

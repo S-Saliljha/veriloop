@@ -31,3 +31,16 @@ def test_route_d_aliases_count_for_every_sample_they_stand_for(tmp_path):
     got = {(x["variant"], x["sample"]): x["captured"] for x in folder_indicators(tmp_path)}
     assert got == {("route A", 0): False, ("route A", 1): False, ("examples", 0): True, ("examples", 1): False,
                    ("examples_split", 0): True, ("examples_split", 1): False}
+
+
+def test_every_indicator_mutant_is_a_valid_dev_mutant_of_its_design():
+    """The lists were fixed from dev mutants only (never held-out): each id must exist in the sealed manifest as a VALID dev mutant."""
+    import json
+    from pathlib import Path
+    from veriloop.indicators import INDICATORS
+    root = Path(__file__).resolve().parent.parent / "designs"
+    for dn, (_, ids) in INDICATORS.items():
+        m = json.loads((root / dn / "mutation" / "manifest.json").read_text(encoding="utf-8"))
+        by = {e["id"]: e for e in m["mutants"]}
+        for i in ids:
+            assert by[i]["status"] == "VALID" and by[i]["split"] == "dev", (dn, i)
