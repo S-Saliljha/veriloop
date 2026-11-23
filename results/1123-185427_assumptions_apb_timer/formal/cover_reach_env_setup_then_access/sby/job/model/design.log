@@ -1,0 +1,545 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.70+385 (git sha1 098e46a36, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Executing script file `../model/design.ys' --
+
+1. Executing Verilog-2005 frontend: apb_timer.sv
+Parsing formal SystemVerilog input from `apb_timer.sv' to AST representation.
+Generating RTLIL representation for module `\apb_timer'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: vl_formal_top.sv
+Parsing formal SystemVerilog input from `vl_formal_top.sv' to AST representation.
+Generating RTLIL representation for module `\vl_formal_top'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: vl_props.sv
+Parsing formal SystemVerilog input from `vl_props.sv' to AST representation.
+Generating RTLIL representation for module `\vl_props'.
+Successfully finished Verilog frontend.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \vl_formal_top
+Used module:     \vl_props
+Used module:     \apb_timer
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \vl_formal_top
+Used module:     \vl_props
+Used module:     \apb_timer
+Removed 0 unused modules.
+Module vl_props directly or indirectly contains formal properties -> setting "keep" attribute.
+Module vl_formal_top directly or indirectly contains formal properties -> setting "keep" attribute.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\vl_props.$vl_props.sv:36$proc$42'.
+Cleaned up 1 empty switch.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 5 switch rules as full_case in process $apb_timer.sv:45$proc$19 in module apb_timer.
+Marked 2 switch rules as full_case in process $apb_timer.sv:32$proc$18 in module apb_timer.
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 21 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\vl_props.$vl_props.sv:107$proc$111'.
+  Set init value: \vl_env_stable_during_transfer_t0_d1 = 1'0
+Found init rule in `\vl_props.$vl_props.sv:82$proc$110'.
+  Set init value: \vl_env_setup_then_access_t0_d1 = 1'0
+Found init rule in `\vl_props.$vl_props.sv:45$proc$109'.
+  Set init value: \vl_reach_env_setup_then_access_t0_d1 = 1'0
+Found init rule in `\vl_props.$vl_props.sv:35$proc$108'.
+  Set init value: \vl_age_0 = 8'00000000
+Found init rule in `\vl_props.$vl_props.sv:30$proc$107'.
+  Set init value: \vl_h_pwrite_1 = 1'0
+Found init rule in `\vl_props.$vl_props.sv:26$proc$106'.
+  Set init value: \vl_h_pwdata_1 = 8'00000000
+Found init rule in `\vl_props.$vl_props.sv:22$proc$105'.
+  Set init value: \vl_h_psel_1 = 1'0
+Found init rule in `\vl_props.$vl_props.sv:18$proc$104'.
+  Set init value: \vl_h_penable_1 = 1'0
+Found init rule in `\vl_props.$vl_props.sv:14$proc$103'.
+  Set init value: \vl_h_paddr_1 = 4'0000
+Found init rule in `\vl_formal_top.$vl_formal_top.sv:17$proc$36'.
+  Set init value: \vl_init = 1'1
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\apb_timer.$apb_timer.sv:45$proc$19'.
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~16 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\vl_props.$vl_props.sv:107$proc$111'.
+Creating decoders for process `\vl_props.$vl_props.sv:82$proc$110'.
+Creating decoders for process `\vl_props.$vl_props.sv:45$proc$109'.
+Creating decoders for process `\vl_props.$vl_props.sv:35$proc$108'.
+Creating decoders for process `\vl_props.$vl_props.sv:30$proc$107'.
+Creating decoders for process `\vl_props.$vl_props.sv:26$proc$106'.
+Creating decoders for process `\vl_props.$vl_props.sv:22$proc$105'.
+Creating decoders for process `\vl_props.$vl_props.sv:18$proc$104'.
+Creating decoders for process `\vl_props.$vl_props.sv:14$proc$103'.
+Creating decoders for process `\vl_props.$vl_props.sv:140$proc$101'.
+     1/1: \env_idle_in_reset_EN
+Creating decoders for process `\vl_props.$vl_props.sv:119$proc$91'.
+     1/1: \env_stable_during_transfer_EN
+Creating decoders for process `\vl_props.$vl_props.sv:108$proc$79'.
+Creating decoders for process `\vl_props.$vl_props.sv:90$proc$75'.
+     1/1: \env_setup_then_access_EN
+Creating decoders for process `\vl_props.$vl_props.sv:83$proc$67'.
+Creating decoders for process `\vl_props.$vl_props.sv:65$proc$63'.
+     1/1: \env_penable_after_setup_EN
+Creating decoders for process `\vl_props.$vl_props.sv:53$proc$55'.
+Creating decoders for process `\vl_props.$vl_props.sv:46$proc$47'.
+Creating decoders for process `\vl_props.$vl_props.sv:36$proc$42'.
+     1/1: $0\vl_age_0[7:0]
+Creating decoders for process `\vl_props.$vl_props.sv:31$proc$41'.
+Creating decoders for process `\vl_props.$vl_props.sv:27$proc$40'.
+Creating decoders for process `\vl_props.$vl_props.sv:23$proc$39'.
+Creating decoders for process `\vl_props.$vl_props.sv:19$proc$38'.
+Creating decoders for process `\vl_props.$vl_props.sv:15$proc$37'.
+Creating decoders for process `\vl_formal_top.$vl_formal_top.sv:17$proc$36'.
+Creating decoders for process `\vl_formal_top.$vl_formal_top.sv:19$proc$33'.
+     1/1: $vl_formal_top.sv:19$assume$34_EN
+Creating decoders for process `\vl_formal_top.$vl_formal_top.sv:18$proc$32'.
+Creating decoders for process `\apb_timer.$apb_timer.sv:45$proc$19'.
+     1/6: $0\flag[0:0]
+     2/6: $0\irq_enable[0:0]
+     3/6: $0\auto_reload[0:0]
+     4/6: $0\enable[0:0]
+     5/6: $0\cnt[7:0]
+     6/6: $0\load_q[7:0]
+Creating decoders for process `\apb_timer.$apb_timer.sv:32$proc$18'.
+     1/2: $2\prdata[7:0]
+     2/2: $1\prdata[7:0]
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\apb_timer.\prdata' from process `\apb_timer.$apb_timer.sv:32$proc$18'.
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\vl_props.\vl_env_stable_during_transfer_t0_d1' using process `\vl_props.$vl_props.sv:108$proc$79'.
+  created $dff cell `$procdff$165' with positive edge clock.
+Creating register for signal `\vl_props.\vl_env_setup_then_access_t0_d1' using process `\vl_props.$vl_props.sv:83$proc$67'.
+  created $dff cell `$procdff$166' with positive edge clock.
+Creating register for signal `\vl_props.\vl_reach_env_setup_then_access_t0_d1' using process `\vl_props.$vl_props.sv:46$proc$47'.
+  created $dff cell `$procdff$167' with positive edge clock.
+Creating register for signal `\vl_props.\vl_age_0' using process `\vl_props.$vl_props.sv:36$proc$42'.
+  created $dff cell `$procdff$168' with positive edge clock.
+Creating register for signal `\vl_props.\vl_h_pwrite_1' using process `\vl_props.$vl_props.sv:31$proc$41'.
+  created $dff cell `$procdff$169' with positive edge clock.
+Creating register for signal `\vl_props.\vl_h_pwdata_1' using process `\vl_props.$vl_props.sv:27$proc$40'.
+  created $dff cell `$procdff$170' with positive edge clock.
+Creating register for signal `\vl_props.\vl_h_psel_1' using process `\vl_props.$vl_props.sv:23$proc$39'.
+  created $dff cell `$procdff$171' with positive edge clock.
+Creating register for signal `\vl_props.\vl_h_penable_1' using process `\vl_props.$vl_props.sv:19$proc$38'.
+  created $dff cell `$procdff$172' with positive edge clock.
+Creating register for signal `\vl_props.\vl_h_paddr_1' using process `\vl_props.$vl_props.sv:15$proc$37'.
+  created $dff cell `$procdff$173' with positive edge clock.
+Creating register for signal `\vl_formal_top.\vl_init' using process `\vl_formal_top.$vl_formal_top.sv:18$proc$32'.
+  created $dff cell `$procdff$174' with positive edge clock.
+Creating register for signal `\apb_timer.\load_q' using process `\apb_timer.$apb_timer.sv:45$proc$19'.
+  created $adff cell `$procdff$179' with positive edge clock and positive level reset.
+Creating register for signal `\apb_timer.\cnt' using process `\apb_timer.$apb_timer.sv:45$proc$19'.
+  created $adff cell `$procdff$184' with positive edge clock and positive level reset.
+Creating register for signal `\apb_timer.\enable' using process `\apb_timer.$apb_timer.sv:45$proc$19'.
+  created $adff cell `$procdff$189' with positive edge clock and positive level reset.
+Creating register for signal `\apb_timer.\auto_reload' using process `\apb_timer.$apb_timer.sv:45$proc$19'.
+  created $adff cell `$procdff$194' with positive edge clock and positive level reset.
+Creating register for signal `\apb_timer.\irq_enable' using process `\apb_timer.$apb_timer.sv:45$proc$19'.
+  created $adff cell `$procdff$199' with positive edge clock and positive level reset.
+Creating register for signal `\apb_timer.\flag' using process `\apb_timer.$apb_timer.sv:45$proc$19'.
+  created $adff cell `$procdff$204' with positive edge clock and positive level reset.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `vl_props.$vl_props.sv:107$proc$111'.
+Removing empty process `vl_props.$vl_props.sv:82$proc$110'.
+Removing empty process `vl_props.$vl_props.sv:45$proc$109'.
+Removing empty process `vl_props.$vl_props.sv:35$proc$108'.
+Removing empty process `vl_props.$vl_props.sv:30$proc$107'.
+Removing empty process `vl_props.$vl_props.sv:26$proc$106'.
+Removing empty process `vl_props.$vl_props.sv:22$proc$105'.
+Removing empty process `vl_props.$vl_props.sv:18$proc$104'.
+Removing empty process `vl_props.$vl_props.sv:14$proc$103'.
+Found and cleaned up 1 empty switch in `\vl_props.$vl_props.sv:140$proc$101'.
+Removing empty process `vl_props.$vl_props.sv:140$proc$101'.
+Found and cleaned up 1 empty switch in `\vl_props.$vl_props.sv:119$proc$91'.
+Removing empty process `vl_props.$vl_props.sv:119$proc$91'.
+Removing empty process `vl_props.$vl_props.sv:108$proc$79'.
+Found and cleaned up 1 empty switch in `\vl_props.$vl_props.sv:90$proc$75'.
+Removing empty process `vl_props.$vl_props.sv:90$proc$75'.
+Removing empty process `vl_props.$vl_props.sv:83$proc$67'.
+Found and cleaned up 1 empty switch in `\vl_props.$vl_props.sv:65$proc$63'.
+Removing empty process `vl_props.$vl_props.sv:65$proc$63'.
+Removing empty process `vl_props.$vl_props.sv:53$proc$55'.
+Removing empty process `vl_props.$vl_props.sv:46$proc$47'.
+Found and cleaned up 1 empty switch in `\vl_props.$vl_props.sv:36$proc$42'.
+Removing empty process `vl_props.$vl_props.sv:36$proc$42'.
+Removing empty process `vl_props.$vl_props.sv:31$proc$41'.
+Removing empty process `vl_props.$vl_props.sv:27$proc$40'.
+Removing empty process `vl_props.$vl_props.sv:23$proc$39'.
+Removing empty process `vl_props.$vl_props.sv:19$proc$38'.
+Removing empty process `vl_props.$vl_props.sv:15$proc$37'.
+Removing empty process `vl_formal_top.$vl_formal_top.sv:17$proc$36'.
+Found and cleaned up 1 empty switch in `\vl_formal_top.$vl_formal_top.sv:19$proc$33'.
+Removing empty process `vl_formal_top.$vl_formal_top.sv:19$proc$33'.
+Removing empty process `vl_formal_top.$vl_formal_top.sv:18$proc$32'.
+Found and cleaned up 8 empty switches in `\apb_timer.$apb_timer.sv:45$proc$19'.
+Removing empty process `apb_timer.$apb_timer.sv:45$proc$19'.
+Found and cleaned up 2 empty switches in `\apb_timer.$apb_timer.sv:32$proc$18'.
+Removing empty process `apb_timer.$apb_timer.sv:32$proc$18'.
+Cleaned up 16 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module vl_props.
+<suppressed ~6 debug messages>
+Optimizing module vl_formal_top.
+Optimizing module apb_timer.
+<suppressed ~17 debug messages>
+
+4.3. Executing FUTURE pass.
+
+4.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module vl_props.
+Optimizing module vl_formal_top.
+Optimizing module apb_timer.
+
+4.5. Executing CHECK pass (checking for obvious problems).
+Checking module vl_props...
+Checking module vl_formal_top...
+Checking module apb_timer...
+Found and reported 0 problems.
+
+4.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \vl_props..
+Finding unused cells or wires in module \vl_formal_top..
+Finding unused cells or wires in module \apb_timer..
+Removed 12 unused cells and 108 unused wires.
+<suppressed ~20 debug messages>
+
+4.7. Executing OPT pass (performing simple optimizations).
+
+4.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module vl_props.
+Optimizing module vl_formal_top.
+Optimizing module apb_timer.
+
+4.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\vl_props'.
+Computing hashes of 60 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Computing hashes of 50 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Computing hashes of 47 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Computing hashes of 45 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Computing hashes of 44 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+<suppressed ~48 debug messages>
+Finding identical cells in module `\vl_formal_top'.
+Computing hashes of 6 cells of `\vl_formal_top'.
+Finding duplicate cells in `\vl_formal_top'.
+Finding identical cells in module `\apb_timer'.
+Computing hashes of 52 cells of `\apb_timer'.
+Finding duplicate cells in `\apb_timer'.
+Computing hashes of 45 cells of `\apb_timer'.
+Finding duplicate cells in `\apb_timer'.
+<suppressed ~21 debug messages>
+Removed a total of 23 cells.
+
+4.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \vl_props..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \vl_formal_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \apb_timer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$160.
+Removed 1 multiplexer ports.
+<suppressed ~33 debug messages>
+
+4.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \vl_props.
+  Optimizing cells in module \vl_formal_top.
+  Optimizing cells in module \apb_timer.
+Performed a total of 0 changes.
+
+4.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\vl_props'.
+Computing hashes of 44 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Computing hashes of 42 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+<suppressed ~6 debug messages>
+Finding identical cells in module `\vl_formal_top'.
+Computing hashes of 6 cells of `\vl_formal_top'.
+Finding duplicate cells in `\vl_formal_top'.
+Finding identical cells in module `\apb_timer'.
+Computing hashes of 44 cells of `\apb_timer'.
+Finding duplicate cells in `\apb_timer'.
+Removed a total of 2 cells.
+
+4.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \vl_props..
+Finding unused cells or wires in module \vl_formal_top..
+Finding unused cells or wires in module \apb_timer..
+Removed 0 unused cells and 16 unused wires.
+<suppressed ~2 debug messages>
+
+4.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module vl_props.
+Optimizing module vl_formal_top.
+Optimizing module apb_timer.
+
+4.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \vl_props..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \vl_formal_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \apb_timer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~28 debug messages>
+
+4.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \vl_props.
+  Optimizing cells in module \vl_formal_top.
+  Optimizing cells in module \apb_timer.
+Performed a total of 0 changes.
+
+4.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\vl_props'.
+Computing hashes of 42 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Finding identical cells in module `\vl_formal_top'.
+Computing hashes of 6 cells of `\vl_formal_top'.
+Finding duplicate cells in `\vl_formal_top'.
+Finding identical cells in module `\apb_timer'.
+Computing hashes of 44 cells of `\apb_timer'.
+Finding duplicate cells in `\apb_timer'.
+Removed a total of 0 cells.
+
+4.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \vl_props..
+Finding unused cells or wires in module \vl_formal_top..
+Finding unused cells or wires in module \apb_timer..
+
+4.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module vl_props.
+Optimizing module vl_formal_top.
+Optimizing module apb_timer.
+
+4.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+4.8. Executing WREDUCE pass (reducing word size of cells).
+Removed top 7 bits (of 8) from port B of cell vl_props.$vl_props.sv:116$ge$87 ($ge).
+Removed top 7 bits (of 8) from port B of cell vl_props.$vl_props.sv:137$ge$97 ($ge).
+Removed top 7 bits (of 8) from port B of cell apb_timer.$apb_timer.sv:60$sub$24 ($sub).
+Removed top 1 bits (of 4) from port B of cell apb_timer.$procmux$158_CMP0 ($eq).
+
+4.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \vl_props..
+Finding unused cells or wires in module \vl_formal_top..
+Finding unused cells or wires in module \apb_timer..
+
+4.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.11. Executing OPT pass (performing simple optimizations).
+
+4.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module vl_props.
+Optimizing module vl_formal_top.
+Optimizing module apb_timer.
+
+4.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\vl_props'.
+Computing hashes of 42 cells of `\vl_props'.
+Finding duplicate cells in `\vl_props'.
+Finding identical cells in module `\vl_formal_top'.
+Computing hashes of 6 cells of `\vl_formal_top'.
+Finding duplicate cells in `\vl_formal_top'.
+Finding identical cells in module `\apb_timer'.
+Computing hashes of 44 cells of `\apb_timer'.
+Finding duplicate cells in `\apb_timer'.
+Removed a total of 0 cells.
+
+4.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \vl_props..
+Finding unused cells or wires in module \vl_formal_top..
+Finding unused cells or wires in module \apb_timer..
+
+4.11.4. Finished fast OPT passes.
+
+4.12. Executing SORT pass.
+
+4.13. Printing statistics.
+
+=== apb_timer ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       52 wires
+      132 wire bits
+       22 public wires
+       53 public wire bits
+       11 ports
+       28 port bits
+       44 cells
+        6   $adff
+        3   $eq
+       12   $logic_and
+        5   $logic_not
+        3   $logic_or
+       12   $mux
+        1   $pmux
+        1   $reduce_bool
+        1   $sub
+
+=== vl_formal_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       14 wires
+       31 wire bits
+       12 public wires
+       29 public wire bits
+        7 ports
+       17 port bits
+        4 cells
+        1   $check
+        1   $dff
+        1   $logic_not
+        1   $mux
+        2 submodules
+        1   apb_timer
+        1   vl_props
+
+=== vl_props ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       60 wires
+      108 wire bits
+       44 public wires
+       78 public wire bits
+       11 ports
+       28 port bits
+       42 cells
+        1   $add
+        5   $check
+        7   $dff
+        3   $eq
+        2   $ge
+        9   $logic_and
+        5   $logic_not
+        6   $logic_or
+        3   $mux
+        1   $ne
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+       90 vl_formal_top
+       44 apb_timer
+       42 vl_props
+
+        +----------Count including submodules.
+        | 
+      126 wires
+      271 wire bits
+       78 public wires
+      160 public wire bits
+       29 ports
+       73 port bits
+        - memories
+        - memory bits
+        - processes
+       90 cells
+        1   $add
+        6   $adff
+        6   $check
+        8   $dff
+        6   $eq
+        2   $ge
+       21   $logic_and
+       11   $logic_not
+        9   $logic_or
+       16   $mux
+        1   $ne
+        1   $pmux
+        1   $reduce_bool
+        1   $sub
+        2 submodules
+        1   apb_timer
+        1   vl_props
+
+4.14. Executing CHECK pass (checking for obvious problems).
+Checking module apb_timer...
+Checking module vl_formal_top...
+Checking module vl_props...
+Found and reported 0 problems.
+
+5. Executing ASYNC2SYNC pass.
+Replacing apb_timer.$procdff$179 ($adff): ARST=\rst_n, D=$0\load_q[7:0], Q=\load_q
+Replacing apb_timer.$procdff$184 ($adff): ARST=\rst_n, D=$0\cnt[7:0], Q=\cnt
+Replacing apb_timer.$procdff$189 ($adff): ARST=\rst_n, D=$0\enable[0:0], Q=\enable
+Replacing apb_timer.$procdff$194 ($adff): ARST=\rst_n, D=$0\auto_reload[0:0], Q=\auto_reload
+Replacing apb_timer.$procdff$199 ($adff): ARST=\rst_n, D=$0\irq_enable[0:0], Q=\irq_enable
+Replacing apb_timer.$procdff$204 ($adff): ARST=\rst_n, D=$0\flag[0:0], Q=\flag
+
+6. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `vl_formal_top'. Setting top module to vl_formal_top.
+
+6.1. Analyzing design hierarchy..
+Top module:  \vl_formal_top
+Used module:     \apb_timer
+Used module:     \vl_props
+
+6.2. Analyzing design hierarchy..
+Top module:  \vl_formal_top
+Used module:     \apb_timer
+Used module:     \vl_props
+Removed 0 unused modules.
+Module vl_formal_top directly or indirectly contains formal properties -> setting "keep" attribute.
+Module vl_props directly or indirectly contains formal properties -> setting "keep" attribute.
+
+7. Executing jny backend.
+
+8. Executing RTLIL backend.
+Output filename: ../model/design.il
+
+End of script. Logfile hash: cfbd926c1c
+Yosys 0.70+385 (git sha1 098e46a36, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 3% 6x read_verilog (0 sec), 3% 6x opt_expr (0 sec), ...

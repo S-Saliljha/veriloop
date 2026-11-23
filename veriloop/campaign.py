@@ -36,7 +36,7 @@ from .stats import fmt_rate, wilson
 
 ROOT = Path(__file__).resolve().parent.parent
 DESIGNS = ["fifo", "rr_arbiter", "uart_tx"]
-ABLATIONS = {"fifo": "control_only", "rr_arbiter": "safety_only", "uart_tx": "no_data"}
+ABLATIONS = {"fifo": "control_only", "rr_arbiter": "safety_only", "uart_tx": "no_data", "apb_timer": "no_counting"}
 
 
 def _results_dir(kind: str) -> Path:

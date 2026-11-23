@@ -1,0 +1,6 @@
+Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+Elapsed process time unvailable on Windows
+engine_0 (smtbmc z3) returned pass
+cover trace: engine_0\trace0.vcd
+cover trace: engine_0\trace0.yw
+  reached cover statement vl_formal_top.u_vl_props.reach_unmapped_transfer at vl_props.sv:48.27-48.90 step 3

@@ -1,0 +1,28 @@
+{
+  "format": "Yosys Witness Trace",
+  "generator": "smtbmc",
+  "clocks": [
+    {"path": ["\\clk"], "edge": "posedge", "offset": 0}
+  ],
+  "signals": [
+    {"path": ["\\clk"], "width": 1, "offset": 0, "init_only": false},
+    {"path": ["\\paddr"], "width": 4, "offset": 0, "init_only": false},
+    {"path": ["\\penable"], "width": 1, "offset": 0, "init_only": false},
+    {"path": ["\\psel"], "width": 1, "offset": 0, "init_only": false},
+    {"path": ["\\pwdata"], "width": 8, "offset": 0, "init_only": false},
+    {"path": ["\\pwrite"], "width": 1, "offset": 0, "init_only": false},
+    {"path": ["\\rst_n"], "width": 1, "offset": 0, "init_only": false},
+    {"path": ["\\dut", "\\_witness_", "\\anyinit_procdff_178"], "width": 8, "offset": 0, "init_only": true},
+    {"path": ["\\dut", "\\_witness_", "\\anyinit_procdff_183"], "width": 8, "offset": 0, "init_only": true},
+    {"path": ["\\dut", "\\_witness_", "\\anyinit_procdff_188"], "width": 1, "offset": 0, "init_only": true},
+    {"path": ["\\dut", "\\_witness_", "\\anyinit_procdff_193"], "width": 1, "offset": 0, "init_only": true},
+    {"path": ["\\dut", "\\_witness_", "\\anyinit_procdff_198"], "width": 1, "offset": 0, "init_only": true},
+    {"path": ["\\dut", "\\_witness_", "\\anyinit_procdff_203"], "width": 1, "offset": 0, "init_only": true}
+  ],
+  "steps": [
+    {"bits": "1111000000100000001000000000000011000"},
+    {"bits": "10000001111000000"},
+    {"bits": "00000001110000000"},
+    {"bits": "10000000000011000"}
+  ]
+}

@@ -1,0 +1,35 @@
+// ABLATION: the reference APB timer properties minus everything that needs the counter or the flag (counting, reload, one-shot,
+// flag set/clear, irq at a STATUS read): only the bus-level and register read-back requirements remain.
+
+helper ld_w [7:0] = rst_n ? pwdata : 8'd0 when !rst_n || (psel && penable && pwrite && paddr == 4'h0);
+helper en_w = rst_n && pwdata[0] when !rst_n || (psel && penable && pwrite && paddr == 4'h4);
+helper ar_w = rst_n && pwdata[1] when !rst_n || (psel && penable && pwrite && paddr == 4'h4);
+helper ie_w = rst_n && pwdata[2] when !rst_n || (psel && penable && pwrite && paddr == 4'h4);
+
+a_pready: assert property (@(posedge clk) pready);
+
+a_reset_outputs: assert property (@(posedge clk) !rst_n |-> prdata == 8'd0 && !pslverr && !irq);
+
+a_prdata_idle: assert property (@(posedge clk) disable iff (!rst_n)
+    !(psel && penable && !pwrite) |-> prdata == 8'd0);
+
+a_rd_unmapped: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr != 4'h0 && paddr != 4'h4 && paddr != 4'h8 && paddr != 4'hC |-> prdata == 8'd0);
+
+a_rd_load: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h0 |-> prdata == ld_w);
+
+a_rd_ctrl: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h4 |->
+    prdata[7:3] == 5'd0 && prdata[2] == ie_w && prdata[1] == ar_w && (prdata[0] == en_w || (!ar_w && !prdata[0])));
+
+a_rd_status_reserved: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC |-> prdata[7:1] == 7'd0);
+
+a_err_set: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && paddr != 4'h0 && paddr != 4'h4 && paddr != 4'h8 && paddr != 4'hC |-> pslverr);
+
+a_err_clear: assert property (@(posedge clk) disable iff (!rst_n)
+    !(psel && penable && paddr != 4'h0 && paddr != 4'h4 && paddr != 4'h8 && paddr != 4'hC) |-> !pslverr);
+
+a_irq_gate: assert property (@(posedge clk) disable iff (!rst_n) irq |-> ie_w);

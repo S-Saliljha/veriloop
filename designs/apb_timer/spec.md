@@ -27,10 +27,10 @@ There are no parameters.
 * The APB protocol has two cycles per transfer: a *setup* edge (`psel` = 1, `penable` = 0) followed by exactly one *access* edge (`psel` = 1, `penable` = 1), because the slave never waits. Nothing happens at a setup edge except that the master presents the address and data.
 * **Master rules.** The requirements below hold when the master obeys the APB protocol. These rules are the environment's guarantees, not requirements of the design:
   * **M1** `penable` is 1 only at the edge right after a setup edge (so `psel` is 1, and `psel` was 1 and `penable` was 0 at the previous edge).
-  * **M2** after a setup edge the next edge is an access edge (a started transfer is not abandoned).
-  * **M3** `paddr`, `pwrite` and `pwdata` do not change between the setup edge and the access edge.
+  * **M2** after a setup edge the next edge is an access edge, or `rst_n` is low at that next edge (a started transfer is not abandoned, except by reset).
+  * **M3** `paddr`, `pwrite` and `pwdata` do not change between the setup edge and the next edge, unless `rst_n` is low at that next edge.
   * **M4** while `rst_n` is low, `psel` and `penable` are 0.
-  * Reset itself (`rst_n`) may be asserted and released at any time.
+  * Reset itself (`rst_n`) may be asserted and released at any time, including right after a setup edge: a transfer interrupted by reset has no effect.
 
 ## Registers
 
@@ -47,7 +47,7 @@ Reserved bits read as 0 and writes to them are ignored.
 
 ## Requirements
 
-* **R1 Reset.** While `rst_n` is low, `prdata` is 0, `pslverr` is 0, `irq` is 0, and every register and the count are 0. After reset is released the registers still hold 0 until written (or until the timer counts).
+* **R1 Reset.** While `rst_n` is low, `prdata` is 0, `pslverr` is 0, `irq` is 0, and every register and the count are 0. After reset is released the registers still hold 0 until written (or until the timer counts). A transfer interrupted by reset (setup edge, then reset low at the next edge) has no effect.
 * **R2 Ready.** `pready` is 1 at every edge, including during reset.
 * **R3 Read data.** At an edge where a read transfer happens, `prdata` is the value of the addressed register at that edge: `LOAD` returns the last value written to `LOAD`; `CTRL` returns `{5'b0, irq_enable, auto_reload, enable}`; `VALUE` returns the current count; `STATUS` returns `{7'b0, flag}`; an unmapped address returns 0. At every other edge `prdata` is 0.
 * **R4 Errors.** `pslverr` is 1 exactly at the edges where a transfer happens (read or write) to an unmapped address, and 0 at every other edge. A write to an unmapped address changes nothing.

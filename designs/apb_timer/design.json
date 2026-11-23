@@ -1,0 +1,33 @@
+{
+  "name": "apb_timer",
+  "top": "apb_timer",
+  "rtl": [
+    "rtl/apb_timer.sv"
+  ],
+  "params": {},
+  "clock": "clk",
+  "reset": {
+    "port": "rst_n",
+    "active_low": true
+  },
+  "tb": {
+    "files": [
+      "tb/apb_timer_tb.sv"
+    ],
+    "top": "apb_timer_tb",
+    "min_checks": 1000,
+    "timeout_s": 120
+  },
+  "props": "props/apb_timer.props",
+  "formal": {
+    "depth": 14
+  },
+  "formal_cover_depth": 40,
+  "equiv": {
+    "depth": 40
+  },
+  "assumptions": {
+    "file": "props/apb_timer.assume",
+    "sha256": "5e34ee358f9d432c830823dfcf14bb159deeae614b117f26df5ea998a423f215"
+  }
+}

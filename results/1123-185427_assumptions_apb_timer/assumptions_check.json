@@ -1,0 +1,69 @@
+{
+  "design": "apb_timer",
+  "file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\designs\\apb_timer\\props\\apb_timer.assume",
+  "sha256": "5e34ee358f9d432c830823dfcf14bb159deeae614b117f26df5ea998a423f215",
+  "assumptions": [
+    {
+      "name": "env_penable_after_setup",
+      "source": "env_penable_after_setup: assume property (@(posedge clk) penable |-> psel && $past(psel) && !$past(penable));"
+    },
+    {
+      "name": "env_setup_then_access",
+      "source": "env_setup_then_access: assume property (@(posedge clk) psel && !penable |=> !rst_n || (psel && penable));"
+    },
+    {
+      "name": "env_stable_during_transfer",
+      "source": "env_stable_during_transfer: assume property (@(posedge clk) psel && !penable |=> !rst_n || ($stable(paddr) && $stable(pwrite) && $stable(pwdata)));"
+    },
+    {
+      "name": "env_idle_in_reset",
+      "source": "env_idle_in_reset: assume property (@(posedge clk) !rst_n |-> !psel && !penable);"
+    }
+  ],
+  "covers": {
+    "reach_env_penable_after_setup": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_env_setup_then_access": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_env_stable_during_transfer": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_env_idle_in_reset": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_reset_after_setup": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_write_transfer": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_read_transfer": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    },
+    "reach_unmapped_transfer": {
+      "status": "REACHED",
+      "detail": "reached within 40 cycles"
+    }
+  },
+  "ok": true,
+  "cover_text": "reach_env_penable_after_setup: cover property (@(posedge clk) disable iff (1'b0) (penable) && (psel && $past ( psel ) && ! $past ( penable )));\nreach_env_setup_then_access: cover property (@(posedge clk) disable iff (1'b0) (psel && ! penable) ##1 (! rst_n || ( psel && penable )));\nreach_env_stable_during_transfer: cover property (@(posedge clk) disable iff (1'b0) (psel && ! penable) ##1 (! rst_n || ( $stable ( paddr ) && $stable ( pwrite ) && $stable ( pwdata ) )));\nreach_env_idle_in_reset: cover property (@(posedge clk) disable iff (1'b0) (! rst_n) && (! psel && ! penable));\nreach_reset_after_setup: cover property (@(posedge clk) psel && !penable && rst_n ##1 !rst_n);\nreach_write_transfer: cover property (@(posedge clk) psel && !penable && pwrite && rst_n ##1 psel && penable);\nreach_read_transfer: cover property (@(posedge clk) psel && !penable && !pwrite && rst_n ##1 psel && penable);\nreach_unmapped_transfer: cover property (@(posedge clk) psel && penable && paddr == 4'h3);\n",
+  "unreached": [],
+  "all_reached": true,
+  "testbench": {
+    "status": "PASS",
+    "assume_failures": {},
+    "reasons": [
+      "160008 checks, 0 errors, 0 property failures"
+    ]
+  },
+  "testbench_obeys": true
+}

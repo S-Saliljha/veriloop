@@ -1,0 +1,19 @@
+[options]
+mode cover
+depth 40
+multiclock off
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv apb_timer.sv
+read_verilog -formal -sv vl_formal_top.sv
+read_verilog -formal -sv vl_props.sv
+prep -top vl_formal_top
+async2sync
+
+[files]
+C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\designs\apb_timer\rtl\apb_timer.sv
+C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\results\1123-185427_assumptions_apb_timer\formal\vl_formal_top.sv
+C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\results\1123-185427_assumptions_apb_timer\formal\cover_reach_env_idle_in_reset\vl_props.sv

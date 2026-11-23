@@ -1,0 +1,25 @@
+// Sealed environment assumptions for the APB timer: the APB master rules M1-M4 of spec.md (hand-written; hashed in design.json).
+// No `disable iff`: the rules also hold while rst_n is low. Reset may interrupt a transfer, so rules M2 and M3 have the rst_n escape.
+
+// M1: penable is 1 only at the edge right after a setup edge (psel = 1, penable = 0 at the previous edge)
+env_penable_after_setup: assume property (@(posedge clk)
+    penable |-> psel && $past(psel) && !$past(penable));
+
+// M2: after a setup edge the next edge is an access edge, or rst_n is low at that next edge
+env_setup_then_access: assume property (@(posedge clk)
+    psel && !penable |=> !rst_n || (psel && penable));
+
+// M3: address, direction and write data do not change between the setup edge and the next edge, unless rst_n is low at that next edge
+env_stable_during_transfer: assume property (@(posedge clk)
+    psel && !penable |=> !rst_n || ($stable(paddr) && $stable(pwrite) && $stable(pwdata)));
+
+// M4: psel and penable are 0 while rst_n is low
+env_idle_in_reset: assume property (@(posedge clk)
+    !rst_n |-> !psel && !penable);
+
+// Scenarios the assumptions must leave possible (run by `assumptions-check` only):
+// reset falls right after a setup edge (the interrupted-transfer case), and a complete write and a complete read transfer.
+reach_reset_after_setup: cover property (@(posedge clk) psel && !penable && rst_n ##1 !rst_n);
+reach_write_transfer: cover property (@(posedge clk) psel && !penable && pwrite && rst_n ##1 psel && penable);
+reach_read_transfer: cover property (@(posedge clk) psel && !penable && !pwrite && rst_n ##1 psel && penable);
+reach_unmapped_transfer: cover property (@(posedge clk) psel && penable && paddr == 4'h3);

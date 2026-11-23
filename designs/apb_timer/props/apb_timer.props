@@ -1,0 +1,91 @@
+// Reference properties for the APB timer (VeriLoop SVA subset, grammar v5).
+// The counter and the flag are internal: they are observed through reads (VALUE, STATUS) and `irq`. A transfer is `psel && penable`
+// (access edge); a setup edge always comes one edge before it, so consecutive transfers are at least 2 edges apart.
+// Shadows of the software-written registers (helpers ignore reset, so their capture condition includes reset and the value is 0 there).
+helper ld_w [7:0] = rst_n ? pwdata : 8'd0 when !rst_n || (psel && penable && pwrite && paddr == 4'h0);
+helper en_w = rst_n && pwdata[0] when !rst_n || (psel && penable && pwrite && paddr == 4'h4);
+helper ar_w = rst_n && pwdata[1] when !rst_n || (psel && penable && pwrite && paddr == 4'h4);
+helper ie_w = rst_n && pwdata[2] when !rst_n || (psel && penable && pwrite && paddr == 4'h4);
+// Note: en_w is exact when ar_w is 1 (only a one-shot expiry clears `enable` by itself) and whenever en_w is 0.
+
+// R2: pready is always 1 (also in reset)
+a_pready: assert property (@(posedge clk) pready);
+
+// R1: outputs are 0 while reset is low
+a_reset_outputs: assert property (@(posedge clk) !rst_n |-> prdata == 8'd0 && !pslverr && !irq);
+
+// R3: read data
+a_prdata_idle: assert property (@(posedge clk) disable iff (!rst_n)
+    !(psel && penable && !pwrite) |-> prdata == 8'd0);
+a_rd_unmapped: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr != 4'h0 && paddr != 4'h4 && paddr != 4'h8 && paddr != 4'hC |-> prdata == 8'd0);
+a_rd_load: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h0 |-> prdata == ld_w);
+a_rd_ctrl: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h4 |->
+    prdata[7:3] == 5'd0 && prdata[2] == ie_w && prdata[1] == ar_w && (prdata[0] == en_w || (!ar_w && !prdata[0])));
+a_rd_status_reserved: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC |-> prdata[7:1] == 7'd0);
+
+// R4: pslverr exactly for transfers to an unmapped address
+a_err_set: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && paddr != 4'h0 && paddr != 4'h4 && paddr != 4'h8 && paddr != 4'hC |-> pslverr);
+a_err_clear: assert property (@(posedge clk) disable iff (!rst_n)
+    !(psel && penable && paddr != 4'h0 && paddr != 4'h4 && paddr != 4'h8 && paddr != 4'hC) |-> !pslverr);
+
+// R5, R6: writing LOAD also loads the count; reading VALUE two edges later shows it, minus one if the timer runs
+a_load_value_running: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && $past(pwrite, 2) && $past(paddr, 2) == 4'h0
+    && en_w && ar_w && $past(pwdata, 2) != 8'd0 |-> prdata == $past(pwdata, 2) - 8'd1);
+a_load_value_stopped: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && $past(pwrite, 2) && $past(paddr, 2) == 4'h0
+    && !en_w |-> prdata == $past(pwdata, 2));
+a_load_zero_running: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && $past(pwrite, 2) && $past(paddr, 2) == 4'h0
+    && en_w && ar_w && $past(pwdata, 2) == 8'd0 |-> prdata == 8'd0);
+
+// R6: two VALUE reads two edges apart: the count went down by 2 while running (and was not near zero), and did not move while stopped
+a_count_dec: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && en_w && ar_w && $past(prdata, 2) >= 8'd2 |-> prdata == $past(prdata, 2) - 8'd2);
+a_count_hold: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && !en_w |-> prdata == $past(prdata, 2));
+
+// R7: an expiry with auto-reload reloads from LOAD
+a_reload: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && en_w && ar_w && $past(prdata, 2) == 8'd0 && ld_w != 8'd0 |-> prdata == ld_w - 8'd1);
+a_reload_zero: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && en_w && ar_w && $past(prdata, 2) == 8'd0 && ld_w == 8'd0 |-> prdata == 8'd0);
+
+// R7: a one-shot that has expired is stopped (CTRL reads enable = 0) two edges after a VALUE read of 0
+a_oneshot_stops: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h4 && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && $past(prdata, 2) == 8'd0 && !ar_w |-> !prdata[0]);
+
+// R5: a write to VALUE is ignored (timer stopped: the count is the same before and after)
+a_value_write_ignored: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'h8 && $past(psel, 2) && $past(penable, 2) && $past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && $past(psel, 4) && $past(penable, 4) && !$past(pwrite, 4) && $past(paddr, 4) == 4'h8 && !en_w |-> prdata == $past(prdata, 4));
+
+// R7, R8: flag. Set by an expiry; sticky until cleared; cleared by a write of 1 to STATUS[0]; a write of 0 changes nothing
+a_flag_set: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'h8
+    && $past(prdata, 2) == 8'd0 && en_w && ar_w |-> prdata[0]);
+a_flag_sticky: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC && $past(psel, 2) && $past(penable, 2) && !$past(pwrite, 2) && $past(paddr, 2) == 4'hC
+    && $past(prdata[0], 2) |-> prdata[0]);
+a_flag_clear: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC && $past(psel, 2) && $past(penable, 2) && $past(pwrite, 2) && $past(paddr, 2) == 4'hC
+    && $past(pwdata[0], 2) && !en_w |-> !prdata[0]);
+a_flag_write_zero: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC && $past(psel, 2) && $past(penable, 2) && $past(pwrite, 2) && $past(paddr, 2) == 4'hC
+    && !$past(pwdata[0], 2) && $past(psel, 4) && $past(penable, 4) && !$past(pwrite, 4) && $past(paddr, 4) == 4'hC && !en_w
+    |-> prdata[0] == $past(prdata[0], 4));
+
+// R8: irq = flag && irq_enable. irq only when interrupts are enabled; at a STATUS read it equals the flag read AND irq_enable
+a_irq_gate: assert property (@(posedge clk) disable iff (!rst_n) irq |-> ie_w);
+a_irq_status: assert property (@(posedge clk) disable iff (!rst_n)
+    psel && penable && !pwrite && paddr == 4'hC |-> irq == (prdata[0] && ie_w));

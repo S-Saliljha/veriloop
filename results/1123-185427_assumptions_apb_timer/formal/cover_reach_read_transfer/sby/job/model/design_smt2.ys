@@ -1,0 +1,8 @@
+# running in C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\results\1123-185427_assumptions_apb_timer\formal\cover_reach_read_transfer\sby\job\model/
+read_rtlil design_prep.il
+hierarchy -smtcheck
+delete */t:$print
+formalff -assume
+dffunmap
+stat
+write_smt2 -wires design_smt2.smt2

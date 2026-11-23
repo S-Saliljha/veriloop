@@ -1,0 +1,85 @@
+{
+  "kind": "simulation",
+  "design": "apb_timer",
+  "nonce": "669d49d7f71cc44e",
+  "seed": 1,
+  "tools": {
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-972-g5bbcab257-dirty)",
+    "yosys": "Yosys 0.70+385 (git sha1 098e46a36, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)",
+    "sby": "C:\\oss-cad-suite\\oss-cad-suite\\bin\\sby.EXE",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "inputs": {
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\designs\\apb_timer\\rtl\\apb_timer.sv": "3dadbb9a5d6114dbee6b5e833486d5f3872ff812ed945d73e7e123a5a796992b",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\designs\\apb_timer\\tb\\apb_timer_tb.sv": "da0dca8902c53f42098a40c5f60255a80e08f88d16f25cea850529ff80112fdf",
+    "props": "8aabb011d70b29194b10b51dc065c028ecd31709def395805d8ac8f2427c75e9",
+    "monitor": "b285e46ba59ec9bc85650fc457c5be6fb9da6ff5d58b767b55d16bde0847cba5"
+  },
+  "compile_cmd": [
+    "C:\\oss-cad-suite\\oss-cad-suite\\bin\\iverilog.EXE",
+    "-g2012",
+    "-o",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\sim\\sim.vvp",
+    "-s",
+    "apb_timer_tb",
+    "-I",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\sim",
+    "-DVL_PROPS",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\designs\\apb_timer\\rtl\\apb_timer.sv",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\designs\\apb_timer\\tb\\apb_timer_tb.sv",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\sim\\vl_props.sv"
+  ],
+  "run_cmd": [
+    "C:\\oss-cad-suite\\oss-cad-suite\\bin\\vvp.EXE",
+    "-n",
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\sim\\sim.vvp",
+    "+NONCE=669d49d7f71cc44e",
+    "+SEED=1"
+  ],
+  "verdict": {
+    "status": "PASS",
+    "reasons": [
+      "160008 checks, 0 errors, 0 property failures"
+    ],
+    "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\sim",
+    "nonce": "669d49d7f71cc44e",
+    "seed": 1,
+    "checks": 160008,
+    "tb_errors": 0,
+    "sva_failures": {},
+    "assume_failures": {},
+    "covers_hit": [],
+    "triggered": [
+      "a_count_dec",
+      "a_count_hold",
+      "a_err_clear",
+      "a_err_set",
+      "a_flag_clear",
+      "a_flag_set",
+      "a_flag_sticky",
+      "a_irq_gate",
+      "a_irq_status",
+      "a_load_value_running",
+      "a_load_value_stopped",
+      "a_load_zero_running",
+      "a_oneshot_stops",
+      "a_prdata_idle",
+      "a_rd_ctrl",
+      "a_rd_load",
+      "a_rd_status_reserved",
+      "a_rd_unmapped",
+      "a_reload",
+      "a_reload_zero",
+      "a_reset_outputs",
+      "a_value_write_ignored",
+      "env_idle_in_reset",
+      "env_penable_after_setup",
+      "env_setup_then_access",
+      "env_stable_during_transfer"
+    ],
+    "never_triggered": [
+      "a_flag_write_zero"
+    ],
+    "wall_s": 1.904
+  }
+}

@@ -30,7 +30,7 @@ from .mutate import Mutant
 from .qualify import load_manifest
 from .repair import FULL_JUDGE, VisibleJudge, collect_evidence, visible_pass
 
-ABLATIONS = {"fifo": "control_only", "rr_arbiter": "safety_only", "uart_tx": "no_data"}
+ABLATIONS = {"fifo": "control_only", "rr_arbiter": "safety_only", "uart_tx": "no_data", "apb_timer": "no_counting"}
 MUTANT_CASES = 6
 PLAN = "repair_plan.json"
 

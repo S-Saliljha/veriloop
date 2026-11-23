@@ -1,0 +1,53 @@
+initial
+assume (= [dut._witness_.anyinit_procdff_179] #x01)
+assume (= [dut._witness_.anyinit_procdff_184] #x01)
+assume (= [dut._witness_.anyinit_procdff_189] true)
+assume (= [dut._witness_.anyinit_procdff_194] true)
+assume (= [dut._witness_.anyinit_procdff_199] true)
+assume (= [dut._witness_.anyinit_procdff_204] true)
+assume (= [u_vl_props.$auto$async2sync.cc:107:execute$241] false)
+assume (= [u_vl_props.$auto$async2sync.cc:116:execute$245] true)
+assume (= [u_vl_props.vl_age_0] #x00)
+assume (= [u_vl_props.vl_env_stable_during_transfer_t0_d1] false)
+assume (= [u_vl_props.vl_h_paddr_1] #x0)
+assume (= [u_vl_props.vl_h_penable_1] false)
+assume (= [u_vl_props.vl_h_psel_1] false)
+assume (= [u_vl_props.vl_h_pwdata_1] #x00)
+assume (= [u_vl_props.vl_h_pwrite_1] false)
+assume (= [vl_init] true)
+
+state 0
+assume (= [clk] false)
+assume (= [paddr] #xc)
+assume (= [penable] false)
+assume (= [psel] false)
+assume (= [pwdata] #x00)
+assume (= [pwrite] false)
+assume (= [rst_n] false)
+
+state 1
+assume (= [clk] false)
+assume (= [paddr] #x4)
+assume (= [penable] false)
+assume (= [psel] true)
+assume (= [pwdata] #x07)
+assume (= [pwrite] true)
+assume (= [rst_n] true)
+
+state 2
+assume (= [clk] false)
+assume (= [paddr] #x4)
+assume (= [penable] true)
+assume (= [psel] true)
+assume (= [pwdata] #x07)
+assume (= [pwrite] true)
+assume (= [rst_n] true)
+
+state 3
+assume (= [clk] false)
+assume (= [paddr] #x4)
+assume (= [penable] false)
+assume (= [psel] false)
+assume (= [pwdata] #x00)
+assume (= [pwrite] false)
+assume (= [rst_n] true)

@@ -1,0 +1,11 @@
+# running in C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\results\1123-185427_assumptions_apb_timer\formal\cover_reach_write_transfer\sby\job/src/
+read_verilog -formal -sv apb_timer.sv
+read_verilog -formal -sv vl_formal_top.sv
+read_verilog -formal -sv vl_props.sv
+prep -top vl_formal_top
+async2sync
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

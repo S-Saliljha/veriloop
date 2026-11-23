@@ -1,0 +1,29 @@
+[VL_TRIGGERED] env_idle_in_reset t=5000
+[VL_TRIGGERED] a_reset_outputs t=5000
+[VL_TRIGGERED] a_prdata_idle t=35000
+[VL_TRIGGERED] a_err_clear t=35000
+[VL_TRIGGERED] env_penable_after_setup t=75000
+[VL_TRIGGERED] env_setup_then_access t=75000
+[VL_TRIGGERED] env_stable_during_transfer t=75000
+[VL_TRIGGERED] a_rd_ctrl t=115000
+[VL_TRIGGERED] a_irq_gate t=185000
+[VL_TRIGGERED] a_irq_status t=385000
+[VL_TRIGGERED] a_rd_status_reserved t=385000
+[VL_TRIGGERED] a_rd_load t=545000
+[VL_TRIGGERED] a_err_set t=805000
+[VL_TRIGGERED] a_rd_unmapped t=985000
+[VL_TRIGGERED] a_load_value_stopped t=1345000
+[VL_TRIGGERED] a_load_zero_running t=2125000
+[VL_TRIGGERED] a_load_value_running t=3755000
+[VL_TRIGGERED] a_count_hold t=4265000
+[VL_TRIGGERED] a_oneshot_stops t=8925000
+[VL_TRIGGERED] a_flag_sticky t=14785000
+[VL_TRIGGERED] a_reload t=15005000
+[VL_TRIGGERED] a_count_dec t=15025000
+[VL_TRIGGERED] a_value_write_ignored t=15515000
+[VL_TRIGGERED] a_flag_clear t=34065000
+[VL_TRIGGERED] a_flag_set t=49725000
+[VL_TRIGGERED] a_reload_zero t=156365000
+VL_STATS expire=4041 oneshot=528 reload=3513 setwins=136 load_at_exp=238 ctrl_at_exp=188 unmapped=701 reset_after_setup=262 clears=532 irq_cycles=9087 wr=6910 rd=6836
+VL_RESULT nonce=669d49d7f71cc44e checks=160008 errors=0
+C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\designs\apb_timer\tb\apb_timer_tb.sv:179: $finish called at 400030000 (1ps)

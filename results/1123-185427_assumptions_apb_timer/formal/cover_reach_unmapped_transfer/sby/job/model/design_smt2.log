@@ -1,0 +1,154 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.70+385 (git sha1 098e46a36, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `vl_formal_top'. Setting top module to vl_formal_top.
+
+2.1. Analyzing design hierarchy..
+Top module:  \vl_formal_top
+Used module:     \apb_timer
+Used module:     \vl_props
+
+2.2. Analyzing design hierarchy..
+Top module:  \vl_formal_top
+Used module:     \apb_timer
+Used module:     \vl_props
+Removed 0 unused modules.
+Module vl_formal_top directly or indirectly contains formal properties -> setting "keep" attribute.
+Module vl_props directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== apb_timer ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       65 wires
+      173 wire bits
+       28 public wires
+       73 public wire bits
+       11 ports
+       28 port bits
+       58 cells
+        6   $anyinit
+        1   $assume
+        3   $eq
+       12   $logic_and
+        5   $logic_not
+        3   $logic_or
+       24   $mux
+        1   $not
+        1   $pmux
+        1   $reduce_bool
+        1   $sub
+
+=== vl_formal_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       15 wires
+       32 wire bits
+       12 public wires
+       29 public wire bits
+        7 ports
+       17 port bits
+        6 cells
+        2   $assume
+        1   $ff
+        1   $logic_not
+        1   $mux
+        1   $not
+        2 submodules
+        1   apb_timer
+        1   vl_props
+
+=== vl_props ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       61 wires
+      109 wire bits
+       42 public wires
+       76 public wire bits
+       11 ports
+       28 port bits
+       47 cells
+        1   $add
+        5   $assume
+        1   $cover
+        4   $eq
+        9   $ff
+        2   $ge
+        9   $logic_and
+        5   $logic_not
+        6   $logic_or
+        3   $mux
+        1   $ne
+        1   $not
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+      111 vl_formal_top
+       58 apb_timer
+       47 vl_props
+
+        +----------Count including submodules.
+        | 
+      141 wires
+      314 wire bits
+       82 public wires
+      178 public wire bits
+       29 ports
+       73 port bits
+        - memories
+        - memory bits
+        - processes
+      111 cells
+        1   $add
+        6   $anyinit
+        8   $assume
+        1   $cover
+        7   $eq
+       10   $ff
+        2   $ge
+       21   $logic_and
+       11   $logic_not
+        9   $logic_or
+       28   $mux
+        1   $ne
+        3   $not
+        1   $pmux
+        1   $reduce_bool
+        1   $sub
+        2 submodules
+        1   apb_timer
+        1   vl_props
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module vl_props.
+Creating SMT-LIBv2 representation of module apb_timer.
+Creating SMT-LIBv2 representation of module vl_formal_top.
+
+End of script. Logfile hash: 533ec9af07
+Yosys 0.70+385 (git sha1 098e46a36, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 11% 2x write_smt2 (0 sec), 11% 2x read_rtlil (0 sec), ...

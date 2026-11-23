@@ -1,0 +1,159 @@
+{
+  "kind": "formal",
+  "design": "apb_timer",
+  "tools": {
+    "iverilog": "Icarus Verilog version 14.0 (devel) (s20260301-972-g5bbcab257-dirty)",
+    "yosys": "Yosys 0.70+385 (git sha1 098e46a36, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)",
+    "sby": "C:\\oss-cad-suite\\oss-cad-suite\\bin\\sby.EXE",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "inputs": {
+    "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\designs\\apb_timer\\rtl\\apb_timer.sv": "3dadbb9a5d6114dbee6b5e833486d5f3872ff812ed945d73e7e123a5a796992b",
+    "props": "5cc83a6616304192574d23dd15508f795ea0bbe69e9165d49c6a7c224dfc5192"
+  },
+  "report": {
+    "design": "apb_timer",
+    "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal",
+    "results": [
+      {
+        "name": "reach_env_penable_after_setup",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_env_penable_after_setup\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.0902311999816447
+      },
+      {
+        "name": "reach_env_setup_then_access",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_env_setup_then_access\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.0933988000033423
+      },
+      {
+        "name": "reach_env_stable_during_transfer",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_env_stable_during_transfer\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.0897868999745697
+      },
+      {
+        "name": "reach_env_idle_in_reset",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_env_idle_in_reset\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.0899535999633372
+      },
+      {
+        "name": "reach_reset_after_setup",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_reset_after_setup\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.5011428999714553
+      },
+      {
+        "name": "reach_write_transfer",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_write_transfer\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.4329713999759406
+      },
+      {
+        "name": "reach_read_transfer",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_read_transfer\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.4329514999408275
+      },
+      {
+        "name": "reach_unmapped_transfer",
+        "kind": "cover",
+        "status": "REACHED",
+        "detail": "reached within 40 cycles",
+        "trace": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1123-185427_assumptions_apb_timer\\formal\\cover_reach_unmapped_transfer\\sby\\job\\engine_0\\trace0.vcd",
+        "wall_s": 1.4313672999851406
+      }
+    ],
+    "error": "",
+    "checks": [
+      {
+        "name": "reach_env_penable_after_setup",
+        "kind": "cover",
+        "job": "cover_reach_env_penable_after_setup",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.09,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_env_stable_during_transfer",
+        "kind": "cover",
+        "job": "cover_reach_env_stable_during_transfer",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.09,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_env_idle_in_reset",
+        "kind": "cover",
+        "job": "cover_reach_env_idle_in_reset",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.09,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_env_setup_then_access",
+        "kind": "cover",
+        "job": "cover_reach_env_setup_then_access",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.09,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_unmapped_transfer",
+        "kind": "cover",
+        "job": "cover_reach_unmapped_transfer",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.43,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_write_transfer",
+        "kind": "cover",
+        "job": "cover_reach_write_transfer",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.43,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_read_transfer",
+        "kind": "cover",
+        "job": "cover_reach_read_transfer",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.43,
+        "status": "PASS"
+      },
+      {
+        "name": "reach_reset_after_setup",
+        "kind": "cover",
+        "job": "cover_reach_reset_after_setup",
+        "engine": "z3",
+        "limit_s": 300,
+        "wall_s": 1.5,
+        "status": "PASS"
+      }
+    ]
+  }
+}
