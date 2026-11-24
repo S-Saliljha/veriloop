@@ -1,0 +1,165 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 6,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-005029_gensva_nemotron-3-ultra-550b-a55b_s6",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 23,
+  "gate_rejected_first": 8,
+  "gate_fixed": 4,
+  "gate_dropped": [
+    {
+      "text": "helper prev_timer_value[7:0] = prdata when (psel && penable && !pwrite && paddr == 4'h8);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper prev_status_flag = prdata[0] when (psel && penable && !pwrite && paddr == 4'hC);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "a_r6_count_decrement: assert property (@(posedge clk) disable iff (!rst_n) \n    (psel && penable && !pwrite && paddr == 4'h8) && \n    $past(psel && penable && !pwrite && paddr == 4'h8) && \n    $past(timer_ctrl_reg[0]) && \n    !$past(psel && penable && pwrite && paddr == 4'h0) && \n    (prev_timer_val",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r6_count_decrement term 0 (got psel && penable && ! pwrite && paddr == 4'h8)"
+    },
+    {
+      "text": "a_r6_count_hold_enable_low: assert property (@(posedge clk) disable iff (!rst_n) \n    (psel && penable && !pwrite && paddr == 4'h8) && \n    $past(psel && penable && !pwrite && paddr == 4'h8) && \n    !$past(timer_ctrl_reg[0]) && \n    !$past(psel && penable && pwrite && paddr == 4'h0)\n    |-> \n    (pr",
+      "error": "$past argument must be a single port name or a constant bit-select of one in a_r6_count_hold_enable_low term 0 (got psel && penable && ! pwrite && paddr == 4'h8)"
+    },
+    {
+      "text": "a_r5_write_value_ignored: assert property (@(posedge clk) disable iff (!rst_n) \n    (psel && penable && pwrite && paddr == 4'h8)\n    |=>\n    (!(psel && penable && !pwrite && paddr == 4'h8) || prdata == prev_timer_value));",
+      "error": "unknown name 'prev_timer_value' in a_r5_write_value_ignored term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r5_write_status_bit0_zero: assert property (@(posedge clk) disable iff (!rst_n) \n    (psel && penable && pwrite && paddr == 4'hC && pwdata[0] == 1'b0)\n    |=>\n    (!(psel && penable && !pwrite && paddr == 4'hC) || prdata[0] == prev_status_flag));",
+      "error": "unknown name 'prev_status_flag' in a_r5_write_status_bit0_zero term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_read_load",
+    "a_r3_read_ctrl",
+    "a_r7_oneshot_stop"
+  ],
+  "vacuous": [
+    "c_e1_auto_reload",
+    "c_e2_one_shot_clear",
+    "c_e3_unmapped_error",
+    "c_e4_load_write_at_expiry"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_outputs",
+    "a_r2_pready",
+    "a_r3_read_value",
+    "a_r3_read_status",
+    "a_r3_read_other",
+    "a_r3_prdata_zero_otherwise",
+    "a_r4_pslverr",
+    "a_r8_irq_with_flag",
+    "a_r5_status_clear",
+    "a_r7_flag_set_on_expiry",
+    "a_r7_autoreload_count"
+  ],
+  "kept_covers": [
+    "c_e5_reset_interrupts_write"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-005029_gensva_nemotron-3-ultra-550b-a55b_s6\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 6649,
+      "completion_tokens": 10746,
+      "total_tokens": 17395,
+      "prompt_tokens_details": {
+        "cached_tokens": 4384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7880
+      },
+      "purpose": "sva_generate",
+      "latency_s": 169.31
+    },
+    {
+      "prompt_tokens": 2425,
+      "completion_tokens": 7526,
+      "total_tokens": 9951,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6708
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 185.07
+    },
+    {
+      "prompt_tokens": 2554,
+      "completion_tokens": 4944,
+      "total_tokens": 7498,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3915
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 91.85
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 6,
+      "kept": 4
+    },
+    "R4": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R5": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 3,
+      "kept": 2
+    },
+    "R8": {
+      "proposed": 1,
+      "kept": 1
+    }
+  },
+  "uncovered_requirements": [
+    "R6"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [
+    {
+      "name": "a_r7_autoreload_count",
+      "kind": "assert",
+      "job": "assert_a_r7_autoreload_count_pdr",
+      "engine": "abc pdr",
+      "limit_s": 600,
+      "wall_s": 478.86,
+      "status": "PASS",
+      "where": "route A"
+    }
+  ],
+  "split": {}
+}

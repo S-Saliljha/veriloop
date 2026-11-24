@@ -1533,3 +1533,9 @@ Files: results/1123-230147_routed_run, results/1124-000533_indicators, results/1
 Commands: python -m veriloop route-d results\1123-213337_campaign --models cerebras:gpt-oss-120b --arm D --max-tokens 20000; python -m veriloop indicators <A1> <A3>; python -m veriloop v3-summary --routed <A3> --splits <A2>.
 Outcome (held-out, pooled 8 samples): route A 79/344 = 23% [19-28%]; route D 102/344 = 30% [25-35%]; route D + split 102/344 = 30%. 0 infra errors. Indicator "counting and expiry captured": route A 0/8, route D 1/8 (s1). Cerebras ledger 0.702 -> 0.833 (cap 4). v3-summary worked unchanged for one design.
 Uncertain: route D gain is real but small; s1 gains most (23% -> 44%).
+
+### 2026-11-24 06:23 IST: APB B1 + B2 done: Nemotron SVA campaign and split rescore
+Files: results/1124-000551_campaign (B1), results/1124-032552_split (B2). Scratch logs deleted.
+Commands: python -m veriloop campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --designs apb_timer --samples 8 --no-repair --arm APB-E2 --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000 --timeout 1800; python -m veriloop rescore results\1124-000551_campaign --split-terms.
+Outcome: B1 route A held-out pooled 147/301 = 49% [43-54%] over 7 samples; s5 TRUNCATED at the 20000 budget (18809 hidden reasoning tokens) = infrastructure, not re-sampled. Per sample 33-67%; testbench kills 43/43 on golden. B2 split: no change (148/301 = 49%).
+Uncertain: B2's route-A recount is 148 vs 147 in B1 (one mutant differs): PDR kill checks near the time limit (9 near limit, 4 PDR fall-backs in B1), so a mutant verdict can flip between runs. Reporting 147 (B1) as the headline; flagged.

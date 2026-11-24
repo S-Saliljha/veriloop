@@ -1,0 +1,156 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 2,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-002145_gensva_nemotron-3-ultra-550b-a55b_s2",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 29,
+  "gate_rejected_first": 13,
+  "gate_fixed": 16,
+  "gate_dropped": [
+    {
+      "text": "helper h_ctrl_reg [7:0] = pwdata when (psel & penable & pwrite & (paddr == 4'h4));",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper h_status_reg [7:0] = prdata when (psel & penable & ~pwrite & (paddr == 4'hC));",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "a_r7_one_shot_expiry: assert property (@(posedge clk) disable iff (!rst_n) (psel & penable & pwrite & (paddr == 4'h0) & (pwdata == 8'h01)) |=> ##[1:3] (psel & penable & pwrite & (paddr == 4'h4) & (pwdata[2:0] == 3'b101)) ##[1:3] (psel & penable & ~pwrite & (paddr == 4'h8) & (prdata == 8'h00)) ##[1:2",
+      "error": "too many alternatives (36); narrow the ranges"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_read_load",
+    "a_r3_read_ctrl_auto_reload",
+    "a_r3_read_ctrl_irq_enable",
+    "a_r2_pslverr_always_low",
+    "a_r4_read_ctrl",
+    "a_r5_write_load_visible",
+    "a_r5_write_ctrl_auto_reload",
+    "a_r5_write_ctrl_irq_enable",
+    "a_r5_write_value_ignored",
+    "a_r5_write_status_clear",
+    "a_r6_load_writes_count",
+    "a_r6_count_decrements",
+    "a_r7_auto_reload_expiry"
+  ],
+  "vacuous": [
+    "c_e3_unmapped_error",
+    "a_r1_reset_registers",
+    "c_e1_auto_reload",
+    "c_e2_one_shot",
+    "c_e4_load_write_at_expiry"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_outputs",
+    "a_r2_pready",
+    "a_r3_read_ctrl_reserved",
+    "a_r3_read_unmapped",
+    "a_r3_prdata_zero_non_read",
+    "a_r4_pslverr_unmapped",
+    "a_r4_pslverr_mapped",
+    "a_r4_pslverr_no_transfer",
+    "a_r8_irq_asserted",
+    "a_r8_irq_deasserted_flag",
+    "a_r8_irq_deasserted_ien",
+    "a_r2_pready_always_high"
+  ],
+  "kept_covers": [
+    "c_e5_reset_interrupts_write"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-002145_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 6649,
+      "completion_tokens": 12071,
+      "total_tokens": 18720,
+      "prompt_tokens_details": {
+        "cached_tokens": 4384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 9297
+      },
+      "purpose": "sva_generate",
+      "latency_s": 277.47
+    },
+    {
+      "prompt_tokens": 2866,
+      "completion_tokens": 2533,
+      "total_tokens": 5399,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 664
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 42.54
+    },
+    {
+      "prompt_tokens": 2049,
+      "completion_tokens": 6239,
+      "total_tokens": 8288,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5407
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 121.72
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 3,
+      "kept": 2
+    },
+    "R3": {
+      "proposed": 6,
+      "kept": 3
+    },
+    "R4": {
+      "proposed": 4,
+      "kept": 3
+    },
+    "R5": {
+      "proposed": 5,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 2,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 3,
+      "kept": 3
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6",
+    "R7"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

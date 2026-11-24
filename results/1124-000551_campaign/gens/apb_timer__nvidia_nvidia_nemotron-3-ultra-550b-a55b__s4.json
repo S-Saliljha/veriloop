@@ -1,0 +1,107 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 4,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-004320_gensva_nemotron-3-ultra-550b-a55b_s4",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 21,
+  "gate_rejected_first": 0,
+  "gate_fixed": 0,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r3_prdata_ctrl"
+  ],
+  "vacuous": [
+    "a_r1_reset_regs"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_outputs",
+    "a_r2_pready",
+    "a_r3_prdata_zero",
+    "a_r3_prdata_load",
+    "a_r4_pslverr_transfer",
+    "a_r4_pslverr_no_xfer",
+    "a_r5_write_load",
+    "a_r5_write_ctrl",
+    "a_r5_write_value_no_err",
+    "a_r5_write_value_no_load_change",
+    "a_r5_write_value_no_ctrl_change",
+    "a_r5_write_status_no_err",
+    "a_r5_write_status_no_load_change",
+    "a_r5_write_status_no_ctrl_change"
+  ],
+  "kept_covers": [
+    "c_e1_auto_reload",
+    "c_e2_one_shot",
+    "c_e3_unmapped",
+    "c_e4_load_write_at_expiry",
+    "c_e5_reset_interrupts_write"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-004320_gensva_nemotron-3-ultra-550b-a55b_s4\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 6649,
+      "completion_tokens": 11291,
+      "total_tokens": 17940,
+      "prompt_tokens_details": {
+        "cached_tokens": 4384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 8218
+      },
+      "purpose": "sva_generate",
+      "latency_s": 155.57
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 2,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 3,
+      "kept": 2
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 8,
+      "kept": 8
+    },
+    "R6": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 0,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6",
+    "R7",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

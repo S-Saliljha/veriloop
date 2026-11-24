@@ -1,0 +1,213 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 7,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-010604_gensva_nemotron-3-ultra-550b-a55b_s7",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 36,
+  "gate_rejected_first": 18,
+  "gate_fixed": 19,
+  "gate_dropped": [
+    {
+      "text": "helper ctrl_reg_shadow [2:0] = pwdata[2:0] when (psel && penable && pwrite && paddr == 4'h4);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper value_reg_shadow [7:0] = prdata when (psel && penable && !pwrite && paddr == 4'h8);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "helper status_reg_shadow [7:0] = prdata when (psel && penable && !pwrite && paddr == 4'hC);",
+      "error": "too many helper registers; at most 4"
+    },
+    {
+      "text": "a_r5_write_ctrl: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && pwrite && paddr == 4'h4) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'h4 && prdata == {5'b0, ctrl_reg_shadow}));",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r5_write_ctrl term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r5_write_value_ignored: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && pwrite && paddr == 4'h8) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'h8 && prdata == value_reg_shadow));",
+      "error": "unknown name 'value_reg_shadow' in a_r5_write_value_ignored term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r5_write_status_no_clear: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && pwrite && paddr == 4'hC && pwdata[0] == 1'b0) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'hC && prdata[0] == status_reg_shadow[0]));",
+      "error": "unknown name 'status_reg_shadow' in a_r5_write_status_no_clear term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r6_count_decrement: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'h8 && prdata != 8'h00 && ctrl_reg_shadow[0] == 1'b1 && !(psel && penable && pwrite && paddr == 4'h0)) |=> ##[1:3] (psel && penable && !pwrite && paddr == 4'h8 && prdata == value_reg_s",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r6_count_decrement term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r6_count_hold_disabled: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'h8 && ctrl_reg_shadow[0] == 1'b0 && !(psel && penable && pwrite && paddr == 4'h0)) |=> ##[1:3] (psel && penable && !pwrite && paddr == 4'h8 && prdata == value_reg_shadow));",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r6_count_hold_disabled term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r7_flag_set: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1'b1) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'hC && prdata[0] == 1'b1));",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r7_flag_set term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r7_auto_reload: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1'b1 && ctrl_reg_shadow[1] == 1'b1) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'h8 && prdata == load_reg_shadow));",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r7_auto_reload term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r7_one_shot_stop: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1'b1 && ctrl_reg_shadow[1] == 1'b0) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r7_one_shot_stop term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r7_load_write_priority_at_expiry: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && pwrite && paddr == 4'h0) ##1 (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1'b1) |=> ##[0:1] (psel && penable && !pwrite && paddr == 4'h8 && prdata ",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r7_load_write_priority_at_expiry term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r7_ctrl_write_priority_at_expiry: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && pwrite && paddr == 4'h4) ##1 (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1'b1 && ctrl_reg_shadow[1] == 1'b0) |=> ##[0:1] (psel && penable && !pwri",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r7_ctrl_write_priority_at_expiry term 1: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r8_irq_asserted: assert property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'hC && prdata[0] == 1'b1 && ctrl_reg_shadow[2] == 1'b1) |-> irq);",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r8_irq_asserted term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "a_r9_irq_not_asserted: assert property (@(posedge clk) disable iff (!rst_n) !(psel && penable && !pwrite && paddr == 4'hC && prdata[0] == 1'b1 && ctrl_reg_shadow[2] == 1'b1) |-> !irq);",
+      "error": "unknown name 'ctrl_reg_shadow' in a_r9_irq_not_asserted term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    },
+    {
+      "text": "c_c5_timer_expiry: cover property (@(posedge clk) disable iff (!rst_n) (psel && penable && !pwrite && paddr == 4'h8 && prdata == 8'h00 && ctrl_reg_shadow[0] == 1'b1));",
+      "error": "unknown name 'ctrl_reg_shadow' in c_c5_timer_expiry term 0: properties may use only design ports and parameters (internal signals are not visible)"
+    }
+  ],
+  "golden_failed": [
+    "a_r3_read_load",
+    "a_r3_read_ctrl",
+    "a_r5_write_load",
+    "a_r5_write_status_clear",
+    "a_r6_load_priority"
+  ],
+  "vacuous": [
+    "c_load_write_read",
+    "c_ctrl_write_read",
+    "c_status_clear",
+    "a_r1_reset_registers",
+    "a_r1_interrupted_write",
+    "c_timer_countdown",
+    "c_one_shot_expiry",
+    "c_unmapped_error",
+    "a_r10_reset_state"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset_outputs",
+    "a_r2_pready",
+    "a_r3_prdata_zero",
+    "a_r3_read_value",
+    "a_r3_read_status",
+    "a_r3_read_unmapped",
+    "a_r4_pslverr_unmapped",
+    "a_r4_pslverr_mapped",
+    "a_r4_pslverr_idle",
+    "a_r8_irq_asserted",
+    "a_r8_irq_deasserted_flag",
+    "a_r8_irq_deasserted_ien",
+    "a_r1_apb_write_setup",
+    "a_r2_apb_read_setup",
+    "a_r3_pready_asserted",
+    "a_r4_pslverr_invalid_addr"
+  ],
+  "kept_covers": [
+    "c_reset_interrupts_write",
+    "c_c1_write_load",
+    "c_c2_write_ctrl",
+    "c_c3_read_value",
+    "c_c4_read_status",
+    "c_c6_irq_generated"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-010604_gensva_nemotron-3-ultra-550b-a55b_s7\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 6649,
+      "completion_tokens": 11579,
+      "total_tokens": 18228,
+      "prompt_tokens_details": {
+        "cached_tokens": 4384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7919
+      },
+      "purpose": "sva_generate",
+      "latency_s": 702.24
+    },
+    {
+      "prompt_tokens": 3981,
+      "completion_tokens": 17889,
+      "total_tokens": 21870,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 15796
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 337.16
+    },
+    {
+      "prompt_tokens": 2754,
+      "completion_tokens": 2852,
+      "total_tokens": 5606,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 870
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 46.06
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 4,
+      "kept": 2
+    },
+    "R2": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R3": {
+      "proposed": 7,
+      "kept": 5
+    },
+    "R4": {
+      "proposed": 4,
+      "kept": 4
+    },
+    "R5": {
+      "proposed": 2,
+      "kept": 0
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 0,
+      "kept": 0
+    },
+    "R8": {
+      "proposed": 3,
+      "kept": 3
+    }
+  },
+  "uncovered_requirements": [
+    "R5",
+    "R6",
+    "R7"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

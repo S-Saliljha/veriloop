@@ -1,0 +1,137 @@
+{
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 0,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-000551_gensva_nemotron-3-ultra-550b-a55b_s0",
+  "grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "max_tokens": 20000,
+  "mode": "whole",
+  "spec_version": "v2",
+  "prompt_version": "v5",
+  "status": "OK",
+  "error": "",
+  "proposed": 26,
+  "gate_rejected_first": 6,
+  "gate_fixed": 6,
+  "gate_dropped": [],
+  "golden_failed": [
+    "a_r3_read_load",
+    "a_r3_read_ctrl",
+    "a_r5_write_status_clear",
+    "a_r7_expiry_sets_irq",
+    "a_r8_irq_eq_flag_and_ien",
+    "a_r8_irq_clear_on_status_write",
+    "a_r5_write_ctrl",
+    "a_r5_write_value_ignored",
+    "a_r6_count_down",
+    "a_r7_expiry_auto_reload"
+  ],
+  "vacuous": [
+    "c_reset"
+  ],
+  "tool_errors": [],
+  "kept_asserts": [
+    "a_r1_reset",
+    "a_r2_pready",
+    "a_r3_prdata_zero_otherwise",
+    "a_r3_read_unmapped",
+    "a_r4_pslverr_unmapped",
+    "a_r4_pslverr_zero_otherwise",
+    "a_r7_expiry_one_shot",
+    "a_r5_write_load"
+  ],
+  "kept_covers": [
+    "c_write_load",
+    "c_write_ctrl",
+    "c_read_value",
+    "c_expiry_auto_reload",
+    "c_expiry_one_shot",
+    "c_unmapped_error",
+    "c_status_clear"
+  ],
+  "bounded_only": [],
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-000551_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+  "usage": [
+    {
+      "prompt_tokens": 6649,
+      "completion_tokens": 17902,
+      "total_tokens": 24551,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 15725
+      },
+      "purpose": "sva_generate",
+      "latency_s": 290.09
+    },
+    {
+      "prompt_tokens": 1979,
+      "completion_tokens": 6821,
+      "total_tokens": 8800,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5963
+      },
+      "purpose": "sva_fix_1",
+      "latency_s": 158.55
+    },
+    {
+      "prompt_tokens": 1192,
+      "completion_tokens": 2114,
+      "total_tokens": 3306,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1990
+      },
+      "purpose": "sva_fix_2",
+      "latency_s": 33.38
+    }
+  ],
+  "requirements": {
+    "R1": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R2": {
+      "proposed": 1,
+      "kept": 1
+    },
+    "R3": {
+      "proposed": 4,
+      "kept": 2
+    },
+    "R4": {
+      "proposed": 2,
+      "kept": 2
+    },
+    "R5": {
+      "proposed": 4,
+      "kept": 1
+    },
+    "R6": {
+      "proposed": 1,
+      "kept": 0
+    },
+    "R7": {
+      "proposed": 3,
+      "kept": 1
+    },
+    "R8": {
+      "proposed": 2,
+      "kept": 0
+    }
+  },
+  "uncovered_requirements": [
+    "R6",
+    "R8"
+  ],
+  "untraced_asserts": [],
+  "feedback": {},
+  "near_limit_checks": [],
+  "split": {}
+}

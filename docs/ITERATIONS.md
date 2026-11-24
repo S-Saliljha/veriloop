@@ -515,3 +515,6 @@ Command: python -m veriloop v3-summary --routed ... --splits ... Folder: results
 Commands: route-d results\1123-213337_campaign --models cerebras:gpt-oss-120b --arm D --max-tokens 20000; indicators; v3-summary.
 Folders: results/1123-230147_routed_run, results/1124-000533_indicators, results/1124-000534_v3_summary.
 Held-out pooled (8 samples): route A 79/344 = 23% [19-28%]; route D 102/344 = 30% [25-35%]; D+split 30%. Infra errors 0. Indicator 0/8 (A) vs 1/8 (D).
+
+### 2026-11-24 06:23 IST: APB B1/B2: Nemotron SVA campaign and split
+Folders: results/1124-000551_campaign, results/1124-032552_split. Held-out pooled route A 147/301 = 49% [43-54%] (7 samples; s5 truncated, infra); split 148/301 (1-mutant recount difference, PDR near limit). Tests not re-run.
