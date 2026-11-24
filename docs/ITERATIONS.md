@@ -518,3 +518,6 @@ Held-out pooled (8 samples): route A 79/344 = 23% [19-28%]; route D 102/344 = 30
 
 ### 2026-11-24 06:23 IST: APB B1/B2: Nemotron SVA campaign and split
 Folders: results/1124-000551_campaign, results/1124-032552_split. Held-out pooled route A 147/301 = 49% [43-54%] (7 samples; s5 truncated, infra); split 148/301 (1-mutant recount difference, PDR near limit). Tests not re-run.
+
+### 2026-11-24 10:02 IST: APB B3/B4: Nemotron route D and indicators
+Folders: results/1124-062326_routed_run, results/1124-100155_indicators, results/1124-100155_v3_summary. Held-out pooled (7): route A 148/301 = 49%; route D 154/301 = 51% [46-57%]; D+split same. Infra 1 (truncated route-D reply, s6). Indicator 6/7 both routes.

@@ -1,0 +1,1341 @@
+{
+  "routed": [
+    "1124-062326_routed_run"
+  ],
+  "splits": [
+    "1124-032552_split"
+  ],
+  "designs": {
+    "apb_timer": {
+      "valid": 43,
+      "models": {
+        "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+          "samples": [
+            {
+              "sample": 0,
+              "source": "1124-000551_campaign",
+              "source_sample": 0,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CNI_008_L70",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_031_L71",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "ROR_005_L26",
+                  "SAC_002_L29",
+                  "SAC_005_L36",
+                  "SAH_001_L56"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CNI_008_L70",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_031_L71",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "ROR_005_L26",
+                  "SAC_002_L29",
+                  "SAC_005_L36",
+                  "SAH_001_L56"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CNI_008_L70",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_031_L71",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "ROR_005_L26",
+                  "SAC_002_L29",
+                  "SAC_005_L36",
+                  "SAH_001_L56"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CNI_008_L70",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_031_L71",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "ROR_005_L26",
+                  "SAC_002_L29",
+                  "SAC_005_L36",
+                  "SAH_001_L56"
+                ]
+              },
+              "route_a": {
+                "proposed": 26,
+                "gate_rejected_first": 6,
+                "gate_dropped": 0,
+                "golden_failed": 10,
+                "kept_asserts": 8,
+                "uncovered": [
+                  "R6",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 7,
+                "kept_asserts": 8,
+                "uncovered": [
+                  "R6",
+                  "R8"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 3
+              }
+            },
+            {
+              "sample": 1,
+              "source": "1124-000551_campaign",
+              "source_sample": 1,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ]
+              },
+              "route_a": {
+                "proposed": 25,
+                "gate_rejected_first": 2,
+                "gate_dropped": 0,
+                "golden_failed": 14,
+                "kept_asserts": 15,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 2,
+                "kept_asserts": 18,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 12
+              }
+            },
+            {
+              "sample": 2,
+              "source": "1124-000551_campaign",
+              "source_sample": 2,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAC_006_L37",
+                  "SAH_007_L69"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAC_006_L37",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAC_006_L37",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAC_006_L37",
+                  "SAH_007_L69"
+                ]
+              },
+              "route_a": {
+                "proposed": 29,
+                "gate_rejected_first": 13,
+                "gate_dropped": 3,
+                "golden_failed": 13,
+                "kept_asserts": 12,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 6,
+                "kept_asserts": 14,
+                "uncovered": [
+                  "R6",
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 8
+              }
+            },
+            {
+              "sample": 3,
+              "source": "1124-000551_campaign",
+              "source_sample": 3,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ]
+              },
+              "route_a": {
+                "proposed": 22,
+                "gate_rejected_first": 11,
+                "gate_dropped": 0,
+                "golden_failed": 3,
+                "kept_asserts": 14,
+                "uncovered": []
+              },
+              "route_d": {
+                "golden_failed": 1,
+                "kept_asserts": 14,
+                "uncovered": [],
+                "infra_errors": 0,
+                "failed_an_example": 2
+              }
+            },
+            {
+              "sample": 4,
+              "source": "1124-000551_campaign",
+              "source_sample": 4,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_005_L36",
+                  "SAH_001_L56"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_030_L69",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAC_005_L36",
+                  "SAH_001_L56",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_030_L69",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAC_005_L36",
+                  "SAH_001_L56",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_005_L36",
+                  "SAH_001_L56"
+                ]
+              },
+              "route_a": {
+                "proposed": 21,
+                "gate_rejected_first": 0,
+                "gate_dropped": 0,
+                "golden_failed": 1,
+                "kept_asserts": 14,
+                "uncovered": [
+                  "R6",
+                  "R7",
+                  "R8"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 1,
+                "kept_asserts": 24,
+                "uncovered": [
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 1
+              }
+            },
+            {
+              "sample": 6,
+              "source": "1124-000551_campaign",
+              "source_sample": 6,
+              "kills": {
+                "route_a": [
+                  "AOR_001_L60",
+                  "CNI_001_L34",
+                  "CNI_004_L58",
+                  "CNI_006_L61",
+                  "CNI_008_L70",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_022_L59",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_001_L56",
+                  "SAH_004_L62",
+                  "SAH_006_L68",
+                  "SAH_007_L69"
+                ],
+                "examples": [
+                  "AOR_001_L60",
+                  "CNI_001_L34",
+                  "CNI_004_L58",
+                  "CNI_006_L61",
+                  "CNI_008_L70",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_022_L59",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_001_L56",
+                  "SAH_004_L62",
+                  "SAH_006_L68",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "AOR_001_L60",
+                  "CNI_001_L34",
+                  "CNI_004_L58",
+                  "CNI_006_L61",
+                  "CNI_008_L70",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_022_L59",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_001_L56",
+                  "SAH_004_L62",
+                  "SAH_006_L68",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "AOR_001_L60",
+                  "CNI_001_L34",
+                  "CNI_004_L58",
+                  "CNI_006_L61",
+                  "CNI_008_L70",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_013_L39",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_022_L59",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_001_L56",
+                  "SAH_004_L62",
+                  "SAH_006_L68",
+                  "SAH_007_L69"
+                ]
+              },
+              "route_a": {
+                "proposed": 23,
+                "gate_rejected_first": 8,
+                "gate_dropped": 6,
+                "golden_failed": 3,
+                "kept_asserts": 11,
+                "uncovered": [
+                  "R6"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 1,
+                "kept_asserts": 11,
+                "uncovered": [
+                  "R6"
+                ],
+                "infra_errors": 1,
+                "failed_an_example": 2
+              }
+            },
+            {
+              "sample": 7,
+              "source": "1124-000551_campaign",
+              "source_sample": 7,
+              "kills": {
+                "route_a": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "examples_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ],
+                "route_a_split": [
+                  "CNI_001_L34",
+                  "CNI_009_L74",
+                  "CRP_002_L25",
+                  "CRP_003_L25",
+                  "CRP_004_L25",
+                  "CRP_009_L37",
+                  "CRP_017_L49",
+                  "CRP_020_L52",
+                  "CRP_030_L69",
+                  "CRP_035_L77",
+                  "LOR_001_L22",
+                  "LOR_003_L24",
+                  "LOR_004_L25",
+                  "LOR_008_L29",
+                  "LOR_009_L29",
+                  "LOR_010_L30",
+                  "ROR_003_L25",
+                  "ROR_004_L25",
+                  "SAC_002_L29",
+                  "SAC_003_L30",
+                  "SAH_007_L69"
+                ]
+              },
+              "route_a": {
+                "proposed": 36,
+                "gate_rejected_first": 18,
+                "gate_dropped": 16,
+                "golden_failed": 5,
+                "kept_asserts": 16,
+                "uncovered": [
+                  "R5",
+                  "R6",
+                  "R7"
+                ]
+              },
+              "route_d": {
+                "golden_failed": 5,
+                "kept_asserts": 17,
+                "uncovered": [
+                  "R6",
+                  "R7"
+                ],
+                "infra_errors": 0,
+                "failed_an_example": 4
+              }
+            }
+          ],
+          "summary": {
+            "route_a": {
+              "samples": 7,
+              "single": {
+                "each": [
+                  [
+                    18,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ],
+                  [
+                    14,
+                    43
+                  ],
+                  [
+                    30,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ]
+                ],
+                "mean": 0.49169435215946844
+              },
+              "pairs": {
+                "count": 21,
+                "mean": 0.592469545957918,
+                "min": 0.4186046511627907,
+                "max": 0.7674418604651163
+              },
+              "all": {
+                "killed": 34,
+                "valid": 43,
+                "rate": 0.7906976744186046,
+                "ci95": [
+                  0.6479406820576336,
+                  0.8857729400218853
+                ]
+              }
+            },
+            "route_a_split": {
+              "samples": 7,
+              "single": {
+                "each": [
+                  [
+                    18,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ],
+                  [
+                    14,
+                    43
+                  ],
+                  [
+                    30,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ]
+                ],
+                "mean": 0.49169435215946844
+              },
+              "pairs": {
+                "count": 21,
+                "mean": 0.592469545957918,
+                "min": 0.4186046511627907,
+                "max": 0.7674418604651163
+              },
+              "all": {
+                "killed": 34,
+                "valid": 43,
+                "rate": 0.7906976744186046,
+                "ci95": [
+                  0.6479406820576336,
+                  0.8857729400218853
+                ]
+              }
+            },
+            "examples": {
+              "samples": 7,
+              "single": {
+                "each": [
+                  [
+                    18,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ],
+                  [
+                    20,
+                    43
+                  ],
+                  [
+                    30,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ]
+                ],
+                "mean": 0.5116279069767442
+              },
+              "pairs": {
+                "count": 21,
+                "mean": 0.6013289036544851,
+                "min": 0.4883720930232558,
+                "max": 0.7674418604651163
+              },
+              "all": {
+                "killed": 34,
+                "valid": 43,
+                "rate": 0.7906976744186046,
+                "ci95": [
+                  0.6479406820576336,
+                  0.8857729400218853
+                ]
+              }
+            },
+            "examples_split": {
+              "samples": 7,
+              "single": {
+                "each": [
+                  [
+                    18,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    22,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ],
+                  [
+                    20,
+                    43
+                  ],
+                  [
+                    30,
+                    43
+                  ],
+                  [
+                    21,
+                    43
+                  ]
+                ],
+                "mean": 0.5116279069767442
+              },
+              "pairs": {
+                "count": 21,
+                "mean": 0.6013289036544851,
+                "min": 0.4883720930232558,
+                "max": 0.7674418604651163
+              },
+              "all": {
+                "killed": 34,
+                "valid": 43,
+                "rate": 0.7906976744186046,
+                "ci95": [
+                  0.6479406820576336,
+                  0.8857729400218853
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "spend": {
+    "1124-062326_routed_run": {
+      "before": {
+        "cerebras": 0.833479
+      },
+      "after": {
+        "cerebras": 0.833479
+      }
+    }
+  },
+  "indicators": [
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    }
+  ]
+}

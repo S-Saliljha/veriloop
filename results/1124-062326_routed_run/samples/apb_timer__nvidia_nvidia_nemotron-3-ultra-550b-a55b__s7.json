@@ -1,0 +1,306 @@
+{
+  "design": "apb_timer",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 7,
+  "source": "1124-000551_campaign",
+  "source_sample": 7,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-010604_gensva_nemotron-3-ultra-550b-a55b_s7\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-010604_gensva_nemotron-3-ultra-550b-a55b_s7\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 36,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [
+      "R7"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r3_read_load",
+          "a_r3_read_ctrl",
+          "a_r5_write_load",
+          "a_r6_load_priority"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_write_load": [
+            "E1",
+            5
+          ],
+          "a_r6_load_priority": [
+            "E1",
+            7
+          ],
+          "a_r3_read_ctrl": [
+            "E2",
+            9
+          ],
+          "a_r3_read_load": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_read_load",
+              "a_r3_read_ctrl",
+              "a_r5_write_load",
+              "a_r6_load_priority"
+            ],
+            "nudged": [
+              "R7"
+            ],
+            "gate_rejected": [
+              "too many helper registers; at most 4",
+              "unknown name 'ctrl_reg_shadow' in a_r7_load_priority_at_expiry term 0: properties may use only design ports and parameters (internal signals are not visible)"
+            ]
+          }
+        ],
+        "replaced": [
+          "a_r5_write_load"
+        ],
+        "dropped": [
+          "a_r3_read_ctrl",
+          "a_r3_read_load",
+          "a_r6_load_priority"
+        ],
+        "added": [
+          "a_r7_ctrl_priority_at_expiry",
+          "a_r7_expiry_auto_reload",
+          "a_r7_expiry_one_shot",
+          "a_r7_expiry_sets_flag",
+          "a_r8_irq_matches"
+        ],
+        "gate_rejected": [
+          "too many helper registers; at most 4",
+          "unknown name 'ctrl_reg_shadow' in a_r7_load_priority_at_expiry term 0: properties may use only design ports and parameters (internal signals are not visible)"
+        ],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [
+          "a_r8_irq_matches"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r8_irq_matches": [
+            "E1",
+            10
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r8_irq_matches"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r8_irq_matches"
+        ],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "prompt_tokens": 7997,
+        "completion_tokens": 12934,
+        "total_tokens": 20931,
+        "prompt_tokens_details": {
+          "cached_tokens": 4384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12032
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 191.44
+      },
+      {
+        "prompt_tokens": 1551,
+        "completion_tokens": 6948,
+        "total_tokens": 8499,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6618
+        },
+        "purpose": "sva_example_1_1_fix1",
+        "latency_s": 78.11
+      },
+      {
+        "prompt_tokens": 1237,
+        "completion_tokens": 3573,
+        "total_tokens": 4810,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3369
+        },
+        "purpose": "sva_example_1_1_fix2",
+        "latency_s": 52.2
+      },
+      {
+        "prompt_tokens": 6903,
+        "completion_tokens": 5103,
+        "total_tokens": 12006,
+        "prompt_tokens_details": {
+          "cached_tokens": 4384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5014
+        },
+        "purpose": "sva_example_2_1",
+        "latency_s": 85.49
+      },
+      {
+        "prompt_tokens": 1165,
+        "completion_tokens": 971,
+        "total_tokens": 2136,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 873
+        },
+        "purpose": "sva_example_2_1_fix1",
+        "latency_s": 15.33
+      },
+      {
+        "prompt_tokens": 1213,
+        "completion_tokens": 16526,
+        "total_tokens": 17739,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16432
+        },
+        "purpose": "sva_example_2_1_fix2",
+        "latency_s": 239.01
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1124-062326_routed_run\\runs\\apb_timer\\nvidia_nvidia_nemotron-3-ultra-550b-a55b_s7\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "examples_failing_end": [],
+    "end_props": 38,
+    "golden_failed": [
+      "a_r5_write_status_clear",
+      "a_r7_expiry_sets_flag",
+      "a_r7_expiry_auto_reload",
+      "a_r7_expiry_one_shot",
+      "a_r8_irq_matches"
+    ],
+    "vacuous": [
+      "c_load_write_read",
+      "c_ctrl_write_read",
+      "c_status_clear",
+      "a_r1_reset_registers",
+      "a_r1_interrupted_write",
+      "c_timer_countdown",
+      "c_one_shot_expiry",
+      "c_unmapped_error",
+      "a_r10_reset_state",
+      "a_r7_ctrl_priority_at_expiry"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset_outputs",
+      "a_r2_pready",
+      "a_r3_prdata_zero",
+      "a_r3_read_value",
+      "a_r3_read_status",
+      "a_r3_read_unmapped",
+      "a_r4_pslverr_unmapped",
+      "a_r4_pslverr_mapped",
+      "a_r4_pslverr_idle",
+      "a_r8_irq_asserted",
+      "a_r8_irq_deasserted_flag",
+      "a_r8_irq_deasserted_ien",
+      "a_r1_apb_write_setup",
+      "a_r2_apb_read_setup",
+      "a_r3_pready_asserted",
+      "a_r4_pslverr_invalid_addr",
+      "a_r5_write_load"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 4,
+        "kept": 2
+      },
+      "R2": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R3": {
+        "proposed": 5,
+        "kept": 5
+      },
+      "R4": {
+        "proposed": 4,
+        "kept": 4
+      },
+      "R5": {
+        "proposed": 2,
+        "kept": 1
+      },
+      "R6": {
+        "proposed": 0,
+        "kept": 0
+      },
+      "R7": {
+        "proposed": 4,
+        "kept": 0
+      },
+      "R8": {
+        "proposed": 4,
+        "kept": 3
+      }
+    },
+    "uncovered_requirements": [
+      "R6",
+      "R7"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r5_write_status_clear",
+        "a_r7_expiry_sets_flag",
+        "a_r7_expiry_auto_reload",
+        "a_r7_expiry_one_shot",
+        "a_r8_irq_matches"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

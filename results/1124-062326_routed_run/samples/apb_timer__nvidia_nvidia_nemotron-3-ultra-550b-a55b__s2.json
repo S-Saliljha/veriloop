@@ -1,0 +1,249 @@
+{
+  "design": "apb_timer",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 2,
+  "source": "1124-000551_campaign",
+  "source_sample": 2,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-002145_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-002145_gensva_nemotron-3-ultra-550b-a55b_s2\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 31,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r3_read_load",
+          "a_r2_pslverr_always_low",
+          "a_r4_read_ctrl",
+          "a_r5_write_load_visible",
+          "a_r5_write_ctrl_auto_reload",
+          "a_r5_write_ctrl_irq_enable",
+          "a_r6_load_writes_count",
+          "a_r6_count_decrements"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r5_write_load_visible": [
+            "E1",
+            6
+          ],
+          "a_r6_load_writes_count": [
+            "E1",
+            6
+          ],
+          "a_r5_write_ctrl_auto_reload": [
+            "E1",
+            8
+          ],
+          "a_r5_write_ctrl_irq_enable": [
+            "E1",
+            8
+          ],
+          "a_r6_count_decrements": [
+            "E1",
+            11
+          ],
+          "a_r4_read_ctrl": [
+            "E2",
+            10
+          ],
+          "a_r2_pslverr_always_low": [
+            "E3",
+            5
+          ],
+          "a_r3_read_load": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_read_load",
+              "a_r2_pslverr_always_low",
+              "a_r4_read_ctrl",
+              "a_r5_write_load_visible",
+              "a_r5_write_ctrl_auto_reload"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          },
+          {
+            "request": 2,
+            "sent": [
+              "a_r5_write_ctrl_irq_enable",
+              "a_r6_load_writes_count",
+              "a_r6_count_decrements"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [
+          "a_r5_write_ctrl_auto_reload",
+          "a_r5_write_load_visible",
+          "a_r5_write_ctrl_irq_enable"
+        ],
+        "dropped": [
+          "a_r2_pslverr_always_low",
+          "a_r3_read_load",
+          "a_r4_read_ctrl",
+          "a_r6_count_decrements",
+          "a_r6_load_writes_count"
+        ],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      },
+      {
+        "round": 2,
+        "failing": [],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {},
+        "requests": [],
+        "replaced": [],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [],
+    "usage": [
+      {
+        "prompt_tokens": 8272,
+        "completion_tokens": 8190,
+        "total_tokens": 16462,
+        "prompt_tokens_details": {
+          "cached_tokens": 4384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8069
+        },
+        "purpose": "sva_example_1_1",
+        "latency_s": 133.91
+      },
+      {
+        "prompt_tokens": 7911,
+        "completion_tokens": 5142,
+        "total_tokens": 13053,
+        "prompt_tokens_details": {
+          "cached_tokens": 4384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5074
+        },
+        "purpose": "sva_example_1_2",
+        "latency_s": 77.99
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1124-062326_routed_run\\runs\\apb_timer\\nvidia_nvidia_nemotron-3-ultra-550b-a55b_s2\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "examples_failing_end": [],
+    "end_props": 26,
+    "golden_failed": [
+      "a_r3_read_ctrl_auto_reload",
+      "a_r3_read_ctrl_irq_enable",
+      "a_r5_write_value_ignored",
+      "a_r5_write_status_clear",
+      "a_r7_auto_reload_expiry",
+      "a_r5_write_ctrl_irq_enable"
+    ],
+    "vacuous": [
+      "c_e3_unmapped_error",
+      "a_r1_reset_registers",
+      "c_e1_auto_reload",
+      "c_e2_one_shot",
+      "c_e4_load_write_at_expiry"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset_outputs",
+      "a_r2_pready",
+      "a_r3_read_ctrl_reserved",
+      "a_r3_read_unmapped",
+      "a_r3_prdata_zero_non_read",
+      "a_r4_pslverr_unmapped",
+      "a_r4_pslverr_mapped",
+      "a_r4_pslverr_no_transfer",
+      "a_r8_irq_asserted",
+      "a_r8_irq_deasserted_flag",
+      "a_r8_irq_deasserted_ien",
+      "a_r2_pready_always_high",
+      "a_r5_write_load_visible",
+      "a_r5_write_ctrl_auto_reload"
+    ],
+    "near_limit_checks": [],
+    "requirements": {
+      "R1": {
+        "proposed": 2,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 2,
+        "kept": 2
+      },
+      "R3": {
+        "proposed": 5,
+        "kept": 3
+      },
+      "R4": {
+        "proposed": 3,
+        "kept": 3
+      },
+      "R5": {
+        "proposed": 5,
+        "kept": 2
+      },
+      "R6": {
+        "proposed": 0,
+        "kept": 0
+      },
+      "R7": {
+        "proposed": 1,
+        "kept": 0
+      },
+      "R8": {
+        "proposed": 3,
+        "kept": 3
+      }
+    },
+    "uncovered_requirements": [
+      "R6",
+      "R7"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r3_read_ctrl_auto_reload",
+        "a_r3_read_ctrl_irq_enable",
+        "a_r5_write_value_ignored",
+        "a_r5_write_status_clear",
+        "a_r7_auto_reload_expiry",
+        "a_r5_write_ctrl_irq_enable"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

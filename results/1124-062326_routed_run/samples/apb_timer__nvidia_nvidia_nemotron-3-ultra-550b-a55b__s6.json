@@ -1,0 +1,214 @@
+{
+  "design": "apb_timer",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "sample": 6,
+  "source": "1124-000551_campaign",
+  "source_sample": 6,
+  "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-005029_gensva_nemotron-3-ultra-550b-a55b_s6\\final.props",
+  "gated": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-005029_gensva_nemotron-3-ultra-550b-a55b_s6\\gated.props",
+  "gen_grammar": "v5",
+  "spec_file": "spec_v2.md",
+  "route_d": {
+    "rounds_max": 2,
+    "batch": 5,
+    "grammar": "v5",
+    "spec_file": "spec_v2.md",
+    "start_props": 19,
+    "start_props_rejected_by_gate": [],
+    "nudged_requirements": [
+      "R6"
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "failing": [
+          "a_r3_read_load",
+          "a_r3_read_ctrl"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r3_read_ctrl": [
+            "E2",
+            9
+          ],
+          "a_r3_read_load": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_read_load",
+              "a_r3_read_ctrl"
+            ],
+            "nudged": [
+              "R6"
+            ],
+            "infra": "TRUNCATED: TRUNCATED: the reply was cut off by the 20000-token reply budget (20000 completion tokens, 20000 of them hidden reasoning)"
+          }
+        ],
+        "replaced": [],
+        "dropped": [],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 1
+      },
+      {
+        "round": 2,
+        "failing": [
+          "a_r3_read_load",
+          "a_r3_read_ctrl"
+        ],
+        "skipped_unspecified": 0,
+        "unchecked_icarus": [],
+        "first_violation": {
+          "a_r3_read_ctrl": [
+            "E2",
+            9
+          ],
+          "a_r3_read_load": [
+            "E5",
+            7
+          ]
+        },
+        "requests": [
+          {
+            "request": 1,
+            "sent": [
+              "a_r3_read_load",
+              "a_r3_read_ctrl"
+            ],
+            "nudged": [],
+            "gate_rejected": []
+          }
+        ],
+        "replaced": [],
+        "dropped": [
+          "a_r3_read_ctrl",
+          "a_r3_read_load"
+        ],
+        "added": [],
+        "gate_rejected": [],
+        "infra": 0
+      }
+    ],
+    "infra_errors": [
+      {
+        "round": 1,
+        "request": 1,
+        "error": "TRUNCATED: TRUNCATED: the reply was cut off by the 20000-token reply budget (20000 completion tokens, 20000 of them hidden reasoning)"
+      }
+    ],
+    "usage": [
+      {
+        "prompt_tokens": 7144,
+        "completion_tokens": 6992,
+        "total_tokens": 14136,
+        "prompt_tokens_details": {
+          "cached_tokens": 4384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6985
+        },
+        "purpose": "sva_example_2_1",
+        "latency_s": 123.39
+      }
+    ],
+    "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1124-062326_routed_run\\runs\\apb_timer\\nvidia_nvidia_nemotron-3-ultra-550b-a55b_s6\\final_examples.props",
+    "examples": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "examples_failing_end": [],
+    "end_props": 17,
+    "golden_failed": [
+      "a_r7_oneshot_stop"
+    ],
+    "vacuous": [
+      "c_e1_auto_reload",
+      "c_e2_one_shot_clear",
+      "c_e3_unmapped_error",
+      "c_e4_load_write_at_expiry"
+    ],
+    "bounded_only": [],
+    "tool_errors": [],
+    "kept_asserts": [
+      "a_r1_reset_outputs",
+      "a_r2_pready",
+      "a_r3_read_value",
+      "a_r3_read_status",
+      "a_r3_read_other",
+      "a_r3_prdata_zero_otherwise",
+      "a_r4_pslverr",
+      "a_r8_irq_with_flag",
+      "a_r5_status_clear",
+      "a_r7_flag_set_on_expiry",
+      "a_r7_autoreload_count"
+    ],
+    "near_limit_checks": [
+      {
+        "name": "a_r7_autoreload_count",
+        "kind": "assert",
+        "job": "assert_a_r7_autoreload_count_pdr",
+        "engine": "abc pdr",
+        "limit_s": 600,
+        "wall_s": 399.77,
+        "status": "PASS",
+        "where": "route D"
+      }
+    ],
+    "requirements": {
+      "R1": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R2": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R3": {
+        "proposed": 4,
+        "kept": 4
+      },
+      "R4": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R5": {
+        "proposed": 1,
+        "kept": 1
+      },
+      "R6": {
+        "proposed": 0,
+        "kept": 0
+      },
+      "R7": {
+        "proposed": 3,
+        "kept": 2
+      },
+      "R8": {
+        "proposed": 1,
+        "kept": 1
+      }
+    },
+    "uncovered_requirements": [
+      "R6"
+    ],
+    "split": {
+      "split_from": {},
+      "tried": 0,
+      "kept_n": 0,
+      "unsplittable": [
+        "a_r7_oneshot_stop"
+      ],
+      "error": null,
+      "kept_names": []
+    }
+  }
+}

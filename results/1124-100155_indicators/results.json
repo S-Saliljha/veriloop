@@ -1,0 +1,370 @@
+{
+  "indicators": {
+    "uart_tx": {
+      "name": "data path captured",
+      "mutants": [
+        "SAH_002_L35",
+        "CRP_009_L45",
+        "SAH_008_L58",
+        "SAH_009_L59",
+        "CNI_005_L54",
+        "ROR_004_L54"
+      ]
+    },
+    "rr_arbiter": {
+      "name": "reset priority captured",
+      "mutants": [
+        "SAH_001_L34"
+      ]
+    },
+    "apb_timer": {
+      "name": "counting and expiry captured",
+      "mutants": [
+        "LOR_007_L26",
+        "CRP_005_L26",
+        "ROR_007_L59",
+        "SAH_003_L60",
+        "CRP_024_L60",
+        "LND_004_L70"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-000551_campaign",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 0,
+      "captured": true,
+      "kills": [
+        "CRP_005_L26",
+        "LND_004_L70"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 1,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 2,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 3,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 4,
+      "captured": false,
+      "kills": []
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 6,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26",
+        "CRP_024_L60"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "route A",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    },
+    {
+      "folder": "1124-062326_routed_run",
+      "design": "apb_timer",
+      "indicator": "counting and expiry captured",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "variant": "examples_split",
+      "sample": 7,
+      "captured": true,
+      "kills": [
+        "LOR_007_L26"
+      ]
+    }
+  ]
+}

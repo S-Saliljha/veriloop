@@ -1539,3 +1539,9 @@ Files: results/1124-000551_campaign (B1), results/1124-032552_split (B2). Scratc
 Commands: python -m veriloop campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --designs apb_timer --samples 8 --no-repair --arm APB-E2 --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000 --timeout 1800; python -m veriloop rescore results\1124-000551_campaign --split-terms.
 Outcome: B1 route A held-out pooled 147/301 = 49% [43-54%] over 7 samples; s5 TRUNCATED at the 20000 budget (18809 hidden reasoning tokens) = infrastructure, not re-sampled. Per sample 33-67%; testbench kills 43/43 on golden. B2 split: no change (148/301 = 49%).
 Uncertain: B2's route-A recount is 148 vs 147 in B1 (one mutant differs): PDR kill checks near the time limit (9 near limit, 4 PDR fall-backs in B1), so a mutant verdict can flip between runs. Reporting 147 (B1) as the headline; flagged.
+
+### 2026-11-24 10:02 IST: APB B3 + B4 done: Nemotron route D, indicators, v3-summary
+Files: results/1124-062326_routed_run (B3), results/1124-100155_indicators, results/1124-100155_v3_summary. Scratch logs deleted.
+Commands: route-d results\1124-000551_campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800; indicators <B1> <B3>; v3-summary --routed <B3> --splits <B2>.
+Outcome (held-out pooled, 7 samples): route A 148/301 = 49% [44-55%]; route D 154/301 = 51% [46-57%]; D+split 154/301. Only s4 improved (33% -> 47%). 1 infra: s6 route-D reply TRUNCATED at 20000 (all hidden reasoning); that sample keeps its route-A score, not retried. Indicator "counting and expiry captured": 6/7 (route A and D alike; s4 no). Cerebras ledger unchanged at 0.833.
+Uncertain: route-A recount is 148 here and in B2 vs 147 in B1 (PDR near limit).
