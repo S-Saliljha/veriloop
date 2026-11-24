@@ -319,3 +319,69 @@ n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 
 * Route B is reference-informed and is reported in the v1 sections (accounting fixed 2026-11-14, `2b99906`, `06eb8af`), not here; v2's reference-free feedback is route D.
 * The arbiter's three line-34 mutants stay unkilled by gpt-oss in all 8 samples.
 * The APB timer (Phase 2) does not exist yet: nothing in this section is about it.
+
+## 11. APB timer (Phase 2): DRAFT for the reviewer, 2026-11-24 (not frozen; sections 1-10 stay frozen)
+
+**Status.** Draft. Every number is read from a committed results folder (commit from `git log` beside it). n is stated each time; pooled intervals share the
+same mutants, so they are narrower than the real uncertainty. Route A (no feedback) is the headline; route D and the split are next to it, never in place of it.
+Models as in section 10: `cerebras:gpt-oss-120b` and `nvidia:nvidia/nemotron-3-ultra-550b-a55b`. Nothing here was tuned from held-out results: the prompts, grammar
+and spec examples are the E2 configuration (grammar v5, `spec_v2.md`), and the indicator list was fixed from dev mutants before any sample was examined.
+
+### 11.1 The design and its environment
+* **Design.** A zero-wait APB slave: an 8-bit down counter with registers LOAD (0x0), CTRL (0x4: enable, auto-reload, irq-enable), VALUE (0x8, read-only) and
+  STATUS (0xC, write-1-to-clear flag); PSLVERR on unmapped addresses; an `irq` output. Requirements R1-R8 (reset, ready, read data, errors, writes, counting,
+  expiry, interrupt). Spec `designs/apb_timer/spec_v2.md` has 5 worked examples (E1-E5), all checked by simulation (`9228310`).
+* **New in this phase: sealed environment assumptions** (`props/apb_timer.assume`, 4 assumes = the APB master rules; sha256 recorded in `design.json`). Without them the
+  formal tools may drive the bus illegally (e.g. change the address mid-transfer) and properties "fail" for the wrong reason. The assumptions are merged into every formal run,
+  simulation and equivalence check; the model never writes them (a model-written `assume` is refused, and kept out of the golden check). Hand-written `reach_*` covers show that the
+  assumptions do not over-constrain. Commits `ab008a1`, `df7578d`.
+* **Mutants.** 86 valid (43 dev, 43 held-out, sealed), 2 equivalent, 2 stillborn (`1a992bd`). Reference properties (24 asserts) kill 41/43 held-out = 95%; the testbench kills 43/43.
+* **Realistic bugs** (8, `RB_APB_1..8`, frozen with a per-bug hash) and the **repair plan** (14 cases for the full judge; 10 for the weak judge, because 4 cases are invisible to
+  it: `RB_APB_1`, `RB_APB_2`, `RB_APB_3`, `LOR_007_L26`) were frozen before any repair run (`7c5864b`).
+
+### 11.2 SVA generation (8 samples per model; reply budget 20,000)
+
+Folders: gpt-oss `results/1123-213337_campaign` (`284976a`), split `1123-222603_split` (`0d45732`), route D `1123-230147_routed_run` (`b81ce57`);
+Nemotron `results/1124-000551_campaign` and split `1124-032552_split` (`7826209`), route D `1124-062326_routed_run` (`3eb1ec5`).
+
+| Model | n | **Route A (headline)** | Route A + split | Route D | Route D + split |
+|---|---|---|---|---|---|
+| gpt-oss-120b | 8 | 79/344 = 23% [19-28%] | 79/344 = 23% | 102/344 = 30% [25-35%] | 102/344 = 30% |
+| Nemotron 3 Ultra | 7 | 147/301 = 49% [43-54%] | 148/301 = 49% | 154/301 = 51% [46-57%] | 154/301 = 51% |
+
+* **Infrastructure, not model failures.** Nemotron s5 (route A) was cut off at the 20,000-token budget (18,809 of them hidden reasoning), so n = 7; one Nemotron route-D reply (s6) was
+  also cut off (that sample keeps its route-A score). Neither was re-sampled. gpt-oss: 0 infrastructure errors.
+* **Count wobble.** The Nemotron route-A pooled count is 147 in the campaign and 148 in the rescore and route-D runs: one mutant's kill verdict flips between runs because some
+  formal kill checks end near their time limit (9 near the limit and 4 PDR fall-backs in the campaign). Headline 147 (the campaign itself); the true value is within one mutant.
+* **Per sample (route A):** gpt-oss 3/43 to 13/43 (7%-30%); Nemotron 14/43 to 29/43 (33%-67%). Route D changes few samples: gpt-oss s1 (10 -> 19 of 43), s5 (3 -> 11), s3, s6; Nemotron s4 only (14 -> 20).
+* **Indicator "counting and expiry captured"** (6 dev mutants on the counter; list fixed before any sample): gpt-oss 0/8 on route A and 1/8 on route D; Nemotron 6/7 on both. This is the
+  clearest difference between the models on this design: gpt-oss almost never writes a property that notices a counting or expiry bug.
+* **Where the gap comes from (gpt-oss, A1).** Many of its proposed properties fail the golden check (5-14 per sample) and every sample ends without a kept assert for R7 (expiry) or R8 (interrupt).
+  The spec's examples (route D) fix a few of those contradictions but not the missing coverage; the split changed nothing (6 parts tried, 0 kept).
+* **Reading.** On this design a reference-free input change (route D) helps gpt-oss by about 7 points and Nemotron by about 2, and the model gap (23% vs 49% route A) is much larger than either.
+  This is about these two models, this one design and these n samples; no general ranking follows. The reference properties (95%) and the testbench (100%) show the mutants are killable.
+
+### 11.3 RTL repair (same repair prompt r2; up to 3 attempts; one run per case; reply budget 20,000)
+
+Folders `results/q2_cerebras` (`e948ab9`) and `results/q2_nvidia` (`e93db7b`); n = case-runs (14 full, 10 weak).
+
+| Judge | Model | Scored | Solved: upper bound | Solved: lower bound (cut-off = failure) | Plausible-but-wrong, of the visible passes |
+|---|---|---|---|---|---|
+| full | gpt-oss, Cerebras | 14 | 11/14 = 79% [52-92%] | 11/14 = 79% | 0/11 [0-26%] |
+| full | Nemotron 3 Ultra | 11 | 11/11 = 100% [74-100%] | 11/14 = 79% [52-92%] | 0/11 [0-26%] |
+| weak | gpt-oss, Cerebras | 10 | 10/10 = 100% [72-100%] | 10/10 | 0/10 [0-28%] |
+| weak | Nemotron 3 Ultra | 10 | 10/10 = 100% [72-100%] | 10/10 | 0/10 [0-28%] |
+
+* **Unsolved.** gpt-oss, full judge: `RB_APB_1`, `RB_APB_3` (multi-line) and `RB_APB_5` (single-line), VISIBLE_FAIL in all 3 attempts. Nemotron: 3 case-runs cut off at 20,000 tokens
+  (`RB_APB_4`, `RB_APB_5`, `RB_APB_8`; all hidden reasoning; infrastructure, shown as bounds, not re-run); every case it finished was solved.
+* **Realistic vs mutant (full judge):** gpt-oss realistic 5/8, mutant 6/6. Nemotron realistic 5/5 finished (5/8 lower bound), mutant 6/6.
+* **The weak judge let nothing wrong through here** (0 plausible-but-wrong in 20 passes), unlike Gemma 4/20 and gpt-oss 1/20 on the UART in section 10.2. n is small and the interval is wide (0-28%);
+  the 4 weak-blind cases are not in the weak-judge rows by design, so this says nothing about those 4.
+* RESET_ONLY: 0. Provider/tool errors: 0. Hidden reasoning: gpt-oss median 1,848, max 8,221; Nemotron median 5,684, max 15,529 (cut-offs 19,926-20,000).
+
+### 11.4 Open items and cautions (not claims)
+* Nemotron s5 route A is missing (truncated); route-D s6 is a truncated reply; both are infrastructure. Nemotron's three cut-off repairs are unknown, not failures.
+* The 147/148 wobble above: a longer kill-mode PDR limit would settle it, but the limit is part of the sealed environment, so it was not changed.
+* A single repair run per case and 7-8 SVA samples per model: differences of a few points between models or routes are inside noise.
+* The 4 weak-blind cases were frozen in the plan; nothing about them was re-examined after the runs.
+* Cost: Cerebras ledger $0.702 -> $0.833 for the SVA campaigns (the repair-run spend is in the ledger file, not re-added here); NVIDIA is free.

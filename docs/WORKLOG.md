@@ -1555,3 +1555,6 @@ Note: weak-judge n=10 excludes the 4 weak-blind cases; one model, one attempt se
 Files: results/q2_nvidia (new). Commands: for j in full, weak_ablation: python -m veriloop repair-run designs/apb_timer --model nvidia:nvidia/nemotron-3-ultra-550b-a55b --judge $j --max-tokens 20000 --out results\q2_nvidia; python -m veriloop repair-report results\q2_nvidia.
 Outcome: full judge 11/14 solved lower bound = 79% [52-92%]; upper bound 11/11 = 100% [74-100%] (3 case-runs TRUNCATED at 20000: RB_APB_4, RB_APB_5, RB_APB_8, all hidden reasoning; infrastructure, not retried per plan). Weak judge 10/10 = 100% [72-100%]. PLAUSIBLE_INCORRECT 0, visible fail 0. Finished replies: median 5684 hidden-reasoning tokens, max 15529.
 Compare with C1 (gpt-oss): same lower bound 11/14; gpt-oss failed RB_APB_1, 3, 5 on the merits; Nemotron solved every case it finished but ran out of budget on 3. Not a ranking: one run per case.
+
+### 2026-11-24 11:48 IST: RESUME section 11 (APB) drafted for the reviewer
+Files: docs/RESUME.md (section 11 appended; sections 1-10 untouched). No new commands; numbers copied from the committed folders A1-C2. Not re-verified: the repair-run Cerebras spend (said so in 11.4) and the reference-properties/testbench kill rates (from the A1 report). The "route D helps gpt-oss ~7 points, Nemotron ~2" line is arithmetic on the pooled rows.
