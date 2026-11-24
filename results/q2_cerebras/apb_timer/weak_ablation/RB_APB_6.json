@@ -1,0 +1,56 @@
+{
+ "design": "apb_timer",
+ "case": "RB_APB_6",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "interrupt not gated",
+ "judge": "weak_ablation",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_APB_6",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "CORRECT",
+  "solved_at": 1,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 2,
+    "tb_status": "NOT_RUN",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_irq_gate"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q2_cerebras\\apb_timer\\weak_ablation\\work\\RB_APB_6",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 4192,
+    "completion_tokens": 991,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 137
+    },
+    "prompt_tokens": 3201,
+    "prompt_tokens_details": {
+     "cached_tokens": 2304
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 16.82
+   }
+  ],
+  "judge": "weak_ablation",
+  "equivalence_reset_held": ""
+ }
+}

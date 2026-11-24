@@ -521,3 +521,6 @@ Folders: results/1124-000551_campaign, results/1124-032552_split. Held-out poole
 
 ### 2026-11-24 10:02 IST: APB B3/B4: Nemotron route D and indicators
 Folders: results/1124-062326_routed_run, results/1124-100155_indicators, results/1124-100155_v3_summary. Held-out pooled (7): route A 148/301 = 49%; route D 154/301 = 51% [46-57%]; D+split same. Infra 1 (truncated route-D reply, s6). Indicator 6/7 both routes.
+
+### 2026-11-24 10:26 IST: APB C1: gpt-oss repair
+Folder results/q2_cerebras. Full judge 11/14 = 79% [52-92%]; weak judge 10/10 = 100% [72-100%]; 0 PLAUSIBLE_INCORRECT; 0 infra/truncated. Unsolved: RB_APB_1, RB_APB_3, RB_APB_5.

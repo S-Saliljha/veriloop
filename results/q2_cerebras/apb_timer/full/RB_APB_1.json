@@ -1,0 +1,124 @@
+{
+ "design": "apb_timer",
+ "case": "RB_APB_1",
+ "kind": "realistic",
+ "size": "multi-line",
+ "category": "write priority lost at expiry",
+ "judge": "full",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_APB_1",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 811 testbench check(s) failed\n\nFirst testbench errors:\n  t=184000 irq mismatch prdata=00 pslverr=0 irq=0 cnt=0 en=0 ar=0 ie=1 flag=1\n  t=204000 irq mismatch prdata=00 pslverr=0 irq=1 cnt=0 en=0 ar=0 ie=1 flag=0\n  t=214000 irq mismatch prdata=00 pslverr=0 irq=1 cnt=0 en=0 ar=0 ie=1 flag=0\n\nSpecification properties that FAIL formally on this design:\n  a_count_dec: a_count_dec",
+    "lines_changed": 38,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_dec",
+     "a_load_value_running",
+     "a_reload"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 2517 testbench check(s) failed\n\nFirst testbench errors:\n  t=3754000 prdata mismatch prdata=03 pslverr=0 irq=1 cnt=2 en=1 ar=1 ie=1 flag=1\n  t=3784000 irq mismatch prdata=00 pslverr=0 irq=0 cnt=3 en=1 ar=1 ie=1 flag=1\n  t=3934000 prdata mismatch prdata=46 pslverr=0 irq=1 cnt=68 en=1 ar=1 ie=1 flag=1\n\nSpecification properties that FAIL formally on this design:\n  a_count_dec: ",
+    "lines_changed": 69,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_dec",
+     "a_flag_set",
+     "a_load_value_running",
+     "a_load_zero_running",
+     "a_rd_ctrl",
+     "a_reload"
+    ]
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 165 testbench check(s) failed\n\nFirst testbench errors:\n  t=5054000 prdata mismatch prdata=05 pslverr=0 irq=1 cnt=168 en=0 ar=0 ie=1 flag=1\n  t=5114000 prdata mismatch prdata=9e pslverr=0 irq=0 cnt=165 en=1 ar=0 ie=0 flag=1\n  t=5184000 prdata mismatch prdata=97 pslverr=0 irq=0 cnt=158 en=1 ar=0 ie=0 flag=1\n\nSpecification properties that FAIL formally on this design:\n  a_coun",
+    "lines_changed": 72,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_count_dec",
+     "a_flag_set",
+     "a_load_value_running",
+     "a_rd_ctrl",
+     "a_reload"
+    ]
+   }
+  ],
+  "evidence_props_failed": [
+   "a_load_value_running",
+   "a_load_zero_running"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q2_cerebras\\apb_timer\\full\\work\\RB_APB_1",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 7795,
+    "completion_tokens": 4150,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 3215
+    },
+    "prompt_tokens": 3645,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 2.91
+   },
+   {
+    "total_tokens": 14067,
+    "completion_tokens": 9111,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 8221
+    },
+    "prompt_tokens": 4956,
+    "prompt_tokens_details": {
+     "cached_tokens": 128
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 22.29
+   },
+   {
+    "total_tokens": 12471,
+    "completion_tokens": 7160,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 6237
+    },
+    "prompt_tokens": 5311,
+    "prompt_tokens_details": {
+     "cached_tokens": 2944
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 23.77
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

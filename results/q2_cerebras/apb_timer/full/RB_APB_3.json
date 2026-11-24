@@ -1,0 +1,111 @@
+{
+ "design": "apb_timer",
+ "case": "RB_APB_3",
+ "kind": "realistic",
+ "size": "multi-line",
+ "category": "missing state transition",
+ "judge": "full",
+ "model": "cerebras:gpt-oss-120b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_APB_3",
+  "model": "cerebras:gpt-oss-120b",
+  "final": "VISIBLE_FAIL",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 26 testbench check(s) failed\n\nFirst testbench errors:\n  t=5054000 prdata mismatch prdata=05 pslverr=0 irq=1 cnt=168 en=0 ar=0 ie=1 flag=1\n  t=5114000 prdata mismatch prdata=9e pslverr=0 irq=0 cnt=165 en=1 ar=0 ie=0 flag=1\n  t=5184000 prdata mismatch prdata=97 pslverr=0 irq=0 cnt=158 en=1 ar=0 ie=0 flag=1\n\nAll specification properties hold.",
+    "lines_changed": 9,
+    "tb_status": "FAIL",
+    "props_failed": []
+   },
+   {
+    "n": 2,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 26 testbench check(s) failed\n\nFirst testbench errors:\n  t=5054000 prdata mismatch prdata=05 pslverr=0 irq=1 cnt=168 en=0 ar=0 ie=1 flag=1\n  t=5114000 prdata mismatch prdata=9e pslverr=0 irq=0 cnt=165 en=1 ar=0 ie=0 flag=1\n  t=5184000 prdata mismatch prdata=97 pslverr=0 irq=0 cnt=158 en=1 ar=0 ie=0 flag=1\n\nAll specification properties hold.",
+    "lines_changed": 16,
+    "tb_status": "FAIL",
+    "props_failed": []
+   },
+   {
+    "n": 3,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 2369 testbench check(s) failed\n\nFirst testbench errors:\n  t=184000 irq mismatch prdata=00 pslverr=0 irq=0 cnt=0 en=0 ar=0 ie=1 flag=1\n  t=204000 irq mismatch prdata=00 pslverr=0 irq=1 cnt=0 en=0 ar=0 ie=1 flag=0\n  t=414000 irq mismatch prdata=00 pslverr=0 irq=0 cnt=0 en=0 ar=0 ie=1 flag=1\n\nSpecification properties that FAIL formally on this design:\n  a_err_clear: a_err_clea",
+    "lines_changed": 83,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_err_clear",
+     "a_err_set",
+     "a_irq_gate",
+     "a_irq_status"
+    ]
+   }
+  ],
+  "evidence_props_failed": [
+   "a_oneshot_stops"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q2_cerebras\\apb_timer\\full\\work\\RB_APB_3",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "total_tokens": 6832,
+    "completion_tokens": 3350,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 2485
+    },
+    "prompt_tokens": 3482,
+    "prompt_tokens_details": {
+     "cached_tokens": 2688
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 2.29
+   },
+   {
+    "total_tokens": 12654,
+    "completion_tokens": 8790,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 7890
+    },
+    "prompt_tokens": 3864,
+    "prompt_tokens_details": {
+     "cached_tokens": 2688
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 9.03
+   },
+   {
+    "total_tokens": 12470,
+    "completion_tokens": 8555,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "reasoning_tokens": 7439
+    },
+    "prompt_tokens": 3915,
+    "prompt_tokens_details": {
+     "cached_tokens": 3072
+    },
+    "purpose": "repair_3",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 5.22
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

@@ -1545,3 +1545,8 @@ Files: results/1124-062326_routed_run (B3), results/1124-100155_indicators, resu
 Commands: route-d results\1124-000551_campaign --models nvidia:nvidia/nemotron-3-ultra-550b-a55b --arm D --max-tokens 20000 --timeout 1800; indicators <B1> <B3>; v3-summary --routed <B3> --splits <B2>.
 Outcome (held-out pooled, 7 samples): route A 148/301 = 49% [44-55%]; route D 154/301 = 51% [46-57%]; D+split 154/301. Only s4 improved (33% -> 47%). 1 infra: s6 route-D reply TRUNCATED at 20000 (all hidden reasoning); that sample keeps its route-A score, not retried. Indicator "counting and expiry captured": 6/7 (route A and D alike; s4 no). Cerebras ledger unchanged at 0.833.
 Uncertain: route-A recount is 148 here and in B2 vs 147 in B1 (PDR near limit).
+
+### 2026-11-24 10:26 IST: APB C1 done: gpt-oss repair on apb_timer (full + weak_ablation)
+Files: results/q2_cerebras (new). Commands: for j in full, weak_ablation: python -m veriloop repair-run designs/apb_timer --model cerebras:gpt-oss-120b --judge $j --max-tokens 20000 --out results\q2_cerebras; python -m veriloop repair-report results\q2_cerebras.
+Outcome: full judge 11/14 = 79% [52-92%] solved (realistic 5/8, mutant 6/6; single-line 9/10, multi-line 2/4); weak judge 10/10 = 100% [72-100%]. Unsolved (VISIBLE_FAIL after 3 attempts): RB_APB_1, RB_APB_3 (multi-line), RB_APB_5 (single-line). PLAUSIBLE_INCORRECT 0, reset-only 0. 0 infra, 0 truncated; 31 successful replies; hidden reasoning median 1848, max 8221.
+Note: weak-judge n=10 excludes the 4 weak-blind cases; one model, one attempt set (no repeats), so a single result.
