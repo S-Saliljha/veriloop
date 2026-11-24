@@ -524,3 +524,6 @@ Folders: results/1124-062326_routed_run, results/1124-100155_indicators, results
 
 ### 2026-11-24 10:26 IST: APB C1: gpt-oss repair
 Folder results/q2_cerebras. Full judge 11/14 = 79% [52-92%]; weak judge 10/10 = 100% [72-100%]; 0 PLAUSIBLE_INCORRECT; 0 infra/truncated. Unsolved: RB_APB_1, RB_APB_3, RB_APB_5.
+
+### 2026-11-24 11:47 IST: APB C2: Nemotron repair
+Folder results/q2_nvidia. Full judge 11/14 lower bound = 79% (upper 11/11); weak judge 10/10; 3 truncated (RB_APB_4/5/8), 0 PLAUSIBLE_INCORRECT, 0 provider errors.

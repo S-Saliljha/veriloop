@@ -1550,3 +1550,8 @@ Uncertain: route-A recount is 148 here and in B2 vs 147 in B1 (PDR near limit).
 Files: results/q2_cerebras (new). Commands: for j in full, weak_ablation: python -m veriloop repair-run designs/apb_timer --model cerebras:gpt-oss-120b --judge $j --max-tokens 20000 --out results\q2_cerebras; python -m veriloop repair-report results\q2_cerebras.
 Outcome: full judge 11/14 = 79% [52-92%] solved (realistic 5/8, mutant 6/6; single-line 9/10, multi-line 2/4); weak judge 10/10 = 100% [72-100%]. Unsolved (VISIBLE_FAIL after 3 attempts): RB_APB_1, RB_APB_3 (multi-line), RB_APB_5 (single-line). PLAUSIBLE_INCORRECT 0, reset-only 0. 0 infra, 0 truncated; 31 successful replies; hidden reasoning median 1848, max 8221.
 Note: weak-judge n=10 excludes the 4 weak-blind cases; one model, one attempt set (no repeats), so a single result.
+
+### 2026-11-24 11:47 IST: APB C2 done: Nemotron repair on apb_timer (full + weak_ablation)
+Files: results/q2_nvidia (new). Commands: for j in full, weak_ablation: python -m veriloop repair-run designs/apb_timer --model nvidia:nvidia/nemotron-3-ultra-550b-a55b --judge $j --max-tokens 20000 --out results\q2_nvidia; python -m veriloop repair-report results\q2_nvidia.
+Outcome: full judge 11/14 solved lower bound = 79% [52-92%]; upper bound 11/11 = 100% [74-100%] (3 case-runs TRUNCATED at 20000: RB_APB_4, RB_APB_5, RB_APB_8, all hidden reasoning; infrastructure, not retried per plan). Weak judge 10/10 = 100% [72-100%]. PLAUSIBLE_INCORRECT 0, visible fail 0. Finished replies: median 5684 hidden-reasoning tokens, max 15529.
+Compare with C1 (gpt-oss): same lower bound 11/14; gpt-oss failed RB_APB_1, 3, 5 on the merits; Nemotron solved every case it finished but ran out of budget on 3. Not a ranking: one run per case.

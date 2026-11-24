@@ -1,0 +1,39 @@
+{
+ "design": "apb_timer",
+ "case": "RB_APB_5",
+ "kind": "realistic",
+ "size": "single-line",
+ "category": "forgotten reset",
+ "judge": "full",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_APB_5",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "TRUNCATED",
+  "solved_at": null,
+  "equivalence": "",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "TRUNCATED",
+    "detail": "TRUNCATED: the reply was cut off by the 20000-token reply budget (20000 completion tokens, 20000 of them hidden reasoning)",
+    "lines_changed": 0,
+    "tb_status": "",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [
+   "a_rd_load",
+   "a_reload_zero"
+  ],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q2_nvidia\\apb_timer\\full\\work\\RB_APB_5",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}

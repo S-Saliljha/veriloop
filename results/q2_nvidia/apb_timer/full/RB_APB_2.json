@@ -1,0 +1,78 @@
+{
+ "design": "apb_timer",
+ "case": "RB_APB_2",
+ "kind": "realistic",
+ "size": "multi-line",
+ "category": "clear beats set",
+ "judge": "full",
+ "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "label": "",
+ "max_tokens": 20000,
+ "result": {
+  "case": "RB_APB_2",
+  "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "final": "CORRECT",
+  "solved_at": 2,
+  "equivalence": "EQUIVALENT",
+  "attempts": [
+   {
+    "n": 1,
+    "outcome": "VISIBLE_FAIL",
+    "detail": "Testbench result: FAIL. 958 testbench check(s) failed\n\nFirst testbench errors:\n  t=184000 irq mismatch prdata=00 pslverr=0 irq=0 cnt=0 en=0 ar=0 ie=1 flag=1\n  t=204000 irq mismatch prdata=00 pslverr=0 irq=1 cnt=0 en=0 ar=0 ie=1 flag=0\n  t=414000 irq mismatch prdata=00 pslverr=0 irq=0 cnt=0 en=0 ar=0 ie=1 flag=1\n\nSpecification properties that FAIL formally on this design:\n  a_irq_gate: a_irq_gate: ",
+    "lines_changed": 15,
+    "tb_status": "FAIL",
+    "props_failed": [
+     "a_irq_gate",
+     "a_irq_status"
+    ]
+   },
+   {
+    "n": 2,
+    "outcome": "CORRECT",
+    "detail": "proven equivalent for all time (PDR)",
+    "lines_changed": 13,
+    "tb_status": "PASS",
+    "props_failed": []
+   }
+  ],
+  "evidence_props_failed": [],
+  "tb_alone_would_accept": null,
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\q2_nvidia\\apb_timer\\full\\work\\RB_APB_2",
+  "repair_prompt_version": "r2",
+  "max_tokens": 20000,
+  "usage": [
+   {
+    "prompt_tokens": 3043,
+    "completion_tokens": 16418,
+    "total_tokens": 19461,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 15529
+    },
+    "purpose": "repair_1",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 232.89
+   },
+   {
+    "prompt_tokens": 4475,
+    "completion_tokens": 5594,
+    "total_tokens": 10069,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4721
+    },
+    "purpose": "repair_2",
+    "finish_reason": "stop",
+    "max_tokens": 20000,
+    "latency_s": 83.89
+   }
+  ],
+  "judge": "full",
+  "equivalence_reset_held": ""
+ }
+}
