@@ -1608,3 +1608,9 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   Seal check (scratch verify_seals.py: manifests x4, verify_frozen, verify_plan, assumptions): working tree 0 broken. Fresh-clone check after the commit.
 - `python -m pytest -q` -> 269 passed, 0 failed, but it took 85 min (usually ~4 min); cause not looked into (run alone, right after the helper-cap run).
 - RESUME 11.2: sensitivity bullet rewritten from run 5. results/HISTORY.md: 2026-11-27 entry (tool, path limit, .gitattributes). ITERATIONS: entry added.
+
+### 2026-11-27 15:23 IST: committed 07e80e6; fresh-clone seal check 0 broken
+- `git commit` 07e80e6: .gitattributes, veriloop/helper_cap.py, veriloop/__main__.py, tests/test_helper_cap.py, docs/RESUME.md, docs/WORKLOG.md,
+  docs/ITERATIONS.md, results/HISTORY.md, results/1127-114001_helpercap. NEXT_STEPS/V2_SPEC/V3_SPEC not staged.
+- Fresh clone of 07e80e6 (scratchpad, deleted after): verify_seals.py -> 0 broken (4 designs). apb_hcap.log deleted.
+- Section 11 is ready for the reviewer's final read (11.2: gate paragraph, union of k, sensitivity from run 5; 11.4: PDR-limit wording).
