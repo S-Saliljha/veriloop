@@ -3,3 +3,4 @@
 *.sv text eol=lf
 *.props text eol=lf
 *.assume text eol=lf
+*.py text eol=lf

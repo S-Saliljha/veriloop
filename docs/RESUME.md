@@ -349,6 +349,9 @@ Nemotron `results/1124-000551_campaign` and split `1124-032552_split` (`7826209`
 | gpt-oss-120b | 8 | 79/344 = 23% [19-28%] | 79/344 = 23% | 102/344 = 30% [25-35%] | 102/344 = 30% |
 | Nemotron 3 Ultra | 7 | 147/301 = 49% [43-54%] | 148/301 = 49% | 154/301 = 51% [46-57%] | 154/301 = 51% |
 
+* **Union of k** (a mutant counts if any sample's kept properties kill it; sound because every kept property is proven on the reference; folders
+  `results/1124-000534_v3_summary` and `1124-100155_v3_summary`): gpt-oss route A 14/43 = 33% [20-47%], route D 24/43 = 56% [41-70%]; Nemotron route A
+  34/43 = 79% [65-89%], route D 34/43 = 79%. Splitting changes no union.
 * **Infrastructure, not model failures.** Nemotron s5 (route A) was cut off at the 20,000-token budget (18,809 of them hidden reasoning), so n = 7; one Nemotron route-D reply (s6) was
   also cut off (that sample keeps its route-A score). Neither was re-sampled. gpt-oss: 0 infrastructure errors.
 * **Count wobble.** The Nemotron route-A pooled count is 147 in the campaign and 148 in the rescore and route-D runs: one mutant's kill verdict flips between runs because some
@@ -358,6 +361,18 @@ Nemotron `results/1124-000551_campaign` and split `1124-032552_split` (`7826209`
   clearest difference between the models on this design: gpt-oss almost never writes a property that notices a counting or expiry bug.
 * **Where the gap comes from (gpt-oss, A1).** Many of its proposed properties fail the golden check (5-14 per sample) and every sample ends without a kept assert for R7 (expiry) or R8 (interrupt).
   The spec's examples (route D) fix a few of those contradictions but not the missing coverage; the split changed nothing (6 parts tried, 0 kept).
+* **The syntax gate, both models.** First-try gate rejections per sample: gpt-oss 0-24 (13, 15, 24, 10, 0, 12, 16, 13), Nemotron 0-18 (6, 2, 13, 11, 0, 8, 18; s5 truncated).
+  Most are repaired in the fix rounds. Still dropped after the fixes, by reason: gpt-oss 27 items (a helper register over the cap 6, a property reading such a helper 10,
+  `$past` of an expression 7, undeclared names 4); Nemotron 25 (over the cap 7, reading such a helper 15, `$past` of an expression 2, too many alternatives 1).
+  Names such as `ctrl_reg` or `prev_timer_value` in these drops are the models' own over-cap helpers, not RTL internals. The 4-helper cap of grammar v5 (fixed before this
+  design existed) binds on a register-based design; the reference fits it only by combining reset and write conditions in each helper.
+* **Helper-cap sensitivity (offline, no new model answer; not the grammar used, never the headline;** `results/1127-114001_helpercap`). The helpers dropped only for the cap and the
+  properties dropped only because they read one were re-gated with the cap raised to 8, golden-checked on the reference (sealed assumptions, same limits) and the proven ones added
+  to each sample's route-A properties; held-out re-scored in one kill matrix per model (0 INVALID). 5 samples had cap drops (gpt-oss s1, s5; Nemotron s2, s6, s7). Of 24 items that
+  passed the raised-cap gate (gpt-oss 10, Nemotron 14), 6 were proven and kept (gpt-oss 3 covers, 0 asserts; Nemotron 2 asserts + 1 cover); 16 asserts FAILED on the reference
+  (gpt-oss 7, Nemotron 9) and 2 were vacuous. With a helper cap of 8 (sensitivity; not the grammar used): gpt-oss 79/344 = 23% [19-28%], Nemotron 147/301 = 49% [43-54%], both
+  unchanged; the 2 recovered asserts kill no held-out mutant. Few of the dropped properties prove, and those that do add nothing, so the cap is not where the gap comes from: on this
+  design the gap is the models.
 * **Reading.** On this design a reference-free input change (route D) helps gpt-oss by about 7 points and Nemotron by about 2, and the model gap (23% vs 49% route A) is much larger than either.
   This is about these two models, this one design and these n samples; no general ranking follows. The reference properties (95%) and the testbench (100%) show the mutants are killable.
 
@@ -381,7 +396,8 @@ Folders `results/q2_cerebras` (`e948ab9`) and `results/q2_nvidia` (`e93db7b`); n
 
 ### 11.4 Open items and cautions (not claims)
 * Nemotron s5 route A is missing (truncated); route-D s6 is a truncated reply; both are infrastructure. Nemotron's three cut-off repairs are unknown, not failures.
-* The 147/148 wobble above: a longer kill-mode PDR limit would settle it, but the limit is part of the sealed environment, so it was not changed.
+* The 147/148 wobble above: the near-limit checks are at the 600 s kill-mode PDR limit (in force for every design since 2026-11-17); raising it
+  further would be an environment change for every design and was not done.
 * A single repair run per case and 7-8 SVA samples per model: differences of a few points between models or routes are inside noise.
 * The 4 weak-blind cases were frozen in the plan; nothing about them was re-examined after the runs.
 * Cost: Cerebras ledger $0.702 -> $0.833 for the SVA campaigns (the repair-run spend is in the ledger file, not re-added here); NVIDIA is free.

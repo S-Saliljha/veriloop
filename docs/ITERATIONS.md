@@ -527,3 +527,9 @@ Folder results/q2_cerebras. Full judge 11/14 = 79% [52-92%]; weak judge 10/10 = 
 
 ### 2026-11-24 11:47 IST: APB C2: Nemotron repair
 Folder results/q2_nvidia. Full judge 11/14 lower bound = 79% (upper 11/11); weak judge 10/10; 3 truncated (RB_APB_4/5/8), 0 PLAUSIBLE_INCORRECT, 0 provider errors.
+
+### 2026-11-27 15:22 IST: APB helper-cap sensitivity (offline; not the grammar used, never the headline)
+Command: `python -m veriloop helper-cap results\1123-213337_campaign results\1124-000551_campaign --cap 8`. Folder results/1127-114001_helpercap
+(kill matrices runs/apb_timer/1127-114022_hcap, 1127-114200_hcap; 0 INVALID). 5 samples with cap drops; 24 items passed the raised-cap gate, 6 proven
+(gpt-oss 3 covers; Nemotron 2 asserts + 1 cover), 16 FAILED, 2 vacuous. Held-out with cap 8: gpt-oss 79/344 = 23% [19-28%], Nemotron 147/301 = 49% [43-54%],
+both unchanged from route A. Runs 1-4 discarded (tool bugs, path limit, cut texts, power outage; see WORKLOG). Tests: 269 passed.

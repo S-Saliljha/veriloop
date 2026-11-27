@@ -1,0 +1,579 @@
+{
+  "sources": [
+    "1123-213337_campaign",
+    "1124-000551_campaign"
+  ],
+  "cap": 8,
+  "grammar_cap": 4,
+  "kill_limit_s": 600,
+  "samples": [
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 0,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213337_gensva_gpt-oss-120b_s0\\final.props",
+      "gate_rejected_first": 13,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 11,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.2558139534883721,
+        "ci95": [
+          0.14929365877065542,
+          0.40238689868254857
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 1,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213447_gensva_gpt-oss-120b_s1\\final.props",
+      "gate_rejected_first": 15,
+      "gate_dropped": 2,
+      "recorded_heldout": {
+        "killed": 10,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.23255813953488372,
+        "ci95": [
+          0.1315353846924483,
+          0.37744808299439414
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "helper cap (the helper itself)": 2
+      },
+      "cap_helpers": 2,
+      "cap_props": 0,
+      "superseded": [],
+      "helpers_total": 4,
+      "regated_ok": [],
+      "regated_still_rejected": [
+        {
+          "text": "// Helper registers (capture control and load values)\nhelper ctrl_reg [2:0] = {pwdata[2], pwdata[1], pwdata[0]}\n    when (psel && penable && pwrite && paddr == ",
+          "error": "helper name 'ctrl_reg' is reserved or already used (ports, parameters, keywords and other helpers cannot be reused)"
+        },
+        {
+          "text": "helper load_reg [7:0] = pwdata\n    when (psel && penable && pwrite && paddr == 4'h8);",
+          "error": "helper name 'load_reg' is reserved or already used (ports, parameters, keywords and other helpers cannot be reused)"
+        }
+      ],
+      "recovered_kept": [],
+      "recovered_kept_asserts": 0,
+      "cap_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1127-114001_helpercap\\props\\apb_timer__cerebras_gpt-oss-120b_s1_cap8.props"
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 2,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213625_gensva_gpt-oss-120b_s2\\final.props",
+      "gate_rejected_first": 24,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 11,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.2558139534883721,
+        "ci95": [
+          0.14929365877065542,
+          0.40238689868254857
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 3,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213733_gensva_gpt-oss-120b_s3\\final.props",
+      "gate_rejected_first": 10,
+      "gate_dropped": 7,
+      "recorded_heldout": {
+        "killed": 10,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.23255813953488372,
+        "ci95": [
+          0.1315353846924483,
+          0.37744808299439414
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "$past of an expression": 7
+      },
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 4,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213857_gensva_gpt-oss-120b_s4\\final.props",
+      "gate_rejected_first": 0,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 11,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.2558139534883721,
+        "ci95": [
+          0.14929365877065542,
+          0.40238689868254857
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 5,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-213927_gensva_gpt-oss-120b_s5\\final.props",
+      "gate_rejected_first": 12,
+      "gate_dropped": 14,
+      "recorded_heldout": {
+        "killed": 3,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.06976744186046512,
+        "ci95": [
+          0.024011153791962503,
+          0.18609268553034927
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "helper cap (the helper itself)": 4,
+        "reads an over-cap helper": 10
+      },
+      "cap_helpers": 4,
+      "cap_props": 10,
+      "superseded": [],
+      "helpers_total": 7,
+      "regated_ok": [
+        "a_r3_read_status",
+        "a_r6_count_down",
+        "a_r6_no_count_when_disabled",
+        "a_r7_flag_set",
+        "a_r7_auto_reload",
+        "a_r7_one_shot",
+        "a_r8_irq",
+        "c_auto_reload",
+        "c_one_shot",
+        "c_irq_enabled"
+      ],
+      "regated_still_rejected": [
+        {
+          "text": "helper last_load[7:0] = pwdata when (psel && penable && pwrite && paddr == 4'h8);",
+          "error": "helper name 'last_load' is reserved or already used (ports, parameters, keywords and other helpers cannot be reused)"
+        }
+      ],
+      "recovered_failed": [
+        "a_r3_read_status",
+        "a_r6_count_down",
+        "a_r6_no_count_when_disabled",
+        "a_r7_flag_set",
+        "a_r7_auto_reload",
+        "a_r7_one_shot",
+        "a_r8_irq"
+      ],
+      "recovered_vacuous": [],
+      "recovered_bounded": [],
+      "recovered_errors": [],
+      "recovered_kept": [
+        "c_auto_reload",
+        "c_one_shot",
+        "c_irq_enabled"
+      ],
+      "recovered_kept_asserts": 0,
+      "cap_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1127-114001_helpercap\\props\\apb_timer__cerebras_gpt-oss-120b_s5_cap8.props",
+      "heldout_route_a": {
+        "killed": 3,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.06976744186046512,
+        "ci95": [
+          0.024011153791962503,
+          0.18609268553034927
+        ]
+      },
+      "heldout_cap": {
+        "killed": 3,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.06976744186046512,
+        "ci95": [
+          0.024011153791962503,
+          0.18609268553034927
+        ]
+      },
+      "kill_columns": [
+        "r0",
+        "r0c"
+      ]
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 6,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214058_gensva_gpt-oss-120b_s6\\final.props",
+      "gate_rejected_first": 16,
+      "gate_dropped": 4,
+      "recorded_heldout": {
+        "killed": 10,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.23255813953488372,
+        "ci95": [
+          0.1315353846924483,
+          0.37744808299439414
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "internal or undeclared name": 4
+      },
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "cerebras:gpt-oss-120b",
+      "sample": 7,
+      "source": "1123-213337_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1123-214236_gensva_gpt-oss-120b_s7\\final.props",
+      "gate_rejected_first": 13,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 13,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.3023255813953488,
+        "ci95": [
+          0.18601827946182872,
+          0.4510564575240983
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 0,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-000551_gensva_nemotron-3-ultra-550b-a55b_s0\\final.props",
+      "gate_rejected_first": 6,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 18,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.4186046511627907,
+        "ci95": [
+          0.2838433433748524,
+          0.5667168424428823
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 1,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-001406_gensva_nemotron-3-ultra-550b-a55b_s1\\final.props",
+      "gate_rejected_first": 2,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 22,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.5116279069767442,
+        "ci95": [
+          0.36752063766074083,
+          0.6538279072224399
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 2,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-002145_gensva_nemotron-3-ultra-550b-a55b_s2\\final.props",
+      "gate_rejected_first": 13,
+      "gate_dropped": 3,
+      "recorded_heldout": {
+        "killed": 22,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.5116279069767442,
+        "ci95": [
+          0.36752063766074083,
+          0.6538279072224399
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "helper cap (the helper itself)": 2,
+        "other": 1
+      },
+      "cap_helpers": 2,
+      "cap_props": 0,
+      "superseded": [],
+      "helpers_total": 6,
+      "regated_ok": [],
+      "regated_still_rejected": [],
+      "recovered_kept": [],
+      "recovered_kept_asserts": 0,
+      "cap_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1127-114001_helpercap\\props\\apb_timer__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s2_cap8.props"
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 3,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-002925_gensva_nemotron-3-ultra-550b-a55b_s3\\final.props",
+      "gate_rejected_first": 11,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 21,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.4883720930232558,
+        "ci95": [
+          0.34617209277756,
+          0.6324793623392592
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 4,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-004320_gensva_nemotron-3-ultra-550b-a55b_s4\\final.props",
+      "gate_rejected_first": 0,
+      "gate_dropped": 0,
+      "recorded_heldout": {
+        "killed": 14,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.32558139534883723,
+        "ci95": [
+          0.2049311518177982,
+          0.47484067493449045
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {},
+      "cap_helpers": 0,
+      "cap_props": 0
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 6,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-005029_gensva_nemotron-3-ultra-550b-a55b_s6\\final.props",
+      "gate_rejected_first": 8,
+      "gate_dropped": 6,
+      "recorded_heldout": {
+        "killed": 29,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.6744186046511628,
+        "ci95": [
+          0.5251593250655096,
+          0.7950688481822019
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "helper cap (the helper itself)": 2,
+        "$past of an expression": 2,
+        "reads an over-cap helper": 2
+      },
+      "cap_helpers": 2,
+      "cap_props": 2,
+      "superseded": [],
+      "helpers_total": 6,
+      "regated_ok": [
+        "a_r5_write_value_ignored",
+        "a_r5_write_status_bit0_zero"
+      ],
+      "regated_still_rejected": [],
+      "recovered_failed": [],
+      "recovered_vacuous": [],
+      "recovered_bounded": [],
+      "recovered_errors": [],
+      "recovered_kept": [
+        "a_r5_write_value_ignored",
+        "a_r5_write_status_bit0_zero"
+      ],
+      "recovered_kept_asserts": 2,
+      "cap_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1127-114001_helpercap\\props\\apb_timer__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s6_cap8.props",
+      "heldout_route_a": {
+        "killed": 29,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.6744186046511628,
+        "ci95": [
+          0.5251593250655096,
+          0.7950688481822019
+        ]
+      },
+      "heldout_cap": {
+        "killed": 29,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.6744186046511628,
+        "ci95": [
+          0.5251593250655096,
+          0.7950688481822019
+        ]
+      },
+      "kill_columns": [
+        "r0",
+        "r0c"
+      ]
+    },
+    {
+      "design": "apb_timer",
+      "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+      "sample": 7,
+      "source": "1124-000551_campaign",
+      "props_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1124-010604_gensva_nemotron-3-ultra-550b-a55b_s7\\final.props",
+      "gate_rejected_first": 18,
+      "gate_dropped": 16,
+      "recorded_heldout": {
+        "killed": 21,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.4883720930232558,
+        "ci95": [
+          0.34617209277756,
+          0.6324793623392592
+        ]
+      },
+      "texts_not_restored": 0,
+      "reasons": {
+        "helper cap (the helper itself)": 3,
+        "reads an over-cap helper": 13
+      },
+      "cap_helpers": 3,
+      "cap_props": 13,
+      "superseded": [
+        "a_r8_irq_asserted"
+      ],
+      "helpers_total": 7,
+      "regated_ok": [
+        "a_r5_write_ctrl",
+        "a_r5_write_value_ignored",
+        "a_r5_write_status_no_clear",
+        "a_r6_count_decrement",
+        "a_r6_count_hold_disabled",
+        "a_r7_flag_set",
+        "a_r7_auto_reload",
+        "a_r7_one_shot_stop",
+        "a_r7_load_write_priority_at_expiry",
+        "a_r7_ctrl_write_priority_at_expiry",
+        "a_r9_irq_not_asserted",
+        "c_c5_timer_expiry"
+      ],
+      "regated_still_rejected": [],
+      "recovered_failed": [
+        "a_r5_write_ctrl",
+        "a_r5_write_value_ignored",
+        "a_r5_write_status_no_clear",
+        "a_r6_count_decrement",
+        "a_r6_count_hold_disabled",
+        "a_r7_flag_set",
+        "a_r7_auto_reload",
+        "a_r7_one_shot_stop",
+        "a_r9_irq_not_asserted"
+      ],
+      "recovered_vacuous": [
+        "a_r7_load_write_priority_at_expiry",
+        "a_r7_ctrl_write_priority_at_expiry"
+      ],
+      "recovered_bounded": [],
+      "recovered_errors": [],
+      "recovered_kept": [
+        "c_c5_timer_expiry"
+      ],
+      "recovered_kept_asserts": 0,
+      "cap_file": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\results\\1127-114001_helpercap\\props\\apb_timer__nvidia_nvidia_nemotron-3-ultra-550b-a55b_s7_cap8.props",
+      "heldout_route_a": {
+        "killed": 21,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.4883720930232558,
+        "ci95": [
+          0.34617209277756,
+          0.6324793623392592
+        ]
+      },
+      "heldout_cap": {
+        "killed": 21,
+        "valid": 43,
+        "invalid": 0,
+        "rate": 0.4883720930232558,
+        "ci95": [
+          0.34617209277756,
+          0.6324793623392592
+        ]
+      },
+      "kill_columns": [
+        "r1",
+        "r1c"
+      ]
+    }
+  ],
+  "designs": {
+    "apb_timer": {
+      "1123-213337_campaign": {
+        "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1127-114022_hcap",
+        "heldout_seal": "6002eaf717f56db46266b0843d0e00ec91a6dc6e12ccab03f7527752e2de8f19"
+      },
+      "1124-000551_campaign": {
+        "kill_matrix": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\apb_timer\\1127-114200_hcap",
+        "heldout_seal": "6002eaf717f56db46266b0843d0e00ec91a6dc6e12ccab03f7527752e2de8f19"
+      }
+    }
+  }
+}

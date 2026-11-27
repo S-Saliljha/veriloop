@@ -1558,3 +1558,53 @@ Compare with C1 (gpt-oss): same lower bound 11/14; gpt-oss failed RB_APB_1, 3, 5
 
 ### 2026-11-24 11:48 IST: RESUME section 11 (APB) drafted for the reviewer
 Files: docs/RESUME.md (section 11 appended; sections 1-10 untouched). No new commands; numbers copied from the committed folders A1-C2. Not re-verified: the repair-run Cerebras spend (said so in 11.4) and the reference-properties/testbench kill rates (from the A1 report). The "route D helps gpt-oss ~7 points, Nemotron ~2" line is arithmetic on the pooled rows.
+
+### 2026-11-26 20:31 IST: helper-cap sensitivity tool added and started; section 11 fixes 3 and 4 applied
+Files: veriloop/helper_cap.py (new), veriloop/__main__.py (subcommand helper-cap), tests/test_helper_cap.py (2 tests), docs/RESUME.md (11.2 union of k; 11.4 kill-limit wording).
+Commands: python -m pytest -q tests/test_helper_cap.py tests/test_cli_imports.py -> 3 passed. Started: python -m veriloop helper-cap results\1123-213337_campaign results\1124-000551_campaign --cap 8 (offline, no API; running).
+Design: the cap is enforced only by the gate (gen_sva._gate); formal and the monitor compiler accept any number of helpers, so the tool raises gen_sva.MAX_HELPERS only inside a context manager for the re-gate (the test checks it is back to 4). The grammar is NOT changed.
+Drop tally (gate_dropped after fixes, from the campaign gens): gpt-oss: helper itself over the cap 6, property reads an over-cap helper 10, $past of an expression 7, undeclared names (SEQ, BOOL) 4; affected samples s1 (2 helpers, 0 props), s5 (4 helpers, 10 props). Nemotron: over the cap 7, reads an over-cap helper 15, $past 2, too many alternatives 1; affected s2 (2 helpers, 0 props), s6 (2, 2), s7 (3, 13). First-try gate rejections per sample: gpt-oss 13,15,24,10,0,12,16,13; Nemotron 6,2,13,11,0,(s5 truncated),8,18.
+Note for the reviewer: the internal-register names in the drops (ctrl_reg, last_status, prev_timer_value, ...) are the model's own OVER-CAP HELPERS, not RTL internals; only gpt-oss s6's 4 drops are truly undeclared names.
+Union of k verified from the v3_summary folders: gpt-oss A 14/43, D 24/43; Nemotron A 34/43, D 34/43 (matches the reviewer).
+
+### 2026-11-26 20:38 IST: helper-cap run 1 crashed (duplicate label); fixed and restarted
+First run (results/1126-203110_helpercap, not committed, deleted) failed with "duplicate property label 'a_r8_irq_asserted'" building the Nemotron kill matrix: Nemotron s7's dropped draft of a_r8_irq_asserted reused a label the gate accepted later in a fix round. Fix in veriloop/helper_cap.py: a recovered item whose label is already accepted is reported as "superseded" and not added (the accepted version is already in route A). tests/test_helper_cap.py: 2 passed. Partial numbers seen before the crash (gpt-oss s5: 5 re-gated OK, 3 covers kept, 0 asserts) will be re-produced by the rerun.
+
+### 2026-11-26 21:41 IST: helper-cap run 2 unusable (two problems); fixed, run 3 started
+Run 2 (results/1126-203829_helpercap, not committed, deleted) finished but: (1) my bug: the second kill matrix also re-ran gpt-oss s5 (rows filtered by design, not by source campaign); (2) Nemotron s6/s7 columns had 15-24 INVALID mutants, also in the plain route-A column (the campaign had 0): SymbiYosys "Can't open output file ../model/design_prep.il" = the Windows 260-character path limit (run label 'helpercap_cerebras_gpt-oss-120b' + detector 'nvidia_nvidia_nemotron-3-ultra-550b-a55b_s6+cap8' + long property names; 253 chars before the deepest file). A tool error, correctly INVALID, not a model failure, but it voids the numbers.
+Fix (veriloop/helper_cap.py): rows filtered by source; kill-matrix label 'hcap' and detector names r0/r0c... (mapped back in results.json 'kill_columns'). Tests 2 passed. Valid from run 2 (golden side, no kill matrix): gpt-oss s5 re-gated 5, kept 3 covers, 2 asserts FAILED; Nemotron s6 re-gated 2, kept 2 asserts; s7 re-gated 8 (+1 superseded), kept 1 cover, 7 asserts FAILED; gpt-oss s1 and Nemotron s2: over-cap helpers had no dependent properties (s1's 2 helper names were accepted later with other definitions).
+Open question for the reviewer: other kill matrices with long labels could hit the same limit; the campaign/split/route-D matrices for APB show 0 INVALID, so none of the reported numbers are affected.
+
+### 2026-11-26 17:38 IST: helper-cap run 3 finished but unusable (cut texts); fixed, run 4 started
+- Run 3 (`results/1126-214130_helpercap`, deleted, never committed) finished with 0 INVALID in every kill-matrix column and route-A columns equal to the
+  recorded scores (gpt-oss s5 3/43, Nemotron s6 29/43, s7 21/43). But `gen_sva` stores each `gate_dropped` text cut to 300 characters
+  (`gen_sva.py:278`), so long dropped properties were re-gated from cut text and rejected as "unbalanced parentheses" (gpt-oss s5 5 items, Nemotron s7 4).
+- Fix: `veriloop/helper_cap.py` `full_texts()` restores each cut text by prefix match against the newest `response_<k>.txt` in the sample's run folder.
+  Checked on both campaigns: 19 cut texts, 19 restored, 0 missing. New test in `tests/test_helper_cap.py` (3 passed).
+- Run 4 started: `python -m veriloop helper-cap results\1123-213337_campaign results\1124-000551_campaign --cap 8 *> apb_hcap.log`.
+- RESUME 11.2 gained the gate paragraph (item 1) and a sensitivity bullet written from run 3; it will be rewritten from run 4's numbers.
+
+### 2026-11-27 11:40 IST: run 4 interrupted by the power outage; tool fix ("not computed"); run 5 started
+- **Correction:** the entry headed "2026-11-26 17:38 IST" was written at about 23:08 IST on 11-26 (Git Bash's `date` gave UTC). From now on the time is
+  read with PowerShell `Get-Date` (the machine clock, IST).
+- Run 4 (`results/1126-230808_helpercap`, started 23:08 IST 11-26, never committed) was cut off by the power outage: the Nemotron kill matrix
+  (`runs/apb_timer/1126-231009_hcap`) stopped at 21 of 43 mutants, yet report.md printed s6 "with cap 8: 29/43" (the recorded route-A value).
+  Deleted, with both its `runs/apb_timer/1126-23*_hcap` folders and `apb_hcap.log`.
+- Tool fix (reviewer item 1), `veriloop/helper_cap.py`: new `scores()`; a sample with recovered properties but no computed matrix prints
+  "not computed" in both held-out columns, and the pooled line pools only samples with both scores and names the missing ones. On run 4's
+  results.json it prints s6/s7 "not computed" and "Nemotron (5 of 7 samples) ... NOT COMPUTED: s6, s7". Test added:
+  `python -m pytest -q tests/test_helper_cap.py` -> 4 passed.
+- Run 5 started, alone on the machine: `python -m veriloop helper-cap results\1123-213337_campaign results\1124-000551_campaign --cap 8 *> apb_hcap.log`.
+
+### 2026-11-27 15:22 IST: run 5 done; seals and full tests pass; .gitattributes; RESUME 11.2; HISTORY
+- Run 5: `results/1127-114001_helpercap`, both kill matrices complete (`kill_matrix.json` present), 0 INVALID; route-A columns equal the recorded scores.
+  Re-gated OK 24 (gpt-oss 10, Nemotron 14), proven 6 (gpt-oss 3 covers; Nemotron 2 asserts + 1 cover), FAILED 16, vacuous 2; still rejected: 3 helpers whose
+  names the model re-used for helpers accepted earlier (gpt-oss s1 2, s5 1); superseded 1 (Nemotron s7). Held-out with cap 8: gpt-oss 79/344, Nemotron 147/301,
+  both unchanged. Cut texts restored: all; not restored: 0.
+- Why run 3 showed Nemotron s6 30/43: mutant AOR_001_L60 was killed in run 3's cap column by the route-A property a_r7_autoreload_count in 592 s
+  (limit 600 s); in run 5 the same check went past the limit and fell back (SURVIVED). The same near-limit wobble as 147/148; the 2 recovered asserts kill
+  no held-out mutant in either run.
+- .gitattributes: `*.py text eol=lf` (reviewer item 4). All 68 .py files were already stored LF (`git ls-files --eol`); git status shows no new changes.
+  Seal check (scratch verify_seals.py: manifests x4, verify_frozen, verify_plan, assumptions): working tree 0 broken. Fresh-clone check after the commit.
+- `python -m pytest -q` -> 269 passed, 0 failed, but it took 85 min (usually ~4 min); cause not looked into (run alone, right after the helper-cap run).
+- RESUME 11.2: sensitivity bullet rewritten from run 5. results/HISTORY.md: 2026-11-27 entry (tool, path limit, .gitattributes). ITERATIONS: entry added.

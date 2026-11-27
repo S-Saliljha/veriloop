@@ -1078,3 +1078,20 @@ Reviewer's five corrections applied (route B is reference-informed and lives in 
 * **Weak judge on the APB bugs (reviewer note).** The weak judge (`ablation_no_counting`) misses 3 of the 8 realistic bugs (RB_APB_1, RB_APB_2, RB_APB_3), all priority or state-machine corner cases at the counter and flag, the same pattern as the other designs (the weak judges there miss the data path, the first grant, the data-bit timing).
 * **APB indicator, fixed now.** "counting and expiry captured" = the sample's properties kill at least one of these six DEV mutants: `LOR_007_L26` (`expire = enable || cnt == 0`: expiry without the enable), `CRP_005_L26` (expiry at count 1), `ROR_007_L59` (`cnt != 0` inverted: the count does not decrement), `SAH_003_L60` (the count never decrements), `CRP_024_L60` (decrements by 2), `LND_004_L70` (the one-shot stop condition inverted). Chosen by reading the dev mutants' descriptions and RTL lines only (`designs/apb_timer/mutation/manifest.json`, `rtl/apb_timer.sv`); no APB sample, no held-out result and no kill matrix of a model was consulted (the baseline kill matrix of the REFERENCE properties exists but was not used). Dev split only. It is the counter progression and expiry rules that the weak judge cannot see and that a model must model from R6 and R7. `veriloop/indicators.py` has the list; `tests/test_indicators.py` checks that each id is a VALID dev mutant.
 * **Example oracle on the APB examples:** the 24 reference properties pass all 5 examples (0 violations, 0 skipped, 0 unchecked): no false alarms, so route D can be used on the APB timer.
+
+## 2026-11-27: helper-cap sensitivity tool (offline); `*.py` line endings; Windows path-limit finding (no prompt, grammar or environment change)
+* **New offline tool** `python -m veriloop helper-cap <campaign folders> --cap 8` (`veriloop/helper_cap.py`), at the reviewer's request (2026-11-26 20:40).
+  It re-gates only the helpers the gate dropped for the 4-helper cap of grammar v5 and the properties dropped only because they read one, with the
+  cap raised for that call only (`raised_cap`; `MAX_HELPERS` stays 4), golden-checks them on the reference and re-scores held-out. It is a
+  SENSITIVITY analysis: no new model answer, labelled "not the grammar used", never the headline, and never a reason to change the grammar
+  (the held-out mutants stay sealed). Result on the APB timer (`results/1127-114001_helpercap`): 24 items passed the raised-cap gate, 6 proved
+  (2 asserts), held-out unchanged for both models. Reading: the APB gap is the models, not the cap.
+* **Tool details found on the way** (each made an uncommitted run unusable; all fixed before the reported run): `gate_dropped` stores texts cut to
+  300 characters (`gen_sva.py:278`), so the tool restores them from the run's `response_<k>.txt`; a dropped draft can reuse a label accepted later
+  ("superseded", left out); a sample whose matrix was not computed prints "not computed" (a power outage cut off one run).
+* **Windows path limit:** kill matrices nest mutant/detector/property/sby/job folders; with a long run label and model-named detectors the path
+  reached about 253 characters before SymbiYosys's deepest file and SymbiYosys failed ("Can't open output file"), making mutants INVALID (a tool
+  error, never a model failure). The helper-cap tool uses short labels. The reported APB campaign, split and route-D matrices have 0 INVALID,
+  so no reported number is affected; any new kill matrix with long names should be checked for INVALID mutants.
+* **`.gitattributes`: `*.py text eol=lf`.** Python files were already stored LF; the rule stops CRLF working copies showing as changed. Stored
+  bytes unchanged; seals re-verified (working tree and fresh clone).
