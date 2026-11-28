@@ -320,9 +320,9 @@ n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 
 * The arbiter's three line-34 mutants stay unkilled by gpt-oss in all 8 samples.
 * The APB timer (Phase 2) does not exist yet: nothing in this section is about it.
 
-## 11. APB timer (Phase 2): DRAFT for the reviewer, 2026-11-24 (not frozen; sections 1-10 stay frozen)
+## 11. APB timer (Phase 2) (FROZEN, 2026-11-28, commit `07e80e6`; sections 1-10 above stay frozen)
 
-**Status.** Draft. Every number is read from a committed results folder (commit from `git log` beside it). n is stated each time; pooled intervals share the
+**Status.** Frozen as of commit `07e80e6` (the reviewer's section-11 items applied: gate and drop counts, helper-cap sensitivity, union of k, PDR-limit wording; reviewer approval 2026-11-28 15:30). From now on any change to a number in this section needs a dated entry in `results/HISTORY.md` first. Every number is read from a committed results folder (commit from `git log` beside it). n is stated each time; pooled intervals share the
 same mutants, so they are narrower than the real uncertainty. Route A (no feedback) is the headline; route D and the split are next to it, never in place of it.
 Models as in section 10: `cerebras:gpt-oss-120b` and `nvidia:nvidia/nemotron-3-ultra-550b-a55b`. Nothing here was tuned from held-out results: the prompts, grammar
 and spec examples are the E2 configuration (grammar v5, `spec_v2.md`), and the indicator list was fixed from dev mutants before any sample was examined.

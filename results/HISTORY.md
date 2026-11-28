@@ -1095,3 +1095,9 @@ Reviewer's five corrections applied (route B is reference-informed and lives in 
   so no reported number is affected; any new kill matrix with long names should be checked for INVALID mutants.
 * **`.gitattributes`: `*.py text eol=lf`.** Python files were already stored LF; the rule stops CRLF working copies showing as changed. Stored
   bytes unchanged; seals re-verified (working tree and fresh clone).
+
+## 2026-11-28: RESUME section 11 (APB timer) FROZEN at commit 07e80e6; tag v2.0
+Reviewer approval 2026-11-28 15:30, after run 5 of the helper-cap sensitivity (`results/1127-114001_helpercap`). No number changed at the freeze. The APB
+headline: SVA route A held-out gpt-oss 79/344 = 23% [19-28%] (8 samples), Nemotron 147/301 = 49% [43-54%] (7; one truncated); route D 30% and 51%; union of k
+route A 14/43 and 34/43; with a helper cap of 8 (sensitivity, not the grammar used) both unchanged. Repair, full judge: gpt-oss 11/14, Nemotron 11/14 lower /
+11/11 upper; weak judge 10/10 both; 0 plausible-but-wrong. Annotated tag `v2.0` marks the frozen v1 + v2 + APB results (docs/RESUME.md sections 1-11).
