@@ -136,7 +136,9 @@ call is recorded to a cassette, so the offline commands re-score finished runs w
 
 ```
 veriloop/   judge (judge, formal, equiv, safety), SVA subset (sva_subset, refsem), mutation (mutate, qualify),
-            LLM pipelines (llm, prompts, gen_sva, route_d, example_oracle, repair), reports and offline tools
+            LLM pipelines (llm, prompts, gen_sva, route_d, example_oracle, repair), reports and offline tools;
+            route_c and distinguish: built and tested; not used for any reported number (route C was dropped,
+            see results/HISTORY.md)
 designs/    fifo, rr_arbiter, uart_tx, apb_timer
 results/    committed reports; HISTORY.md is the decision log
 docs/       ARCHITECTURE, STUDY_GUIDE, RESUME (frozen numbers), ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS, lessons/

@@ -1,5 +1,7 @@
 """A distinguishing input sequence between the reference design and a buggy one, as a port table (V2_SPEC F1).
 
+Built and tested; not used for any reported number (route C was dropped, see results/HISTORY.md).
+
 Route C (mutation-guided refinement) shows a model WHAT a design bug does without showing any RTL: the equivalence
 checker finds an input sequence on which the correct design and the buggy design produce different outputs, and this
 module renders it as a table of inputs, the correct design's outputs and the buggy design's outputs.

@@ -1683,3 +1683,12 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   the 4 strings of the removed `msgs` line.
 - `.git-blame-ignore-revs` added with the T3 hash (and a comment line).
 - `python -m pytest -q -p no:cacheprovider`: 269 passed, same as T0 (27.5 min).
+
+### 2026-11-29 18:53 IST: tidy-up T5, module docstrings
+- Survey (`ast.get_docstring` on every `veriloop/*.py`): only `veriloop/__init__.py` had none (the file was empty); added
+  a one-line docstring. No other docstring changed except the two below; no code changed.
+- `veriloop/route_c.py`, `veriloop/distinguish.py`: added after the first docstring line "Built and tested; not used for any
+  reported number (route C was dropped, see results/HISTORY.md)" (HISTORY 2026-11-20 records the drop).
+- README Repository section: the same note for route_c and distinguish.
+- Checks: `ruff check` clean, `ruff format --check` clean; `python -m pytest -q tests/test_cli_imports.py tests/test_distinguish.py`:
+  6 passed. (`__main__` uses its own `__doc__` for the help text; that docstring is unchanged.) Full suite runs in T9.

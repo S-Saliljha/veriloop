@@ -1,5 +1,7 @@
 """Route-C driver (V2_SPEC F5/F6): refine finished samples against DEV mutants, then score them on the sealed HELD-OUT mutants.
 
+Built and tested; not used for any reported number (route C was dropped, see results/HISTORY.md).
+
 Input: a finished campaign (or rescore) folder.  For every OK route-A sample of the chosen models and designs,
 ``gen_sva.refine_route_c`` shows the model tables of the dev mutants its properties miss (2 rounds, batches of 3, never any
 RTL and never a held-out mutant); the enlarged property set (route A kept + route C kept) is scored on the held-out mutants
