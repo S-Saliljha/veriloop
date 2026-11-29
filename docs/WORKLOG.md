@@ -1722,3 +1722,12 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   "How it was built": `E_GATE.md` (review gate E plan for the v2 campaign) and `ROADMAP.md` (milestone table); also
   `results/HISTORY.md` and a link to `results/README.md`. Every link checked to exist.
 - `docs/NEXT_STEPS.md`, `docs/V2_SPEC.md`, `docs/V3_SPEC.md` committed as they are (not edited).
+
+### 2026-11-29 19:08 IST: tidy-up T8, CI runs ruff and judges apb_timer
+- `.github/workflows/ci.yml`: before pytest, `pip install ruff==0.17.6` then a step running `ruff check veriloop tests` and
+  `ruff format --check veriloop tests`. Pinned to the version that made the format commit (the ruling said `pip install
+  ruff`; pinning keeps a newer ruff from failing CI on layout alone; noted for the reviewer).
+- apb_timer added to the "judges on every benchmark" loop. Measured here, alone on the machine, the loop's two commands:
+  apb_timer `check` 0.6 s + `sim --seed 7` 5.3 s (both exit 0); uart_tx for comparison 0.7 s + 2.2 s. A comment in the file
+  gives the measured time. pytest here took 23-63 min (T0, T3, T4); CI time on ubuntu is not known.
+- YAML parses (PyYAML, 7 steps). **CI cannot be shown green until the owner pushes**; not run on GitHub.

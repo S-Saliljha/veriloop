@@ -16,11 +16,18 @@ jobs:
       # Yosys, SymbiYosys, Icarus Verilog and solvers in one bundle
       - uses: YosysHQ/setup-oss-cad-suite@v3
       - run: pip install -r requirements.txt
+      # Same ruff version as the formatting commit, so a newer ruff cannot change the expected layout
+      - run: pip install ruff==0.17.6
+      - name: Lint and format check
+        run: |
+          ruff check veriloop tests
+          ruff format --check veriloop tests
       - name: Unit, differential and end-to-end tests
         run: python -m pytest -q
+      # apb_timer measured on the owner's machine (2026-11-29): check 0.6 s + sim 5.3 s
       - name: Judges on every benchmark
         run: |
-          for d in fifo rr_arbiter uart_tx; do
+          for d in fifo rr_arbiter uart_tx apb_timer; do
             python -m veriloop check designs/$d
             python -m veriloop sim designs/$d --seed 7
           done
