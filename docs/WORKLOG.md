@@ -1641,3 +1641,15 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   Text now says "both accepted by the gate". Gate only; not golden-checked (the example illustrates the syntax).
 - Commit: README.md, docs/ARCHITECTURE.md, docs/STUDY_GUIDE.md, docs/WORKLOG.md in one commit after the tag; tag v2.0 not moved; not pushed.
   Build phase done per the reviewer: no new experiments unless the owner asks.
+
+### 2026-11-29 17:56 IST: tidy-up T0, baseline recorded before any code change
+- Outputs kept outside the repo in the session scratchpad, folder `tidy/T0/` (pytest.txt, seals.txt, rescore.log, 1129-165249_rescore/).
+- (a) `python -m pytest -q -p no:cacheprovider` (tools loaded): 269 passed, 13 warnings (third-party DeprecationWarnings), 63 min wall time.
+- (b) `python verify_seals.py <repo>` (4 designs): BROKEN SEALS: 0.
+- (c) `python -m veriloop rescore results/1123-213337_campaign`: apb_timer | cerebras:gpt-oss-120b | 79/344 = 23% [95% CI 19-28%] | 8, as frozen.
+  The new folder `results/1129-165249_rescore` was moved out of the repo to the scratchpad (git status clean of it).
+- `helper-cap` has no `--no-kill` flag (it always recomputes kill matrices), so per the reviewer only the rescore is the offline reproduction.
+
+### 2026-11-29 17:58 IST: tidy-up T1, MIT licence and repo-local author name
+- Added `LICENSE` (MIT, "Copyright (c) 2026 Shreyanshu Salil Jha").
+- `git config user.name "Shreyanshu Salil Jha"` (this repo only; e-mail unchanged). Old commits not touched.
