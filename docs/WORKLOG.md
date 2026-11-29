@@ -1614,3 +1614,30 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   docs/ITERATIONS.md, results/HISTORY.md, results/1127-114001_helpercap. NEXT_STEPS/V2_SPEC/V3_SPEC not staged.
 - Fresh clone of 07e80e6 (scratchpad, deleted after): verify_seals.py -> 0 broken (4 designs). apb_hcap.log deleted.
 - Section 11 is ready for the reviewer's final read (11.2: gate paragraph, union of k, sensitivity from run 5; 11.4: PDR-limit wording).
+
+### 2026-11-28 15:26 IST: RESUME section 11 FROZEN (commit 99b6f53, tag v2.0)
+- docs/RESUME.md: section 11 header "FROZEN, 2026-11-28, commit `07e80e6`", status paragraph rewritten (no number changed). results/HISTORY.md: 2026-11-28 freeze entry.
+- `git commit` 99b6f53; `git tag -a v2.0 -m "Frozen v1 + v2 + APB results (docs/RESUME.md sections 1-11)"` on 99b6f53. Not pushed.
+- Next: the documentation pass (README, ARCHITECTURE, STUDY_GUIDE); not committed until the reviewer reads them.
+
+### 2026-11-28 15:29 IST: documentation pass drafted (README, ARCHITECTURE, STUDY_GUIDE); NOT committed, waiting for the reviewer
+- README.md rewritten: what the project is, the four designs, the judge, the three experiments (SVA routes A/D/split, B pointer; repair;
+  full/weak judges), headline numbers with folders (all read from RESUME sections 1-11), reproduce commands (taken from the commands
+  actually run in this log), what is NOT claimed. Test count 269.
+- docs/ARCHITECTURE.md rewritten: one data-flow diagram (SVA and repair paths) plus sections for grammar v5 (ranges, helpers, cap 4),
+  sealed assumptions, term splitting, spec examples + example oracle + route D, repair, cassettes/typed errors/truncation bounds,
+  network-wait guard, spend ledger, rate pacing, path-limit note. Removed the stale AXI benchmark row and "Vivado untested".
+- docs/STUDY_GUIDE.md rewritten: top-down order (judge -> SVA compiler -> formal -> mutation -> LLM routes -> repair -> results),
+  15 interview questions with 3-5 line answers and file/folder pointers, honest-weaknesses section.
+- Checked: every function in the code-reading map exists; every results folder cited exists; key names, --judge choices,
+  route-D and fix-round defaults, RANDOM_FILLS = 4 (so 6 fills) read from the code. No code changed; no tests run.
+
+### 2026-11-29 16:23 IST: reviewer's 4 documentation fixes (2026-11-29 16:30) applied; docs committed
+- README: reference kills written per design in table order ("25/25 (uart_tx), 12/12 (rr_arbiter) and 41/43 (apb_timer)");
+  weak-judge line now lists all four counts (Gemma 4/20, gpt-oss Groq 0/18, gpt-oss Cerebras 1/20, Nemotron 0/20), as in RESUME 10.2.
+- STUDY_GUIDE part 0: pitch says "accepted wrong fixes (4 of 20 for one model) where the full one accepted none" (no percentage).
+- STUDY_GUIDE part 2: helper example checked with the gate (`gen_sva._gate`, grammar v5, apb_timer ports) together with an assert
+  that reads it, `(psel && penable && !pwrite && paddr == 4'h0) |-> (prdata == last_load)`: helper accepted, assert accepted, 0 rejected.
+  Text now says "both accepted by the gate". Gate only; not golden-checked (the example illustrates the syntax).
+- Commit: README.md, docs/ARCHITECTURE.md, docs/STUDY_GUIDE.md, docs/WORKLOG.md in one commit after the tag; tag v2.0 not moved; not pushed.
+  Build phase done per the reviewer: no new experiments unless the owner asks.
