@@ -1,4 +1,10 @@
-runs/
+# Run folders are local and not committed, except the five uart_tx kill-matrix audits cited in results/HISTORY.md
+# (their two kill_matrix files; the mutants/ folder inside each stays local).
+runs/*
+!runs/uart_tx/
+runs/uart_tx/*
+!runs/uart_tx/*_killaudit600/
+runs/uart_tx/*_killaudit600/mutants/
 __pycache__/
 *.pyc
 .pytest_cache/

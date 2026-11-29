@@ -1692,3 +1692,11 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - README Repository section: the same note for route_c and distinguish.
 - Checks: `ruff check` clean, `ruff format --check` clean; `python -m pytest -q tests/test_cli_imports.py tests/test_distinguish.py`:
   6 passed. (`__main__` uses its own `__doc__` for the help text; that docstring is unchanged.) Full suite runs in T9.
+
+### 2026-11-29 18:55 IST: tidy-up T6, .gitignore consistent with the tracked runs files
+- `runs/` became `runs/*` plus `!runs/uart_tx/`, `runs/uart_tx/*`, `!runs/uart_tx/*_killaudit600/`, and
+  `runs/uart_tx/*_killaudit600/mutants/` (each of those five folders also holds a local `mutants/` folder, never committed).
+  A comment line says why. (Git cannot re-include files below an ignored folder, so `runs/` itself had to become `runs/*`.)
+- `git check-ignore -v`: a tracked `kill_matrix.json` is not ignored (also with `--no-index`); `.../mutants/x`, `runs/fifo/x`
+  and `runs/uart_tx/1117-000000_campaign/x` are ignored by the expected lines. `git status --untracked-files=all runs`: 0 entries.
+- `ledger/` holds only `spend_cerebras.jsonl` (tracked); no lock file exists, so no ledger rule was added.
