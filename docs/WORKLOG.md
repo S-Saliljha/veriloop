@@ -1708,3 +1708,17 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - Checked: `git status --short` again shows only the untracked docs (as before T6); `git check-ignore -v`
   `results/1118-153225_split/runs/x` is ignored by the new line; the tracked kill_matrix files are still not ignored;
   no tracked file lies in a nested runs/ folder (0).
+
+### 2026-11-29 19:04 IST: tidy-up T7, indexes for a visitor; reviewer's documents committed
+- `results/README.md`: one table row per committed results folder (75, from `git ls-files results`), what it is, and the
+  RESUME section(s) citing it by full name or by its timestamp alone (RESUME cites four campaigns that way), else
+  "superseded (HISTORY <date>)" or "not cited"; plus the 4 top-level files. 39 folders cited; 1 superseded
+  (`1115-102503_pilot`, INVALID per HISTORY 2026-11-15); 35 not cited (inputs, audits, renders, intermediate runs).
+  Generator: `mkresindex.py` in the session scratchpad (not committed). Read by eye; two false matches found and fixed in the
+  generator before writing: `1124-100155_indicators` shared its timestamp with the cited `1124-100155_v3_summary`, and
+  `q1_combined` matched inside `q1_combined_v2` (RESUME cites both files, checked by hand). Descriptions come from each
+  report's header (model, arm, grammar, spec) and the HISTORY/ITERATIONS lines that name the folder.
+- `docs/README.md`: one line per document in the reviewer's two groups. Two documents the ruling did not name were added to
+  "How it was built": `E_GATE.md` (review gate E plan for the v2 campaign) and `ROADMAP.md` (milestone table); also
+  `results/HISTORY.md` and a link to `results/README.md`. Every link checked to exist.
+- `docs/NEXT_STEPS.md`, `docs/V2_SPEC.md`, `docs/V3_SPEC.md` committed as they are (not edited).
