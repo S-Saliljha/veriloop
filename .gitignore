@@ -5,6 +5,8 @@ runs/*
 runs/uart_tx/*
 !runs/uart_tx/*_killaudit600/
 runs/uart_tx/*_killaudit600/mutants/
+# A runs/ folder at any deeper level (for example inside a results folder) stays ignored, as before.
+*/**/runs/
 __pycache__/
 *.pyc
 .pytest_cache/

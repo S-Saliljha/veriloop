@@ -1700,3 +1700,11 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - `git check-ignore -v`: a tracked `kill_matrix.json` is not ignored (also with `--no-index`); `.../mutants/x`, `runs/fifo/x`
   and `runs/uart_tx/1117-000000_campaign/x` are ignored by the expected lines. `git status --untracked-files=all runs`: 0 entries.
 - `ledger/` holds only `spend_cerebras.jsonl` (tracked); no lock file exists, so no ledger rule was added.
+
+### 2026-11-29 19:02 IST: T6 correction, nested runs/ folders were un-ignored by e7621ba
+- Mistake in T6: the old line `runs/` (no leading slash) matched a `runs` folder at ANY depth; `runs/*` only matches the
+  top level, so 16 local `results/<folder>/runs/` scratch folders showed up as untracked (seen in `git status` at T7; none was
+  added or committed). Fix: one more line `*/**/runs/` (every `runs` folder below the top level), with a comment.
+- Checked: `git status --short` again shows only the untracked docs (as before T6); `git check-ignore -v`
+  `results/1118-153225_split/runs/x` is ignored by the new line; the tracked kill_matrix files are still not ignored;
+  no tracked file lies in a nested runs/ folder (0).
