@@ -23,6 +23,7 @@ Operators (the classic mutation-testing families, adapted to HDL):
   SAH  stuck-at-hold (missing update)       x <= e  ->  x <= x
   SAC  stuck-at-constant right-hand side    assign y = e  ->  assign y = '0
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -31,16 +32,50 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 
 BINARY_SWAPS = {
-    "==": ["!="], "!=": ["=="], "<": ["<=", ">"], "<=": ["<"], ">": [">=", "<"], ">=": [">"],
-    "&&": ["||"], "||": ["&&"], "+": ["-"], "-": ["+"], "&": ["|"], "|": ["&"], "^": ["|"],
-    "<<": [">>"], ">>": ["<<"],
+    "==": ["!="],
+    "!=": ["=="],
+    "<": ["<=", ">"],
+    "<=": ["<"],
+    ">": [">=", "<"],
+    ">=": [">"],
+    "&&": ["||"],
+    "||": ["&&"],
+    "+": ["-"],
+    "-": ["+"],
+    "&": ["|"],
+    "|": ["&"],
+    "^": ["|"],
+    "<<": [">>"],
+    ">>": ["<<"],
 }
-FAMILY = {"==": "ROR", "!=": "ROR", "<": "ROR", "<=": "ROR", ">": "ROR", ">=": "ROR",
-          "&&": "LOR", "||": "LOR", "+": "AOR", "-": "AOR", "&": "BOR", "|": "BOR", "^": "BOR",
-          "<<": "BOR", ">>": "BOR"}
+FAMILY = {
+    "==": "ROR",
+    "!=": "ROR",
+    "<": "ROR",
+    "<=": "ROR",
+    ">": "ROR",
+    ">=": "ROR",
+    "&&": "LOR",
+    "||": "LOR",
+    "+": "AOR",
+    "-": "AOR",
+    "&": "BOR",
+    "|": "BOR",
+    "^": "BOR",
+    "<<": "BOR",
+    ">>": "BOR",
+}
 
-EXCLUDED_ZONES = ("ParameterPortList", "AnsiPortList", "NonAnsiPortList", "ParameterDeclaration",
-                  "VariableDimension", "RangeDimensionSpecifier", "EventControl", "PortDeclaration")
+EXCLUDED_ZONES = (
+    "ParameterPortList",
+    "AnsiPortList",
+    "NonAnsiPortList",
+    "ParameterDeclaration",
+    "VariableDimension",
+    "RangeDimensionSpecifier",
+    "EventControl",
+    "PortDeclaration",
+)
 
 
 @dataclass
@@ -50,13 +85,13 @@ class Mutant:
     line: int
     original: str
     replacement: str
-    start: int          # byte offset of the replaced span
+    start: int  # byte offset of the replaced span
     end: int
     sha256: str = ""
     description: str = ""
 
     def apply(self, src: bytes) -> bytes:
-        return src[:self.start] + self.replacement.encode() + src[self.end:]
+        return src[: self.start] + self.replacement.encode() + src[self.end :]
 
 
 def _kind(node) -> str:

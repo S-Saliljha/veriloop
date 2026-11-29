@@ -1,4 +1,5 @@
 """Run directories, hashing and tool discovery shared by both judges."""
+
 from __future__ import annotations
 
 import datetime as _dt
@@ -46,7 +47,7 @@ def new_run_dir(kind: str, design: str, root: Path | None = None) -> Path:
     for n in range(1, 1000):
         candidate = base / (f"{stamp}_{kind}" if n == 1 else f"{stamp}_{kind}_{n}")
         try:
-            candidate.mkdir()          # fails if it exists: runs are never overwritten
+            candidate.mkdir()  # fails if it exists: runs are never overwritten
             return candidate
         except FileExistsError:
             continue

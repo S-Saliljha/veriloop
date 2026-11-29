@@ -1,12 +1,28 @@
 """Parser/gate tests: what the subset accepts, and what it refuses (and why)."""
+
 import pytest
 
-from veriloop.sva_subset import (PortInfo, SvaSubsetError, compile_monitor, history_window,
-                                 parse_file, parse_property, validate)
+from veriloop.sva_subset import (
+    PortInfo,
+    SvaSubsetError,
+    compile_monitor,
+    history_window,
+    parse_file,
+    parse_property,
+    validate,
+)
 
-PORTS = {n: PortInfo(n, d, w) for n, d, w in [
-    ("clk", "in", 1), ("rst_n", "in", 1), ("a", "in", 1), ("b", "in", 1),
-    ("x", "in", 4), ("y", "out", 4)]}
+PORTS = {
+    n: PortInfo(n, d, w)
+    for n, d, w in [
+        ("clk", "in", 1),
+        ("rst_n", "in", 1),
+        ("a", "in", 1),
+        ("b", "in", 1),
+        ("x", "in", 4),
+        ("y", "out", 4),
+    ]
+}
 PARAMS = {"DEPTH": 8}
 
 
@@ -50,28 +66,34 @@ def test_cover_sequence():
     assert p.kind == "cover" and p.implication is None
 
 
-@pytest.mark.parametrize("text,needle", [
-    ("p: assert property (@(posedge clk) a |-> dut.secret);", "hierarchical references"),
-    ("p: assert property (@(posedge clk) a |-> internal_sig);", "unknown name"),
-    ("p: assert property (@(posedge clk) a |-> ##[1:3] b);", "ranged delays"),
-    ("p: assert property (@(posedge clk) a |-> s_eventually b);", "sequence/property operator"),   # since item 0: named, with the allowed idiom
-    ("p: assert property (@(posedge clk) a |-> b |-> a);", "only one implication"),
-    ("p: assert property (@(posedge clk) $rose(x) |-> b);", "only allowed on 1-bit"),
-    ("p: assert property (@(posedge clk) a |-> ##65 b);", "exceeds the limit"),
-    ("p: assert property (@(posedge clk) $rose(a) ##4 b);", "needs a trigger"),
-    ("p: assert property (@(posedge clk) $past(x + 1) == y);", "single port name"),
-    ("p: assert property (@(posedge clk) $past(x[a]) == y);", "constant bit-select"),
-    ("p: assert property (@(posedge clk) $rose(x[1:0]));", "only allowed on 1-bit"),
-    ("p: assert property (@(posedge clk) $past(x, n) == y);", "plain integer"),
-    ("p: assert property (@(posedge clk) $countones(x) == 1);", "not in the subset"),
-    ("p: assert property (@(negedge clk) a);", "expected 'posedge'"),
-    ("p: assert property (@(posedge clk) a) else $error(\"x\");", "action blocks"),
-    ("c: cover property (@(posedge clk) a |-> b);", "not an implication"),
-    ("p: assert property (@(posedge clk) ##1 a);", "only in a consequent"),
-    ("p: assert property (@(posedge clk) a |-> (b);", "unbalanced"),
-    ("p: assert property (@(posedge clk) a = b);", "did you mean '=='"),
-    ("p: assert property (@(posedge x) a);", "1-bit input port"),
-])
+@pytest.mark.parametrize(
+    "text,needle",
+    [
+        ("p: assert property (@(posedge clk) a |-> dut.secret);", "hierarchical references"),
+        ("p: assert property (@(posedge clk) a |-> internal_sig);", "unknown name"),
+        ("p: assert property (@(posedge clk) a |-> ##[1:3] b);", "ranged delays"),
+        (
+            "p: assert property (@(posedge clk) a |-> s_eventually b);",
+            "sequence/property operator",
+        ),  # since item 0: named, with the allowed idiom
+        ("p: assert property (@(posedge clk) a |-> b |-> a);", "only one implication"),
+        ("p: assert property (@(posedge clk) $rose(x) |-> b);", "only allowed on 1-bit"),
+        ("p: assert property (@(posedge clk) a |-> ##65 b);", "exceeds the limit"),
+        ("p: assert property (@(posedge clk) $rose(a) ##4 b);", "needs a trigger"),
+        ("p: assert property (@(posedge clk) $past(x + 1) == y);", "single port name"),
+        ("p: assert property (@(posedge clk) $past(x[a]) == y);", "constant bit-select"),
+        ("p: assert property (@(posedge clk) $rose(x[1:0]));", "only allowed on 1-bit"),
+        ("p: assert property (@(posedge clk) $past(x, n) == y);", "plain integer"),
+        ("p: assert property (@(posedge clk) $countones(x) == 1);", "not in the subset"),
+        ("p: assert property (@(negedge clk) a);", "expected 'posedge'"),
+        ('p: assert property (@(posedge clk) a) else $error("x");', "action blocks"),
+        ("c: cover property (@(posedge clk) a |-> b);", "not an implication"),
+        ("p: assert property (@(posedge clk) ##1 a);", "only in a consequent"),
+        ("p: assert property (@(posedge clk) a |-> (b);", "unbalanced"),
+        ("p: assert property (@(posedge clk) a = b);", "did you mean '=='"),
+        ("p: assert property (@(posedge x) a);", "1-bit input port"),
+    ],
+)
 def test_rejections_are_specific(text, needle):
     bad(text, needle)
 

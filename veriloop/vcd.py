@@ -1,12 +1,18 @@
 """Tiny VCD reader: turns a counterexample waveform into a cycle-by-cycle table."""
+
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
 
-def port_table(vcd_path: str | Path, scope: str = "vl_formal_top", max_rows: int = 24,
-               signals: list[str] | None = None, clock: str | None = "clk") -> str:
+def port_table(
+    vcd_path: str | Path,
+    scope: str = "vl_formal_top",
+    max_rows: int = 24,
+    signals: list[str] | None = None,
+    clock: str | None = "clk",
+) -> str:
     """One row per rising clock edge (the clock column itself is dropped).
 
     Formal traces record both clock phases; values on the row where the clock is
@@ -15,7 +21,10 @@ def port_table(vcd_path: str | Path, scope: str = "vl_formal_top", max_rows: int
     text = Path(vcd_path).read_text(encoding="utf-8", errors="replace")
     ids: dict[str, tuple[str, int]] = {}
     stack: list[str] = []
-    for m in re.finditer(r"\$scope\s+\w+\s+(\S+)\s+\$end|\$upscope\s+\$end|\$var\s+\w+\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+\[[^\]]*\])?\s+\$end", text):
+    for m in re.finditer(
+        r"\$scope\s+\w+\s+(\S+)\s+\$end|\$upscope\s+\$end|\$var\s+\w+\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+\[[^\]]*\])?\s+\$end",
+        text,
+    ):
         if m.group(1):
             stack.append(m.group(1))
         elif m.group(0).startswith("$upscope"):

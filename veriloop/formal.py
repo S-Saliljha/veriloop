@@ -24,6 +24,7 @@ of another.  Every implication also gets a *vacuity* job: a cover on its
 antecedent.  If the trigger can never happen, the assertion passes vacuously
 and proves nothing.
 """
+
 from __future__ import annotations
 
 import re
@@ -47,7 +48,7 @@ REACHED, NOT_REACHED, ERROR = "REACHED", "NOT_REACHED", "ERROR"
 @dataclass
 class PropResult:
     name: str
-    kind: str                 # assert | cover | vacuity
+    kind: str  # assert | cover | vacuity
     status: str
     detail: str = ""
     trace: str = ""
@@ -103,7 +104,7 @@ def formal_top(design: Design, ports) -> str:
 {decls}
 );
 {wires}
-    {design.top} {'#(' + ov + ') ' if ov else ''}dut ({dut_conn});
+    {design.top} {"#(" + ov + ") " if ov else ""}dut ({dut_conn});
     vl_props u_vl_props ({dut_conn});
     // Start every trace in reset, so the solver only explores reachable behaviour.
     reg vl_init = 1'b1;
@@ -143,7 +144,7 @@ _DONE = re.compile(r"DONE \((\w+), rc=(\d+)\)")
 # golden limit is generous.  The kill-mode limit is part of the mutant-equivalence
 # budget of the sealed manifest and is left unchanged.
 GOLDEN_PDR_TIMEOUT = 600
-KILL_PDR_TIMEOUT = 600   # 2026-11-17 (reviewer): 120 s cut off long uart_tx checks (bounded fall-back can hide a kill)
+KILL_PDR_TIMEOUT = 600  # 2026-11-17 (reviewer): 120 s cut off long uart_tx checks (bounded fall-back can hide a kill)
 
 
 def _run_job(job_dir: Path, mode: str, depth: int, files: list[Path], timeout: int, engine: str):
@@ -152,8 +153,13 @@ def _run_job(job_dir: Path, mode: str, depth: int, files: list[Path], timeout: i
     sby_file.write_text(_sby_text(mode, depth, files, engine), encoding="utf-8")
     t0 = time.perf_counter()
     try:
-        r = subprocess.run([shutil.which("sby") or "sby", "-f", str(sby_file)], capture_output=True,
-                           text=True, timeout=timeout, cwd=job_dir)
+        r = subprocess.run(
+            [shutil.which("sby") or "sby", "-f", str(sby_file)],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            cwd=job_dir,
+        )
         log = r.stdout + r.stderr
     except subprocess.TimeoutExpired:
         return "TIMEOUT", "", time.perf_counter() - t0
@@ -182,11 +188,24 @@ def _error_line(log: str) -> str:
     return "no DONE line in sby output"
 
 
-def run_formal(design: Design, *, props_text: str | None = None, depth: int | None = None,
-               cover_depth: int | None = None, jobs: int = 4, timeout: int = 300,
-               engine: str = "z3", vacuity: bool = True, lemmas: bool = True, pdr: bool = True,
-               pdr_timeout: int | None = None, mode: str = "prove", first_kill: bool = False,
-               run_dir: Path | None = None, label: str = "formal") -> FormalReport:
+def run_formal(
+    design: Design,
+    *,
+    props_text: str | None = None,
+    depth: int | None = None,
+    cover_depth: int | None = None,
+    jobs: int = 4,
+    timeout: int = 300,
+    engine: str = "z3",
+    vacuity: bool = True,
+    lemmas: bool = True,
+    pdr: bool = True,
+    pdr_timeout: int | None = None,
+    mode: str = "prove",
+    first_kill: bool = False,
+    run_dir: Path | None = None,
+    label: str = "formal",
+) -> FormalReport:
     """Run the formal judge.
 
     mode="prove": the full judge (k-induction, lemma reuse, then PDR for anything
@@ -197,7 +216,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
     """
     if pdr_timeout is None:
         pdr_timeout = KILL_PDR_TIMEOUT if mode == "kill" else GOLDEN_PDR_TIMEOUT
-    rd = Path(run_dir or new_run_dir(label, design.name)).resolve()     # absolute: tools run from inside it
+    rd = Path(run_dir or new_run_dir(label, design.name)).resolve()  # absolute: tools run from inside it
     rd.mkdir(parents=True, exist_ok=True)
     report = FormalReport(design=design.name, run_dir=str(rd))
     record = {"kind": "formal", "design": design.name, "tools": tool_versions(), "inputs": {}}
@@ -222,7 +241,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
 
     text = props_text if props_text is not None else design.props_file.read_text(encoding="utf-8")
     try:
-        text = with_assumptions(design, text)       # the design's sealed environment assumptions, if it has any
+        text = with_assumptions(design, text)  # the design's sealed environment assumptions, if it has any
     except AssumptionError as exc:
         return done("ASSUMPTIONS: " + str(exc))
     record["inputs"]["props"] = sha256_text(text)
@@ -234,7 +253,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
     top_path = rd / "vl_formal_top.sv"
     top_path.write_text(formal_top(design, ports), encoding="utf-8")
 
-    plan: list[tuple] = []   # (name, kind, props, sby mode, depth, tag, engine)
+    plan: list[tuple] = []  # (name, kind, props, sby mode, depth, tag, engine)
     if mode == "kill":
         for p in props:
             if p.kind == "assert":
@@ -246,8 +265,15 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         if p.kind == "assert":
             plan.append((p.name, "assert", [p, *assumes], "prove", depth))
             if vacuity and p.implication:
-                trig = Property(f"{p.name}__trigger", "cover", p.clock, p.disable, p.antecedent, None,
-                                source=f"vacuity probe for {p.name}")
+                trig = Property(
+                    f"{p.name}__trigger",
+                    "cover",
+                    p.clock,
+                    p.disable,
+                    p.antecedent,
+                    None,
+                    source=f"vacuity probe for {p.name}",
+                )
                 plan.append((p.name, "vacuity", [trig, *assumes], "cover", cover_depth))
         elif p.kind == "cover":
             plan.append((p.name, "cover", [p, *assumes], "cover", cover_depth))
@@ -267,15 +293,25 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         files = [*design.rtl, top_path, mon_path]
         to = pdr_timeout if eng == "abc pdr" else timeout
         status, log, wall = _run_job(job / "sby", smode, d, files, to, eng)
-        report.checks.append({"name": name, "kind": kind, "job": job.name, "engine": eng, "limit_s": to,
-                              "wall_s": round(wall, 2), "status": status})
+        report.checks.append(
+            {
+                "name": name,
+                "kind": kind,
+                "job": job.name,
+                "engine": eng,
+                "limit_s": to,
+                "wall_s": round(wall, 2),
+                "status": status,
+            }
+        )
         trace = _find_trace(job / "sby")
         if status == "TIMEOUT":
             return PropResult(name, kind, ERROR, f"timeout after {to}s", wall_s=wall)
         if eng == "abc pdr":
             if status == "PASS":
-                return PropResult(name, kind, PROVEN, "proven by PDR/IC3 (inductive invariant found automatically)",
-                                  wall_s=wall)
+                return PropResult(
+                    name, kind, PROVEN, "proven by PDR/IC3 (inductive invariant found automatically)", wall_s=wall
+                )
             if status == "FAIL":
                 return PropResult(name, kind, FAILED, "counterexample found by PDR", trace, wall)
             return PropResult(name, kind, ERROR, _error_line(log), wall_s=wall)
@@ -290,8 +326,9 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
             if status == "FAIL":
                 return PropResult(name, kind, FAILED, "counterexample found", trace, wall)
             if status == "UNKNOWN":
-                return PropResult(name, kind, BOUNDED, f"no failure within {d} cycles; induction did not close",
-                                  trace, wall)
+                return PropResult(
+                    name, kind, BOUNDED, f"no failure within {d} cycles; induction did not close", trace, wall
+                )
         else:
             if status == "PASS":
                 return PropResult(name, kind, REACHED, f"reached within {d} cycles", trace, wall)
@@ -306,7 +343,7 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
             # reported, so killed_by is then a witness, not the full list.
             report.results = []
             for i in range(0, len(plan), max(1, jobs)):
-                batch = list(pool.map(execute, plan[i:i + max(1, jobs)]))
+                batch = list(pool.map(execute, plan[i : i + max(1, jobs)]))
                 report.results.extend(batch)
                 if any(r.status == FAILED for r in batch):
                     break
@@ -317,9 +354,18 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
             # PDR gave up (timeout/error) on some properties: fall back to BMC.
             redo = [i for i, r in enumerate(report.results) if r.status == ERROR]
             if redo:
-                items = [(report.results[i].name, "assert",
-                          [next(p for p in props if p.name == report.results[i].name), *assumes],
-                          "bmc", depth, "_bmc", engine) for i in redo]
+                items = [
+                    (
+                        report.results[i].name,
+                        "assert",
+                        [next(p for p in props if p.name == report.results[i].name), *assumes],
+                        "bmc",
+                        depth,
+                        "_bmc",
+                        engine,
+                    )
+                    for i in redo
+                ]
                 for i, res in zip(redo, pool.map(execute, items)):
                     report.results[i] = res
             return done()
@@ -330,14 +376,34 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         # starting states.  This is sound because pass 1 proved each lemma
         # using only the environment assumptions, with no circular dependency.
         if lemmas:
-            proven = [p for p in props if p.kind == "assert"
-                      and any(r.name == p.name and r.kind == "assert" and r.status == PROVEN for r in report.results)]
-            retry = [p for p in props if p.kind == "assert"
-                     and any(r.name == p.name and r.kind == "assert" and r.status == BOUNDED for r in report.results)]
+            proven = [
+                p
+                for p in props
+                if p.kind == "assert"
+                and any(r.name == p.name and r.kind == "assert" and r.status == PROVEN for r in report.results)
+            ]
+            retry = [
+                p
+                for p in props
+                if p.kind == "assert"
+                and any(r.name == p.name and r.kind == "assert" and r.status == BOUNDED for r in report.results)
+            ]
             if proven and retry:
-                lemma_props = [Property(f"lemma_{q.name}", "assume", q.clock, q.disable, q.antecedent,
-                                        q.implication, q.consequent, source=q.source,
-                                        alternatives=q.alternatives, grammar=q.grammar) for q in proven]
+                lemma_props = [
+                    Property(
+                        f"lemma_{q.name}",
+                        "assume",
+                        q.clock,
+                        q.disable,
+                        q.antecedent,
+                        q.implication,
+                        q.consequent,
+                        source=q.source,
+                        alternatives=q.alternatives,
+                        grammar=q.grammar,
+                    )
+                    for q in proven
+                ]
                 plan2 = [(p.name, "assert", [p, *assumes, *lemma_props], "prove", depth, "_lemmas") for p in retry]
                 for p, res in zip(retry, pool.map(execute, plan2)):
                     if res.status == PROVEN:
@@ -352,9 +418,18 @@ def run_formal(design: Design, *, props_text: str | None = None, depth: int | No
         if pdr:
             still = [i for i, r in enumerate(report.results) if r.kind == "assert" and r.status == BOUNDED]
             if still:
-                items = [(report.results[i].name, "assert",
-                          [next(p for p in props if p.name == report.results[i].name), *assumes],
-                          "prove", 60, "_pdr", "abc pdr") for i in still]
+                items = [
+                    (
+                        report.results[i].name,
+                        "assert",
+                        [next(p for p in props if p.name == report.results[i].name), *assumes],
+                        "prove",
+                        60,
+                        "_pdr",
+                        "abc pdr",
+                    )
+                    for i in still
+                ]
                 for i, res in zip(still, pool.map(execute, items)):
                     if res.status in (PROVEN, FAILED):
                         report.results[i] = res

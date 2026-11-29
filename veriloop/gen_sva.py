@@ -24,6 +24,7 @@ Route B (``feedback_rounds > 0``), a separate, labelled experiment:
   number because route B lets the reference design's behaviour leak into the
   properties (through the counterexamples).
 """
+
 from __future__ import annotations
 
 import re
@@ -34,10 +35,33 @@ from .design import Design, elaborate_ports
 from .evidence import new_run_dir, short_model, write_json
 from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, PROVEN, REACHED, run_formal
 from .llm import ProviderError
-from .prompts import (PROMPT_VERSION, PROMPT_VERSIONS, SUBSET_RULES, SUBSET_RULES_V5, SVA_CEX, SVA_CONTEXT, SVA_FIX, SVA_MUTANT,
-                      SVA_SYSTEM, SVA_USER)
-from .sva_subset import (MAX_HELPERS, property_text, split_consequent, PortInfo, SvaSubsetError, _is_helper_item, history_window, parse_helper,
-                         parse_property, split_items, used_helpers, validate, validate_helper)
+from .prompts import (
+    PROMPT_VERSION,
+    PROMPT_VERSIONS,
+    SUBSET_RULES,
+    SUBSET_RULES_V5,
+    SVA_CEX,
+    SVA_CONTEXT,
+    SVA_FIX,
+    SVA_MUTANT,
+    SVA_SYSTEM,
+    SVA_USER,
+)
+from .sva_subset import (
+    MAX_HELPERS,
+    property_text,
+    split_consequent,
+    PortInfo,
+    SvaSubsetError,
+    _is_helper_item,
+    history_window,
+    parse_helper,
+    parse_property,
+    split_items,
+    used_helpers,
+    validate,
+    validate_helper,
+)
 from .vcd import port_table
 
 MODES = ("whole", "per_requirement")
@@ -58,13 +82,13 @@ class GenResult:
     model: str
     sample: int
     run_dir: str
-    grammar: str = "v4"                     # subset grammar the gate used (GRAMMAR_VERSION in the v2 reports)
+    grammar: str = "v4"  # subset grammar the gate used (GRAMMAR_VERSION in the v2 reports)
     spec_file: str = "spec.md"
-    max_tokens: int = 6000                  # reply budget of the generation request(s); labelled in results when not 6000
-    mode: str = "whole"                     # "whole" = one request for the whole spec; "per_requirement" = one request per R<k>
-    spec_version: str = "v1"               # "v1" = spec.md, "v2" = spec_v2.md (examples added), else the file name
+    max_tokens: int = 6000  # reply budget of the generation request(s); labelled in results when not 6000
+    mode: str = "whole"  # "whole" = one request for the whole spec; "per_requirement" = one request per R<k>
+    spec_version: str = "v1"  # "v1" = spec.md, "v2" = spec_v2.md (examples added), else the file name
     prompt_version: str = PROMPT_VERSION
-    status: str = "OK"                      # OK | PROVIDER_ERROR | TRUNCATED | NO_PROPERTIES
+    status: str = "OK"  # OK | PROVIDER_ERROR | TRUNCATED | NO_PROPERTIES
     error: str = ""
     proposed: int = 0
     gate_rejected_first: int = 0
@@ -78,12 +102,12 @@ class GenResult:
     bounded_only: list[str] = field(default_factory=list)
     props_file: str = ""
     usage: list[dict] = field(default_factory=list)
-    requirements: dict = field(default_factory=dict)     # "R5": {"proposed": n, "kept": n}
+    requirements: dict = field(default_factory=dict)  # "R5": {"proposed": n, "kept": n}
     uncovered_requirements: list[str] = field(default_factory=list)
     untraced_asserts: list[str] = field(default_factory=list)
-    feedback: dict = field(default_factory=dict)          # route B, see _feedback_route
-    near_limit_checks: list[dict] = field(default_factory=list)   # golden checks that used > 1/2 their time limit
-    split: dict = field(default_factory=dict)             # term splitting (V3_SPEC S4): split_from, parts tried / kept
+    feedback: dict = field(default_factory=dict)  # route B, see _feedback_route
+    near_limit_checks: list[dict] = field(default_factory=list)  # golden checks that used > 1/2 their time limit
+    split: dict = field(default_factory=dict)  # term splitting (V3_SPEC S4): split_from, parts tried / kept
 
 
 _REQ_SPEC = re.compile(r"\*\*R(\d+)\b")
@@ -126,8 +150,11 @@ def requirement_coverage(spec_text: str, proposed: list[str], kept: list[str]):
     for names, key in ((proposed, "proposed"), (kept, "kept")):
         for n in names:
             # a label may name several requirements: a_r7_r8_fwft -> R7 and R8
-            hits = [f"R{int(x)}" for x in re.findall(r"(?:^a|_)r(\d+)(?=_|$)", n, re.I)
-                    if f"R{int(x)}" in table] if _REQ_LABEL.match(n) else []
+            hits = (
+                [f"R{int(x)}" for x in re.findall(r"(?:^a|_)r(\d+)(?=_|$)", n, re.I) if f"R{int(x)}" in table]
+                if _REQ_LABEL.match(n)
+                else []
+            )
             for r in dict.fromkeys(hits):
                 table[r][key] += 1
             if not hits and key == "kept":
@@ -137,8 +164,7 @@ def requirement_coverage(spec_text: str, proposed: list[str], kept: list[str]):
 
 
 def _port_table(ports) -> str:
-    return "\n".join(f"  {p.name:12} {p.direction:5} {p.width} bit{'s' if p.width > 1 else ''}"
-                     for p in ports.values())
+    return "\n".join(f"  {p.name:12} {p.direction:5} {p.width} bit{'s' if p.width > 1 else ''}" for p in ports.values())
 
 
 def _gate(items: list[str], ports, params, grammar: str = "v4", helpers: list | None = None):
@@ -155,7 +181,7 @@ def _gate(items: list[str], ports, params, grammar: str = "v4", helpers: list | 
                 h = parse_helper(it)
                 prev = next((x for x, _ in helpers if x.name == h.name), None)
                 if prev is not None and prev.source == h.source:
-                    continue                                    # the same helper sent again: not an error
+                    continue  # the same helper sent again: not an error
                 if len(helpers) >= MAX_HELPERS:
                     raise SvaSubsetError(f"too many helper registers; at most {MAX_HELPERS}")
                 validate_helper(h, ports, params, taken=[x.name for x, _ in helpers])
@@ -183,39 +209,71 @@ def _safe_split(text: str) -> list[str]:
         return [x.strip() + ";" for x in re.split(r";\s*\n", text) if x.strip().strip(";")]
 
 
-def generate_sva(design: Design, client, *, sample: int = 0, temperature: float = 0.3,
-                 max_tokens: int = 6000, followup_max_tokens: int | None = None, fix_rounds: int = 2,
-                 feedback_rounds: int = 0, feedback_batch: int = 5, run_dir: Path | None = None,
-                 grammar: str = "v4", spec_file: str = "spec.md", mode: str = "whole",
-                 split_terms: bool = False) -> GenResult:
-    if followup_max_tokens is None:         # fix/feedback replies: 4000, or the same larger budget when the caller raised it
+def generate_sva(
+    design: Design,
+    client,
+    *,
+    sample: int = 0,
+    temperature: float = 0.3,
+    max_tokens: int = 6000,
+    followup_max_tokens: int | None = None,
+    fix_rounds: int = 2,
+    feedback_rounds: int = 0,
+    feedback_batch: int = 5,
+    run_dir: Path | None = None,
+    grammar: str = "v4",
+    spec_file: str = "spec.md",
+    mode: str = "whole",
+    split_terms: bool = False,
+) -> GenResult:
+    if followup_max_tokens is None:  # fix/feedback replies: 4000, or the same larger budget when the caller raised it
         followup_max_tokens = 4000 if max_tokens <= 6000 else max_tokens
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}; use one of {MODES}")
     if grammar == "v5" and feedback_rounds > 0:
         raise ValueError("route B (counterexample feedback) is not supported with grammar v5")
     rules = SUBSET_RULES_V5 if grammar == "v5" else SUBSET_RULES
-    hl: list = []                            # accepted helper registers: (Helper, text)
+    hl: list = []  # accepted helper registers: (Helper, text)
     rd = run_dir or new_run_dir(f"gensva_{short_model(client.label)}_s{sample}", design.name)
     rd.mkdir(parents=True, exist_ok=True)
-    res = GenResult(model=client.label, sample=sample, run_dir=str(rd), spec_file=spec_file, mode=mode, max_tokens=max_tokens,
-                    grammar=grammar, prompt_version=PROMPT_VERSIONS[grammar],
-                    spec_version=SPEC_VERSIONS.get(spec_file, spec_file))
+    res = GenResult(
+        model=client.label,
+        sample=sample,
+        run_dir=str(rd),
+        spec_file=spec_file,
+        mode=mode,
+        max_tokens=max_tokens,
+        grammar=grammar,
+        prompt_version=PROMPT_VERSIONS[grammar],
+        spec_version=SPEC_VERSIONS.get(spec_file, spec_file),
+    )
     ports, params = elaborate_ports(design)
     spec = (design.root / spec_file).read_text(encoding="utf-8")
-    user = SVA_USER.format(rules=rules, top=design.top, clock=design.clock, reset_port=design.reset_port,
-                           reset_level="low" if design.reset_active_low else "high",
-                           reset_active=design.reset_active_expr, ports=_port_table(ports),
-                           params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none", spec=spec)
+    user = SVA_USER.format(
+        rules=rules,
+        top=design.top,
+        clock=design.clock,
+        reset_port=design.reset_port,
+        reset_level="low" if design.reset_active_low else "high",
+        reset_active=design.reset_active_expr,
+        ports=_port_table(ports),
+        params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none",
+        spec=spec,
+    )
     messages = [{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": user}]
     (rd / "prompt.txt").write_text(SVA_SYSTEM + "\n\n" + user, encoding="utf-8")
     # Follow-ups are standalone (no conversation history) so that every request
     # stays small: free tiers limit tokens per request, counting the reply budget.
-    context = SVA_CONTEXT.format(rules=rules, top=design.top, clock=design.clock,
-                                 reset_port=design.reset_port,
-                                 reset_level="low" if design.reset_active_low else "high",
-                                 reset_active=design.reset_active_expr, ports=_port_table(ports),
-                                 params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none")
+    context = SVA_CONTEXT.format(
+        rules=rules,
+        top=design.top,
+        clock=design.clock,
+        reset_port=design.reset_port,
+        reset_level="low" if design.reset_active_low else "high",
+        reset_active=design.reset_active_expr,
+        ports=_port_table(ports),
+        params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none",
+    )
 
     def ask(msgs, purpose, budget=None):
         c = client.complete(msgs, temperature=temperature, max_tokens=budget or max_tokens, purpose=purpose)
@@ -234,10 +292,14 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
                 raise ValueError(f"no requirements (**R<k> ...** bullets) found in {spec_file}")
             blocks = []
             for k, rtext in reqs:
-                focus = (f"{user}\n\nWrite properties ONLY for requirement R{k}: {rtext}\n"
-                         f"Every label must start with a_r{k}_ or c_r{k}_. Other requirements are handled separately.")
-                ans = ask([{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": focus}],
-                          f"sva_generate_r{k}")
+                focus = (
+                    f"{user}\n\nWrite properties ONLY for requirement R{k}: {rtext}\n"
+                    f"Every label must start with a_r{k}_ or c_r{k}_. Other requirements are handled separately."
+                )
+                ans = ask(
+                    [{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": focus}],
+                    f"sva_generate_r{k}",
+                )
                 (rd / f"response_r{k}.txt").write_text(ans, encoding="utf-8")
                 blocks.append(extract_block(ans))
             text = "\n".join(blocks)
@@ -257,8 +319,10 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
         if not rejected:
             break
         errs = "\n\n".join(f"Property:\n{it.strip()}\nError: {err}" for it, err in rejected)
-        fix_msgs = [{"role": "system", "content": SVA_SYSTEM},
-                    {"role": "user", "content": SVA_FIX.format(context=context, errors=errs)}]
+        fix_msgs = [
+            {"role": "system", "content": SVA_SYSTEM},
+            {"role": "user", "content": SVA_FIX.format(context=context, errors=errs)},
+        ]
         try:
             fix_text = ask(fix_msgs, f"sva_fix_{rnd}", followup_max_tokens)
         except ProviderError as exc:
@@ -304,11 +368,14 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     res.vacuous = [p.name for p, _ in verdict["vacuous"]]
     res.bounded_only = [p.name for p, _ in verdict["bounded"]]
     res.tool_errors = [p.name for p, _ in verdict["errors"]]
-    res.gate_dropped += [{"text": it.strip()[:300], "error": "assume properties are not accepted from the model"}
-                         for _, it in verdict["assumes"]]
+    res.gate_dropped += [
+        {"text": it.strip()[:300], "error": "assume properties are not accepted from the model"}
+        for _, it in verdict["assumes"]
+    ]
     proposed_asserts = [p.name for p, _ in uniq if p.kind == "assert"]
     res.requirements, res.uncovered_requirements, res.untraced_asserts = requirement_coverage(
-        spec, proposed_asserts, res.kept_asserts)
+        spec, proposed_asserts, res.kept_asserts
+    )
     _write_props(rd / "final.props", keep, f"{client.label} (sample {sample}); kept after gate + golden formal", hl)
     res.props_file = str(rd / "final.props")
     if split_terms and verdict["failed"]:
@@ -316,8 +383,12 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
         res.split = {k: v for k, v in sp.items() if k != "kept"}
         res.split["kept_names"] = [q.name for q, _ in sp["kept"]]
         if sp["kept"]:
-            _write_props(rd / "final_split.props", list(keep) + sp["kept"],
-                         f"{client.label} (sample {sample}); kept after gate + golden formal + term splitting", hl)
+            _write_props(
+                rd / "final_split.props",
+                list(keep) + sp["kept"],
+                f"{client.label} (sample {sample}); kept after gate + golden formal + term splitting",
+                hl,
+            )
             res.split["props_file"] = str(rd / "final_split.props")
     if not res.kept_asserts:
         res.status = "NO_PROPERTIES"
@@ -325,15 +396,36 @@ def generate_sva(design: Design, client, *, sample: int = 0, temperature: float 
     # ---- Route B: counterexample feedback (same first answer, then up to N repair rounds)
     if feedback_rounds > 0:
         try:
-            fb = _feedback_route(design, client, lambda m, p: ask(m, p, followup_max_tokens), context, verdict,
-                                 ports, params, rd, feedback_rounds, spec, proposed_asserts, sample, feedback_batch)
+            fb = _feedback_route(
+                design,
+                client,
+                lambda m, p: ask(m, p, followup_max_tokens),
+                context,
+                verdict,
+                ports,
+                params,
+                rd,
+                feedback_rounds,
+                spec,
+                proposed_asserts,
+                sample,
+                feedback_batch,
+            )
         except Exception as exc:  # noqa: BLE001 - a route-B failure must never discard the finished route A
-            entered = [p.name for p, _ in verdict["failed"]] + \
-                      [p.name for p, _ in verdict["vacuous"] if p.kind == "assert"]
-            fb = {"rounds_max": feedback_rounds, "rounds": [], "entered": entered, "recovered": [],
-                  "still_failing": [], "kept_asserts": list(res.kept_asserts),
-                  "uncovered_requirements": list(res.uncovered_requirements), "props_file": "",
-                  "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+            entered = [p.name for p, _ in verdict["failed"]] + [
+                p.name for p, _ in verdict["vacuous"] if p.kind == "assert"
+            ]
+            fb = {
+                "rounds_max": feedback_rounds,
+                "rounds": [],
+                "entered": entered,
+                "recovered": [],
+                "still_failing": [],
+                "kept_asserts": list(res.kept_asserts),
+                "uncovered_requirements": list(res.uncovered_requirements),
+                "props_file": "",
+                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+            }
             fb.update(feedback_summary(fb))
         res.feedback = fb
     write_json(rd / "gen_result.json", asdict(res))
@@ -363,8 +455,14 @@ def split_failed(design: Design, failed, run_dir: Path, helpers=()) -> dict:
         for q in ps:
             parts.append((q, property_text(q)))
             origin[q.name] = p.name
-    out = {"kept": [], "split_from": {p.name: [] for p, _ in failed if p.name not in unsplittable},
-           "tried": len(parts), "kept_n": 0, "unsplittable": unsplittable, "error": None}
+    out = {
+        "kept": [],
+        "split_from": {p.name: [] for p, _ in failed if p.name not in unsplittable},
+        "tried": len(parts),
+        "kept_n": 0,
+        "unsplittable": unsplittable,
+        "error": None,
+    }
     if not parts:
         return out
     v = _classify(design, parts, run_dir, helpers=helpers)
@@ -424,20 +522,18 @@ def counterexample_text(design: Design, prop_text: str, ports, params, work: Pat
     """Port values per clock edge for a short trace on which the property fails (reference design)."""
     p = parse_property(prop_text)
     depth = max(design.formal_depth, history_window(p, ports, params) + 4)
-    rep = run_formal(design, props_text=prop_text, vacuity=False, lemmas=False, pdr=False, depth=depth,
-                     run_dir=work)
+    rep = run_formal(design, props_text=prop_text, vacuity=False, lemmas=False, pdr=False, depth=depth, run_dir=work)
     trace = next((r.trace for r in rep.results if r.status == FAILED and r.trace), "")
     if not trace:
         return "(a proof engine showed it can fail, but no short trace was found within the search depth)"
     used = {t.text for term in p.terms for t in term.tokens if t.kind == "id" and t.text in ports}
     used |= {t.text for t in (p.disable or []) if t.kind == "id" and t.text in ports}
     used.add(design.reset_port)
-    used.add(design.clock)          # needed to pick rising edges; dropped from the table
+    used.add(design.clock)  # needed to pick rising edges; dropped from the table
     return port_table(trace, signals=sorted(used), max_rows=min(64, depth + 2), clock=design.clock)
 
 
-def _feedback_route(design, client, ask, context, verdict, ports, params, rd, rounds, spec, proposed, sample,
-                    batch=5):
+def _feedback_route(design, client, ask, context, verdict, ports, params, rd, rounds, spec, proposed, sample, batch=5):
     """Route B: give the model the counterexamples for its failing properties; repeat.
 
     Each request is standalone (spec + context + at most ``batch`` failing
@@ -445,8 +541,9 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
     conversation.
     """
     keep = list(verdict["keep"])
-    todo = [(p, it, "fails") for p, it in verdict["failed"]] + \
-           [(p, it, "vacuous") for p, it in verdict["vacuous"] if p.kind == "assert"]
+    todo = [(p, it, "fails") for p, it in verdict["failed"]] + [
+        (p, it, "vacuous") for p, it in verdict["vacuous"] if p.kind == "assert"
+    ]
     log, near = [], []
     entered = [p.name for p, _, _ in todo]
     recovered, still = [], list(entered)
@@ -455,20 +552,24 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             break
         next_todo = []
         for b in range(0, len(todo), max(1, batch)):
-            chunk = todo[b:b + batch]
+            chunk = todo[b : b + batch]
             parts = []
             for p, it, why in chunk:
                 if why == "fails":
-                    cex = counterexample_text(design, it, ports, params,
-                                              rd / f"feedback_{rnd}" / f"cex_{p.name}")
-                    parts.append(f"Property:\n{it.strip()}\nIt FAILS on a design that meets the specification. "
-                                 f"Counterexample (values sampled at each rising clock edge, from reset):\n{cex}")
+                    cex = counterexample_text(design, it, ports, params, rd / f"feedback_{rnd}" / f"cex_{p.name}")
+                    parts.append(
+                        f"Property:\n{it.strip()}\nIt FAILS on a design that meets the specification. "
+                        f"Counterexample (values sampled at each rising clock edge, from reset):\n{cex}"
+                    )
                 else:
-                    parts.append(f"Property:\n{it.strip()}\nIt is VACUOUS: its trigger (the part before |-> "
-                                 f"or |=>) can never happen, so it checks nothing.")
-            msgs = [{"role": "system", "content": SVA_SYSTEM},
-                    {"role": "user", "content": SVA_CEX.format(context=context, spec=spec,
-                                                               items="\n\n".join(parts))}]
+                    parts.append(
+                        f"Property:\n{it.strip()}\nIt is VACUOUS: its trigger (the part before |-> "
+                        f"or |=>) can never happen, so it checks nothing."
+                    )
+            msgs = [
+                {"role": "system", "content": SVA_SYSTEM},
+                {"role": "user", "content": SVA_CEX.format(context=context, spec=spec, items="\n\n".join(parts))},
+            ]
             tag = f"{rnd}" if len(todo) <= batch else f"{rnd}_{b // batch + 1}"
             entry = {"round": rnd, "batch": b // batch + 1, "sent": [p.name for p, _, _ in chunk]}
             try:
@@ -476,7 +577,7 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             except ProviderError as exc:
                 entry["error"] = str(exc)
                 log.append(entry)
-                next_todo += chunk          # not attempted: still failing
+                next_todo += chunk  # not attempted: still failing
                 continue
             (rd / f"feedback_{tag}_response.txt").write_text(reply, encoding="utf-8")
             ok, bad = _gate(_safe_split(extract_block(reply)), ports, params)
@@ -495,7 +596,7 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             entry.update(returned=[p.name for p, _ in ok], gate_rejected=[err for _, err in bad])
             if not ok:
                 log.append(entry)
-                continue                    # dropped or unparseable: given up on
+                continue  # dropped or unparseable: given up on
             v = _classify(design, ok, rd / f"feedback_{tag}" / "golden_formal")
             if "error" in v:
                 entry["error"] = v["error"]
@@ -508,20 +609,30 @@ def _feedback_route(design, client, ask, context, verdict, ports, params, rd, ro
             # proven only to a bound (rule 6), or the formal tool failed on it (rule 5): not scored,
             # not retried; the reason is kept because the two mean different things
             entry["set_aside"] = [p.name for p, _ in v["bounded"] + v["errors"]]
-            entry["set_aside_reason"] = {**{p.name: "bounded" for p, _ in v["bounded"]},
-                                         **{p.name: "tool_error" for p, _ in v["errors"]}}
+            entry["set_aside_reason"] = {
+                **{p.name: "bounded" for p, _ in v["bounded"]},
+                **{p.name: "tool_error" for p, _ in v["errors"]},
+            }
             near += [dict(c, where=f"route B {tag}") for c in v["near_limit"]]
             log.append(entry)
-            next_todo += [(p, it, "fails") for p, it in v["failed"]] + \
-                         [(p, it, "vacuous") for p, it in v["vacuous"]]
+            next_todo += [(p, it, "fails") for p, it in v["failed"]] + [(p, it, "vacuous") for p, it in v["vacuous"]]
         todo = next_todo
         still = [p.name for p, _, _ in todo]
     kept_asserts = [p.name for p, _ in keep if p.kind == "assert"]
     req, uncovered, _ = requirement_coverage(spec, proposed, kept_asserts)
     path = rd / "final_feedback.props"
     _write_props(path, keep, f"{client.label} (sample {sample}); + counterexample feedback, {rounds} round(s) max")
-    fb = {"rounds_max": rounds, "rounds": log, "entered": entered, "near_limit_checks": near, "recovered": recovered, "still_failing": still,
-          "kept_asserts": kept_asserts, "uncovered_requirements": uncovered, "props_file": str(path)}
+    fb = {
+        "rounds_max": rounds,
+        "rounds": log,
+        "entered": entered,
+        "near_limit_checks": near,
+        "recovered": recovered,
+        "still_failing": still,
+        "kept_asserts": kept_asserts,
+        "uncovered_requirements": uncovered,
+        "props_file": str(path),
+    }
     fb.update(feedback_summary(fb))
     return fb
 
@@ -551,19 +662,19 @@ def feedback_outcomes(fb: dict) -> dict[str, str]:
     for e in fb.get("rounds", []):
         returned = e.get("returned")
         for n in e.get("sent", []):
-            if returned is None:                        # the provider refused the request
+            if returned is None:  # the provider refused the request
                 out[n] = "infra"
             elif n in e.get("fixed", []):
                 out[n] = "recovered"
             elif n not in returned:
                 out[n] = "dropped"
-            elif "error" in e:                          # the formal tool failed on the corrections
+            elif "error" in e:  # the formal tool failed on the corrections
                 out[n] = "set_aside"
-            elif "set_aside" in e:                      # new logs say so explicitly
+            elif "set_aside" in e:  # new logs say so explicitly
                 out[n] = "set_aside" if n in e["set_aside"] else "still_failing"
-            else:                                       # old logs: failed ones were re-sent or left in `still`
+            else:  # old logs: failed ones were re-sent or left in `still`
                 out[n] = "still_failing" if n in still else "set_aside"
-    for n in fb.get("entered", []):                     # route B crashed before sending it
+    for n in fb.get("entered", []):  # route B crashed before sending it
         out.setdefault(n, "infra")
     return out
 
@@ -601,8 +712,13 @@ def feedback_summary(fb: dict) -> dict:
             else:
                 reasons[n] = "unrecorded (older log)"
     lost = sum(1 for e in fb.get("rounds", []) if e.get("returned") is None)
-    return {"outcomes": oc, "by_outcome": by, "route_b_status": status,
-            "set_aside_reasons": reasons, "requests_lost": lost}
+    return {
+        "outcomes": oc,
+        "by_outcome": by,
+        "route_b_status": status,
+        "set_aside_reasons": reasons,
+        "requests_lost": lost,
+    }
 
 
 POOLABLE_ROUTE_B = ("complete", "nothing_sent")
@@ -618,10 +734,24 @@ def _set_text(items, helpers) -> str:
     return "\n\n".join(lines) + "\n"
 
 
-def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: int = 2, batch: int = 3,
-                   grammar: str = "v4", spec_file: str = "spec.md", temperature: float = 0.3,
-                   max_tokens: int = 6000, followup_max_tokens: int | None = None, fix_rounds: int = 2,
-                   run_dir: Path | None = None, sample: int = 0, render_only: bool = False, jobs: int = 2) -> dict:
+def refine_route_c(
+    design: Design,
+    client,
+    props_file: str | Path,
+    *,
+    rounds: int = 2,
+    batch: int = 3,
+    grammar: str = "v4",
+    spec_file: str = "spec.md",
+    temperature: float = 0.3,
+    max_tokens: int = 6000,
+    followup_max_tokens: int | None = None,
+    fix_rounds: int = 2,
+    run_dir: Path | None = None,
+    sample: int = 0,
+    render_only: bool = False,
+    jobs: int = 2,
+) -> dict:
     """Show the model tables of DEV mutants its properties miss and collect new properties that kill them.
 
     ``props_file`` is the sample's route-A kept set (proven on the reference).  Each round: the surviving dev mutants
@@ -642,23 +772,48 @@ def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: in
     ports, params = elaborate_ports(design)
     spec = (design.root / spec_file).read_text(encoding="utf-8")
     rules = SUBSET_RULES_V5 if grammar == "v5" else SUBSET_RULES
-    context = SVA_CONTEXT.format(rules=rules, top=design.top, clock=design.clock, reset_port=design.reset_port,
-                                 reset_level="low" if design.reset_active_low else "high",
-                                 reset_active=design.reset_active_expr, ports=_port_table(ports),
-                                 params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none")
+    context = SVA_CONTEXT.format(
+        rules=rules,
+        top=design.top,
+        clock=design.clock,
+        reset_port=design.reset_port,
+        reset_level="low" if design.reset_active_low else "high",
+        reset_active=design.reset_active_expr,
+        ports=_port_table(ports),
+        params=", ".join(f"{k} = {v}" for k, v in params.items()) or "none",
+    )
     hl: list = []
     keep, bad = _gate(_safe_split(Path(props_file).read_text(encoding="utf-8")), ports, params, grammar, hl)
-    out = {"rounds_max": rounds, "batch": batch, "grammar": grammar, "spec_file": spec_file, "start_props": len(keep),
-           "start_props_rejected_by_gate": [e for _, e in bad], "rounds": [], "infra_errors": [], "dev_killed_start": [],
-           "dev_killed_end": [], "dev_survivors_end": [], "no_table": {}, "props_file": ""}
+    out = {
+        "rounds_max": rounds,
+        "batch": batch,
+        "grammar": grammar,
+        "spec_file": spec_file,
+        "start_props": len(keep),
+        "start_props_rejected_by_gate": [e for _, e in bad],
+        "rounds": [],
+        "infra_errors": [],
+        "dev_killed_start": [],
+        "dev_killed_end": [],
+        "dev_survivors_end": [],
+        "no_table": {},
+        "props_file": "",
+    }
     manifest = load_manifest(design)
     rtl_name = next(r for r in design.rtl if r.name == manifest["reference_rtl"]).name
     n_matrix = [0]
 
     def dev_matrix():
         n_matrix[0] += 1
-        km = run_kill_matrix(design, {"set": _set_text(keep, hl)}, split=DEV, jobs=jobs, label="routec_dev",
-                             run_dir=rd / f"devkill_{n_matrix[0]}", full_attribution=False)
+        km = run_kill_matrix(
+            design,
+            {"set": _set_text(keep, hl)},
+            split=DEV,
+            jobs=jobs,
+            label="routec_dev",
+            run_dir=rd / f"devkill_{n_matrix[0]}",
+            full_attribution=False,
+        )
         killed = sorted(r["id"] for r in km["rows"] if r["detectors"]["set"]["outcome"] == "KILLED")
         surv = sorted(r["id"] for r in km["rows"] if r["detectors"]["set"]["outcome"] == "SURVIVED")
         return killed, surv, Path(km["run_dir"]) / "mutants"
@@ -669,10 +824,11 @@ def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: in
 
     def table_for(mid: str) -> str | None:
         if mid not in tables:
-            tables[mid], why = distinguishing_result(design, mut_dir / mid / rtl_name,
-                                                     rd / "tables" / f"m{n_matrix[0]}_{mid}")
+            tables[mid], why = distinguishing_result(
+                design, mut_dir / mid / rtl_name, rd / "tables" / f"m{n_matrix[0]}_{mid}"
+            )
             if tables[mid] is None:
-                out["no_table"][mid] = why              # logged; a table is never truncated and never sent half
+                out["no_table"][mid] = why  # logged; a table is never truncated and never sent half
         return tables[mid]
 
     def ask(msgs, purpose, budget):
@@ -685,22 +841,40 @@ def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: in
         todo = [m for m in survivors if table_for(m) is not None]
         if not todo:
             break
-        rec = {"round": rnd, "survivors_in": list(survivors), "batches": [], "proposed": 0, "gated": 0, "proven": 0,
-               "golden_failed": 0, "vacuous": 0, "bounded": 0, "tool_errors": 0, "infra": 0}
+        rec = {
+            "round": rnd,
+            "survivors_in": list(survivors),
+            "batches": [],
+            "proposed": 0,
+            "gated": 0,
+            "proven": 0,
+            "golden_failed": 0,
+            "vacuous": 0,
+            "bounded": 0,
+            "tool_errors": 0,
+            "infra": 0,
+        }
         names = {p.name for p, _ in keep}
         for b in range(0, len(todo), max(1, batch)):
-            chunk = todo[b:b + batch]
+            chunk = todo[b : b + batch]
             blocks = "\n\n".join(f"Table {i}:\n{table_for(m)}" for i, m in enumerate(chunk, 1))
             # the model's own comments stay; the tool's "Generated by <model> ..." header line does not
-            kept_text = "\n".join(ln for ln in _set_text(keep, hl).splitlines()
-                                  if not re.match(r"\s*//\s*Generated by ", ln)).strip()
+            kept_text = "\n".join(
+                ln for ln in _set_text(keep, hl).splitlines() if not re.match(r"\s*//\s*Generated by ", ln)
+            ).strip()
             user = SVA_MUTANT.format(context=context, spec=spec, kept_properties=kept_text, tables=blocks)
             msgs = [{"role": "system", "content": SVA_SYSTEM}, {"role": "user", "content": user}]
             tag = f"{rnd}_{b // batch + 1}"
             entry = {"batch": b // batch + 1, "mutants_shown": list(chunk)}
             if render_only:
-                rendered.append({"round": rnd, "batch": b // batch + 1, "request": SVA_SYSTEM + "\n\n" + user,
-                                 "mutants_shown": list(chunk)})
+                rendered.append(
+                    {
+                        "round": rnd,
+                        "batch": b // batch + 1,
+                        "request": SVA_SYSTEM + "\n\n" + user,
+                        "mutants_shown": list(chunk),
+                    }
+                )
                 rec["batches"].append(entry)
                 continue
             try:
@@ -719,9 +893,14 @@ def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: in
                     break
                 errs = "\n\n".join(f"Property:\n{it.strip()}\nError: {err}" for it, err in rejected)
                 try:
-                    fix = ask([{"role": "system", "content": SVA_SYSTEM},
-                               {"role": "user", "content": SVA_FIX.format(context=context, errors=errs)}],
-                              f"sva_mutant_{tag}_fix{fr}", followup_max_tokens)
+                    fix = ask(
+                        [
+                            {"role": "system", "content": SVA_SYSTEM},
+                            {"role": "user", "content": SVA_FIX.format(context=context, errors=errs)},
+                        ],
+                        f"sva_mutant_{tag}_fix{fr}",
+                        followup_max_tokens,
+                    )
                 except ProviderError as exc:
                     entry["infra_fix"] = f"{exc.code}: {str(exc)[:200]}"
                     break
@@ -730,7 +909,7 @@ def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: in
             entry["gate_rejected"] = [e for _, e in rejected]
             ok = [(p, it) for p, it in ok if p.kind == "assert"]
             uniq, seen = [], set(names)
-            for p, it in ok:                                   # new labels only: never replace a current property
+            for p, it in ok:  # new labels only: never replace a current property
                 if p.name in seen:
                     continue
                 seen.add(p.name)
@@ -759,7 +938,7 @@ def refine_route_c(design: Design, client, props_file: str | Path, *, rounds: in
             out["rendered"] = rendered
             return out
         killed, survivors, mut_dir = dev_matrix()
-        tables = {}                                            # mutant files of the previous matrix are not reused
+        tables = {}  # mutant files of the previous matrix are not reused
         rec["dev_killed_after"] = killed
         rec["dev_survivors_after"] = list(survivors)
         out["rounds"].append(rec)

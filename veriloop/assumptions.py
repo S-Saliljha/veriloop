@@ -29,6 +29,7 @@ EQUIVALENT), and the testbench run.  The mutant manifest records the assumptions
 The file may also hold hand-written ``reach_*`` covers (a scenario the assumptions must leave possible, e.g. "reset falls right after
 a setup edge"); they are run by ``check_assumptions`` only, never merged into property runs.
 """
+
 from __future__ import annotations
 
 import json
@@ -43,7 +44,7 @@ class AssumptionError(RuntimeError):
 
 
 LABEL_PREFIX = "env_"
-COVER_PREFIX = "reach_"           # hand-written extra covers (a scenario the assumptions must leave possible); sealed with the file, run only by check_assumptions
+COVER_PREFIX = "reach_"  # hand-written extra covers (a scenario the assumptions must leave possible); sealed with the file, run only by check_assumptions
 
 
 def _text(design) -> str:
@@ -53,10 +54,14 @@ def _text(design) -> str:
     if not f.exists():
         raise AssumptionError(f"assumptions file {f} does not exist")
     if not design.assumptions_sha256:
-        raise AssumptionError(f"{f.name} is not sealed: run `python -m veriloop assumptions-check designs/{design.name} --seal` after review")
+        raise AssumptionError(
+            f"{f.name} is not sealed: run `python -m veriloop assumptions-check designs/{design.name} --seal` after review"
+        )
     got = sha256_file(f)
     if got != design.assumptions_sha256:
-        raise AssumptionError(f"{f.name} has changed since it was sealed (sha256 {got[:12]}... vs {design.assumptions_sha256[:12]}...)")
+        raise AssumptionError(
+            f"{f.name} has changed since it was sealed (sha256 {got[:12]}... vs {design.assumptions_sha256[:12]}...)"
+        )
     return f.read_text(encoding="utf-8")
 
 
@@ -74,10 +79,14 @@ def load_assumptions(design) -> list[Property]:
     for p in props:
         if p.kind == "cover":
             if not p.name.startswith(COVER_PREFIX):
-                raise AssumptionError(f"{p.name}: hand-written covers in the assumptions file must be labelled {COVER_PREFIX!r}...")
+                raise AssumptionError(
+                    f"{p.name}: hand-written covers in the assumptions file must be labelled {COVER_PREFIX!r}..."
+                )
             continue
         if p.kind != "assume":
-            raise AssumptionError(f"{p.name}: the assumptions file holds `assume property` items (and `reach_*` covers) only (found {p.kind})")
+            raise AssumptionError(
+                f"{p.name}: the assumptions file holds `assume property` items (and `reach_*` covers) only (found {p.kind})"
+            )
         if not p.name.startswith(LABEL_PREFIX):
             raise AssumptionError(f"{p.name}: assumption labels must start with {LABEL_PREFIX!r}")
         if p.alternatives:
@@ -102,10 +111,12 @@ def with_assumptions(design, props_text: str) -> str:
     try:
         _, props = parse_items(props_text, READ_GRAMMAR)
     except SvaSubsetError:
-        return props_text                           # not parseable: the caller's own parse reports it
+        return props_text  # not parseable: the caller's own parse reports it
     bad = [p.name for p in props if p.kind == "assume"]
     if bad:
-        raise AssumptionError(f"environment assumptions come only from the sealed assumptions file; found assume in the properties: {bad}")
+        raise AssumptionError(
+            f"environment assumptions come only from the sealed assumptions file; found assume in the properties: {bad}"
+        )
     clash = [p.name for p in props if p.name.startswith(LABEL_PREFIX)]
     if clash:
         raise AssumptionError(f"labels starting with {LABEL_PREFIX!r} are reserved for the assumptions: {clash}")
@@ -150,14 +161,28 @@ def check_assumptions(design, *, out: Path | None = None, depth: int | None = No
     allp = load_assumptions(design)
     props = [p for p in allp if p.kind == "assume"]
     hand = [p for p in allp if p.kind == "cover"]
-    rep = {"design": design.name, "file": str(design.assumptions_file), "sha256": sha256_file(design.assumptions_file),
-           "assumptions": [{"name": p.name, "source": p.source} for p in props], "covers": {}, "ok": False}
+    rep = {
+        "design": design.name,
+        "file": str(design.assumptions_file),
+        "sha256": sha256_file(design.assumptions_file),
+        "assumptions": [{"name": p.name, "source": p.source} for p in props],
+        "covers": {},
+        "ok": False,
+    }
     if not props:
         rep["error"] = "no assumptions"
         return rep
     covers = "\n".join([*(reach_cover(p) for p in props), *(p.source.strip() for p in hand)]) + "\n"
     rep["cover_text"] = covers
-    f = run_formal(design, props_text=covers, vacuity=False, lemmas=False, pdr=False, depth=depth, run_dir=(out / "formal") if out else None)
+    f = run_formal(
+        design,
+        props_text=covers,
+        vacuity=False,
+        lemmas=False,
+        pdr=False,
+        depth=depth,
+        run_dir=(out / "formal") if out else None,
+    )
     if f.error:
         rep["error"] = f.error
         return rep
@@ -167,7 +192,11 @@ def check_assumptions(design, *, out: Path | None = None, depth: int | None = No
     rep["all_reached"] = len(rep["covers"]) == len(props) + len(hand) and not unreached
     if simulate:
         sv = run_sim(design, with_props=True, run_dir=(out / "sim") if out else None)
-        rep["testbench"] = {"status": sv.status, "assume_failures": dict(sv.assume_failures), "reasons": list(sv.reasons)}
+        rep["testbench"] = {
+            "status": sv.status,
+            "assume_failures": dict(sv.assume_failures),
+            "reasons": list(sv.reasons),
+        }
         rep["testbench_obeys"] = sv.status == PASS and not sv.assume_failures
     rep["ok"] = bool(rep["all_reached"] and (rep.get("testbench_obeys", True)))
     if out:

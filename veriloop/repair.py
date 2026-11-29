@@ -31,6 +31,7 @@ For one bug case (a buggy copy of a benchmark design):
      GUARD_REJECTED / NO_CODE / PROVIDER_ERROR   (provider errors are infrastructure)
      TRUNCATED            a reply was cut off by the reply budget: infrastructure, our constraint
 """
+
 from __future__ import annotations
 
 import difflib
@@ -60,9 +61,10 @@ def extract_module(text: str) -> str:
 @dataclass
 class VisibleJudge:
     """What the model's candidate must pass before it is graded by equivalence."""
+
     name: str = "full"
-    props_text: str | None = None      # None: the design's reference properties
-    testbench: bool = True             # run the design's testbench too
+    props_text: str | None = None  # None: the design's reference properties
+    testbench: bool = True  # run the design's testbench too
 
 
 FULL_JUDGE = VisibleJudge()
@@ -91,16 +93,17 @@ class RepairResult:
     run_dir: str = ""
     repair_prompt_version: str = REPAIR_PROMPT_VERSION
     max_tokens: int = 0
-    usage: list = field(default_factory=list)    # per model call: tokens, reasoning tokens, finish_reason
+    usage: list = field(default_factory=list)  # per model call: tokens, reasoning tokens, finish_reason
     judge: str = "full"
-    equivalence_reset_held: str = ""     # second check, reset held inactive (only if DIFFERENT)
+    equivalence_reset_held: str = ""  # second check, reset held inactive (only if DIFFERENT)
 
 
 TB_NOT_RUN = "NOT_RUN"
 
 
-def collect_evidence(design: Design, buggy: Path, work: Path,
-                     judge: VisibleJudge = FULL_JUDGE) -> tuple[str, list[str], str, list[str]]:
+def collect_evidence(
+    design: Design, buggy: Path, work: Path, judge: VisibleJudge = FULL_JUDGE
+) -> tuple[str, list[str], str, list[str]]:
     """Visible-check evidence for a candidate: (text for the prompt, failed props, tb status, tb errors).
 
     The testbench status is ``NOT_RUN`` when the judge leaves the testbench out."""
@@ -112,8 +115,9 @@ def collect_evidence(design: Design, buggy: Path, work: Path,
         tb_status = sim.status
         log = Path(sim.run_dir) / "sim.log"
         if log.exists():
-            tb_errors = [l.split(" ", 2)[-1] for l in log.read_text(errors="replace").splitlines()
-                         if l.startswith("VL_ERROR")][:3]
+            tb_errors = [
+                l.split(" ", 2)[-1] for l in log.read_text(errors="replace").splitlines() if l.startswith("VL_ERROR")
+            ][:3]
         if sim.status != PASS:
             parts.append(f"Testbench result: {sim.status}. " + "; ".join(sim.reasons[:2]))
             if tb_errors:
@@ -126,15 +130,25 @@ def collect_evidence(design: Design, buggy: Path, work: Path,
         _helpers, _props = parse_items(props_text, READ_GRAMMAR)
         props = {p.name: p.source for p in _props}
         helper_lines = {h.name: h.source for h in _helpers}
-        parts.append("Specification properties that FAIL formally on this design:\n" +
-                     "\n".join(f"  {n}: {props.get(n, '')}" for n in failed[:6]))
-        cex = run_formal(dm, props_text=chr(10).join([*helper_lines.values(), props[failed[0]]]),
-                         vacuity=False, lemmas=False, pdr=False, run_dir=work / "cex")
+        parts.append(
+            "Specification properties that FAIL formally on this design:\n"
+            + "\n".join(f"  {n}: {props.get(n, '')}" for n in failed[:6])
+        )
+        cex = run_formal(
+            dm,
+            props_text=chr(10).join([*helper_lines.values(), props[failed[0]]]),
+            vacuity=False,
+            lemmas=False,
+            pdr=False,
+            run_dir=work / "cex",
+        )
         trace = next((r.trace for r in cex.results if r.status == FAILED and r.trace), "")
         if trace:
             ports, _ = elaborate_ports(design)
-            parts.append(f"Counterexample for {failed[0]} (port values at each rising clock edge):\n" +
-                         port_table(trace, signals=list(ports), clock=design.clock))
+            parts.append(
+                f"Counterexample for {failed[0]} (port values at each rising clock edge):\n"
+                + port_table(trace, signals=list(ports), clock=design.clock)
+            )
     elif formal.error:
         parts.append(f"Formal check could not run: {formal.error[:200]}")
     else:
@@ -169,12 +183,26 @@ def visible_pass(judge: VisibleJudge, tb_status: str, failed: list[str]) -> bool
 def _retry_request(spec, params_text, filename, buggy, candidate_code, history, evidence) -> list[dict]:
     """A STANDALONE retry (prompt r2): system + one user message.  Earlier whole-module replies are not
     re-sent, so the size is about the same for every attempt."""
-    cand = (f"```systemverilog\n{candidate_code}\n```" if candidate_code.strip()
-            else "(your reply contained no module, so there is nothing to show)")
-    return [{"role": "system", "content": REPAIR_SYSTEM},
-            {"role": "user", "content": REPAIR_USER_RETRY.format(
-                spec=spec, params=params_text, filename=filename, rtl=buggy, candidate=cand, history=history,
-                evidence=evidence)}]
+    cand = (
+        f"```systemverilog\n{candidate_code}\n```"
+        if candidate_code.strip()
+        else "(your reply contained no module, so there is nothing to show)"
+    )
+    return [
+        {"role": "system", "content": REPAIR_SYSTEM},
+        {
+            "role": "user",
+            "content": REPAIR_USER_RETRY.format(
+                spec=spec,
+                params=params_text,
+                filename=filename,
+                rtl=buggy,
+                candidate=cand,
+                history=history,
+                evidence=evidence,
+            ),
+        },
+    ]
 
 
 def attempt_history(attempts: list[Attempt]) -> str:
@@ -191,34 +219,59 @@ def attempt_history(attempts: list[Attempt]) -> str:
     return "\n".join(out)
 
 
-def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id: str = "",
-                attempts: int = 3, temperature: float = 0.2, max_tokens: int = 8000,
-                judge: VisibleJudge = FULL_JUDGE) -> RepairResult:
+def repair_case(
+    design: Design,
+    buggy_rtl: Path,
+    client,
+    work: Path,
+    *,
+    case_id: str = "",
+    attempts: int = 3,
+    temperature: float = 0.2,
+    max_tokens: int = 8000,
+    judge: VisibleJudge = FULL_JUDGE,
+) -> RepairResult:
     work = Path(work).resolve()
     work.mkdir(parents=True, exist_ok=False)
-    res = RepairResult(case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work), judge=judge.name,
-                       max_tokens=max_tokens)
+    res = RepairResult(
+        case=case_id or buggy_rtl.stem, model=client.label, run_dir=str(work), judge=judge.name, max_tokens=max_tokens
+    )
     ref_ports, params = elaborate_ports(design)
     spec = (design.root / "spec.md").read_text(encoding="utf-8")
     buggy = buggy_rtl.read_text(encoding="utf-8")
     evidence, failed, tb0, _ = collect_evidence(design, buggy_rtl, work / "evidence", judge)
     if judge.testbench and tb0 not in (PASS, FAIL):
         # the judge could not give a verdict on the ORIGINAL design: a harness problem, found before any API call
-        raise RuntimeError(f"{case_id or buggy_rtl.stem}: the testbench could not run on the original buggy design "
-                           f"(status {tb0}); see {work / 'evidence'}")
+        raise RuntimeError(
+            f"{case_id or buggy_rtl.stem}: the testbench could not run on the original buggy design "
+            f"(status {tb0}); see {work / 'evidence'}"
+        )
     res.evidence_props_failed = failed
     (work / "evidence.txt").write_text(evidence, encoding="utf-8")
     params_text = ", ".join(f"{k} = {v}" for k, v in params.items())
-    messages = [{"role": "system", "content": REPAIR_SYSTEM},
-                {"role": "user", "content": REPAIR_USER.format(
-                    spec=spec, params=params_text, filename=design.rtl[0].name, rtl=buggy, evidence=evidence)}]
+    messages = [
+        {"role": "system", "content": REPAIR_SYSTEM},
+        {
+            "role": "user",
+            "content": REPAIR_USER.format(
+                spec=spec, params=params_text, filename=design.rtl[0].name, rtl=buggy, evidence=evidence
+            ),
+        },
+    ]
     for n in range(1, attempts + 1):
         adir = work / f"attempt_{n}"
         adir.mkdir()
         try:
             c = client.complete(messages, temperature=temperature, max_tokens=max_tokens, purpose=f"repair_{n}")
-            res.usage.append(dict(c.usage or {}, purpose=f"repair_{n}", finish_reason=c.finish_reason,
-                                  max_tokens=max_tokens, latency_s=round(c.latency_s, 2)))
+            res.usage.append(
+                dict(
+                    c.usage or {},
+                    purpose=f"repair_{n}",
+                    finish_reason=c.finish_reason,
+                    max_tokens=max_tokens,
+                    latency_s=round(c.latency_s, 2),
+                )
+            )
         except ProviderError as exc:
             # TRUNCATED: the reply hit our reply budget: infrastructure, never a model failure
             kind = "TRUNCATED" if exc.code == "TRUNCATED" else "PROVIDER_ERROR"
@@ -229,20 +282,28 @@ def repair_case(design: Design, buggy_rtl: Path, client, work: Path, *, case_id:
         code = extract_module(c.text)
         cand = adir / design.rtl[0].name
         g = _guard(design, code, ref_ports, cand)
-        changed = sum(1 for l in difflib.unified_diff(buggy.splitlines(), code.splitlines(), lineterm="", n=0)
-                      if l[:1] in "+-" and not l.startswith(("+++", "---")))
+        changed = sum(
+            1
+            for l in difflib.unified_diff(buggy.splitlines(), code.splitlines(), lineterm="", n=0)
+            if l[:1] in "+-" and not l.startswith(("+++", "---"))
+        )
         if g:
             res.attempts.append(Attempt(n, g.split(":")[0], g, changed))
             res.final = "GUARD_REJECTED" if not g.startswith("NO_CODE") else "NO_CODE"
-            messages = _retry_request(spec, params_text, design.rtl[0].name, buggy, code, attempt_history(res.attempts), g)
+            messages = _retry_request(
+                spec, params_text, design.rtl[0].name, buggy, code, attempt_history(res.attempts), g
+            )
             continue
         ev, failed_now, tb_status, _ = collect_evidence(design, cand, adir / "check", judge)
         att = Attempt(n, "", "", changed, tb_status, failed_now)
         if visible_pass(judge, tb_status, failed_now):
             eq = check_equivalence(design, cand, adir / "equiv")
             res.equivalence = eq.status
-            att.outcome = {EQUIVALENT: "CORRECT", BOUNDED_EQUIVALENT: "CORRECT_BOUNDED",
-                           DIFFERENT: "PLAUSIBLE_INCORRECT"}.get(eq.status, "EQUIV_ERROR")
+            att.outcome = {
+                EQUIVALENT: "CORRECT",
+                BOUNDED_EQUIVALENT: "CORRECT_BOUNDED",
+                DIFFERENT: "PLAUSIBLE_INCORRECT",
+            }.get(eq.status, "EQUIV_ERROR")
             att.detail = eq.detail
             if eq.status == DIFFERENT:
                 # does the difference need reset?  (spec gaps around reset, see spec_notes.md)

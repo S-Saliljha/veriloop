@@ -2,13 +2,24 @@
 
 The regression guarantee: everything grammar v4 accepts, v5 accepts and compiles to the SAME monitor text.
 """
+
 import pytest
 
 from test_gate_corpus import CORPUS
 from veriloop.design import elaborate_ports, load_design
 from veriloop.gen_sva import _gate, _write_props
-from veriloop.sva_subset import (PortInfo, SvaSubsetError, compile_monitor, helper_ports, parse_helper, parse_items,
-                                 parse_property, split_items, used_helpers, validate)
+from veriloop.sva_subset import (
+    PortInfo,
+    SvaSubsetError,
+    compile_monitor,
+    helper_ports,
+    parse_helper,
+    parse_items,
+    parse_property,
+    split_items,
+    used_helpers,
+    validate,
+)
 
 from pathlib import Path
 
@@ -54,7 +65,7 @@ def test_v5_accepts_and_compiles_identically_everything_v4_accepts(dn):
 # ---------------------------------------------------------------- B: ranges
 def test_range_in_consequent_gives_one_branch_per_delay():
     p = prop("req[0] |-> ##[1:3] grant[0]")
-    assert [[t.offset for t in b] for b in p.alternatives] == [[1], [2], [3]]   # consequent terms only
+    assert [[t.offset for t in b] for b in p.alternatives] == [[1], [2], [3]]  # consequent terms only
     assert p.consequent == [] and p.length == 3
     validate(p, ARB, {})
 
@@ -75,8 +86,10 @@ def test_v4_still_rejects_ranges_with_the_old_message():
 
 
 def test_range_in_antecedent_is_rejected_with_exact_message():
-    assert err("req[0] ##[1:2] req[1] |-> grant[0]") == \
-        "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
+    assert (
+        err("req[0] ##[1:2] req[1] |-> grant[0]")
+        == "ranged delays ##[m:n] are allowed only after |-> or |=> (in the consequent)"
+    )
 
 
 def test_range_in_cover_is_rejected_with_exact_message():
@@ -90,17 +103,24 @@ def test_range_in_plain_assertion_is_rejected():
 
 
 def test_too_many_alternatives_rejected():
-    msg = err("req[0] |-> ##[0:2] grant[0] ##[0:10] grant[1]")      # 3 * 11 = 33
+    msg = err("req[0] |-> ##[0:2] grant[0] ##[0:10] grant[1]")  # 3 * 11 = 33
     assert msg == "too many alternatives (33); narrow the ranges"
-    assert err("req[0] |-> ##[0:3] grant[0] ##[0:7] grant[1]") is None   # 4 * 8 = 32 is the limit
+    assert err("req[0] |-> ##[0:3] grant[0] ##[0:7] grant[1]") is None  # 4 * 8 = 32 is the limit
 
 
 def test_unbounded_range_rejected():
     assert err("req[0] |-> ##[1:$] grant[0]") == "unbounded ranges (##[m:$]) are not in the subset; give an upper bound"
 
 
-@pytest.mark.parametrize("body", ["req[0] |-> ##[3:1] grant[0]", "req[0] |-> ##[0:17] grant[0]",
-                                  "req[0] |-> ##[1:65] grant[0]", "req[0] |-> ##[a:2] grant[0]"])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "req[0] |-> ##[3:1] grant[0]",
+        "req[0] |-> ##[0:17] grant[0]",
+        "req[0] |-> ##[1:65] grant[0]",
+        "req[0] |-> ##[a:2] grant[0]",
+    ],
+)
 def test_bad_ranges_rejected(body):
     assert err(body)
 
@@ -127,20 +147,23 @@ def test_helper_width_may_use_parameters():
     assert h.width == 4
 
 
-@pytest.mark.parametrize("text,needle", [
-    ("helper h [3:0] = $past(req) when 1'b1;", "system functions"),
-    ("helper h [3:0] = req when $rose(grant[0]);", "system functions"),
-    ('helper h [3:0] = req when 1\'b1 ; $display("x");', "system functions"),
-    ("helper h [3:0] = req when dut.x;", ""),
-    ("helper h [3:0] = a.b when 1'b1;", ""),
-    ("helper h [3:0] = $display(req) when 1'b1;", "system functions"),
-    ("helper h [65:0] = req when 1'b1;", "width"),
-    ("helper req [3:0] = req when 1'b1;", "reserved or already used"),
-    ("helper vl_x [3:0] = req when 1'b1;", "vl_"),
-    ("helper begin [3:0] = req when 1'b1;", "reserved"),
-    ("helper h [3:0] = nothere when 1'b1;", "unknown name"),
-    ("helper h [3:0] = req;", "when"),
-])
+@pytest.mark.parametrize(
+    "text,needle",
+    [
+        ("helper h [3:0] = $past(req) when 1'b1;", "system functions"),
+        ("helper h [3:0] = req when $rose(grant[0]);", "system functions"),
+        ('helper h [3:0] = req when 1\'b1 ; $display("x");', "system functions"),
+        ("helper h [3:0] = req when dut.x;", ""),
+        ("helper h [3:0] = a.b when 1'b1;", ""),
+        ("helper h [3:0] = $display(req) when 1'b1;", "system functions"),
+        ("helper h [65:0] = req when 1'b1;", "width"),
+        ("helper req [3:0] = req when 1'b1;", "reserved or already used"),
+        ("helper vl_x [3:0] = req when 1'b1;", "vl_"),
+        ("helper begin [3:0] = req when 1'b1;", "reserved"),
+        ("helper h [3:0] = nothere when 1'b1;", "unknown name"),
+        ("helper h [3:0] = req;", "when"),
+    ],
+)
 def test_bad_helpers_rejected(text, needle):
     with pytest.raises(SvaSubsetError) as e:
         helper_ports([parse_helper(text)], ARB, {})
@@ -169,14 +192,16 @@ def test_v4_rejects_helper_items():
 
 
 def test_properties_read_helpers_and_unused_helpers_are_not_emitted():
-    text = ("helper h [3:0] = req when |req;\nhelper unused [3:0] = grant when 1'b1;\n"
-            f"a: assert property ({PRE} grant[0] |-> $past(h) == req);")
+    text = (
+        "helper h [3:0] = req when |req;\nhelper unused [3:0] = grant when 1'b1;\n"
+        f"a: assert property ({PRE} grant[0] |-> $past(h) == req);"
+    )
     helpers, props = parse_items(text, "v5")
     assert [h.name for h in used_helpers(props, helpers)] == ["h"]
     mon = compile_monitor(props, ARB, {}, helpers=used_helpers(props, helpers))
     assert "reg [3:0] h = 0;" in mon and "unused" not in mon
     with pytest.raises(SvaSubsetError, match="not a port"):
-        compile_monitor(props, ARB, {})                      # without the helper the name is unknown
+        compile_monitor(props, ARB, {})  # without the helper the name is unknown
 
 
 def test_monitor_ports_are_unchanged_by_helpers():
@@ -187,8 +212,11 @@ def test_monitor_ports_are_unchanged_by_helpers():
 
 
 def test_gate_accepts_helpers_and_the_props_file_keeps_only_used_ones(tmp_path):
-    items = ["helper h [3:0] = req when |req;", "helper unused = grant[0] when 1'b1;",
-             f"a: assert property ({PRE} grant[0] |-> $past(h) == req);"]
+    items = [
+        "helper h [3:0] = req when |req;",
+        "helper unused = grant[0] when 1'b1;",
+        f"a: assert property ({PRE} grant[0] |-> $past(h) == req);",
+    ]
     hl = []
     ok, bad = _gate(items, ARB, {}, "v5", hl)
     assert not bad and len(ok) == 1 and len(hl) == 2

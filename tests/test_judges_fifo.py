@@ -1,4 +1,5 @@
 """End-to-end tests of both judges on the FIFO benchmark and its hand mutants."""
+
 import shutil
 from pathlib import Path
 
@@ -10,8 +11,9 @@ from veriloop.judge import COMPILE_ERROR, FAIL, INCONCLUSIVE, PASS, REJECTED_UNS
 
 ROOT = Path(__file__).resolve().parent.parent
 FIFO = ROOT / "designs" / "fifo"
-needs_tools = pytest.mark.skipif(not (shutil.which("iverilog") and shutil.which("sby")),
-                                 reason="needs Icarus and SymbiYosys")
+needs_tools = pytest.mark.skipif(
+    not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys"
+)
 
 
 @pytest.fixture
@@ -44,13 +46,16 @@ def test_golden_formal(fifo, tmp_path):
 
 
 @needs_tools
-@pytest.mark.parametrize("mutant,expect_formal", [
-    ("m1_full_one_early", {"a_full_def"}),
-    ("m2_write_when_full", {"a_count_range"}),
-    ("m3_simul_counts_up", {"a_count_hold"}),
-    ("m4_read_ptr_skip", {"a_head_stable"}),
-    ("m5_data_inverted", {"a_write_empty_visible"}),
-])
+@pytest.mark.parametrize(
+    "mutant,expect_formal",
+    [
+        ("m1_full_one_early", {"a_full_def"}),
+        ("m2_write_when_full", {"a_count_range"}),
+        ("m3_simul_counts_up", {"a_count_hold"}),
+        ("m4_read_ptr_skip", {"a_head_stable"}),
+        ("m5_data_inverted", {"a_write_empty_visible"}),
+    ],
+)
 def test_mutants_caught_by_both_judges(fifo, mutant, expect_formal, tmp_path):
     d = fifo.with_rtl([FIFO / "mutants" / f"{mutant}.sv"])
     s = run_sim(d, seed=5, run_dir=tmp_path / "s")
@@ -77,8 +82,11 @@ def test_syntax_error_is_compile_error_not_fail(fifo, tmp_path):
 @needs_tools
 def test_testbench_that_never_reports_is_inconclusive(fifo, tmp_path):
     tb = tmp_path / "silent_tb.sv"
-    tb.write_text((FIFO / "tb" / "fifo_tb.sv").read_text().replace(
-        '$display("VL_RESULT nonce=%016h checks=%0d errors=%0d", nonce, checks, errors);', ""))
+    tb.write_text(
+        (FIFO / "tb" / "fifo_tb.sv")
+        .read_text()
+        .replace('$display("VL_RESULT nonce=%016h checks=%0d errors=%0d", nonce, checks, errors);', "")
+    )
     d = load_design(FIFO)
     d.tb_files = [tb]
     v = run_sim(d, run_dir=tmp_path / "s")
@@ -88,9 +96,15 @@ def test_testbench_that_never_reports_is_inconclusive(fifo, tmp_path):
 @needs_tools
 def test_result_with_stale_nonce_is_inconclusive(fifo, tmp_path):
     tb = tmp_path / "replay_tb.sv"
-    tb.write_text((FIFO / "tb" / "fifo_tb.sv").read_text().replace(
-        '$display("VL_RESULT nonce=%016h', '$display("VL_RESULT nonce=0123456789abcdef checks=99999 errors=0");\n'
-        '        $display("VL_RESULT nonce=%016h'))
+    tb.write_text(
+        (FIFO / "tb" / "fifo_tb.sv")
+        .read_text()
+        .replace(
+            '$display("VL_RESULT nonce=%016h',
+            '$display("VL_RESULT nonce=0123456789abcdef checks=99999 errors=0");\n'
+            '        $display("VL_RESULT nonce=%016h',
+        )
+    )
     d = load_design(FIFO)
     d.tb_files = [tb]
     v = run_sim(d, run_dir=tmp_path / "s")

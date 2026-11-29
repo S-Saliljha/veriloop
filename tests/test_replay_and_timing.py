@@ -1,4 +1,5 @@
 """Route-A replay rule for gate-fix rounds, and kill-mode timing summaries (2026-11-14 11:35 review)."""
+
 import json
 
 import pytest
@@ -18,8 +19,14 @@ B = "b_2: assert property (@(posedge clk) x |-> ##1 y || ##2 y);"
 
 
 def _cassette(tmp_path, msgs):
-    e = {"key": _request_key(msgs, "m", 0.3, 4000), "purpose": "sva_fix_1", "model": "m", "ok": True,
-         "text": "```sva\nfixed\n```", "request": {"messages": msgs}}
+    e = {
+        "key": _request_key(msgs, "m", 0.3, 4000),
+        "purpose": "sva_fix_1",
+        "model": "m",
+        "ok": True,
+        "text": "```sva\nfixed\n```",
+        "request": {"messages": msgs},
+    }
     p = tmp_path / "c.jsonl"
     p.write_text(json.dumps(e) + "\n")
     return p
@@ -58,12 +65,17 @@ def test_no_recorded_fix_round(tmp_path):
 
 def test_timing_summary_flags_survivals_after_a_pdr_fallback():
     def det(outcome, near=(), cut=()):
-        return {"outcome": outcome, "timing": {"checks": 3, "max_wall_s": 130.0, "near_limit": list(near),
-                                               "pdr_fell_back": list(cut)}}
-    rows = [{"id": "M1", "detectors": {"tb": {"outcome": "KILLED"}, "p": det("SURVIVED", ["a"], ["a"])}},
-            {"id": "M2", "detectors": {"tb": {"outcome": "KILLED"}, "p": det("KILLED", ["b"], ["b"])}},
-            {"id": "M3", "detectors": {"tb": {"outcome": "SURVIVED"}, "p": det("SURVIVED")}}]
+        return {
+            "outcome": outcome,
+            "timing": {"checks": 3, "max_wall_s": 130.0, "near_limit": list(near), "pdr_fell_back": list(cut)},
+        }
+
+    rows = [
+        {"id": "M1", "detectors": {"tb": {"outcome": "KILLED"}, "p": det("SURVIVED", ["a"], ["a"])}},
+        {"id": "M2", "detectors": {"tb": {"outcome": "KILLED"}, "p": det("KILLED", ["b"], ["b"])}},
+        {"id": "M3", "detectors": {"tb": {"outcome": "SURVIVED"}, "p": det("SURVIVED")}},
+    ]
     t = timing_summary(rows, ["tb", "p"])
-    assert "tb" not in t                      # simulation detectors have no formal timing
+    assert "tb" not in t  # simulation detectors have no formal timing
     assert t["p"]["near_limit_checks"] == 2 and t["p"]["pdr_fell_back"] == 2
     assert t["p"]["survived_after_fallback"] == ["M1"]

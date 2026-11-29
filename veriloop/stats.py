@@ -1,4 +1,5 @@
 """Small-sample statistics for detection rates."""
+
 from __future__ import annotations
 
 import math

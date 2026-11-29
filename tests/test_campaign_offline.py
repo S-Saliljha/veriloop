@@ -3,6 +3,7 @@
 A scripted fake model stands in for the API.  This checks the plumbing and the
 report, not any model's ability.  Marked slow: it runs real formal checks.
 """
+
 import shutil
 from pathlib import Path
 
@@ -12,8 +13,9 @@ import veriloop.campaign as campaign
 from veriloop.llm import ScriptedClient
 
 ROOT = Path(__file__).resolve().parent.parent
-needs_tools = pytest.mark.skipif(not (shutil.which("iverilog") and shutil.which("sby")),
-                                 reason="needs Icarus and SymbiYosys")
+needs_tools = pytest.mark.skipif(
+    not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys"
+)
 
 SVA = """```sva
 a_full_def: assert property (@(posedge clk) disable iff (!rst_n) full == (count == DEPTH));
@@ -53,13 +55,13 @@ def test_resume_retry_failed_regenerates_only_infra_failures(tmp_path, monkeypat
     the design, archives the failed checkpoint and keeps its error record."""
     import json
 
-    script = {}             # sample-call order -> answers for that client
+    script = {}  # sample-call order -> answers for that client
     calls = []
 
     def fake_client(spec, cassette):
         answers = script.get(len(calls), [])
         calls.append(spec)
-        return ScriptedClient(list(answers), label="scripted:sva")   # no answers -> REPLAY_MISS (ProviderError)
+        return ScriptedClient(list(answers), label="scripted:sva")  # no answers -> REPLAY_MISS (ProviderError)
 
     kill_matrix_runs = []
     real_km = campaign.run_kill_matrix
@@ -85,26 +87,33 @@ def test_resume_retry_failed_regenerates_only_infra_failures(tmp_path, monkeypat
         campaign.run_campaign(["fake:model"], ["fifo"], samples=2, do_repair=False, retry_failed=True)
 
     # plain resume: the design is finished, so nothing is regenerated or rescored
-    calls.clear(); kill_matrix_runs.clear(); script.clear()
+    calls.clear()
+    kill_matrix_runs.clear()
+    script.clear()
     campaign.run_campaign(["fake:model"], ["fifo"], samples=2, do_repair=False, resume=out)
     assert calls == [] and kill_matrix_runs == []
 
     # retry: only sample 1 is regenerated, and the design is rescored once
-    calls.clear(); kill_matrix_runs.clear(); script.update({0: [SVA]})
+    calls.clear()
+    kill_matrix_runs.clear()
+    script.update({0: [SVA]})
     campaign.run_campaign(["fake:model"], ["fifo"], samples=2, do_repair=False, resume=out, retry_failed=True)
-    assert len(calls) == 1 and len(kill_matrix_runs) == 2      # rescored once: a held-out matrix and the E4 dev-split matrix
+    assert (
+        len(calls) == 1 and len(kill_matrix_runs) == 2
+    )  # rescored once: a held-out matrix and the E4 dev-split matrix
     res = json.loads((out / "results.json").read_text())
     samples = res["sva"]["fifo"]["samples"]
     assert [e["gen"]["status"] for e in samples] == ["OK", "OK"]
     assert all("heldout" in e for e in samples)
-    assert res["infra_errors"] == [first_error]          # old record kept, nothing new failed
+    assert res["infra_errors"] == [first_error]  # old record kept, nothing new failed
     gens = out / "gens"
     assert (gens / "fifo__fake_model__s1.failed1.json").exists()
     assert json.loads((gens / "fifo__fake_model__s1.failed1.json").read_text())["status"] == "PROVIDER_ERROR"
     assert "PROVIDER_ERROR" not in (out / "report.md").read_text().split("## Infrastructure")[0]
 
     # retry again with nothing failed: no calls, no rescoring
-    calls.clear(); kill_matrix_runs.clear()
+    calls.clear()
+    kill_matrix_runs.clear()
     campaign.run_campaign(["fake:model"], ["fifo"], samples=2, do_repair=False, resume=out, retry_failed=True)
     assert calls == [] and kill_matrix_runs == []
 
@@ -118,10 +127,18 @@ def test_route_a_replay_reasks_only_unanswerable_fix_rounds(tmp_path):
     import json as _json
     from veriloop.campaign import _RouteAReplay
     from veriloop.llm import ScriptedClient, _request_key
+
     msgs = [{"role": "user", "content": "x"}]
     old_req = "Property:\na1: assert property (x);\nError: bad\n"
-    entry = {"ok": True, "key": "k", "model": "m", "purpose": "sva_fix_1", "text": "OLD", "usage": {},
-             "request": {"messages": [{"role": "user", "content": old_req}]}}
+    entry = {
+        "ok": True,
+        "key": "k",
+        "model": "m",
+        "purpose": "sva_fix_1",
+        "text": "OLD",
+        "usage": {},
+        "request": {"messages": [{"role": "user", "content": old_req}]},
+    }
     cas = tmp_path / "c.jsonl"
     cas.write_text(_json.dumps(entry) + "\n", encoding="utf-8")
     live = ScriptedClient(["NEW"])
@@ -134,5 +151,6 @@ def test_route_a_replay_reasks_only_unanswerable_fix_rounds(tmp_path):
     rp2 = _RouteAReplay(cas)
     import pytest
     from veriloop.llm import ProviderError
+
     with pytest.raises(ProviderError):
         rp2.complete([{"role": "user", "content": new_req}], purpose="sva_fix_1")

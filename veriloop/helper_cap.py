@@ -17,6 +17,7 @@ For every OK route-A sample of a finished campaign folder:
 This is a SENSITIVITY analysis (a grammar the models were not given): labelled as such, never the headline, never used to
 change the grammar.  Old folders are never edited; everything goes to a new ``results/<time>_helpercap`` folder.
 """
+
 from __future__ import annotations
 
 import json
@@ -76,7 +77,7 @@ def cap_drops(gate_dropped: list[dict]) -> tuple[list[str], list[str], dict]:
     return helpers, props, reasons
 
 
-STORED_CHARS = 300   # gen_sva stores each gate_dropped text cut to its first 300 characters
+STORED_CHARS = 300  # gen_sva stores each gate_dropped text cut to its first 300 characters
 
 
 def full_texts(gate_dropped: list[dict], run_dir: Path) -> tuple[list[dict], int]:
@@ -100,8 +101,14 @@ def full_texts(gate_dropped: list[dict], run_dir: Path) -> tuple[list[dict], int
 
 def helper_cap_rescore(srcs: list[Path], *, cap: int = 8, designs: list[str] | None = None) -> Path:
     out = _results_dir("helpercap")
-    rep = {"sources": [Path(s).name for s in srcs], "cap": cap, "grammar_cap": gen_sva.MAX_HELPERS,
-           "kill_limit_s": KILL_PDR_TIMEOUT, "samples": [], "designs": {}}
+    rep = {
+        "sources": [Path(s).name for s in srcs],
+        "cap": cap,
+        "grammar_cap": gen_sva.MAX_HELPERS,
+        "kill_limit_s": KILL_PDR_TIMEOUT,
+        "samples": [],
+        "designs": {},
+    }
 
     def save():
         write_json(out / "results.json", rep)
@@ -119,16 +126,27 @@ def helper_cap_rescore(srcs: list[Path], *, cap: int = 8, designs: list[str] | N
                 g = e["gen"]
                 if e.get("route", "plain") != "plain" or g["status"] != "OK" or not g.get("props_file"):
                     continue
-                rec = {"design": dn, "model": e["model"], "sample": int(e["sample"]), "source": src.name,
-                       "props_file": g["props_file"], "gate_rejected_first": g.get("gate_rejected_first"),
-                       "gate_dropped": len(g.get("gate_dropped", [])), "recorded_heldout": e.get("heldout")}
-                dropped, rec["texts_not_restored"] = full_texts(g.get("gate_dropped", []), g["run_dir"]) if g.get("gate_dropped") else ([], 0)
+                rec = {
+                    "design": dn,
+                    "model": e["model"],
+                    "sample": int(e["sample"]),
+                    "source": src.name,
+                    "props_file": g["props_file"],
+                    "gate_rejected_first": g.get("gate_rejected_first"),
+                    "gate_dropped": len(g.get("gate_dropped", [])),
+                    "recorded_heldout": e.get("heldout"),
+                }
+                dropped, rec["texts_not_restored"] = (
+                    full_texts(g.get("gate_dropped", []), g["run_dir"]) if g.get("gate_dropped") else ([], 0)
+                )
                 h_txt, p_txt, reasons = cap_drops(dropped)
                 rec.update(reasons=reasons, cap_helpers=len(h_txt), cap_props=len(p_txt))
                 if h_txt:
                     rd = Path(g["run_dir"])
                     hl: list = []
-                    accepted, _ = _gate(_safe_split((rd / "gated.props").read_text(encoding="utf-8")), ports, params, grammar, hl)
+                    accepted, _ = _gate(
+                        _safe_split((rd / "gated.props").read_text(encoding="utf-8")), ports, params, grammar, hl
+                    )
                     with raised_cap(cap):
                         ok, bad = _gate(h_txt + p_txt, ports, params, grammar, hl)
                     # A dropped draft whose label the gate accepted later (the model re-sent it in a fix round without the
@@ -157,15 +175,25 @@ def helper_cap_rescore(srcs: list[Path], *, cap: int = 8, designs: list[str] | N
                                 rec[f"recovered_{k}"] = [p.name for p, _ in v[k]]
                     rec["recovered_kept"] = [p.name for p, _ in kept]
                     rec["recovered_kept_asserts"] = sum(1 for p, _ in kept if p.kind == "assert")
-                    base = _gate(_safe_split(Path(g["props_file"]).read_text(encoding="utf-8")), ports, params, grammar, [])[0]
+                    base = _gate(
+                        _safe_split(Path(g["props_file"]).read_text(encoding="utf-8")), ports, params, grammar, []
+                    )[0]
                     f = out / "props" / f"{dn}__{tag}_cap{cap}.props"
                     f.parent.mkdir(parents=True, exist_ok=True)
-                    _write_props(f, list(base) + kept, f"{e['model']} (sample {e['sample']}) + helper cap {cap} (sensitivity)", hl)
+                    _write_props(
+                        f,
+                        list(base) + kept,
+                        f"{e['model']} (sample {e['sample']}) + helper cap {cap} (sensitivity)",
+                        hl,
+                    )
                     rec["cap_file"] = str(f)
                 rep["samples"].append(rec)
                 save()
-            rows = [r for r in rep["samples"] if r["design"] == dn and r["source"] == src.name
-                    and r.get("cap_file") and r.get("recovered_kept")]
+            rows = [
+                r
+                for r in rep["samples"]
+                if r["design"] == dn and r["source"] == src.name and r.get("cap_file") and r.get("recovered_kept")
+            ]
             if not rows:
                 continue
             # Short detector names and run label: the kill matrix nests mutant/detector/property/sby/job/model folders, and long
@@ -181,7 +209,10 @@ def helper_cap_rescore(srcs: list[Path], *, cap: int = 8, designs: list[str] | N
             for r in rows:
                 a, c = col[id(r)]
                 r["heldout_route_a"], r["heldout_cap"], r["kill_columns"] = summ[a], summ[c], [a, c]
-            rep["designs"].setdefault(dn, {})[src.name] = {"kill_matrix": km["run_dir"], "heldout_seal": load_manifest(d)["heldout_seal"]}
+            rep["designs"].setdefault(dn, {})[src.name] = {
+                "kill_matrix": km["run_dir"],
+                "heldout_seal": load_manifest(d)["heldout_seal"],
+            }
             save()
     save()
     return out
@@ -200,25 +231,47 @@ def scores(r: dict) -> tuple[dict | None, dict | None]:
 
 def render(rep: dict) -> str:
     cap = rep["cap"]
-    L = [f"# Helper-cap sensitivity (cap {cap}; the grammar used has cap {rep['grammar_cap']}): SENSITIVITY, not the headline", "",
-         f"Sources: {', '.join('`results/' + s + '`' for s in rep['sources'])}. Offline: the model's answers are unchanged. Only the helpers the gate "
-         f"dropped for the cap and the properties dropped only because they read one were re-gated with a cap of {cap}, golden-checked on the reference "
-         f"(sealed assumptions, same limits) and the proven, non-vacuous ones added to route A. Kill-mode PDR limit {rep['kill_limit_s']} s; held-out mutants.", "",
-         "| Design | Model | Sample | First-try gate rejections | Dropped after fixes | Drop reasons | Over-cap helpers / props reading them | Re-gated OK / still rejected | Recovered: kept / failed / vacuous / bounded / errors | Route A held-out | With cap " + str(cap) + " held-out |",
-         "|---|---|---|---|---|---|---|---|---|---|---|"]
+    L = [
+        f"# Helper-cap sensitivity (cap {cap}; the grammar used has cap {rep['grammar_cap']}): SENSITIVITY, not the headline",
+        "",
+        f"Sources: {', '.join('`results/' + s + '`' for s in rep['sources'])}. Offline: the model's answers are unchanged. Only the helpers the gate "
+        f"dropped for the cap and the properties dropped only because they read one were re-gated with a cap of {cap}, golden-checked on the reference "
+        f"(sealed assumptions, same limits) and the proven, non-vacuous ones added to route A. Kill-mode PDR limit {rep['kill_limit_s']} s; held-out mutants.",
+        "",
+        "| Design | Model | Sample | First-try gate rejections | Dropped after fixes | Drop reasons | Over-cap helpers / props reading them | Re-gated OK / still rejected | Recovered: kept / failed / vacuous / bounded / errors | Route A held-out | With cap "
+        + str(cap)
+        + " held-out |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
 
     def f(x):
         return fmt_rate(x["killed"], x["valid"]) if x else "not computed"
 
     for r in rep["samples"]:
         rs = "; ".join(f"{k} {v}" for k, v in r["reasons"].items()) or "-"
-        rec = (f"{len(r.get('recovered_kept', []))} ({r.get('recovered_kept_asserts', 0)} asserts) / {len(r.get('recovered_failed', []))} / "
-               f"{len(r.get('recovered_vacuous', []))} / {len(r.get('recovered_bounded', []))} / {len(r.get('recovered_errors', []))}") if r.get("cap_file") else "-"
-        rg = f"{len(r.get('regated_ok', []))} / {len(r.get('regated_still_rejected', []))} / {len(r.get('superseded', []))}" if r.get("cap_file") else "-"
+        rec = (
+            (
+                f"{len(r.get('recovered_kept', []))} ({r.get('recovered_kept_asserts', 0)} asserts) / {len(r.get('recovered_failed', []))} / "
+                f"{len(r.get('recovered_vacuous', []))} / {len(r.get('recovered_bounded', []))} / {len(r.get('recovered_errors', []))}"
+            )
+            if r.get("cap_file")
+            else "-"
+        )
+        rg = (
+            f"{len(r.get('regated_ok', []))} / {len(r.get('regated_still_rejected', []))} / {len(r.get('superseded', []))}"
+            if r.get("cap_file")
+            else "-"
+        )
         ra, rc = scores(r)
-        L.append(f"| {r['design']} | {r['model']} | s{r['sample']} | {r['gate_rejected_first']} | {r['gate_dropped']} | {rs} | "
-                 f"{r['cap_helpers']} / {r['cap_props']} | {rg} | {rec} | {f(ra)} | {f(rc)} |")
-    L += ["", "Route A for a sample without recovered properties is its recorded campaign score (no re-run). Pooled intervals share the same mutants, so they are too narrow.", ""]
+        L.append(
+            f"| {r['design']} | {r['model']} | s{r['sample']} | {r['gate_rejected_first']} | {r['gate_dropped']} | {rs} | "
+            f"{r['cap_helpers']} / {r['cap_props']} | {rg} | {rec} | {f(ra)} | {f(rc)} |"
+        )
+    L += [
+        "",
+        "Route A for a sample without recovered properties is its recorded campaign score (no re-run). Pooled intervals share the same mutants, so they are too narrow.",
+        "",
+    ]
     for dn in sorted({r["design"] for r in rep["samples"]}):
         for m in sorted({r["model"] for r in rep["samples"] if r["design"] == dn}):
             rs = [r for r in rep["samples"] if r["design"] == dn and r["model"] == m]
@@ -230,9 +283,14 @@ def render(rep: dict) -> str:
             kc, nc = sum(c["killed"] for _, c in both), sum(c["valid"] for _, c in both)
             tried = sum(len(r.get("regated_ok", [])) for r in rs)
             kept = sum(len(r.get("recovered_kept", [])) for r in rs)
-            pool = (f"route A {fmt_rate(ka, na)}; with a helper cap of {cap} (sensitivity; not the grammar used) {fmt_rate(kc, nc)}"
-                    if both else "no sample computed")
+            pool = (
+                f"route A {fmt_rate(ka, na)}; with a helper cap of {cap} (sensitivity; not the grammar used) {fmt_rate(kc, nc)}"
+                if both
+                else "no sample computed"
+            )
             miss = f"; NOT COMPUTED (left out of both pooled rates): {', '.join(missing)}" if missing else ""
-            L.append(f"- {dn} {m} ({len(both)} of {len(rs)} samples): {pool}; recovered properties re-gated OK {tried}, "
-                     f"proven and kept {kept}{miss}")
+            L.append(
+                f"- {dn} {m} ({len(both)} of {len(rs)} samples): {pool}; recovered properties re-gated OK {tried}, "
+                f"proven and kept {kept}{miss}"
+            )
     return "\n".join(L) + "\n"

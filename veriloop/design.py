@@ -17,6 +17,7 @@ A design directory holds ``design.json``::
 
 Paths are relative to the design directory.
 """
+
 from __future__ import annotations
 
 import json
@@ -43,7 +44,7 @@ class Design:
     props_file: Path | None
     formal_depth: int
     extra: dict = field(default_factory=dict)
-    assumptions_file: Path | None = None      # sealed environment assumptions (assumptions.py); never written by a model
+    assumptions_file: Path | None = None  # sealed environment assumptions (assumptions.py); never written by a model
     assumptions_sha256: str = ""
 
     @property
@@ -77,8 +78,11 @@ def load_design(path: str | Path) -> Design:
         timeout_s=int(tb.get("timeout_s", 60)),
         props_file=(root / m["props"]).resolve() if m.get("props") else None,
         formal_depth=int(formal.get("depth", 10)),
-        extra={k: v for k, v in m.items() if k not in
-               {"name", "top", "rtl", "params", "clock", "reset", "tb", "props", "formal", "assumptions"}},
+        extra={
+            k: v
+            for k, v in m.items()
+            if k not in {"name", "top", "rtl", "params", "clock", "reset", "tb", "props", "formal", "assumptions"}
+        },
         assumptions_file=(root / m["assumptions"]["file"]).resolve() if m.get("assumptions") else None,
         assumptions_sha256=str((m.get("assumptions") or {}).get("sha256", "")),
     )
@@ -100,8 +104,11 @@ def elaborate_ports(design: Design) -> tuple[dict[str, PortInfo], dict[str, int]
     for f in design.rtl:
         comp.addSyntaxTree(syntax.SyntaxTree.fromFile(str(f)))
     overrides = ", ".join(f".{k}({v})" for k, v in design.params.items())
-    wrapper = f"module __vl_wrap; {design.top} #({overrides}) dut(); endmodule\n" if overrides \
+    wrapper = (
+        f"module __vl_wrap; {design.top} #({overrides}) dut(); endmodule\n"
+        if overrides
         else f"module __vl_wrap; {design.top} dut(); endmodule\n"
+    )
     comp.addSyntaxTree(syntax.SyntaxTree.fromText(wrapper, "__vl_wrap.sv"))
 
     errors = [d for d in comp.getAllDiagnostics() if d.isError()]
@@ -138,5 +145,6 @@ def elaborate_ports(design: Design) -> tuple[dict[str, PortInfo], dict[str, int]
 
 def _render(comp, diags) -> str:
     from pyslang import DiagnosticEngine
+
     text = DiagnosticEngine.reportAll(comp.sourceManager, diags)
     return "\n".join(text.splitlines()[:30])

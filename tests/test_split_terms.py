@@ -1,4 +1,5 @@
 """Term splitting (V3_SPEC S1-S4): a property with one wrong consequent term keeps its correct terms."""
+
 import shutil
 from pathlib import Path
 
@@ -11,7 +12,9 @@ from veriloop.llm import ScriptedClient
 from veriloop.sva_subset import compile_monitor, parse_property, property_text, split_consequent
 
 ROOT = Path(__file__).resolve().parent.parent
-needs_tools = pytest.mark.skipif(not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys")
+needs_tools = pytest.mark.skipif(
+    not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys"
+)
 
 
 def _shape(p):
@@ -34,7 +37,7 @@ def test_property_text_round_trips_and_parts_compile(dn):
             for part in parts:
                 assert part.name.startswith(p.name + "__t")
                 assert compile_monitor([part], ports, params)
-                assert _shape(parse_property(part.source)) == _shape(part)      # the printed part means the same thing
+                assert _shape(parse_property(part.source)) == _shape(part)  # the printed part means the same thing
             assert [t.offset for part in parts for t in part.consequent] == [t.offset for t in p.consequent]
     assert multi > 0 or dn == "fifo"
 
@@ -58,8 +61,12 @@ a_bit0: assert property (@(posedge clk) disable iff (!rst_n)
 
 @needs_tools
 def test_a_property_with_one_wrong_term_keeps_its_correct_term(tmp_path):
-    r = generate_sva(load_design(ROOT / "designs" / "uart_tx"), ScriptedClient([WRONG_LAST]), run_dir=tmp_path / "g",
-                     split_terms=True)
+    r = generate_sva(
+        load_design(ROOT / "designs" / "uart_tx"),
+        ScriptedClient([WRONG_LAST]),
+        run_dir=tmp_path / "g",
+        split_terms=True,
+    )
     assert r.golden_failed == ["a_bit0"] and r.kept_asserts == []
     assert r.split["tried"] == 2 and r.split["kept_n"] == 1
     assert r.split["split_from"] == {"a_bit0": ["a_bit0__t0"]}

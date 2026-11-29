@@ -22,6 +22,7 @@ Design rules (lessons from the earlier projects):
   bare exception class.  Provider failures are infrastructure failures and are
   reported separately from model failures.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -46,10 +47,12 @@ PRESETS = {
 }
 
 # Minimum seconds between two requests to a provider (shared by every client in the process), from its rate limit
-TOKENS_PER_MIN = {"cerebras": 30000}         # tokens-per-minute limit; a request is held back until its tokens fit
-MIN_INTERVAL_S = {"cerebras": 13.0}              # 5/min = 12 s; 1 s margin for network jitter
+TOKENS_PER_MIN = {"cerebras": 30000}  # tokens-per-minute limit; a request is held back until its tokens fit
+MIN_INTERVAL_S = {"cerebras": 13.0}  # 5/min = 12 s; 1 s margin for network jitter
 _LAST_REQUEST: dict[str, float] = {}
-_TOKEN_BUCKET: dict[str, tuple[float, float]] = {}      # provider -> (remaining tokens this minute per its last reply, time of that reply)
+_TOKEN_BUCKET: dict[
+    str, tuple[float, float]
+] = {}  # provider -> (remaining tokens this minute per its last reply, time of that reply)
 _PACE_LOCK = threading.Lock()
 
 
@@ -143,9 +146,12 @@ def truncation_message(max_tokens, usage: dict) -> str:
     constraint (reasoning models spend much of it before writing), never a model failure."""
     details = (usage or {}).get("completion_tokens_details") or {}
     reasoning = details.get("reasoning_tokens")
-    return (f"the reply was cut off by the {max_tokens}-token reply budget "
-            f"({(usage or {}).get('completion_tokens')} completion tokens"
-            + (f", {reasoning} of them hidden reasoning" if reasoning is not None else "") + ")")
+    return (
+        f"the reply was cut off by the {max_tokens}-token reply budget "
+        f"({(usage or {}).get('completion_tokens')} completion tokens"
+        + (f", {reasoning} of them hidden reasoning" if reasoning is not None else "")
+        + ")"
+    )
 
 
 def _request_key(messages, model, temperature, max_tokens) -> str:
@@ -156,6 +162,7 @@ def _request_key(messages, model, temperature, max_tokens) -> str:
 def _retry_after(header: str | None, body: str) -> float | None:
     """Seconds to wait, from a Retry-After header or a 'try again in 12.3s' message."""
     import re as _re
+
     if header:
         try:
             return float(header)
@@ -177,9 +184,19 @@ def _sanitise(text: str, secret: str | None) -> str:
 class ChatClient:
     """Minimal OpenAI-compatible chat client with recording, retries and typed errors."""
 
-    def __init__(self, provider: str = "groq", model: str | None = None, *, base_url: str | None = None,
-                 api_key_env: str | None = None, cassette: Path | None = None, max_retries: int = 6,
-                 timeout_s: int | None = None, probe_interval_s: float = 60.0, outage_max_s: float = 8 * 3600):
+    def __init__(
+        self,
+        provider: str = "groq",
+        model: str | None = None,
+        *,
+        base_url: str | None = None,
+        api_key_env: str | None = None,
+        cassette: Path | None = None,
+        max_retries: int = 6,
+        timeout_s: int | None = None,
+        probe_interval_s: float = 60.0,
+        outage_max_s: float = 8 * 3600,
+    ):
         if provider not in PRESETS and not base_url:
             raise ValueError(f"unknown provider {provider!r}; use one of {sorted(PRESETS)} or pass base_url")
         p_url, p_env, p_model = PRESETS.get(provider, (base_url, api_key_env, model))
@@ -188,8 +205,10 @@ class ChatClient:
         self.key_env = api_key_env if api_key_env is not None else p_env
         self.model = model or p_model
         if not self.model:
-            raise ValueError(f"provider {provider!r} needs an explicit model, e.g. --model {provider}:<model-id>; "
-                             f"see `python -m veriloop list-models --provider {provider}`")
+            raise ValueError(
+                f"provider {provider!r} needs an explicit model, e.g. --model {provider}:<model-id>; "
+                f"see `python -m veriloop list-models --provider {provider}`"
+            )
         self.cassette = Path(cassette) if cassette else None
         self.max_retries = max_retries
         # NVIDIA's free tier queues requests for minutes; others answer in seconds
@@ -211,8 +230,9 @@ class ChatClient:
         Any HTTP answer counts (a 401 for the missing key is the expected one); a certificate failure, a dropped
         connection or a timeout does not."""
         try:
-            urllib.request.urlopen(urllib.request.Request(f"{self.base_url}/models",
-                                                          headers={"User-Agent": "veriloop/1.0"}), timeout=15).close()
+            urllib.request.urlopen(
+                urllib.request.Request(f"{self.base_url}/models", headers={"User-Agent": "veriloop/1.0"}), timeout=15
+            ).close()
             return True
         except urllib.error.HTTPError:
             return True
@@ -228,9 +248,21 @@ class ChatClient:
             if self._provider_reachable():
                 recovered = True
                 break
-        self._record({"outage": True, "ok": False, "error_code": "OUTAGE", "purpose": purpose, "provider": self.provider,
-                      "model": self.model, "reason": reason[:200], "start": start, "end": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                      "duration_s": round(time.perf_counter() - t0, 1), "recovered": recovered})
+        self._record(
+            {
+                "outage": True,
+                "ok": False,
+                "error_code": "OUTAGE",
+                "purpose": purpose,
+                "provider": self.provider,
+                "model": self.model,
+                "reason": reason[:200],
+                "start": start,
+                "end": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "duration_s": round(time.perf_counter() - t0, 1),
+                "recovered": recovered,
+            }
+        )
         return recovered
 
     def _record(self, entry: dict) -> None:
@@ -239,20 +271,21 @@ class ChatClient:
             with self.cassette.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(entry) + "\n")
 
-    def complete(self, messages: list[dict], *, temperature: float = 0.2, max_tokens: int = 4000,
-                 purpose: str = "") -> Completion:
+    def complete(
+        self, messages: list[dict], *, temperature: float = 0.2, max_tokens: int = 4000, purpose: str = ""
+    ) -> Completion:
         key = os.environ.get(self.key_env, "") if self.key_env else ""
         if self.key_env and not key:
             raise ProviderError("AUTH", f"environment variable {self.key_env} is not set")
-        body = {"model": self.model, "messages": messages, "temperature": temperature,
-                "max_tokens": max_tokens}
+        body = {"model": self.model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
         data = json.dumps(body).encode()
         headers = {"Content-Type": "application/json", "User-Agent": "veriloop/1.0"}
         if key:
             headers["Authorization"] = f"Bearer {key}"
         rkey = _request_key(messages, self.model, temperature, max_tokens)
         from . import spend
-        spend.check(self.provider, messages, max_tokens)          # priced providers only: stop before the cap
+
+        spend.check(self.provider, messages, max_tokens)  # priced providers only: stop before the cap
         t0 = time.perf_counter()
         last_err: ProviderError | None = None
         timeouts = outages = attempt = 0
@@ -271,9 +304,17 @@ class ChatClient:
                 status = exc.code
                 rate_h = _rate_headers(getattr(exc, "headers", None))
                 raw = exc.read(20_000).decode("utf-8", errors="replace") if exc.fp else ""
-                code = ("RATE_LIMIT" if status == 429 else "AUTH" if status in (401, 403)
-                        else "REQUEST_TOO_LARGE" if status == 413
-                        else "SERVER" if status >= 500 else "BAD_REQUEST")
+                code = (
+                    "RATE_LIMIT"
+                    if status == 429
+                    else "AUTH"
+                    if status in (401, 403)
+                    else "REQUEST_TOO_LARGE"
+                    if status == 413
+                    else "SERVER"
+                    if status >= 500
+                    else "BAD_REQUEST"
+                )
                 last_err = ProviderError(code, f"HTTP {status}: {_sanitise(raw, key)}", status)
                 wait_hint = _retry_after(exc.headers.get("retry-after") if exc.headers else None, raw)
             except urllib.error.URLError as exc:
@@ -289,26 +330,54 @@ class ChatClient:
                     text = payload["choices"][0]["message"].get("content") or ""
                     finish = payload["choices"][0].get("finish_reason") or ""
                 except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
-                    last_err = ProviderError("BAD_RESPONSE", f"{type(exc).__name__}: {_sanitise(raw, key)[:200]}", status)
+                    last_err = ProviderError(
+                        "BAD_RESPONSE", f"{type(exc).__name__}: {_sanitise(raw, key)[:200]}", status
+                    )
                 else:
                     latency = time.perf_counter() - t0
-                    self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
-                                  "request": body, "status": status, "response_raw": raw, "text": text,
-                                  "usage": payload.get("usage", {}), "latency_s": round(latency, 3),
-                                  "finish_reason": finish, "attempt": attempt, "ok": True,
-                                  **({"rate_headers": rate_h} if rate_h else {})})
+                    self._record(
+                        {
+                            "key": rkey,
+                            "purpose": purpose,
+                            "provider": self.provider,
+                            "model": self.model,
+                            "request": body,
+                            "status": status,
+                            "response_raw": raw,
+                            "text": text,
+                            "usage": payload.get("usage", {}),
+                            "latency_s": round(latency, 3),
+                            "finish_reason": finish,
+                            "attempt": attempt,
+                            "ok": True,
+                            **({"rate_headers": rate_h} if rate_h else {}),
+                        }
+                    )
                     spend.add(self.provider, self.model, payload.get("usage", {}), purpose)
                     if finish == "length":
                         # cut off by OUR reply budget: infrastructure, not a model failure (rule 5)
-                        raise ProviderError("TRUNCATED", truncation_message(max_tokens, payload.get("usage", {})),
-                                            status)
+                        raise ProviderError(
+                            "TRUNCATED", truncation_message(max_tokens, payload.get("usage", {})), status
+                        )
                     if not text.strip():
                         raise ProviderError("BAD_RESPONSE", "empty completion text", status)
-                    return Completion(text, payload.get("model", self.model), payload.get("usage", {}),
-                                      latency, attempt, finish)
-            self._record({"key": rkey, "purpose": purpose, "provider": self.provider, "model": self.model,
-                          "status": status, "error_code": last_err.code, "error": last_err.message,
-                          "attempt": attempt, "ok": False, **({"rate_headers": rate_h} if rate_h else {})})
+                    return Completion(
+                        text, payload.get("model", self.model), payload.get("usage", {}), latency, attempt, finish
+                    )
+            self._record(
+                {
+                    "key": rkey,
+                    "purpose": purpose,
+                    "provider": self.provider,
+                    "model": self.model,
+                    "status": status,
+                    "error_code": last_err.code,
+                    "error": last_err.message,
+                    "attempt": attempt,
+                    "ok": False,
+                    **({"rate_headers": rate_h} if rate_h else {}),
+                }
+            )
             if last_err.code == "NETWORK" and outages < 20 and self.outage_max_s > 0:
                 # the network, or a login portal answering for the provider, is down: wait until the real provider
                 # answers over valid TLS, then retry the same request.  Outage time does not use up retries.
@@ -320,13 +389,13 @@ class ChatClient:
                 break
             if last_err.code == "TIMEOUT":
                 timeouts += 1
-                if timeouts >= 2:          # a queue this slow will not clear by waiting longer
+                if timeouts >= 2:  # a queue this slow will not clear by waiting longer
                     break
             if last_err.code == "RATE_LIMIT":
                 # tokens-per-minute limits: wait as long as the provider asks (at least 10 s)
                 time.sleep(min(90, max(10.0, wait_hint or 0) + 1))
             else:
-                time.sleep(min(60, 2 ** attempt))
+                time.sleep(min(60, 2**attempt))
         raise last_err  # type: ignore[misc]
 
 
@@ -352,7 +421,7 @@ class ReplayClient:
             raise ProviderError("REPLAY_MISS", f"no recorded response for this request ({purpose})")
         e = self.by_key[k].pop(0)
         finish = finish_reason_of(e)
-        if finish == "length":          # replays are faithful: a reply that was cut off is still cut off
+        if finish == "length":  # replays are faithful: a reply that was cut off is still cut off
             raise ProviderError("TRUNCATED", truncation_message(max_tokens, e.get("usage", {})))
         return Completion(e["text"], e["model"], e.get("usage", {}), e.get("latency_s", 0.0), finish_reason=finish)
 
@@ -375,6 +444,6 @@ class ScriptedClient:
         if not self.answers:
             raise ProviderError("REPLAY_MISS", "scripted client ran out of answers")
         answer = self.answers.pop(0)
-        if isinstance(answer, Exception):      # a scripted failure, e.g. ProviderError("TRUNCATED", ...)
+        if isinstance(answer, Exception):  # a scripted failure, e.g. ProviderError("TRUNCATED", ...)
             raise answer
         return Completion(answer, self.model)

@@ -18,6 +18,7 @@ No formal tools needed.
 
     python -m veriloop xsim-check designs/fifo --mutants 15
 """
+
 from __future__ import annotations
 
 import json
@@ -39,25 +40,29 @@ _FAIL = re.compile(r"\[VL_SVA_FAIL\] (\w+)")
 def native_checker(design: Design, props_text: str) -> str:
     """A `vl_props` module with the same ports as the compiled monitor, but native SVA inside."""
     ports, params = elaborate_ports(design)
-    decl = ",\n".join(f"    input wire {'signed ' if p.signed else ''}{f'[{p.width - 1}:0] ' if p.width > 1 else ''}{p.name}"
-                      for p in ports.values())
+    decl = ",\n".join(
+        f"    input wire {'signed ' if p.signed else ''}{f'[{p.width - 1}:0] ' if p.width > 1 else ''}{p.name}"
+        for p in ports.values()
+    )
     lines = [f"module vl_props (\n{decl}\n);"]
     lines += [f"    localparam integer {k} = {v};" for k, v in params.items()]
     helpers, props = parse_items(props_text, READ_GRAMMAR)
-    helper_ports(helpers, ports, params)                     # validates and sets widths
-    for h in used_helpers(props, helpers):                   # helper registers: the same plain Verilog as the monitor
+    helper_ports(helpers, ports, params)  # validates and sets widths
+    for h in used_helpers(props, helpers):  # helper registers: the same plain Verilog as the monitor
         rng = f"[{h.width - 1}:0] " if h.width > 1 else ""
         lines.append(f"    reg {rng}{h.name} = 0;")
-        lines.append(f"    always @(posedge {props[0].clock}) if ({' '.join(t.text for t in h.cond)}) "
-                     f"{h.name} <= {' '.join(t.text for t in h.expr)};")
+        lines.append(
+            f"    always @(posedge {props[0].clock}) if ({' '.join(t.text for t in h.cond)}) "
+            f"{h.name} <= {' '.join(t.text for t in h.expr)};"
+        )
     for p in props:
         body = p.source.split(":", 1)[1].strip() if re.match(r"^\w+\s*:", p.source) else p.source
         body = body.rstrip(";").rstrip()
         if p.kind == "cover":
-            lines.append(f"    {p.name}: {body} $display(\"[VL_COVER_HIT] {p.name} t=%0t\", $time);")
+            lines.append(f'    {p.name}: {body} $display("[VL_COVER_HIT] {p.name} t=%0t", $time);')
         else:
             tag = "VL_SVA_FAIL" if p.kind == "assert" else "VL_ASSUME_FAIL"
-            lines.append(f"    {p.name}: {body} else $display(\"[{tag}] {p.name} t=%0t\", $time);")
+            lines.append(f'    {p.name}: {body} else $display("[{tag}] {p.name} t=%0t", $time);')
     lines.append("endmodule")
     return "\n".join(lines) + "\n"
 
@@ -106,7 +111,7 @@ def run_xsim(design: Design, rtl: list[Path], work: Path, props_text: str, seed:
 def cross_check(design: Design, *, n_mutants: int = 15, seed: int = 1) -> Path:
     rd = new_run_dir("xsimcheck", design.name)
     props_text = design.props_file.read_text(encoding="utf-8")
-    probe = design.props_file.parent / "probe_v5.props"      # grammar v5 probes: ranges and helper registers
+    probe = design.props_file.parent / "probe_v5.props"  # grammar v5 probes: ranges and helper registers
     if probe.exists():
         props_text += "\n" + probe.read_text(encoding="utf-8")
     m = load_manifest(design)
@@ -114,8 +119,12 @@ def cross_check(design: Design, *, n_mutants: int = 15, seed: int = 1) -> Path:
     src = rtl.read_bytes()
     cases = [("golden", [rtl])]
     for e in [e for e in m["mutants"] if e["status"] == "VALID"][:n_mutants]:
-        mut = Mutant(**{k: e[k] for k in ("id", "family", "line", "original", "replacement", "start", "end",
-                                          "sha256", "description")})
+        mut = Mutant(
+            **{
+                k: e[k]
+                for k in ("id", "family", "line", "original", "replacement", "start", "end", "sha256", "description")
+            }
+        )
         p = rd / "mutants" / e["id"] / rtl.name
         p.parent.mkdir(parents=True)
         p.write_bytes(mut.apply(src))
@@ -126,18 +135,26 @@ def cross_check(design: Design, *, n_mutants: int = 15, seed: int = 1) -> Path:
         log = Path(ic.run_dir) / "sim.log"
         ic_fails = sorted(set(_FAIL.findall(log.read_text(errors="replace")))) if log.exists() else []
         xs = run_xsim(design, files, rd / cid / "xsim", props_text, seed=seed)
-        row = {"case": cid, "icarus_status": ic.status, "xsim_status": xs["status"],
-               "icarus_fails": ic_fails, "xsim_fails": xs["fails"]}
+        row = {
+            "case": cid,
+            "icarus_status": ic.status,
+            "xsim_status": xs["status"],
+            "icarus_fails": ic_fails,
+            "xsim_fails": xs["fails"],
+        }
         if xs["status"] == "RAN":
-            row["false_alarms"] = sorted(set(ic_fails) - set(xs["fails"]))   # monitor fails, real SVA does not
-            row["xsim_only"] = sorted(set(xs["fails"]) - set(ic_fails))      # expected only near reset
+            row["false_alarms"] = sorted(set(ic_fails) - set(xs["fails"]))  # monitor fails, real SVA does not
+            row["xsim_only"] = sorted(set(xs["fails"]) - set(ic_fails))  # expected only near reset
         rows.append(row)
         print(f"{cid:18} icarus={ic_fails} xsim={xs['fails'] if xs['status'] == 'RAN' else xs['status']}", flush=True)
     ran = [r for r in rows if r["xsim_status"] == "RAN"]
-    summary = {"cases": len(rows), "xsim_ran": len(ran),
-               "identical": sum(1 for r in ran if not r["false_alarms"] and not r["xsim_only"]),
-               "with_false_alarms": [r["case"] for r in ran if r["false_alarms"]],
-               "with_xsim_only": [r["case"] for r in ran if r["xsim_only"]]}
+    summary = {
+        "cases": len(rows),
+        "xsim_ran": len(ran),
+        "identical": sum(1 for r in ran if not r["false_alarms"] and not r["xsim_only"]),
+        "with_false_alarms": [r["case"] for r in ran if r["false_alarms"]],
+        "with_xsim_only": [r["case"] for r in ran if r["xsim_only"]],
+    }
     write_json(rd / "xsim_check.json", {"design": design.name, "seed": seed, "summary": summary, "rows": rows})
     print(json.dumps(summary, indent=1))
     print(f"report: {rd / 'xsim_check.json'}")

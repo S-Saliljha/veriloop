@@ -13,6 +13,7 @@ This is deliberately strict and fails closed: a legitimate design that uses a
 struct member access is rejected too, and the report says why.  It is a
 screen, not a sandbox: run untrusted HDL in an isolated machine regardless.
 """
+
 from __future__ import annotations
 
 import re

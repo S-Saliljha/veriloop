@@ -6,6 +6,7 @@ cost of this request (estimated prompt tokens + the whole reply budget) stays un
 and a typed ``SPEND_CAP`` error is raised (infrastructure, never a model failure).  The account's remaining credit is not
 exposed by the API, so the ledger is our own count: tokens x the owner's prices.  No API key is ever written here.
 """
+
 from __future__ import annotations
 
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 
 # USD per million (input, output) tokens, as shown on the owner's account on 2026-11-16
 PRICES = {"cerebras": (0.35, 0.75)}
-CAP_USD = 4.0                      # stop before the running total would pass this (the account holds $5)
+CAP_USD = 4.0  # stop before the running total would pass this (the account holds $5)
 LEDGER_DIR = Path(__file__).resolve().parent.parent / "ledger"
 _LOCK = threading.Lock()
 
@@ -42,13 +43,17 @@ def check(provider: str, messages: list[dict], max_tokens: int, cap: float | Non
     if provider not in PRICES:
         return
     from .llm import ProviderError
+
     cap = CAP_USD if cap is None else cap
-    est_prompt = len(json.dumps(messages)) / 3.0                  # generous: real code is about 3.5 characters per token
+    est_prompt = len(json.dumps(messages)) / 3.0  # generous: real code is about 3.5 characters per token
     worst = cost(provider, est_prompt, max_tokens)
     now = total(provider)
     if now + worst > cap:
-        raise ProviderError("SPEND_CAP", f"spend guard: ${now:.4f} spent on {provider} plus up to ${worst:.4f} for this request "
-                                         f"would pass the ${cap:.2f} cap; nothing was sent")
+        raise ProviderError(
+            "SPEND_CAP",
+            f"spend guard: ${now:.4f} spent on {provider} plus up to ${worst:.4f} for this request "
+            f"would pass the ${cap:.2f} cap; nothing was sent",
+        )
 
 
 def add(provider: str, model: str, usage: dict, purpose: str = "") -> float:
@@ -56,9 +61,15 @@ def add(provider: str, model: str, usage: dict, purpose: str = "") -> float:
     if provider not in PRICES:
         return 0.0
     usd = cost(provider, (usage or {}).get("prompt_tokens") or 0, (usage or {}).get("completion_tokens") or 0)
-    entry = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "provider": provider, "model": model, "purpose": purpose,
-             "prompt_tokens": (usage or {}).get("prompt_tokens") or 0,
-             "completion_tokens": (usage or {}).get("completion_tokens") or 0, "usd": round(usd, 6)}
+    entry = {
+        "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "provider": provider,
+        "model": model,
+        "purpose": purpose,
+        "prompt_tokens": (usage or {}).get("prompt_tokens") or 0,
+        "completion_tokens": (usage or {}).get("completion_tokens") or 0,
+        "usd": round(usd, 6),
+    }
     with _LOCK:
         LEDGER_DIR.mkdir(parents=True, exist_ok=True)
         with ledger_path(provider).open("a", encoding="utf-8") as f:

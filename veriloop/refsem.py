@@ -15,6 +15,7 @@ twice, once as SV text and once as a callable.  That includes boolean logical
 implication ``(a -> b)`` = ``not a or b`` and equivalence ``(a <-> b)`` =
 ``bool(a) == bool(b)``, whose translation the compiler does itself.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -27,13 +28,13 @@ Leaf = Callable[[list[dict], int], bool]
 class RefTerm:
     fn: Leaf
     offset: int
-    lookback: int          # deepest $past/$rose/... inside this leaf
+    lookback: int  # deepest $past/$rose/... inside this leaf
 
 
 @dataclass
 class RefProperty:
     antecedent: list[RefTerm]
-    consequent: list[RefTerm]       # empty for a plain sequence
+    consequent: list[RefTerm]  # empty for a plain sequence
     implication: bool
     disable: Callable[[dict], bool]
     # grammar v5 ranged delay: one term list per choice of delays; the consequent holds if ANY branch holds.

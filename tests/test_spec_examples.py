@@ -1,4 +1,5 @@
 """Spec v2 worked examples (V2_SPEC G): every example is true on the reference RTL; a wrong one fails."""
+
 import shutil
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def test_spec_v2_is_spec_v1_plus_an_examples_section(dn):
     v1 = (ROOT / "designs" / dn / "spec.md").read_text(encoding="utf-8").rstrip("\n")
     v2 = (ROOT / "designs" / dn / "spec_v2.md").read_text(encoding="utf-8")
     assert v2.startswith(v1)
-    assert v2[len(v1):].lstrip().startswith("## Examples")
+    assert v2[len(v1) :].lstrip().startswith("## Examples")
 
 
 @needs_iverilog
@@ -35,7 +36,7 @@ def test_a_deliberately_wrong_example_fails(tmp_path):
     d = load_design(ROOT / "designs" / "rr_arbiter")
     text = (ROOT / "designs" / "rr_arbiter" / "spec_v2.md").read_text(encoding="utf-8")
     assert "| 3 | 1 | 4'b1111 | 4'b0001 |" in text
-    wrong = text.replace("| 3 | 1 | 4'b1111 | 4'b0001 |", "| 3 | 1 | 4'b1111 | 4'b0011 |")   # flipped output bit
+    wrong = text.replace("| 3 | 1 | 4'b1111 | 4'b0001 |", "| 3 | 1 | 4'b1111 | 4'b0011 |")  # flipped output bit
     ex = parse_examples(wrong)[0]
     r = run_example(d, ex, tmp_path)
     assert not r.passed and any("edge 3" in e and "grant" in e for e in r.errors), r
@@ -47,7 +48,7 @@ def test_a_wrong_uart_example_fails_and_dotted_rows_are_not_checked(tmp_path):
     text = (ROOT / "designs" / "uart_tx" / "spec_v2.md").read_text(encoding="utf-8")
     ex_ok = parse_examples(text)[0]
     assert run_example(d, ex_ok, tmp_path / "a").passed
-    wrong = text.replace("| 7 | 1 | 0 | 8'hFF | 1 | 1 |", "| 7 | 1 | 0 | 8'hFF | 0 | 1 |")      # bit 0 of A5 is 1, not 0
+    wrong = text.replace("| 7 | 1 | 0 | 8'hFF | 1 | 1 |", "| 7 | 1 | 0 | 8'hFF | 0 | 1 |")  # bit 0 of A5 is 1, not 0
     assert not run_example(d, parse_examples(wrong)[0], tmp_path / "b").passed
 
 
@@ -68,8 +69,9 @@ def test_malformed_examples_are_reported():
         build_testbench(d, parse_examples(missing_col)[0])
 
 
-needs_tools = pytest.mark.skipif(not (shutil.which("iverilog") and shutil.which("sby")),
-                                 reason="needs Icarus and SymbiYosys")
+needs_tools = pytest.mark.skipif(
+    not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys"
+)
 
 
 @needs_tools

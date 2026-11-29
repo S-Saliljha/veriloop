@@ -5,6 +5,7 @@ subset text (compiled to a monitor and simulated) and once as a RefProperty
 (evaluated in Python).  Both see the same random trace.  The failing clock
 edges must match exactly, property by property.
 """
+
 import random
 import re
 import shutil
@@ -15,8 +16,17 @@ import pytest
 from veriloop.refsem import RefProperty, RefTerm, failing_edges
 from veriloop.sva_subset import PortInfo, compile_monitor, parse_file
 
-PORTS = {n: PortInfo(n, d, w) for n, d, w in [
-    ("clk", "in", 1), ("rst_n", "in", 1), ("a", "in", 1), ("b", "in", 1), ("x", "in", 4), ("y", "in", 4)]}
+PORTS = {
+    n: PortInfo(n, d, w)
+    for n, d, w in [
+        ("clk", "in", 1),
+        ("rst_n", "in", 1),
+        ("a", "in", 1),
+        ("b", "in", 1),
+        ("x", "in", 4),
+        ("y", "in", 4),
+    ]
+}
 
 
 def _pop(v):
@@ -84,26 +94,38 @@ def _random_property(rng, name):
 def _random_trace(rng, n):
     tr = []
     for i in range(n):
-        tr.append({
-            "rst_n": 0 if i < 2 or rng.random() < 0.03 else 1,
-            "a": int(rng.random() < 0.6), "b": int(rng.random() < 0.5),
-            "x": rng.choice([3, 3, 1, 2, 4, 8, 0, rng.randrange(16)]),
-            "y": rng.choice([3, 0, 1, 2, rng.randrange(16)]),
-        })
+        tr.append(
+            {
+                "rst_n": 0 if i < 2 or rng.random() < 0.03 else 1,
+                "a": int(rng.random() < 0.6),
+                "b": int(rng.random() < 0.5),
+                "x": rng.choice([3, 3, 1, 2, 4, 8, 0, rng.randrange(16)]),
+                "y": rng.choice([3, 0, 1, 2, rng.randrange(16)]),
+            }
+        )
     return tr
 
 
 def _simulate(monitor, trace, tmp_path, tag="VL_SVA_FAIL"):
-    lines = ["`timescale 1ns/1ns", "module diff_tb;", "  reg clk = 0; reg rst_n, a, b; reg [3:0] x, y;",
-             "  vl_props u (.clk(clk), .rst_n(rst_n), .a(a), .b(b), .x(x), .y(y));", "  initial begin"]
+    lines = [
+        "`timescale 1ns/1ns",
+        "module diff_tb;",
+        "  reg clk = 0; reg rst_n, a, b; reg [3:0] x, y;",
+        "  vl_props u (.clk(clk), .rst_n(rst_n), .a(a), .b(b), .x(x), .y(y));",
+        "  initial begin",
+    ]
     for s in trace:
         lines.append(f"    rst_n={s['rst_n']}; a={s['a']}; b={s['b']}; x={s['x']}; y={s['y']}; #5 clk=1; #5 clk=0;")
     lines += ["    $finish;", "  end", "endmodule"]
     (tmp_path / "diff_tb.sv").write_text("\n".join(lines))
     (tmp_path / "mon.sv").write_text(monitor)
     exe = tmp_path / "d.vvp"
-    subprocess.run(["iverilog", "-g2012", "-o", str(exe), str(tmp_path / "diff_tb.sv"), str(tmp_path / "mon.sv")],
-                   check=True, capture_output=True, text=True)
+    subprocess.run(
+        ["iverilog", "-g2012", "-o", str(exe), str(tmp_path / "diff_tb.sv"), str(tmp_path / "mon.sv")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     out = subprocess.run(["vvp", "-n", str(exe)], check=True, capture_output=True, text=True).stdout
     got: dict[str, list[int]] = {}
     for m in re.finditer(rf"\[{tag}\] (\w+) t=(\d+)", out):
@@ -149,7 +171,7 @@ def test_assume_monitor_matches_reference_semantics(seed, tmp_path):
     assert all(p.kind == "assume" for p in props)
     monitor = compile_monitor(props, PORTS, {})
     trace = _random_trace(rng, 400)
-    assert _simulate(monitor, trace, tmp_path, "VL_SVA_FAIL") == {}                       # assumes never print as asserts
+    assert _simulate(monitor, trace, tmp_path, "VL_SVA_FAIL") == {}  # assumes never print as asserts
     got = _simulate(monitor, trace, tmp_path, "VL_ASSUME_FAIL")
     total = 0
     for name, ref in refs.items():
@@ -170,12 +192,12 @@ p_changed: assert property (@(posedge clk) disable iff (!rst_n) 1'b1 |=> !$chang
 # Failures reported by Vivado XSim 2026.1 running the same properties as native SVA on the
 # same stimulus (2026-11-14): d and b are X until 60 ns, then d = 5 and b = 1.
 X_EXPECTED = {
-    "p_x_cons": [25, 35, 45, 55],     # X in a consequent fails (SVA: X/Z boolean is false)
-    "p_x_ant": [65, 75, 85, 95],      # X in an antecedent does NOT trigger the check
-    "p_stable": [65],                 # X -> 5 is a change (case equality)
+    "p_x_cons": [25, 35, 45, 55],  # X in a consequent fails (SVA: X/Z boolean is false)
+    "p_x_ant": [65, 75, 85, 95],  # X in an antecedent does NOT trigger the check
+    "p_stable": [65],  # X -> 5 is a change (case equality)
     "p_changed": [65],
-    "p_rose": [65],                   # X -> 1 is a rise
-}                                     # p_fell: X -> 1 is not a fall, so never
+    "p_rose": [65],  # X -> 1 is a rise
+}  # p_fell: X -> 1 is not a fall, so never
 
 
 @pytest.mark.skipif(not shutil.which("iverilog"), reason="needs Icarus Verilog")
@@ -196,8 +218,12 @@ module tb;
 endmodule
 """)
     exe = tmp_path / "x.vvp"
-    subprocess.run(["iverilog", "-g2012", "-o", str(exe), str(tmp_path / "tb.sv"), str(tmp_path / "mon.sv")],
-                   check=True, capture_output=True, text=True)
+    subprocess.run(
+        ["iverilog", "-g2012", "-o", str(exe), str(tmp_path / "tb.sv"), str(tmp_path / "mon.sv")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     out = subprocess.run(["vvp", "-n", str(exe)], check=True, capture_output=True, text=True).stdout
     got: dict[str, list[int]] = {}
     for m in re.finditer(r"\[VL_SVA_FAIL\] (\w+) t=(\d+)", out):

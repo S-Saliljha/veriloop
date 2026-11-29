@@ -21,6 +21,7 @@ Format (one table per example, in a section ``## Examples``)::
 * ``| ... |`` row: the inputs of the previous listed edge are held, and outputs are not checked, until the next listed edge.
 * Every example starts with at least 2 edges of reset (``rst_n`` = 0).
 """
+
 from __future__ import annotations
 
 import re
@@ -41,11 +42,11 @@ class ExampleError(ValueError):
 
 @dataclass
 class Example:
-    name: str                      # "E1"
+    name: str  # "E1"
     title: str
     requirements: list[str]
     columns: list[str]
-    rows: list[dict | None]        # one dict per listed edge: {"edge": n, col: text}; None = a '...' row
+    rows: list[dict | None]  # one dict per listed edge: {"edge": n, col: text}; None = a '...' row
 
 
 @dataclass
@@ -163,13 +164,15 @@ def build_testbench(design: Design, ex: Example) -> tuple[str, int]:
             if cell == "-":
                 continue
             lit = _literal(cell, p.width, f"{ex.name} edge {r['edge']} {p.name}")
-            stmts.append(f"if ({p.name} !== {lit}) begin errors = errors + 1; "
-                         f"$display(\"EX_FAIL edge {r['edge']}: {p.name} expected {cell} got %0b\", {p.name}); end")
+            stmts.append(
+                f"if ({p.name} !== {lit}) begin errors = errors + 1; "
+                f'$display("EX_FAIL edge {r["edge"]}: {p.name} expected {cell} got %0b", {p.name}); end'
+            )
             n_checks += 1
         if stmts:
             L.append(f"    if (e == {r['edge']}) begin " + " ".join(stmts) + " end")
     L.append("    e = e + 1;")
-    L.append(f"    if (e == {last + 1}) begin $display(\"EX_DONE errors=%0d\", errors); $finish; end")
+    L.append(f'    if (e == {last + 1}) begin $display("EX_DONE errors=%0d", errors); $finish; end')
     L.append("  end")
     L.append("endmodule")
     return "\n".join(L) + "\n", n_checks
@@ -186,8 +189,9 @@ def run_example(design: Design, ex: Example, work: Path) -> ExampleResult:
     exe = work / f"{ex.name}.vvp"
     if not (shutil.which("iverilog") and shutil.which("vvp")):
         return ExampleResult(ex.name, ex.title, False, ["iverilog/vvp not found on PATH"])
-    c = subprocess.run(["iverilog", "-g2012", "-o", str(exe), str(tb_path), *map(str, design.rtl)],
-                       capture_output=True, text=True)
+    c = subprocess.run(
+        ["iverilog", "-g2012", "-o", str(exe), str(tb_path), *map(str, design.rtl)], capture_output=True, text=True
+    )
     if c.returncode != 0:
         return ExampleResult(ex.name, ex.title, False, ["compile error: " + c.stderr.strip()[:300]])
     out = subprocess.run(["vvp", "-n", str(exe)], capture_output=True, text=True, timeout=60).stdout
@@ -201,6 +205,7 @@ def run_example(design: Design, ex: Example, work: Path) -> ExampleResult:
 def run_spec_examples(design: Design, spec_file: str = "spec_v2.md", work: Path | None = None) -> list[ExampleResult]:
     """Run every example in ``design.root / spec_file`` against the design's RTL."""
     import tempfile
+
     text = (design.root / spec_file).read_text(encoding="utf-8")
     exs = parse_examples(text)
     if not exs:

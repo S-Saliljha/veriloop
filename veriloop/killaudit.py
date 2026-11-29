@@ -5,6 +5,7 @@ fall-back may be a real kill the old 120 s limit hid.  This lists every committe
 survivors and re-runs the affected detectors offline (no API) at the current kill-mode limit (600 s)
 into NEW folders, then compares per mutant.  Nothing old is edited.
 """
+
 from __future__ import annotations
 
 import json
@@ -22,10 +23,19 @@ def find_survivor_matrices(root: Path = ROOT) -> list[dict]:
     out = []
     for p in sorted((root / "runs").glob("*/*/kill_matrix.json")):
         k = json.loads(p.read_text(encoding="utf-8"))
-        surv = {d: t["survived_after_fallback"] for d, t in k.get("timing", {}).items() if t.get("survived_after_fallback")}
+        surv = {
+            d: t["survived_after_fallback"] for d, t in k.get("timing", {}).items() if t.get("survived_after_fallback")
+        }
         if surv:
-            out.append({"matrix": str(p.parent.relative_to(root)), "design": k["design"], "split": k["split"],
-                        "survivors": surv, "inputs": k["detector_inputs"]})
+            out.append(
+                {
+                    "matrix": str(p.parent.relative_to(root)),
+                    "design": k["design"],
+                    "split": k["split"],
+                    "survivors": surv,
+                    "inputs": k["detector_inputs"],
+                }
+            )
     return out
 
 
@@ -43,9 +53,11 @@ def _texts_by_hash(design: str, root: Path = ROOT) -> dict[str, str]:
 
 def run_audit(root: Path = ROOT) -> Path:
     from .campaign import _results_dir
+
     out = _results_dir("killaudit")
     rep = {"limit_s": None, "matrices": []}
     from .formal import KILL_PDR_TIMEOUT
+
     rep["limit_s"] = KILL_PDR_TIMEOUT
     cache: dict[str, dict[str, str]] = {}
     for m in find_survivors_cached(root):
@@ -60,8 +72,15 @@ def run_audit(root: Path = ROOT) -> Path:
                 det[name] = texts[h]
             else:
                 missing.append(name)
-        rec = {"matrix": m["matrix"], "design": m["design"], "split": m["split"], "survivors_before": m["survivors"],
-               "props_not_found": missing, "changes": [], "new_matrix": None}
+        rec = {
+            "matrix": m["matrix"],
+            "design": m["design"],
+            "split": m["split"],
+            "survivors_before": m["survivors"],
+            "props_not_found": missing,
+            "changes": [],
+            "new_matrix": None,
+        }
         if det:
             km = run_kill_matrix(d, det, split=m["split"], label="killaudit600", full_attribution=False)
             rec["new_matrix"] = km["run_dir"]
@@ -76,14 +95,21 @@ def run_audit(root: Path = ROOT) -> Path:
         rep["matrices"].append(rec)
         write_json(out / "audit.json", rep)
     write_json(out / "audit.json", rep)
-    L = ["# Audit of old kill matrices (survivors after a PDR fall-back)", "",
-         f"Re-run offline at a kill-mode PDR limit of {rep['limit_s']} s, into new folders; old folders untouched.", "",
-         "| Old matrix | Split | Detectors with survivors | Changed outcomes at 600 s | New matrix |", "|---|---|---|---|---|"]
+    L = [
+        "# Audit of old kill matrices (survivors after a PDR fall-back)",
+        "",
+        f"Re-run offline at a kill-mode PDR limit of {rep['limit_s']} s, into new folders; old folders untouched.",
+        "",
+        "| Old matrix | Split | Detectors with survivors | Changed outcomes at 600 s | New matrix |",
+        "|---|---|---|---|---|",
+    ]
     for r in rep["matrices"]:
         ch = "; ".join(f"{c['mutant']} ({c['detector']}): {c['old']} -> {c['new']}" for c in r["changes"]) or "none"
-        L.append(f"| {r['matrix']} | {r['split']} | {', '.join(r['survivors_before'])}"
-                 + (f" (props not found: {', '.join(r['props_not_found'])})" if r["props_not_found"] else "")
-                 + f" | {ch} | {r['new_matrix'] or '-'} |")
+        L.append(
+            f"| {r['matrix']} | {r['split']} | {', '.join(r['survivors_before'])}"
+            + (f" (props not found: {', '.join(r['props_not_found'])})" if r["props_not_found"] else "")
+            + f" | {ch} | {r['new_matrix'] or '-'} |"
+        )
     (out / "report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     return out
 

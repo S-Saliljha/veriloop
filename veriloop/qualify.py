@@ -23,6 +23,7 @@ Protocol (each step exists because the old projects got it wrong once):
 6. **Report** kill rates with 95% Wilson confidence intervals, per detector
    and combined, per split.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -54,22 +55,33 @@ def golden_gate(design: Design, run_dir: Path) -> dict:
     sim = run_sim(design, seed=1, run_dir=run_dir / "golden_sim")
     formal = run_formal(design, run_dir=run_dir / "golden_formal")
     asserts = [r for r in formal.results if r.kind == "assert"]
-    ok = (sim.status == PASS and not formal.error and asserts
-          and all(r.status == PROVEN for r in asserts)
-          and all(r.status == "REACHED" for r in formal.results if r.kind in ("cover", "vacuity")))
-    return {"passed": bool(ok), "sim": sim.status, "sim_reasons": sim.reasons,
-            "formal": {f"{r.kind}:{r.name}": r.status for r in formal.results}, "formal_error": formal.error}
+    ok = (
+        sim.status == PASS
+        and not formal.error
+        and asserts
+        and all(r.status == PROVEN for r in asserts)
+        and all(r.status == "REACHED" for r in formal.results if r.kind in ("cover", "vacuity"))
+    )
+    return {
+        "passed": bool(ok),
+        "sim": sim.status,
+        "sim_reasons": sim.reasons,
+        "formal": {f"{r.kind}:{r.name}": r.status for r in formal.results},
+        "formal_error": formal.error,
+    }
 
 
 def synth_check(design: Design, rtl: Path) -> str:
     """Return '' if Yosys can turn the RTL into logic, else its first error line."""
     import shutil
     import subprocess
+
     ov = " ".join(f"-set {k} {v}" for k, v in design.params.items())
     chparam = f"chparam {ov} {design.top}; " if ov else ""
     script = f"read_verilog -formal -sv {rtl}; {chparam}prep -top {design.top}"
-    r = subprocess.run([shutil.which("yosys") or "yosys", "-q", "-p", script], capture_output=True, text=True,
-                       timeout=120)
+    r = subprocess.run(
+        [shutil.which("yosys") or "yosys", "-q", "-p", script], capture_output=True, text=True, timeout=120
+    )
     if r.returncode == 0:
         return ""
     for line in (r.stdout + r.stderr).splitlines():
@@ -83,8 +95,9 @@ def _split_of(sha: str, salt: str) -> str:
     return HELDOUT if int(h[:8], 16) % 2 == 0 else DEV
 
 
-def build_manifest(design: Design, *, salt: str = "veriloop-v1", jobs: int = 2, timeout: int = 120,
-                   overwrite: bool = False) -> dict:
+def build_manifest(
+    design: Design, *, salt: str = "veriloop-v1", jobs: int = 2, timeout: int = 120, overwrite: bool = False
+) -> dict:
     """Generate, filter, split and seal the mutant set for a design."""
     out = manifest_path(design)
     if out.exists() and not overwrite:
@@ -117,8 +130,9 @@ def build_manifest(design: Design, *, salt: str = "veriloop-v1", jobs: int = 2, 
             entry.update(status="STILLBORN", detail="does not synthesize: " + err)
             return entry
         eq = check_equivalence(design, mpath, mdir / "equiv", timeout=timeout, ports=ports)
-        status = {EQUIVALENT: "EQUIVALENT", BOUNDED_EQUIVALENT: "LIKELY_EQUIVALENT",
-                  DIFFERENT: "VALID"}.get(eq.status, "EQUIV_ERROR")
+        status = {EQUIVALENT: "EQUIVALENT", BOUNDED_EQUIVALENT: "LIKELY_EQUIVALENT", DIFFERENT: "VALID"}.get(
+            eq.status, "EQUIV_ERROR"
+        )
         entry.update(status=status, detail=eq.detail, equiv_s=round(eq.wall_s, 2))
         if status == "VALID":
             entry["split"] = _split_of(m.sha256, salt)
@@ -131,13 +145,14 @@ def build_manifest(design: Design, *, salt: str = "veriloop-v1", jobs: int = 2, 
         "design": design.name,
         "reference_rtl": rtl.name,
         "reference_sha256": sha256_file(rtl),
-        "assumptions_sha256": design.assumptions_sha256,      # the environment the "valid" verdicts were decided under ("" = none)
+        "assumptions_sha256": design.assumptions_sha256,  # the environment the "valid" verdicts were decided under ("" = none)
         "salt": salt,
         "generated_in": str(rd),
-        "counts": {s: sum(1 for e in entries if e["status"] == s)
-                   for s in ("VALID", "EQUIVALENT", "LIKELY_EQUIVALENT", "STILLBORN", "EQUIV_ERROR")},
-        "split_counts": {DEV: sum(1 for e in entries if e.get("split") == DEV),
-                         HELDOUT: len(held)},
+        "counts": {
+            s: sum(1 for e in entries if e["status"] == s)
+            for s in ("VALID", "EQUIVALENT", "LIKELY_EQUIVALENT", "STILLBORN", "EQUIV_ERROR")
+        },
+        "split_counts": {DEV: sum(1 for e in entries if e.get("split") == DEV), HELDOUT: len(held)},
         "heldout_seal": hashlib.sha256("".join(held).encode()).hexdigest(),
         "mutants": entries,
     }
@@ -156,12 +171,18 @@ def load_manifest(design: Design) -> dict:
     if sha256_file(rtl) != m["reference_sha256"]:
         raise ManifestError("reference RTL changed since the manifest was sealed; mutants no longer apply")
     if m.get("assumptions_sha256", "") != design.assumptions_sha256:
-        raise ManifestError("the environment assumptions differ from those the manifest was built under; rebuild the manifest")
+        raise ManifestError(
+            "the environment assumptions differ from those the manifest was built under; rebuild the manifest"
+        )
     src = rtl.read_bytes()
     held = []
     for e in m["mutants"]:
-        mut = Mutant(**{k: e[k] for k in ("id", "family", "line", "original", "replacement", "start", "end",
-                                          "sha256", "description")})
+        mut = Mutant(
+            **{
+                k: e[k]
+                for k in ("id", "family", "line", "original", "replacement", "start", "end", "sha256", "description")
+            }
+        )
         if hashlib.sha256(mut.apply(src)).hexdigest() != e["sha256"]:
             raise ManifestError(f"mutant {e['id']} no longer reproduces its recorded hash")
         if e.get("split") == HELDOUT:
@@ -171,9 +192,17 @@ def load_manifest(design: Design) -> dict:
     return m
 
 
-def run_kill_matrix(design: Design, detectors: dict[str, str | None], *, split: str = "all",
-                    jobs: int = 2, label: str = "killmatrix", run_dir: Path | None = None,
-                    sim_seed: int = 1, full_attribution: bool = True) -> dict:
+def run_kill_matrix(
+    design: Design,
+    detectors: dict[str, str | None],
+    *,
+    split: str = "all",
+    jobs: int = 2,
+    label: str = "killmatrix",
+    run_dir: Path | None = None,
+    sim_seed: int = 1,
+    full_attribution: bool = True,
+) -> dict:
     """Run each detector on each valid mutant of the chosen split.
 
     ``detectors`` maps a detector name to ``None`` (the design's testbench, in
@@ -188,21 +217,37 @@ def run_kill_matrix(design: Design, detectors: dict[str, str | None], *, split: 
     def one(e: dict) -> dict:
         mdir = rd / "mutants" / e["id"]
         mdir.mkdir(parents=True)
-        mut = Mutant(**{k: e[k] for k in ("id", "family", "line", "original", "replacement", "start", "end",
-                                          "sha256", "description")})
+        mut = Mutant(
+            **{
+                k: e[k]
+                for k in ("id", "family", "line", "original", "replacement", "start", "end", "sha256", "description")
+            }
+        )
         mpath = mdir / rtl.name
         mpath.write_bytes(mut.apply(src))
         dm = design.with_rtl([mpath])
-        row = {"id": e["id"], "family": e["family"], "split": e["split"], "description": e["description"],
-               "line": e["line"], "detectors": {}}
+        row = {
+            "id": e["id"],
+            "family": e["family"],
+            "split": e["split"],
+            "description": e["description"],
+            "line": e["line"],
+            "detectors": {},
+        }
         for name, props_text in detectors.items():
             if props_text is None:
                 v = run_sim(dm, seed=sim_seed, with_props=False, run_dir=mdir / f"sim_{safe_name(name)}")
                 outcome = "KILLED" if v.status == FAIL else ("SURVIVED" if v.status == PASS else "INVALID")
                 row["detectors"][name] = {"outcome": outcome, "status": v.status, "reasons": v.reasons[:3]}
             else:
-                r = run_formal(dm, props_text=props_text, mode="kill", jobs=2, first_kill=not full_attribution,
-                               run_dir=mdir / f"formal_{safe_name(name)}")
+                r = run_formal(
+                    dm,
+                    props_text=props_text,
+                    mode="kill",
+                    jobs=2,
+                    first_kill=not full_attribution,
+                    run_dir=mdir / f"formal_{safe_name(name)}",
+                )
                 if r.error:
                     row["detectors"][name] = {"outcome": "INVALID", "status": "ERROR", "reasons": [r.error[:200]]}
                     continue
@@ -211,27 +256,41 @@ def run_kill_matrix(design: Design, detectors: dict[str, str | None], *, split: 
                 if failed:
                     outcome = "KILLED"
                 elif errors:
-                    outcome = "INVALID"      # an unanswered property might have caught it
+                    outcome = "INVALID"  # an unanswered property might have caught it
                 else:
                     outcome = "SURVIVED"
                 # Timing: kill mode falls back from PDR to bounded checking when PDR hits its limit,
                 # so a busy machine could turn a kill into a miss.  Record it, per check.
                 pdr_cut = sorted({c["name"] for c in r.checks if c["engine"] == "abc pdr" and c["status"] == "TIMEOUT"})
-                row["detectors"][name] = {"outcome": outcome, "killed_by": failed, "errors": errors,
-                                          "timing": {"checks": len(r.checks),
-                                                     "max_wall_s": max((c["wall_s"] for c in r.checks), default=0.0),
-                                                     "near_limit": sorted({c["name"] for c in r.near_limit()}),
-                                                     "pdr_fell_back": pdr_cut}}
+                row["detectors"][name] = {
+                    "outcome": outcome,
+                    "killed_by": failed,
+                    "errors": errors,
+                    "timing": {
+                        "checks": len(r.checks),
+                        "max_wall_s": max((c["wall_s"] for c in r.checks), default=0.0),
+                        "near_limit": sorted({c["name"] for c in r.near_limit()}),
+                        "pdr_fell_back": pdr_cut,
+                    },
+                }
         return row
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         rows = list(pool.map(one, chosen))
 
     summary = summarise(rows, list(detectors))
-    result = {"design": design.name, "split": split, "heldout_seal": manifest["heldout_seal"],
-              "manifest_counts": manifest["counts"], "detectors": list(detectors),
-              "detector_inputs": {k: (sha256_text(v) if v else "testbench") for k, v in detectors.items()},
-              "summary": summary, "timing": timing_summary(rows, list(detectors)), "rows": rows, "run_dir": str(rd)}
+    result = {
+        "design": design.name,
+        "split": split,
+        "heldout_seal": manifest["heldout_seal"],
+        "manifest_counts": manifest["counts"],
+        "detectors": list(detectors),
+        "detector_inputs": {k: (sha256_text(v) if v else "testbench") for k, v in detectors.items()},
+        "summary": summary,
+        "timing": timing_summary(rows, list(detectors)),
+        "rows": rows,
+        "run_dir": str(rd),
+    }
     write_json(rd / "kill_matrix.json", result)
     (rd / "kill_matrix.md").write_text(render_markdown(result), encoding="utf-8")
     return result
@@ -245,11 +304,14 @@ def timing_summary(rows: list[dict], detectors: list[str]) -> dict:
         ts = [(r["id"], r["detectors"][d]) for r in rows if "timing" in r["detectors"][d]]
         if not ts:
             continue
-        out[d] = {"near_limit_checks": sum(len(x["timing"]["near_limit"]) for _, x in ts),
-                  "pdr_fell_back": sum(len(x["timing"]["pdr_fell_back"]) for _, x in ts),
-                  "survived_after_fallback": [m for m, x in ts if x["timing"]["pdr_fell_back"]
-                                              and x["outcome"] == "SURVIVED"],
-                  "max_wall_s": max(x["timing"]["max_wall_s"] for _, x in ts)}
+        out[d] = {
+            "near_limit_checks": sum(len(x["timing"]["near_limit"]) for _, x in ts),
+            "pdr_fell_back": sum(len(x["timing"]["pdr_fell_back"]) for _, x in ts),
+            "survived_after_fallback": [
+                m for m, x in ts if x["timing"]["pdr_fell_back"] and x["outcome"] == "SURVIVED"
+            ],
+            "max_wall_s": max(x["timing"]["max_wall_s"] for _, x in ts),
+        }
     return out
 
 
@@ -264,21 +326,34 @@ def summarise(rows: list[dict], detectors: list[str]) -> dict:
             valid = [r for r in rs if r["detectors"][d]["outcome"] != "INVALID"]
             k = sum(1 for r in valid if r["detectors"][d]["outcome"] == "KILLED")
             lo, hi = wilson(k, len(valid))
-            s[d] = {"killed": k, "valid": len(valid), "invalid": len(rs) - len(valid),
-                    "rate": k / len(valid) if valid else None, "ci95": [lo, hi]}
+            s[d] = {
+                "killed": k,
+                "valid": len(valid),
+                "invalid": len(rs) - len(valid),
+                "rate": k / len(valid) if valid else None,
+                "ci95": [lo, hi],
+            }
         valid_all = [r for r in rs if all(r["detectors"][d]["outcome"] != "INVALID" for d in detectors)]
         k = sum(1 for r in valid_all if any(r["detectors"][d]["outcome"] == "KILLED" for d in detectors))
         lo, hi = wilson(k, len(valid_all))
-        s["combined"] = {"killed": k, "valid": len(valid_all), "rate": k / len(valid_all) if valid_all else None,
-                         "ci95": [lo, hi]}
+        s["combined"] = {
+            "killed": k,
+            "valid": len(valid_all),
+            "rate": k / len(valid_all) if valid_all else None,
+            "ci95": [lo, hi],
+        }
         out[split] = s
     return out
 
 
 def render_markdown(result: dict) -> str:
-    lines = [f"# Kill matrix: {result['design']} ({result['split']})", "",
-             f"Mutant set: {result['manifest_counts']}  ",
-             f"Held-out seal: `{result['heldout_seal'][:16]}...`", ""]
+    lines = [
+        f"# Kill matrix: {result['design']} ({result['split']})",
+        "",
+        f"Mutant set: {result['manifest_counts']}  ",
+        f"Held-out seal: `{result['heldout_seal'][:16]}...`",
+        "",
+    ]
     for split, s in result["summary"].items():
         lines.append(f"## Split: {split}")
         lines.append("")
@@ -288,14 +363,20 @@ def render_markdown(result: dict) -> str:
             lines.append(f"| {d} | {fmt_rate(v['killed'], v['valid'])} | {v.get('invalid', '-')} |")
         lines.append("")
     if result.get("timing"):
-        lines += ["## Timing (formal kill checks)", "",
-                  "Kill mode falls back from PDR to bounded checking when PDR hits its time limit; a mutant "
-                  "that survives after a fall-back might be a kill on a quieter machine.", "",
-                  "| Detector | Checks within 2x of their limit | PDR fell back to bounded | Survived after fall-back | Slowest check (s) |",
-                  "|---|---|---|---|---|"]
+        lines += [
+            "## Timing (formal kill checks)",
+            "",
+            "Kill mode falls back from PDR to bounded checking when PDR hits its time limit; a mutant "
+            "that survives after a fall-back might be a kill on a quieter machine.",
+            "",
+            "| Detector | Checks within 2x of their limit | PDR fell back to bounded | Survived after fall-back | Slowest check (s) |",
+            "|---|---|---|---|---|",
+        ]
         for d, t in result["timing"].items():
-            lines.append(f"| {d} | {t['near_limit_checks']} | {t['pdr_fell_back']} | "
-                         f"{', '.join(t['survived_after_fallback']) or 'none'} | {t['max_wall_s']:.1f} |")
+            lines.append(
+                f"| {d} | {t['near_limit_checks']} | {t['pdr_fell_back']} | "
+                f"{', '.join(t['survived_after_fallback']) or 'none'} | {t['max_wall_s']:.1f} |"
+            )
         lines.append("")
     lines.append("## Per mutant")
     lines.append("")

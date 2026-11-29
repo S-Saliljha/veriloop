@@ -1,4 +1,5 @@
 """The frozen repair plans (P4b c) must still match the files they were computed from."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -21,8 +22,11 @@ def test_frozen_repair_plan_matches_its_inputs(dn):
             assert lf_sha256(d.root / rel) == h, f"{dn}: {rel} changed since the plan was frozen"
     assert plan["realistic_bugs_seal"] == load_bugs(d)["seal"]
     assert plan["mutant_heldout_seal"] == load_manifest(d)["heldout_seal"]
-    seal = hashlib.sha256(json.dumps({k: plan[k] for k in ("judges", "case_lists", "realistic_bugs_seal",
-                                                           "mutant_heldout_seal")}, sort_keys=True).encode()).hexdigest()
+    seal = hashlib.sha256(
+        json.dumps(
+            {k: plan[k] for k in ("judges", "case_lists", "realistic_bugs_seal", "mutant_heldout_seal")}, sort_keys=True
+        ).encode()
+    ).hexdigest()
     assert seal == plan["seal"]
     assert plan["judges"]["weak_ablation"]["testbench"] is False
     # every case is eligible under the full judge (each was checked to be caught by it)

@@ -5,6 +5,7 @@ reference semantics (refsem) says it should.  Ranges: ``##[M:N]`` in the consequ
 Helpers: ``helper NAME [3:0] = EXPR when COND;`` is a register that, at edge e, holds the value captured at the
 most recent EARLIER edge where COND was true (initially 0, ignores reset).
 """
+
 import itertools
 import random
 import shutil
@@ -86,7 +87,7 @@ def _run(seed, tmp_path, with_ranges, with_helper_regs):
             ct, cf = rng.choice(H_CONDS)
             helper_lines.append(f"helper {nm} [3:0] = {et} when {ct};")
             helper_defs.append((nm, ef, cf, 4))
-        leaves += _helper_leaves(names) * 3          # make helper leaves common
+        leaves += _helper_leaves(names) * 3  # make helper leaves common
     items, refs, ranged = [], {}, 0
     for k in range(30):
         name = f"p{k}"

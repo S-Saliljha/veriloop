@@ -1,4 +1,5 @@
 """Route-D driver (V3_SPEC D5/R2): refine finished samples, score route A and route D on held-out and dev, pool sources."""
+
 import json
 import shutil
 from pathlib import Path
@@ -8,7 +9,9 @@ import pytest
 from veriloop import route_d_driver
 from veriloop.llm import ScriptedClient
 
-needs_tools = pytest.mark.skipif(not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys")
+needs_tools = pytest.mark.skipif(
+    not (shutil.which("iverilog") and shutil.which("sby")), reason="needs Icarus and SymbiYosys"
+)
 ONEHOT = "a_onehot: assert property (@(posedge clk) disable iff (!rst_n) $onehot0(grant));"
 WRONG = "a_r4_req: assert property (@(posedge clk) disable iff (!rst_n) $past(req) != 4'b0000 |=> |grant);"
 GOOD = WRONG.replace("|=>", "|->")
@@ -20,12 +23,28 @@ def _fake_source(tmp_path: Path, name: str) -> Path:
     run.mkdir(parents=True)
     (run / "gated.props").write_text(f"{ONEHOT}\n\n{WRONG}\n", encoding="utf-8")
     kept = src / "final.props"
-    kept.write_text(ONEHOT + "\n", encoding="utf-8")                # route A: the wrong property was golden-failed and dropped
-    samples = [{"model": "fake:m", "sample": "0", "route": "plain",
-                "gen": {"status": "OK", "props_file": str(kept), "run_dir": str(run), "grammar": "v5", "spec_file": "spec_v2.md"}},
-               {"model": "fake:m", "sample": "1", "route": "plain", "gen": {"status": "TRUNCATED", "props_file": ""}}]
-    (src / "results.json").write_text(json.dumps({"grammar": "v5", "spec_file": "spec_v2.md", "arm": name,
-                                                  "sva": {"rr_arbiter": {"samples": samples}}}), encoding="utf-8")
+    kept.write_text(ONEHOT + "\n", encoding="utf-8")  # route A: the wrong property was golden-failed and dropped
+    samples = [
+        {
+            "model": "fake:m",
+            "sample": "0",
+            "route": "plain",
+            "gen": {
+                "status": "OK",
+                "props_file": str(kept),
+                "run_dir": str(run),
+                "grammar": "v5",
+                "spec_file": "spec_v2.md",
+            },
+        },
+        {"model": "fake:m", "sample": "1", "route": "plain", "gen": {"status": "TRUNCATED", "props_file": ""}},
+    ]
+    (src / "results.json").write_text(
+        json.dumps(
+            {"grammar": "v5", "spec_file": "spec_v2.md", "arm": name, "sva": {"rr_arbiter": {"samples": samples}}}
+        ),
+        encoding="utf-8",
+    )
     return src
 
 
@@ -38,7 +57,11 @@ def test_sample_numbers_continue_across_sources(tmp_path):
 @needs_tools
 def test_driver_scores_route_a_and_route_d_and_resumes(tmp_path, monkeypatch):
     src = _fake_source(tmp_path, "E2")
-    monkeypatch.setattr(route_d_driver, "_client", lambda spec, cassette, *a: ScriptedClient([f"```sva\n{GOOD}\n```"], label="scripted:fake"))
+    monkeypatch.setattr(
+        route_d_driver,
+        "_client",
+        lambda spec, cassette, *a: ScriptedClient([f"```sva\n{GOOD}\n```"], label="scripted:fake"),
+    )
     monkeypatch.setattr(route_d_driver, "_results_dir", lambda kind: (tmp_path / kind).mkdir() or (tmp_path / kind))
     out = route_d_driver.run_route_d([src], rounds=2, arm="Dtest")
     res = json.loads((out / "results.json").read_text())

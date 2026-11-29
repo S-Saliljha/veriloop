@@ -9,6 +9,7 @@ Route C is reported SEPARATELY, like route B: its tables show the correct design
 the reference.  Infrastructure (provider errors, truncated replies, the spend cap) is never a model failure: the requests that got
 no answer are recorded per round and their mutants stay survivors.  One checkpoint per sample (``--resume`` skips finished ones).
 """
+
 from __future__ import annotations
 
 import json
@@ -37,23 +38,52 @@ def _source_samples(src: Path, models, designs) -> list[dict]:
             if models and e["model"] not in models:
                 continue
             fb = by_label.get((e["model"], f"{e['sample']}+feedback"))
-            out.append({"design": dn, "model": e["model"], "sample": int(e["sample"]), "props_file": e["gen"]["props_file"],
-                        "route_a_heldout": e.get("heldout"), "route_b_heldout": (fb or {}).get("heldout")})
+            out.append(
+                {
+                    "design": dn,
+                    "model": e["model"],
+                    "sample": int(e["sample"]),
+                    "props_file": e["gen"]["props_file"],
+                    "route_a_heldout": e.get("heldout"),
+                    "route_b_heldout": (fb or {}).get("heldout"),
+                }
+            )
     return sorted(out, key=lambda x: (x["design"], x["model"], x["sample"]))
 
 
-def run_route_c(src: Path, *, models: list[str] | None = None, designs: list[str] | None = None, rounds: int = 2,
-                batch: int = 3, max_tokens: int = 6000, followup_max_tokens: int | None = None,
-                timeout_s: int | None = None, arm: str = "", resume: Path | None = None) -> Path:
+def run_route_c(
+    src: Path,
+    *,
+    models: list[str] | None = None,
+    designs: list[str] | None = None,
+    rounds: int = 2,
+    batch: int = 3,
+    max_tokens: int = 6000,
+    followup_max_tokens: int | None = None,
+    timeout_s: int | None = None,
+    arm: str = "",
+    resume: Path | None = None,
+) -> Path:
     src = Path(src)
     sr = json.loads((src / "results.json").read_text(encoding="utf-8"))
     grammar, spec_file = sr.get("grammar", "v4"), sr.get("spec_file", "spec.md")
     out = Path(resume) if resume else _results_dir("routec")
     (out / "samples").mkdir(exist_ok=True)
     (out / "cassettes").mkdir(exist_ok=True)
-    report = {"source": src.name, "source_arm": sr.get("arm", ""), "arm": arm, "grammar": grammar, "spec_file": spec_file,
-              "rounds": rounds, "batch": batch, "max_tokens": max_tokens, "followup_max_tokens": followup_max_tokens,
-              "spend_usd_before": spend.summary(), "samples": [], "designs": {}}
+    report = {
+        "source": src.name,
+        "source_arm": sr.get("arm", ""),
+        "arm": arm,
+        "grammar": grammar,
+        "spec_file": spec_file,
+        "rounds": rounds,
+        "batch": batch,
+        "max_tokens": max_tokens,
+        "followup_max_tokens": followup_max_tokens,
+        "spend_usd_before": spend.summary(),
+        "samples": [],
+        "designs": {},
+    }
 
     def save():
         report["spend_usd"] = spend.summary()
@@ -68,14 +98,31 @@ def run_route_c(src: Path, *, models: list[str] | None = None, designs: list[str
             rec = json.loads(ckpt.read_text(encoding="utf-8"))
         else:
             d = load_design(ROOT / "designs" / dn)
-            client = (_client(model, out / "cassettes" / f"{dn}__{safe_name(model)}.jsonl") if timeout_s is None
-                      else _client(model, out / "cassettes" / f"{dn}__{safe_name(model)}.jsonl", timeout_s))
+            client = (
+                _client(model, out / "cassettes" / f"{dn}__{safe_name(model)}.jsonl")
+                if timeout_s is None
+                else _client(model, out / "cassettes" / f"{dn}__{safe_name(model)}.jsonl", timeout_s)
+            )
             try:
-                rc = refine_route_c(d, client, item["props_file"], rounds=rounds, batch=batch, grammar=grammar,
-                                    spec_file=spec_file, max_tokens=max_tokens, followup_max_tokens=followup_max_tokens,
-                                    run_dir=out / "runs" / dn / f"{safe_name(model)}_s{s}", sample=s)
+                rc = refine_route_c(
+                    d,
+                    client,
+                    item["props_file"],
+                    rounds=rounds,
+                    batch=batch,
+                    grammar=grammar,
+                    spec_file=spec_file,
+                    max_tokens=max_tokens,
+                    followup_max_tokens=followup_max_tokens,
+                    run_dir=out / "runs" / dn / f"{safe_name(model)}_s{s}",
+                    sample=s,
+                )
             except Exception as exc:  # noqa: BLE001 - one sample's failure must not end the run
-                rc = {"error": f"{type(exc).__name__}: {str(exc)[:300]}", "props_file": "", "infra_errors": [{"error": "driver"}]}
+                rc = {
+                    "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+                    "props_file": "",
+                    "infra_errors": [{"error": "driver"}],
+                }
             rec = {**item, "route_c": rc}
             write_json(ckpt, rec)
         report["samples"].append(rec)
@@ -89,7 +136,9 @@ def run_route_c(src: Path, *, models: list[str] | None = None, designs: list[str
         det = {"tb": None, "ref_props": d.props_file.read_text(encoding="utf-8")}
         for r in rows:
             det[f"{r['model']}::s{r['sample']}"] = Path(r["props_file"]).read_text(encoding="utf-8")
-            det[f"{r['model']}::s{r['sample']}+mutant_refine"] = Path(r["route_c"]["props_file"]).read_text(encoding="utf-8")
+            det[f"{r['model']}::s{r['sample']}+mutant_refine"] = Path(r["route_c"]["props_file"]).read_text(
+                encoding="utf-8"
+            )
         km = run_kill_matrix(d, det, split=HELDOUT, label="routec_heldout", full_attribution=False)
         summ = km["summary"][HELDOUT]
         report["designs"][dn] = {"kill_matrix": km["run_dir"], "heldout_seal": load_manifest(d)["heldout_seal"]}
@@ -102,28 +151,44 @@ def run_route_c(src: Path, *, models: list[str] | None = None, designs: list[str
 
 
 def render_route_c(rep: dict) -> str:
-    L = ["# Route C: mutation-guided refinement against DEV mutants", "",
-         f"Source: `results/{rep['source']}` (arm {rep.get('source_arm') or '-'}); grammar {rep['grammar']}, spec `{rep['spec_file']}`; "
-         f"{rep['rounds']} rounds, batches of {rep['batch']}, reply budget {rep['max_tokens']}.  ",
-         "**Reference-informed**: the tables show the correct design's behaviour, so route C is reported separately from route A (the headline). "
-         "Dev mutants only are shown to the model; the scores below are on the sealed HELD-OUT mutants (generalisation). Dev kills are what it trained on.", "",
-         "| Design | Model | Sample | Route A held-out | Route C held-out | Route B held-out (same first answer) | Dev kills A -> C | New props proven | Infra |",
-         "|---|---|---|---|---|---|---|---|---|"]
+    L = [
+        "# Route C: mutation-guided refinement against DEV mutants",
+        "",
+        f"Source: `results/{rep['source']}` (arm {rep.get('source_arm') or '-'}); grammar {rep['grammar']}, spec `{rep['spec_file']}`; "
+        f"{rep['rounds']} rounds, batches of {rep['batch']}, reply budget {rep['max_tokens']}.  ",
+        "**Reference-informed**: the tables show the correct design's behaviour, so route C is reported separately from route A (the headline). "
+        "Dev mutants only are shown to the model; the scores below are on the sealed HELD-OUT mutants (generalisation). Dev kills are what it trained on.",
+        "",
+        "| Design | Model | Sample | Route A held-out | Route C held-out | Route B held-out (same first answer) | Dev kills A -> C | New props proven | Infra |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
     for r in rep["samples"]:
         rc = r["route_c"]
         ha, hc, hb = r.get("heldout_route_a"), r.get("heldout_route_c"), r.get("route_b_heldout")
         fa = fmt_rate(ha["killed"], ha["valid"]) if ha else "-"
         fc = fmt_rate(hc["killed"], hc["valid"]) if hc else "-"
         fb = fmt_rate(hb["killed"], hb["valid"]) if hb else "-"
-        dev = f"{len(rc.get('dev_killed_start', []))} -> {len(rc.get('dev_killed_end', []))}" if "dev_killed_end" in rc else "-"
+        dev = (
+            f"{len(rc.get('dev_killed_start', []))} -> {len(rc.get('dev_killed_end', []))}"
+            if "dev_killed_end" in rc
+            else "-"
+        )
         proven = sum(x.get("proven", 0) for x in rc.get("rounds", []))
         infra = len(rc.get("infra_errors", []))
-        L.append(f"| {r['design']} | {r['model']} | s{r['sample']} | {fa} | {fc} | {fb} | {dev} | {proven} | {infra} |"
-                 + (f" error: {rc['error']}" if rc.get("error") else ""))
-    L += ["", f"Spend (own ledger, tokens x price): before {rep.get('spend_usd_before')}, now {rep.get('spend_usd')}.", "",
-          "Pooled over samples the intervals are too narrow (the samples share the same mutants); a single sample is not a result."]
+        L.append(
+            f"| {r['design']} | {r['model']} | s{r['sample']} | {fa} | {fc} | {fb} | {dev} | {proven} | {infra} |"
+            + (f" error: {rc['error']}" if rc.get("error") else "")
+        )
+    L += [
+        "",
+        f"Spend (own ledger, tokens x price): before {rep.get('spend_usd_before')}, now {rep.get('spend_usd')}.",
+        "",
+        "Pooled over samples the intervals are too narrow (the samples share the same mutants); a single sample is not a result.",
+    ]
     for r in rep["samples"]:
         rc = r["route_c"]
         if rc.get("no_table"):
-            L.append(f"- {r['design']} {r['model']} s{r['sample']}: no table for {', '.join(f'{k} ({v})' for k, v in rc['no_table'].items())}")
+            L.append(
+                f"- {r['design']} {r['model']} s{r['sample']}: no table for {', '.join(f'{k} ({v})' for k, v in rc['no_table'].items())}"
+            )
     return "\n".join(L) + "\n"

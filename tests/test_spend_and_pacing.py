@@ -1,4 +1,5 @@
 """Cerebras preset, request pacing, rate-limit headers and the spend guard (reviewer's ruling 2026-11-16 21:25)."""
+
 import json
 import threading
 import time
@@ -25,8 +26,13 @@ class _Server:
                 length = int(self.headers.get("Content-Length", 0))
                 self.rfile.read(length)
                 outer.posts.append(time.monotonic())
-                body = json.dumps({"model": "m", "usage": {"prompt_tokens": 1000, "completion_tokens": 2000},
-                                   "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}]}).encode()
+                body = json.dumps(
+                    {
+                        "model": "m",
+                        "usage": {"prompt_tokens": 1000, "completion_tokens": 2000},
+                        "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}],
+                    }
+                ).encode()
                 self.send_response(200)
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("x-ratelimit-remaining-requests-day", "99")
@@ -52,7 +58,7 @@ def srv(monkeypatch, tmp_path):
 def test_cerebras_preset():
     url, env, model = PRESETS["cerebras"]
     assert url == "https://api.cerebras.ai/v1" and env == "CEREBRAS_API_KEY" and model == "gpt-oss-120b"
-    assert llm.MIN_INTERVAL_S["cerebras"] >= 12.0          # 5 requests per minute
+    assert llm.MIN_INTERVAL_S["cerebras"] >= 12.0  # 5 requests per minute
 
 
 def test_requests_are_paced_not_burst(srv):
@@ -69,7 +75,10 @@ def test_rate_limit_headers_are_logged_and_the_key_never_is(srv, tmp_path):
     c.min_interval_s = 0
     c.complete([{"role": "user", "content": "hi"}], purpose="smoke")
     entry = json.loads((tmp_path / "c.jsonl").read_text().splitlines()[0])
-    assert entry["rate_headers"] == {"x-ratelimit-remaining-requests-day": "99", "x-ratelimit-limit-requests-minute": "5"}
+    assert entry["rate_headers"] == {
+        "x-ratelimit-remaining-requests-day": "99",
+        "x-ratelimit-limit-requests-minute": "5",
+    }
     for f in [tmp_path / "c.jsonl", *(tmp_path / "ledger").glob("*")]:
         assert KEY not in f.read_text()
 
@@ -87,7 +96,7 @@ def test_spend_is_ledgered_at_tokens_times_price(srv, tmp_path):
 def test_spend_guard_stops_before_the_cap_and_sends_nothing(srv, monkeypatch):
     c = ChatClient("cerebras", base_url=srv.url)
     c.min_interval_s = 0
-    monkeypatch.setattr(spend, "CAP_USD", 0.001)             # a request with a 6,000-token reply costs up to $0.0045
+    monkeypatch.setattr(spend, "CAP_USD", 0.001)  # a request with a 6,000-token reply costs up to $0.0045
     with pytest.raises(ProviderError) as e:
         c.complete([{"role": "user", "content": "hi"}], max_tokens=6000, purpose="p")
     assert e.value.code == "SPEND_CAP" and srv.posts == []
@@ -103,11 +112,11 @@ def test_unpriced_providers_are_not_guarded(srv, monkeypatch):
 
 def test_a_large_reply_budget_waits_for_the_tokens_per_minute_to_refill(srv, monkeypatch):
     """The provider reports its remaining tokens per minute; a request whose tokens do not fit is held back (no 429 storm)."""
-    monkeypatch.setattr(llm, "TOKENS_PER_MIN", {"cerebras": 6000})            # refills 100 tokens/s
+    monkeypatch.setattr(llm, "TOKENS_PER_MIN", {"cerebras": 6000})  # refills 100 tokens/s
     monkeypatch.setattr(llm, "_TOKEN_BUCKET", {})
     c = ChatClient("cerebras", base_url=srv.url)
     c.min_interval_s = 0.01
-    llm._TOKEN_BUCKET["cerebras"] = (0.0, time.monotonic())                   # the bucket is empty right now
+    llm._TOKEN_BUCKET["cerebras"] = (0.0, time.monotonic())  # the bucket is empty right now
     t0 = time.monotonic()
     c.complete([{"role": "user", "content": "hi"}], max_tokens=300, purpose="t")  # ~300 tokens: needs ~3 s of refill
     assert time.monotonic() - t0 >= 2.5

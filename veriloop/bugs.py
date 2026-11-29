@@ -15,6 +15,7 @@ properties, or both) is appended to ``docs/JUDGE_ESCAPES.md``, so the judge's bl
 spots can be analysed over time.  Re-log an existing report with
 ``python -m veriloop bugs-check --log-only runs/<d>/<time>_bugcheck/bugcheck.json``.
 """
+
 from __future__ import annotations
 
 import datetime as _dt
@@ -56,8 +57,12 @@ def duplicate_of_mutant(design: Design, bug_path: Path) -> str:
     rtl = next(r for r in design.rtl if r.name == m["reference_rtl"])
     src, bug = rtl.read_bytes(), _squash(lf_text(bug_path))
     for e in m["mutants"]:
-        mut = Mutant(**{k: e[k] for k in ("id", "family", "line", "original", "replacement", "start", "end",
-                                          "sha256", "description")})
+        mut = Mutant(
+            **{
+                k: e[k]
+                for k in ("id", "family", "line", "original", "replacement", "start", "end", "sha256", "description")
+            }
+        )
         if _squash(mut.apply(src).decode("utf-8")) == bug:
             return e["id"]
     return ""
@@ -81,10 +86,19 @@ def verify_frozen(design: Design) -> list[str]:
 
 
 def check_bug(design: Design, path: Path, work: Path) -> dict:
-    row = {"compiles": True, "ports_same": True, "duplicate_of": "", "tb_status": "", "props_failed": [],
-           "visible_caught": False, "equivalence": "", "fair_case": False, "problem": ""}
+    row = {
+        "compiles": True,
+        "ports_same": True,
+        "duplicate_of": "",
+        "tb_status": "",
+        "props_failed": [],
+        "visible_caught": False,
+        "equivalence": "",
+        "fair_case": False,
+        "problem": "",
+    }
     dup = duplicate_of_mutant(design, path)
-    if dup:            # adds nothing over the mutant set (reviewer, 2026-11-14 22:45)
+    if dup:  # adds nothing over the mutant set (reviewer, 2026-11-14 22:45)
         row.update(duplicate_of=dup, problem=f"identical to manifest mutant {dup}")
         return row
     ref_ports, _ = elaborate_ports(design)
@@ -98,8 +112,13 @@ def check_bug(design: Design, path: Path, work: Path) -> dict:
         row.update(ports_same=False, problem="ports differ from the reference")
         return row
     _, failed, tb_status, _ = collect_evidence(design, path, work / "visible", FULL_JUDGE)
-    row.update(tb_status=tb_status, props_failed=failed, tb_caught=(tb_status != PASS), props_caught=bool(failed),
-               visible_caught=(tb_status != PASS or bool(failed)))
+    row.update(
+        tb_status=tb_status,
+        props_failed=failed,
+        tb_caught=(tb_status != PASS),
+        props_caught=bool(failed),
+        visible_caught=(tb_status != PASS or bool(failed)),
+    )
     eq = check_equivalence(design, path, work / "equiv")
     row["equivalence"] = eq.status
     row["fair_case"] = row["visible_caught"] and eq.status == DIFFERENT
@@ -147,9 +166,11 @@ def log_escapes(report: Path) -> int:
         key = f"| {data['design']} | {e['id']} |"
         evidence = f"runs/{data['design']}/{run}"
         if key in text and evidence in text.split(key, 1)[1].split("\n", 1)[0]:
-            continue                                   # this run's row is already there
-        text += (f"| {stamp} | {data['design']} | {e['id']} | {e['category']} | {', '.join(e['missed_by'])} | "
-                 f"{', '.join(e['caught_by']) or 'nothing'} | {e['equivalence']} | `{evidence}` |\n")
+            continue  # this run's row is already there
+        text += (
+            f"| {stamp} | {data['design']} | {e['id']} | {e['category']} | {', '.join(e['missed_by'])} | "
+            f"{', '.join(e['caught_by']) or 'nothing'} | {e['equivalence']} | `{evidence}` |\n"
+        )
         added += 1
     ESCAPES.write_text(text, encoding="utf-8")
     return added
@@ -163,14 +184,29 @@ def check_bugs(design: Design) -> Path:
     manifest = load_bugs(design)
     rows = []
     for b in manifest["bugs"]:
-        r = {"id": b["id"], "category": b["category"], "lines_changed": b.get("lines_changed"),
-             "size": b.get("size", ""), **check_bug(design, design.root / b["file"], rd / b["id"])}
+        r = {
+            "id": b["id"],
+            "category": b["category"],
+            "lines_changed": b.get("lines_changed"),
+            "size": b.get("size", ""),
+            **check_bug(design, design.root / b["file"], rd / b["id"]),
+        }
         rows.append(r)
-        print(f"{b['id']:12} visible={'CAUGHT' if r['visible_caught'] else 'missed'} (tb {r['tb_status']}, "
-              f"{len(r['props_failed'])} props) equiv={r['equivalence']} fair={r['fair_case']} {r['problem']}",
-              flush=True)
-    write_json(rd / "bugcheck.json", {"design": design.name, "status": manifest.get("status", ""), "rows": rows,
-                                      "fair": sum(r["fair_case"] for r in rows), "total": len(rows)})
+        print(
+            f"{b['id']:12} visible={'CAUGHT' if r['visible_caught'] else 'missed'} (tb {r['tb_status']}, "
+            f"{len(r['props_failed'])} props) equiv={r['equivalence']} fair={r['fair_case']} {r['problem']}",
+            flush=True,
+        )
+    write_json(
+        rd / "bugcheck.json",
+        {
+            "design": design.name,
+            "status": manifest.get("status", ""),
+            "rows": rows,
+            "fair": sum(r["fair_case"] for r in rows),
+            "total": len(rows),
+        },
+    )
     print(f"fair cases: {sum(r['fair_case'] for r in rows)}/{len(rows)}   report: {rd / 'bugcheck.json'}")
     n = log_escapes(rd / "bugcheck.json")
     print(f"judge escapes logged to {ESCAPES.name}: {n}")

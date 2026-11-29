@@ -12,6 +12,7 @@ Anything short of that is FAIL (a real functional failure was observed) or one
 of the non-functional statuses below.  Those are never counted as either a pass
 or a bug detection.
 """
+
 from __future__ import annotations
 
 import re
@@ -69,8 +70,15 @@ def _count(regex, text):
     return out
 
 
-def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_text: str | None = None,
-            run_dir: Path | None = None, label: str = "sim") -> SimVerdict:
+def run_sim(
+    design: Design,
+    *,
+    seed: int = 1,
+    with_props: bool = True,
+    props_text: str | None = None,
+    run_dir: Path | None = None,
+    label: str = "sim",
+) -> SimVerdict:
     t0 = time.perf_counter()
     # Absolute: the simulator runs from inside rd, so a relative run_dir made it look for its own
     # compiled file in the wrong place ("Unable to open input file", every verdict INCONCLUSIVE).
@@ -78,8 +86,14 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
     rd.mkdir(parents=True, exist_ok=True)
     nonce = secrets.token_hex(8)
     verdict = SimVerdict(status=INTERNAL_ERROR, run_dir=str(rd), nonce=nonce, seed=seed)
-    record: dict = {"kind": "simulation", "design": design.name, "nonce": nonce, "seed": seed,
-                    "tools": tool_versions(), "inputs": {}}
+    record: dict = {
+        "kind": "simulation",
+        "design": design.name,
+        "nonce": nonce,
+        "seed": seed,
+        "tools": tool_versions(),
+        "inputs": {},
+    }
 
     def finish(status, *reasons):
         verdict.status = status
@@ -108,10 +122,15 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
     props = []
     extra_src = []
     if with_props:
-        text = props_text if props_text is not None else (
-            design.props_file.read_text(encoding="utf-8") if design.props_file else "")
+        text = (
+            props_text
+            if props_text is not None
+            else (design.props_file.read_text(encoding="utf-8") if design.props_file else "")
+        )
         try:
-            text = with_assumptions(design, text)   # sealed environment assumptions: a testbench that breaks them is INCONCLUSIVE
+            text = with_assumptions(
+                design, text
+            )  # sealed environment assumptions: a testbench that breaks them is INCONCLUSIVE
             helpers, props = parse_items(text, READ_GRAMMAR)
             monitor = compile_monitor(props, ports, params, helpers=used_helpers(props, helpers))
         except (SvaSubsetError, AssumptionError) as exc:
@@ -148,7 +167,7 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
     try:
         r = subprocess.run(run_cmd, capture_output=True, text=True, timeout=design.timeout_s, cwd=rd)
     except subprocess.TimeoutExpired as exc:
-        out = (exc.stdout or b"")
+        out = exc.stdout or b""
         (rd / "sim.log").write_bytes(out if isinstance(out, bytes) else out.encode())
         return finish(TIMEOUT, f"simulation exceeded {design.timeout_s}s")
     log = r.stdout + r.stderr
@@ -158,8 +177,9 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
     verdict.assume_failures = _count(_ASSUME_FAIL, log)
     verdict.covers_hit = sorted(_count(_COVER, log))
     verdict.triggered = sorted(_count(_TRIG, log))
-    verdict.never_triggered = sorted(p.name for p in props
-                                     if p.kind == "assert" and p.implication and p.name not in verdict.triggered)
+    verdict.never_triggered = sorted(
+        p.name for p in props if p.kind == "assert" and p.implication and p.name not in verdict.triggered
+    )
 
     results = _RESULT.findall(log)
     good = [x for x in results if x[0].lower() == nonce.lower()]
@@ -171,16 +191,22 @@ def run_sim(design: Design, *, seed: int = 1, with_props: bool = True, props_tex
         return finish(INCONCLUSIVE, f"expected exactly one VL_RESULT with this run's nonce, found {len(good)}")
     verdict.checks, verdict.tb_errors = int(good[0][1]), int(good[0][2])
     if verdict.tb_errors != len(tb_errs):
-        return finish(INCONCLUSIVE, f"VL_RESULT reports {verdict.tb_errors} errors but {len(tb_errs)} VL_ERROR lines were printed")
+        return finish(
+            INCONCLUSIVE, f"VL_RESULT reports {verdict.tb_errors} errors but {len(tb_errs)} VL_ERROR lines were printed"
+        )
     if verdict.assume_failures:
-        return finish(INCONCLUSIVE, "the testbench violated environment assumptions: "
-                      + ", ".join(sorted(verdict.assume_failures)))
+        return finish(
+            INCONCLUSIVE,
+            "the testbench violated environment assumptions: " + ", ".join(sorted(verdict.assume_failures)),
+        )
     if verdict.tb_errors or verdict.sva_failures:
         reasons = []
         if verdict.tb_errors:
             reasons.append(f"{verdict.tb_errors} testbench check(s) failed")
         if verdict.sva_failures:
-            reasons.append("property failures: " + ", ".join(f"{k}x{v}" for k, v in sorted(verdict.sva_failures.items())))
+            reasons.append(
+                "property failures: " + ", ".join(f"{k}x{v}" for k, v in sorted(verdict.sva_failures.items()))
+            )
         return finish(FAIL, *reasons)
     if verdict.checks < design.min_checks:
         return finish(INCONCLUSIVE, f"only {verdict.checks} checks ran; at least {design.min_checks} required")

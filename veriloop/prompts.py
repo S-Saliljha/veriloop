@@ -20,7 +20,7 @@ not from the implementation they will be judged against.
 PROMPT_VERSION = "v4"
 # v5 (2026-11-16, V2_SPEC E1): the first prompt of the v2 arms E1-E3 uses SUBSET_RULES_V5 (grammar v5: bounded ranges in
 # consequents and helper registers; see below).  v4 arms (E0) keep SUBSET_RULES unchanged.  A sample records the version it used.
-PROMPT_VERSIONS = {"v4": "v4", "v5": "v5"}      # grammar -> prompt version
+PROMPT_VERSIONS = {"v4": "v4", "v5": "v5"}  # grammar -> prompt version
 
 SUBSET_RULES = """\
 Write properties in this restricted subset of SystemVerilog Assertions. Anything else is rejected.
@@ -203,7 +203,8 @@ Output ONLY one fenced `sva` code block containing the corrected or new properti
 SVA_EXAMPLE_INTRO_FAIL = (
     "Some of your properties FAIL on an example, so they contradict the specification there. For each one, work out which "
     "part of the specification you misread, then write a corrected property with the SAME label, or leave it out if it "
-    "cannot be expressed in the subset.")
+    "cannot be expressed in the subset."
+)
 SVA_EXAMPLE_INTRO_NUDGE_ONLY = "Some requirements have no assertion yet."
 SVA_EXAMPLE_NUDGE = "No assertion was written for {reqs}: add assertions for them (labels {labels})."
 

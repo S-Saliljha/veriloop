@@ -15,6 +15,7 @@ the formal trace; both designs are then simulated (Icarus) on it and the outputs
 The simulation must show a difference (outputs that a design.json "care" condition excludes, such as the FIFO's ``rd_data``
 while ``empty``, do not count); otherwise there is no table.
 """
+
 from __future__ import annotations
 
 import re
@@ -49,14 +50,14 @@ def _care_ok(cond: str, ports, ref: dict) -> bool:
             words.append(str(v if isinstance(v, int) else 0))
         else:
             words.append({"!": " not ", "&&": " and ", "||": " or "}.get(t.text, t.text))
-    return bool(eval(" ".join(words), {"__builtins__": {}}, {}))   # noqa: S307 - the condition comes from design.json
+    return bool(eval(" ".join(words), {"__builtins__": {}}, {}))  # noqa: S307 - the condition comes from design.json
 
 
 def input_sequence(design: Design, trace: str) -> list[dict[str, int]]:
     """The free inputs per clock row of a formal trace (a VCD of the miter), as integers."""
     ports, _ = elaborate_ports(design)
     ins = [p for p in ports.values() if p.direction == "in" and p.name != design.clock]
-    header, rows = _parse(port_table(trace, max_rows=10 ** 6, signals=[p.name for p in ins], clock=design.clock))
+    header, rows = _parse(port_table(trace, max_rows=10**6, signals=[p.name for p in ins], clock=design.clock))
     col = {n: i for i, n in enumerate(header)}
     seq = []
     for r in rows:
@@ -75,7 +76,9 @@ def simulate(design: Design, rtl: Path, seq: list[dict[str, int]], work: Path) -
     outs = [p for p in ports.values() if p.direction != "in"]
     L = ["`timescale 1ns/1ns", "module vl_distinguish_tb;", "  reg clk = 0;"]
     for p in ins:
-        L.append(f"  reg [{p.width - 1}:0] {p.name} = {'1' if p.name == design.reset_port and design.reset_active_low else '0'};")
+        L.append(
+            f"  reg [{p.width - 1}:0] {p.name} = {'1' if p.name == design.reset_port and design.reset_active_low else '0'};"
+        )
     for p in outs:
         L.append(f"  wire [{p.width - 1}:0] {p.name};")
     pm = ", ".join(f".{k}({v})" for k, v in params.items())
@@ -88,14 +91,18 @@ def simulate(design: Design, rtl: Path, seq: list[dict[str, int]], work: Path) -
     L.append("  end")
     fmt = " ".join(f"{p.name}=%0h" for p in outs)
     L.append("  integer e = 0;")
-    L.append(f"  always @(posedge clk) begin $display(\"ROW %0d {fmt}\", e, {', '.join(p.name for p in outs)}); "
-             f"e = e + 1; if (e == {len(seq)}) $finish; end")
+    L.append(
+        f'  always @(posedge clk) begin $display("ROW %0d {fmt}", e, {", ".join(p.name for p in outs)}); '
+        f"e = e + 1; if (e == {len(seq)}) $finish; end"
+    )
     L.append("endmodule")
     work.mkdir(parents=True, exist_ok=True)
     tb = work / "tb.sv"
     tb.write_text("\n".join(L) + "\n", encoding="utf-8")
     exe = work / "sim.vvp"
-    subprocess.run(["iverilog", "-g2012", "-o", str(exe), str(tb), str(rtl)], check=True, capture_output=True, text=True)
+    subprocess.run(
+        ["iverilog", "-g2012", "-o", str(exe), str(tb), str(rtl)], check=True, capture_output=True, text=True
+    )
     out = subprocess.run(["vvp", "-n", str(exe)], capture_output=True, text=True, timeout=60).stdout
     rows: list[dict[str, str]] = []
     for line in out.splitlines():
@@ -113,7 +120,7 @@ def _first_difference(design: Design, ports, ref_rows, bug_rows) -> int | None:
         for p in outs:
             if care.get(p.name) and not _care_ok(care[p.name], ports, refv):
                 continue
-            if "x" in r[p.name] + b[p.name]:        # unknown (e.g. a register the buggy design never resets): not a behaviour
+            if "x" in r[p.name] + b[p.name]:  # unknown (e.g. a register the buggy design never resets): not a behaviour
                 continue
             if r[p.name] != b[p.name]:
                 return i
@@ -134,8 +141,9 @@ def _lit(value: int | str, width: int) -> str:
 MAX_TABLE_ROWS = 40
 
 
-def distinguishing_result(design: Design, mutant_rtl: Path, work: Path,
-                          max_rows: int = MAX_TABLE_ROWS) -> tuple[str | None, str]:
+def distinguishing_result(
+    design: Design, mutant_rtl: Path, work: Path, max_rows: int = MAX_TABLE_ROWS
+) -> tuple[str | None, str]:
     """(table, reason): the table, or None with the reason there is none (``equivalent``, ``no simulated difference``,
     ``too long`` ...).
 
@@ -169,14 +177,20 @@ def distinguishing_result(design: Design, mutant_rtl: Path, work: Path,
         return None, "no simulated difference (e.g. only an unreset register differs)"
     ins = [p for p in ports.values() if p.direction == "in" and p.name != design.clock]
     outs = [p for p in ports.values() if p.direction != "in"]
-    end = min(len(cand), first + 2)               # up to the first difference and one edge after it
-    head = (["edge"] + [p.name for p in ins] + [f"{p.name} (correct)" for p in outs]
-            + [f"{p.name} (buggy)" for p in outs])
-    body = []                                      # (edge, cells)
+    end = min(len(cand), first + 2)  # up to the first difference and one edge after it
+    head = (
+        ["edge"] + [p.name for p in ins] + [f"{p.name} (correct)" for p in outs] + [f"{p.name} (buggy)" for p in outs]
+    )
+    body = []  # (edge, cells)
     for i in range(end):
-        body.append((i, [_lit(cand[i][p.name], p.width) for p in ins]
-                     + [_lit(ref_rows[i][p.name], p.width) for p in outs]
-                     + [_lit(bug_rows[i][p.name], p.width) for p in outs]))
+        body.append(
+            (
+                i,
+                [_lit(cand[i][p.name], p.width) for p in ins]
+                + [_lit(ref_rows[i][p.name], p.width) for p in outs]
+                + [_lit(bug_rows[i][p.name], p.width) for p in outs],
+            )
+        )
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     i = 0
     while i < len(body):
@@ -190,7 +204,9 @@ def distinguishing_result(design: Design, mutant_rtl: Path, work: Path,
                 lines.append(f"| ... ({run - 2} identical edges skipped) |")
             else:
                 e, cells = body[k]
-                lines.append("| " + " | ".join([str(e)] + cells) + " |" + ("  <- first difference" if e == first else ""))
+                lines.append(
+                    "| " + " | ".join([str(e)] + cells) + " |" + ("  <- first difference" if e == first else "")
+                )
         i = j + 1
     if len(lines) - 2 > max_rows:
         return None, f"too long ({len(lines) - 2} rows after compression, limit {max_rows})"
