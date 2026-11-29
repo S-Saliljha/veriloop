@@ -1653,3 +1653,9 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 ### 2026-11-29 17:58 IST: tidy-up T1, MIT licence and repo-local author name
 - Added `LICENSE` (MIT, "Copyright (c) 2026 Shreyanshu Salil Jha").
 - `git config user.name "Shreyanshu Salil Jha"` (this repo only; e-mail unchanged). Old commits not touched.
+
+### 2026-11-29 18:01 IST: tidy-up T2, pyproject.toml
+- New `pyproject.toml`: name veriloop, version 2.0.0, description = README tagline, requires-python >=3.12 (CI runs 3.12,
+  owner 3.15), licence MIT, dependencies copied from requirements.txt (kept), package `veriloop`;
+  `[tool.pytest.ini_options] testpaths = ["tests"]`; ruff line-length 120, target py312, select E F W I.
+- Checked: TOML parses; `python -m pytest --collect-only -q` collects 269 tests (same as T0).
