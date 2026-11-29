@@ -1,7 +1,6 @@
 """Route C building block (V2_SPEC F1): a distinguishing input sequence as a table, without any RTL."""
 
 import shutil
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -97,7 +96,7 @@ GOOD = (
 @needs_tools
 def test_route_c_adds_a_killing_property_drops_a_golden_failure_and_never_shows_heldout(tmp_path):
     from veriloop.gen_sva import refine_route_c
-    from veriloop.llm import ProviderError, ScriptedClient
+    from veriloop.llm import ScriptedClient
 
     d = load_design(ROOT / "designs" / "rr_arbiter")
     (tmp_path / "start.props").write_text(BASE, encoding="utf-8")

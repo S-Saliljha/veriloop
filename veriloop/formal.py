@@ -32,12 +32,12 @@ import shutil
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .design import Design, elaborate_ports, ElaborationError
-from .evidence import new_run_dir, sha256_file, sha256_text, tool_versions, write_json
 from .assumptions import AssumptionError, with_assumptions
+from .design import Design, ElaborationError, elaborate_ports
+from .evidence import new_run_dir, sha256_file, sha256_text, tool_versions, write_json
 from .safety import screen_files
 from .sva_subset import READ_GRAMMAR, Property, compile_monitor, parse_items, used_helpers
 

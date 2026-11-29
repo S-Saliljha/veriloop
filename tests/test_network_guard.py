@@ -130,6 +130,7 @@ def test_the_guard_can_be_switched_off(monkeypatch, tmp_path):
 
 def test_certificate_checking_is_never_disabled_in_the_client():
     import inspect
+
     import veriloop.llm as llm
 
     src = inspect.getsource(llm)

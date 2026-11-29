@@ -41,7 +41,6 @@ from .gen_sva import (
     requirement_coverage,
     split_failed,
 )
-from .sva_subset import used_helpers
 from .llm import ProviderError
 from .prompts import (
     SUBSET_RULES,
@@ -54,6 +53,7 @@ from .prompts import (
     SVA_FIX,
     SVA_SYSTEM,
 )
+from .sva_subset import used_helpers
 
 MAX_PER_REQUEST = 5
 

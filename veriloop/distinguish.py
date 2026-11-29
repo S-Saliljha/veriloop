@@ -19,8 +19,8 @@ while ``empty``, do not count); otherwise there is no table.
 from __future__ import annotations
 
 import re
-import subprocess
 import shutil
+import subprocess
 from pathlib import Path
 
 from .design import Design, elaborate_ports

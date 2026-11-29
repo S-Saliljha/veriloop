@@ -9,7 +9,6 @@ into NEW folders, then compares per mutant.  Nothing old is edited.
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 from .design import load_design

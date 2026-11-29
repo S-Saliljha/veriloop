@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from veriloop.design import load_design
-from veriloop.formal import BOUNDED, FAILED, PROVEN, REACHED, run_formal
+from veriloop.formal import FAILED, PROVEN, REACHED, run_formal
 from veriloop.judge import COMPILE_ERROR, FAIL, INCONCLUSIVE, PASS, REJECTED_UNSAFE, run_sim
 
 ROOT = Path(__file__).resolve().parent.parent

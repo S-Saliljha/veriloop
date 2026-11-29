@@ -36,7 +36,7 @@ from pathlib import Path
 
 from .assumptions import AssumptionError, load_assumptions
 from .design import Design, elaborate_ports
-from .formal import _run_job, _find_trace, _error_line
+from .formal import _error_line, _find_trace, _run_job
 from .sva_subset import compile_monitor, tokenize
 
 EQUIVALENT, BOUNDED_EQUIVALENT, DIFFERENT, ERROR = "EQUIVALENT", "BOUNDED_EQUIVALENT", "DIFFERENT", "ERROR"

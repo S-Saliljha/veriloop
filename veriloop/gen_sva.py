@@ -28,12 +28,12 @@ Route B (``feedback_rounds > 0``), a separate, labelled experiment:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .design import Design, elaborate_ports
 from .evidence import new_run_dir, short_model, write_json
-from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, PROVEN, REACHED, run_formal
+from .formal import BOUNDED, ERROR, FAILED, NOT_REACHED, REACHED, run_formal
 from .llm import ProviderError
 from .prompts import (
     PROMPT_VERSION,
@@ -49,14 +49,14 @@ from .prompts import (
 )
 from .sva_subset import (
     MAX_HELPERS,
-    property_text,
-    split_consequent,
     PortInfo,
     SvaSubsetError,
     _is_helper_item,
     history_window,
     parse_helper,
     parse_property,
+    property_text,
+    split_consequent,
     split_items,
     used_helpers,
     validate,

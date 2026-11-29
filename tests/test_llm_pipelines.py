@@ -547,6 +547,7 @@ def test_campaign_survives_a_crashing_model_and_resumes(tmp_path, monkeypatch):
 @needs_tools
 def test_campaign_arm_label_grammar_prompt_version_and_dev_check_are_recorded(tmp_path, monkeypatch):
     import json as _json
+
     import veriloop.campaign as campaign
 
     good = (

@@ -125,10 +125,10 @@ def test_resume_retry_failed_regenerates_only_infra_failures(tmp_path, monkeypat
 def test_route_a_replay_reasks_only_unanswerable_fix_rounds(tmp_path):
     """With a live client, a fix round whose rejected set differs from the recording is asked live; others replay."""
     import json as _json
-    from veriloop.campaign import _RouteAReplay
-    from veriloop.llm import ScriptedClient, _request_key
 
-    msgs = [{"role": "user", "content": "x"}]
+    from veriloop.campaign import _RouteAReplay
+    from veriloop.llm import ScriptedClient
+
     old_req = "Property:\na1: assert property (x);\nError: bad\n"
     entry = {
         "ok": True,
@@ -150,6 +150,7 @@ def test_route_a_replay_reasks_only_unanswerable_fix_rounds(tmp_path):
     # without a live client the same round is a replay miss
     rp2 = _RouteAReplay(cas)
     import pytest
+
     from veriloop.llm import ProviderError
 
     with pytest.raises(ProviderError):

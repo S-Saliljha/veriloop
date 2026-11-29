@@ -23,17 +23,17 @@ import shutil
 from dataclasses import asdict
 from pathlib import Path
 
+from . import spend
 from .design import load_design
 from .evidence import safe_name, write_json
-from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
 from .formal import KILL_PDR_TIMEOUT
+from .gen_sva import POOLABLE_ROUTE_B, GenResult, feedback_summary, generate_sva
 from .llm import ChatClient, Completion, ProviderError, ReplayClient, finish_reason_of, truncation_message
 from .mutate import Mutant
-from . import spend
 from .prompts import PROMPT_VERSIONS
 from .qualify import DEV, HELDOUT, load_manifest, run_kill_matrix
 from .repair import repair_case
-from .stats import fmt_rate, wilson
+from .stats import fmt_rate
 
 ROOT = Path(__file__).resolve().parent.parent
 DESIGNS = ["fifo", "rr_arbiter", "uart_tx"]

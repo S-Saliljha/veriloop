@@ -33,7 +33,6 @@ from .formal import KILL_PDR_TIMEOUT
 from .gen_sva import _classify, _gate, _safe_split, _write_props
 from .qualify import HELDOUT, load_manifest, run_kill_matrix
 from .stats import fmt_rate
-from .sva_subset import _is_helper_item
 
 CAP_ERROR = "too many helper registers"
 

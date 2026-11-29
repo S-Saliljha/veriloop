@@ -1659,3 +1659,27 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   owner 3.15), licence MIT, dependencies copied from requirements.txt (kept), package `veriloop`;
   `[tool.pytest.ini_options] testpaths = ["tests"]`; ruff line-length 120, target py312, select E F W I.
 - Checked: TOML parses; `python -m pytest --collect-only -q` collects 269 tests (same as T0).
+
+### 2026-11-29 18:49 IST: tidy-up T3, ruff format commit (logged here because T3's commit holds only the formatting)
+- `pip install ruff` (ruff 0.17.6); `ruff format veriloop tests`: 69 files reformatted, 1 unchanged.
+- Proof of no behaviour change: the syntax tree (`ast.dump`, which includes every string and docstring) of each of the 69
+  files is identical before and after (script in the session scratchpad, `astcmp.py`): 0 differences.
+- Commit `2bd88a127d462b2e84bfa754149d9c0541d8f936` "style: ruff format (no behaviour change)", formatting only.
+- `python -m pytest -q -p no:cacheprovider` (tools loaded, alone on the machine): 269 passed, same as T0 (23 min).
+
+### 2026-11-29 18:49 IST: tidy-up T4, lint commit
+- `ruff check veriloop tests --fix` (safe fixes only): 31 fixed in 22 files: 21 import blocks sorted (I001), 9 unused imports
+  removed (F401: tests `_request_key`, `tempfile`, `ProviderError`, `BOUNDED`, `itertools`; veriloop `campaign.wilson`,
+  `gen_sva.PROVEN`, `helper_cap._is_helper_item`, `killaudit.sys`; checked first that no module or test reads any of them
+  through the importing module), 1 f-string without placeholders made a plain string (F541, `mutate.py`, same value).
+- By hand: F841, the unused `msgs` list in `tests/test_campaign_offline.py` (removed). No E711/E712 or bare `except:` found.
+- Not fixed (not on the reviewer's by-hand list and not purely mechanical; fixing them would edit code or prompt text):
+  E501 line too long 205 (long strings and comments the formatter cannot split; most in helper_cap, assumptions,
+  repair_report, v3_summary, union, route_d_driver), E741 ambiguous name such as `l` 25, E731 lambda assigned to a name 6.
+  **Judgment call for the reviewer:** instead of 236 per-line `# noqa` comments, these three rules are set aside in
+  `pyproject.toml` (`[tool.ruff.lint] ignore = ["E501", "E731", "E741"]`, with a comment). `ruff check veriloop tests`:
+  All checks passed; `ruff format --check veriloop tests`: 70 files already formatted.
+- Syntax-tree compare against T3: 18 of 22 files differ only by the import changes above; string constants identical except
+  the 4 strings of the removed `msgs` line.
+- `.git-blame-ignore-revs` added with the T3 hash (and a comment line).
+- `python -m pytest -q -p no:cacheprovider`: 269 passed, same as T0 (27.5 min).

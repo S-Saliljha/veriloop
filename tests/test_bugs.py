@@ -48,6 +48,7 @@ def test_log_escapes_appends_once_per_run(tmp_path, monkeypatch):
 def test_a_bug_identical_to_a_manifest_mutant_is_rejected(tmp_path):
     """The first RB_ARB_3 (loop bound <= -> <) duplicated dev mutant ROR_001_L22 (reviewer, 22:45)."""
     from pathlib import Path
+
     from veriloop.design import load_design
 
     root = Path(__file__).resolve().parent.parent / "designs" / "rr_arbiter"

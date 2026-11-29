@@ -3,9 +3,11 @@
 The regression guarantee: everything grammar v4 accepts, v5 accepts and compiles to the SAME monitor text.
 """
 
-import pytest
+from pathlib import Path
 
+import pytest
 from test_gate_corpus import CORPUS
+
 from veriloop.design import elaborate_ports, load_design
 from veriloop.gen_sva import _gate, _write_props
 from veriloop.sva_subset import (
@@ -20,8 +22,6 @@ from veriloop.sva_subset import (
     used_helpers,
     validate,
 )
-
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ARB = {n: PortInfo(n, "in", w) for n, w in [("clk", 1), ("rst_n", 1), ("req", 4), ("grant", 4)]}

@@ -35,7 +35,8 @@ from pathlib import Path
 from .design import Design, ElaborationError, elaborate_ports
 from .equiv import BOUNDED_EQUIVALENT, DIFFERENT, EQUIVALENT, check_equivalence
 from .evidence import new_run_dir, safe_name, sha256_file, sha256_text, write_json
-from .formal import FAILED, PROVEN, ERROR as F_ERROR, run_formal
+from .formal import ERROR as F_ERROR
+from .formal import FAILED, PROVEN, run_formal
 from .judge import FAIL, PASS, run_sim
 from .mutate import Mutant, find_mutants
 from .stats import fmt_rate, wilson

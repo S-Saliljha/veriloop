@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 BINARY_SWAPS = {
@@ -185,7 +185,7 @@ def find_mutants(path: str | Path, max_per_family: int | None = None) -> list[Mu
             rs, re_ = rhs.sourceRange.start.offset, rhs.sourceRange.end.offset
             rhs_text = src[rs:re_].decode().strip()
             if not re.fullmatch(r"'[01]", rhs_text):
-                add("SAC", rs, re_, "'0", f"right-hand side stuck at '0")
+                add("SAC", rs, re_, "'0", "right-hand side stuck at '0")
 
     # Deduplicate identical edits, keep source order, assign stable ids.
     seen, out, counters = set(), [], {}

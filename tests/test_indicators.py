@@ -17,6 +17,7 @@ def test_indicators_on_recorded_e2_folder_skip_route_b_and_use_listed_mutants():
 def test_route_d_aliases_count_for_every_sample_they_stand_for(tmp_path):
     """Identical property sets are judged once (driver aliases); every aliased sample/variant must still be counted."""
     import json
+
     from veriloop.indicators import INDICATORS, folder_indicators
 
     ids = INDICATORS["rr_arbiter"][1]
@@ -63,6 +64,7 @@ def test_every_indicator_mutant_is_a_valid_dev_mutant_of_its_design():
     """The lists were fixed from dev mutants only (never held-out): each id must exist in the sealed manifest as a VALID dev mutant."""
     import json
     from pathlib import Path
+
     from veriloop.indicators import INDICATORS
 
     root = Path(__file__).resolve().parent.parent / "designs"

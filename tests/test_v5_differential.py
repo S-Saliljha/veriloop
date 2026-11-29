@@ -6,13 +6,12 @@ Helpers: ``helper NAME [3:0] = EXPR when COND;`` is a register that, at edge e, 
 most recent EARLIER edge where COND was true (initially 0, ignores reset).
 """
 
-import itertools
 import random
 import shutil
 
 import pytest
-
 from test_monitor_differential import LEAVES, PORTS, _random_trace, _simulate
+
 from veriloop.refsem import RefProperty, RefTerm, failing_edges, with_helpers
 from veriloop.sva_subset import compile_monitor, parse_items
 

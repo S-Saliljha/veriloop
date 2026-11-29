@@ -19,7 +19,7 @@ from veriloop.assumptions import (
 from veriloop.design import load_design
 from veriloop.formal import FAILED, PROVEN, run_formal
 from veriloop.judge import INCONCLUSIVE, PASS, run_sim
-from veriloop.sva_subset import parse_items, READ_GRAMMAR
+from veriloop.sva_subset import READ_GRAMMAR, parse_items
 
 needs_sim = pytest.mark.skipif(not shutil.which("iverilog"), reason="needs Icarus")
 needs_tools = pytest.mark.skipif(
@@ -224,6 +224,7 @@ def test_a_mutant_that_differs_only_under_illegal_traffic_survives_the_kill_chec
 
 def test_the_mutant_manifest_checks_the_assumptions_it_was_built_under(tmp_path):
     import hashlib
+
     from veriloop import qualify
     from veriloop.evidence import sha256_file
 
