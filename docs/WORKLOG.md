@@ -1731,3 +1731,79 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   apb_timer `check` 0.6 s + `sim --seed 7` 5.3 s (both exit 0); uart_tx for comparison 0.7 s + 2.2 s. A comment in the file
   gives the measured time. pytest here took 23-63 min (T0, T3, T4); CI time on ubuntu is not known.
 - YAML parses (PyYAML, 7 steps). **CI cannot be shown green until the owner pushes**; not run on GitHub.
+
+### 2026-11-30 15:51 IST: reviewer's 2026-11-30 16:00 additions to T9-T10, part 1 (stray folder, CI time limit)
+- **Corrections to 11-29 entries.** (1) The times on the three entries "19:02 IST" (T6 correction), "19:04 IST" (T7) and
+  "19:08 IST" (T8) were written without reading the clock; Git Bash `date` read 18:56 IST right after the T8 commit, so all
+  three happened between about 18:53 and 18:56. Times are read from the clock before each entry from now on.
+  (2) The T8 entry says the CI file has "7 steps"; PyYAML counts 8.
+- **The interrupted T9 run (2026-11-29, started 18:56).** One PowerShell job ran: seal check -> BROKEN SEALS: 0; then
+  `python -m veriloop rescore results/1123-213337_campaign` -> exit 0, folder `results/1129-185700_rescore` (79/344 = 23%
+  [19-28%], as frozen); then the full pytest, which stopped at 26% (job exit code 4; cause not known, the session ended).
+  That rescore folder is the stray folder the reviewer found: moved out of the repo to the scratchpad
+  (`tidy/T9_interrupted/`, with that run's seals.txt, rescore.log and partial pytest.txt). T9 is redone in full below.
+- `.github/workflows/ci.yml`: `timeout-minutes` 45 -> 120, with a comment giving the local pytest times (23-63 min). No test
+  marked or skipped. YAML parses; timeout reads 120.
+
+### 2026-11-30 16:17 IST: tidy-up T9 (same results after) and T10 (secret and privacy scan); committed, not pushed
+- **T9 command** (one PowerShell job, tools loaded, alone on the machine, 15:51-16:16): `python verify_seals.py .`;
+  `python -m veriloop rescore results/1123-213337_campaign`; `python -m pytest -q -p no:cacheprovider --durations=20`.
+  Outputs in the session scratchpad, `tidy/T9/`.
+- (a) pytest: **269 passed**, 13 warnings, 24.3 min (T0: 269 passed). (b) **BROKEN SEALS: 0** (T0: 0).
+- (c) rescore: 79/344 = 23% [95% CI 19-28%], n = 8, as frozen. The new folder `results/1130-155143_rescore` was moved to
+  the scratchpad. `diff -r` of T0's `1129-165249_rescore` against T9's `1130-155143_rescore`: **no output, exit 0** (10 files
+  each, byte-identical). The interrupted 11-29 run's folder `1129-185700_rescore` is byte-identical to T0's too.
+  Console logs (`rescore.log`): two lines differ, the folder name (a timestamp) and a byte-order mark at the start of the T9
+  log (PowerShell's `*>` redirection writes it; not program output):
+  ```
+  1c1
+  < # LLM campaign
+  ---
+  > ﻿# LLM campaign
+  42c42
+  < results: ...\results\1129-165249_rescore
+  ---
+  > results: ...\results\1130-155143_rescore
+  ```
+- Proof kept from T3: the format commit `2bd88a1` left the syntax tree of all 69 reformatted files identical (0 differences,
+  strings and docstrings included); T4's tree changes were only the listed import edits, one f-string -> plain string with
+  the same value, and the removed unused test variable.
+- **The 20 slowest tests** (`--durations=20`; 7 tests over 1 min account for 17 of the 24 min):
+  ```
+  230.85s tests/test_campaign_offline.py::test_resume_retry_failed_regenerates_only_infra_failures
+  208.11s tests/test_repair_judges.py::test_difference_only_through_reset_is_graded_reset_only
+  175.62s tests/test_route_d_driver.py::test_driver_scores_route_a_and_route_d_and_resumes
+  126.41s tests/test_route_c_driver.py::test_driver_refines_ok_samples_scores_a_and_c_and_reports_route_b_beside_them
+   97.31s tests/test_campaign_offline.py::test_campaign_end_to_end_with_scripted_model
+   94.33s tests/test_llm_pipelines.py::test_campaign_arm_label_grammar_prompt_version_and_dev_check_are_recorded
+   87.58s tests/test_llm_pipelines.py::test_campaign_survives_a_crashing_model_and_resumes
+   33.50s tests/test_distinguish.py::test_route_c_adds_a_killing_property_drops_a_golden_failure_and_never_shows_heldout
+   30.14s tests/test_distinguish.py::test_route_c_infrastructure_failure_is_not_a_model_failure
+   29.90s tests/test_llm_pipelines.py::test_repair_loop_guard_then_visible_fail_then_correct
+   29.69s tests/test_repair_retries.py::test_a_case_that_ended_on_infrastructure_can_be_retried_without_losing_the_old_evidence
+   23.06s tests/test_repair_retries.py::test_a_relative_output_folder_still_gets_real_testbench_verdicts
+   22.14s tests/test_repair_retries.py::test_run_cases_checkpoints_resumes_and_refuses_cases_the_judge_does_not_fail
+   19.08s tests/test_assumptions.py::test_an_assumption_turns_a_failing_property_into_a_proven_one
+   18.46s tests/test_repair_retries.py::test_retry_requests_are_standalone_and_do_not_grow
+   15.11s tests/test_judges_fifo.py::test_golden_formal
+   12.47s tests/test_repair_judges.py::test_full_judge_rejects_the_same_wrong_fix
+   11.32s tests/test_mutation_and_equiv.py::test_equivalence_reference_vs_itself_and_a_bug
+   10.50s tests/test_repair_judges.py::test_weak_judge_accepts_a_wrong_fix_that_equivalence_rejects
+   10.44s tests/test_judges_fifo.py::test_mutants_caught_by_both_judges[m2_write_when_full-expect_formal1]
+  ```
+  No test marked or skipped.
+- **T10 scan.** `git log -p --all --no-color` (124 commits, 32.5 MB) searched with a fixed-string count per pattern:
+  `gsk_` 3, `nvapi-` 9, `csk-` 2, `sk-` 17, `Bearer ` 7, `api_key=` 1 lines. Each line read (with any token after the prefix
+  masked): all are mentions, none a key. They are scan descriptions in docs, fake test keys (`nvapi-x`, `sk-secret-123`,
+  `csk-test-key-not-real`, `Bearer test-key-not-real`), the code line `f"Bearer {key}"`, and the option `--reask-fix`
+  (contains `sk-`). Lines where the prefix is followed by 20 or more key characters: **0**.
+- E-mail addresses: author/committer fields hold only the BITS address (248 = 124 commits x 2; kept, owner's decision).
+  In content: `noreply@anthropic.com` (co-author lines), `claire@yosyshq.com` (Yosys's copyright banner inside committed tool
+  logs under `results/1123-185427_assumptions_apb_timer/formal/`), and pytest decorators the regex caught. The BITS domain
+  appears once in file content (WORKLOG, as the campus network's DNS suffix, not an address). **Personal (non-BITS) e-mail: 0.**
+- Cassettes: 53 tracked cassette files, **0** contain `Authorization` (case-insensitive). The only tracked files with an
+  Authorization header are `veriloop/llm.py` (builds it from the environment) and `tests/test_network_guard.py` (fake key).
+- Commit: `.github/workflows/ci.yml` (timeout 120), `docs/WORKLOG.md`, and the reviewer's current `docs/NEXT_STEPS.md` as it
+  is (not edited; +15 lines from the reviewer). **Not pushed.** The only branch is `master`; the ruling's push command says
+  `main` (`git push -u origin main`): the owner must either push `master` or rename it first (`git branch -m master main`).
+  Tag `v2.0` is still on `99b6f53`; `git push --tags` publishes it. CI is not yet shown green (needs the push).

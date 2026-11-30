@@ -12,6 +12,21 @@ outcomes are in docs/WORKLOG.md, results/HISTORY.md and the "Done" list below.
 * Quote commit hashes only from `git log` output, never from memory (on 11-14 a
   summary quoted `fc4a06f`, which does not exist; the real commit was `d542fde`).
 
+## Tidy-up T0-T8 reviewed (2026-11-30 16:00): approved; finish T9-T10 with three additions
+Read: WORKLOG 11-29 16:23 to 19:08 and commits 10855b0..6d0910e. Approved as done, including the two judgment calls:
+ignoring E501/E731/E741 in pyproject (with the comment) instead of 236 noqa lines, and pinning ruff==0.17.6 in CI.
+The AST comparison for the format commit (0 differences) is exactly the right proof; keep its numbers in the T9 entry.
+1. **Stray folder.** `results/1129-185700_rescore/` is untracked in the repo (an interrupted T9 rescore?). Move it to the
+   scratchpad like T0's, and say in WORKLOG what it was.
+2. **CI time limit.** pytest took 23-63 min here and the CI job allows 45 (`timeout-minutes: 45`), so the first push may
+   fail on time alone. Do two things: (a) run `python -m pytest -q -p no:cacheprovider --durations=20` as the T9 run and
+   paste the 20 slowest tests into WORKLOG; (b) set the job's `timeout-minutes` to 120 with a comment giving the measured
+   local times. Do NOT mark or skip tests; the owner wants the full suite in CI.
+3. **NEXT_STEPS is now tracked.** The reviewer keeps editing it; the code session still never edits it. When committing
+   T9/T10, include the reviewer's current NEXT_STEPS.md as it is (no edits), so the pushed copy is up to date.
+Then T9 (same results after: pytest 269, seals 0 broken, rescore 79/344 with the diff against T0 shown) and T10 (secret and
+privacy scan, counts). Commit, do not push. Then the owner creates the GitHub repo and pushes.
+
 ## Tidy-up for GitHub (2026-11-29 16:45): make it look professional WITHOUT changing any behaviour or number
 Owner's decisions (2026-11-29): keep the BITS e-mail in history (no rewrite: RESUME cites ~40 commit IDs); keep the
 process files public (the AI-integrated process is part of what the project shows); licence MIT.
