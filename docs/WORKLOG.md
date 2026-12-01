@@ -1859,3 +1859,22 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   tests/test_gate_corpus.py tests/test_v5_grammar.py tests/test_spec_examples.py tests/test_assumptions.py
   tests/test_judges_fifo.py tests/test_mutation_and_equiv.py`: 96 passed (1.8 min). designs/, results/, seals, RESUME untouched.
 - Commit: guide, example, README lines, WORKLOG, ITERATIONS, and the reviewer's NEXT_STEPS.md as it is. Not pushed.
+
+### 2026-12-01 17:27 IST: fresh-clone check of the example; diagnosis of the owner's first CI run (no fix made)
+- Commit `135735c` (guide + example). Fresh clone of the repo (`git clone . <temp>`), then
+  `python -m veriloop mutants examples/updown_counter --show`: exit 0, held-out seal 0444210d166883c9... (the LF seal holds).
+  The committed RTL blob hashes to 9611786c8055d77c..., the manifest's `reference_sha256`.
+- `ci_failure.txt` appeared untracked in the repository root (from the owner; left as it is, not committed). It is the log of
+  the GitHub CI pytest step: **268 passed, 1 failed in 11.5 min** (Python 3.12.16, ubuntu). Failing test:
+  `tests/test_indicators.py::test_indicators_on_recorded_e2_folder_skip_route_b_and_use_listed_mutants`,
+  FileNotFoundError on `C:\Users\...\runs\rr_arbiter\1118-101626_campaign_dev/kill_matrix.json`.
+- Cause (read-only check): the test reads the committed `results/1118-101140_campaign/results.json`, whose
+  `kill_matrix_dev` entries are absolute Windows paths into `runs/` (`indicators._dev_matrix_paths`). `runs/` is not committed
+  (`git ls-files runs/rr_arbiter`: 0 files), so the test can pass only on the owner's machine. Not a behaviour change from
+  the tidy-up: it would have failed on any other machine before too.
+- **Not fixed; needs the reviewer.** Options I see, none taken: (a) commit the two dev matrices the test needs under
+  `runs/` (as was done for the five killaudit600 matrices) plus a path fallback in `indicators.py` that maps a recorded
+  absolute `...\runs\...` path to `ROOT/runs/...`; (b) a test fixture with a small copied matrix; (c) skip when the matrix is
+  absent (the 11-30 ruling said not to skip tests). `results/` is not edited in any option. Other indicator/route-D tests
+  may read recorded paths the same way; CI shows only this one failing.
+- CI time: the full suite took 11.5 min on GitHub (local: 23-63 min), well under the 120-min limit set on 11-30.
