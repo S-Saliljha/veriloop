@@ -1,0 +1,973 @@
+{
+  "design": "rr_arbiter",
+  "split": "dev",
+  "heldout_seal": "a2364b97f8c3b7a4e691479124f29b7f6a6a6bc16a9135c739d804f17da8ce96",
+  "manifest_counts": {
+    "VALID": 24,
+    "EQUIVALENT": 2,
+    "LIKELY_EQUIVALENT": 0,
+    "STILLBORN": 2,
+    "EQUIV_ERROR": 0
+  },
+  "detectors": [
+    "tb",
+    "ref_props",
+    "llm::cerebras:gpt-oss-120b::s0",
+    "llm::cerebras:gpt-oss-120b::s1",
+    "llm::cerebras:gpt-oss-120b::s2"
+  ],
+  "detector_inputs": {
+    "tb": "testbench",
+    "ref_props": "ac211c8c80a7c17378827b65929aef4a05fbec0e5ddf0ca82ce9bd497bf62329",
+    "llm::cerebras:gpt-oss-120b::s0": "cd2d9efbe60de51c5c1db6b20a0c8e548b8a394ab82fdf58d5df71fcab2a5655",
+    "llm::cerebras:gpt-oss-120b::s1": "46424f6a0b979c5ccbfa8579227108c3cf7bdd4bd1a772cd7d9aa69574ebf156",
+    "llm::cerebras:gpt-oss-120b::s2": "384b5828bf14883488ae76108fe9a2252afc15d2237831e612459ffc9b726368"
+  },
+  "summary": {
+    "dev": {
+      "tb": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "ref_props": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "llm::cerebras:gpt-oss-120b::s0": {
+        "killed": 3,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.25,
+        "ci95": [
+          0.08894003962896138,
+          0.53231033912066
+        ]
+      },
+      "llm::cerebras:gpt-oss-120b::s1": {
+        "killed": 11,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.9166666666666666,
+        "ci95": [
+          0.6461140782014047,
+          0.9851352905492264
+        ]
+      },
+      "llm::cerebras:gpt-oss-120b::s2": {
+        "killed": 8,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.6666666666666666,
+        "ci95": [
+          0.3906175873976139,
+          0.8618821601026385
+        ]
+      },
+      "combined": {
+        "killed": 12,
+        "valid": 12,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      }
+    },
+    "all": {
+      "tb": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "ref_props": {
+        "killed": 12,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      },
+      "llm::cerebras:gpt-oss-120b::s0": {
+        "killed": 3,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.25,
+        "ci95": [
+          0.08894003962896138,
+          0.53231033912066
+        ]
+      },
+      "llm::cerebras:gpt-oss-120b::s1": {
+        "killed": 11,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.9166666666666666,
+        "ci95": [
+          0.6461140782014047,
+          0.9851352905492264
+        ]
+      },
+      "llm::cerebras:gpt-oss-120b::s2": {
+        "killed": 8,
+        "valid": 12,
+        "invalid": 0,
+        "rate": 0.6666666666666666,
+        "ci95": [
+          0.3906175873976139,
+          0.8618821601026385
+        ]
+      },
+      "combined": {
+        "killed": 12,
+        "valid": 12,
+        "rate": 1.0,
+        "ci95": [
+          0.7574992425007574,
+          1.0
+        ]
+      }
+    }
+  },
+  "timing": {
+    "ref_props": {
+      "near_limit_checks": 0,
+      "pdr_fell_back": 0,
+      "survived_after_fallback": [],
+      "max_wall_s": 1.58
+    },
+    "llm::cerebras:gpt-oss-120b::s0": {
+      "near_limit_checks": 0,
+      "pdr_fell_back": 0,
+      "survived_after_fallback": [],
+      "max_wall_s": 1.47
+    },
+    "llm::cerebras:gpt-oss-120b::s1": {
+      "near_limit_checks": 0,
+      "pdr_fell_back": 0,
+      "survived_after_fallback": [],
+      "max_wall_s": 1.62
+    },
+    "llm::cerebras:gpt-oss-120b::s2": {
+      "near_limit_checks": 0,
+      "pdr_fell_back": 0,
+      "survived_after_fallback": [],
+      "max_wall_s": 1.42
+    }
+  },
+  "rows": [
+    {
+      "id": "CRP_001_L19",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant '0 -> '1",
+      "line": 19,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "4000 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_grant_needs_req",
+            "a_onehot0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.48,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r3_0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.46,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_excl"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.41,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_onehot"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.4,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "ROR_001_L22",
+      "family": "ROR",
+      "split": "dev",
+      "description": "operator <= -> <",
+      "line": 22,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "295 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_work_conserving"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.58,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 0.92,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r6_starve0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.46,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r4_conserve"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.42,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "LND_001_L23",
+      "family": "LND",
+      "split": "dev",
+      "description": "delete !",
+      "line": 23,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "3530 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_work_conserving"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.22,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 0.72,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r6_starve0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.2,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r4_conserve"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.2,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "LOR_001_L23",
+      "family": "LOR",
+      "split": "dev",
+      "description": "operator && -> ||",
+      "line": 23,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "3791 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_grant_needs_req",
+            "a_onehot0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.43,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r3_0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.39,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_excl"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.41,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_onehot"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.4,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "AOR_001_L23",
+      "family": "AOR",
+      "split": "dev",
+      "description": "operator + -> -",
+      "line": 23,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "2280 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_grant_needs_req"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.41,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r3_0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.47,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r3_req",
+            "a_r6_starve0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.47,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r3_req"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.37,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_005_L24",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant 1'b1 -> 1'b0",
+      "line": 24,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "3530 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_work_conserving"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.5,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 1.04,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r6_starve0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.49,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r4_conserve"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.42,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAC_004_L25",
+      "family": "SAC",
+      "split": "dev",
+      "description": "right-hand side stuck at '0",
+      "line": 25,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "1401 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_rotate_1"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.42,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 1.1,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r6_starve0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.54,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 0.99,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "AOR_003_L25",
+      "family": "AOR",
+      "split": "dev",
+      "description": "operator + -> -",
+      "line": 25,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "1152 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_rotate_0",
+            "a_rotate_1"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.49,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 0.92,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r6_starve0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.4,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 1.18,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAC_005_L26",
+      "family": "SAC",
+      "split": "dev",
+      "description": "right-hand side stuck at '0",
+      "line": 26,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "2179 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_onehot0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.36,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 1.1,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_excl"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.38,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_onehot"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.4,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CRP_006_L26",
+      "family": "CRP",
+      "split": "dev",
+      "description": "constant 1'b1 -> 1'b0",
+      "line": 26,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "2179 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_onehot0"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.4,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 0.9,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_excl"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.47,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r2_onehot"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 2,
+            "max_wall_s": 1.4,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAH_001_L34",
+      "family": "SAH",
+      "split": "dev",
+      "description": "last keeps its old value (missing update)",
+      "line": 34,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "3530 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_reset_priority"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 14,
+            "max_wall_s": 1.42,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 0.97,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 7,
+            "max_wall_s": 1.23,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 0.93,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    },
+    {
+      "id": "SAH_003_L37",
+      "family": "SAH",
+      "split": "dev",
+      "description": "last keeps its old value (missing update)",
+      "line": 37,
+      "detectors": {
+        "tb": {
+          "outcome": "KILLED",
+          "status": "FAIL",
+          "reasons": [
+            "1394 testbench check(s) failed"
+          ]
+        },
+        "ref_props": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_rotate_0",
+            "a_rotate_1"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.44,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s0": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 5,
+            "max_wall_s": 0.95,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s1": {
+          "outcome": "KILLED",
+          "killed_by": [
+            "a_r6_starve1",
+            "a_r6_starve2"
+          ],
+          "errors": [],
+          "timing": {
+            "checks": 6,
+            "max_wall_s": 1.62,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        },
+        "llm::cerebras:gpt-oss-120b::s2": {
+          "outcome": "SURVIVED",
+          "killed_by": [],
+          "errors": [],
+          "timing": {
+            "checks": 4,
+            "max_wall_s": 0.93,
+            "near_limit": [],
+            "pdr_fell_back": []
+          }
+        }
+      }
+    }
+  ],
+  "run_dir": "C:\\Users\\jhash\\Desktop\\Veriloop\\VeriLoop_v1.1\\veriloop\\runs\\rr_arbiter\\1118-101626_campaign_dev"
+}

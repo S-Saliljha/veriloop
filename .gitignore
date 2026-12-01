@@ -5,6 +5,16 @@ runs/*
 runs/uart_tx/*
 !runs/uart_tx/*_killaudit600/
 runs/uart_tx/*_killaudit600/mutants/
+# The two dev kill matrices that results/1118-101140_campaign records and tests/test_indicators.py reads (2026-12-01):
+# kill_matrix.json only.
+!runs/uart_tx/1118-105642_campaign_dev/
+runs/uart_tx/1118-105642_campaign_dev/*
+!runs/uart_tx/1118-105642_campaign_dev/kill_matrix.json
+!runs/rr_arbiter/
+runs/rr_arbiter/*
+!runs/rr_arbiter/1118-101626_campaign_dev/
+runs/rr_arbiter/1118-101626_campaign_dev/*
+!runs/rr_arbiter/1118-101626_campaign_dev/kill_matrix.json
 # A runs/ folder at any deeper level (for example inside a results folder) stays ignored, as before.
 */**/runs/
 __pycache__/

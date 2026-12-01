@@ -13,6 +13,25 @@ from pathlib import Path
 RUNS_ROOT = Path(__file__).resolve().parent.parent / "runs"
 
 
+def resolve_recorded(path: str | Path, runs_root: Path | None = None) -> Path:
+    """Find, on this machine, a run folder that a results file recorded as an absolute path.
+
+    Results files record run folders as absolute paths on the machine that made them (often a Windows path such as
+    ``C:\\...\\runs\\rr_arbiter\\1118-101626_campaign_dev``).  If that path does not exist here, the folder is looked up by
+    its last two parts (``<design>/<folder>``) under this repository's ``runs/``, which is also where committed copies of
+    run folders live.  If neither exists, the recorded path is returned unchanged, so the caller's error names it.
+    """
+    p = Path(path)
+    if p.exists():
+        return p
+    parts = [x for x in re.split(r"[\\/]", str(path)) if x]
+    if len(parts) >= 2:
+        candidate = (runs_root or RUNS_ROOT) / parts[-2] / parts[-1]
+        if candidate.exists():
+            return candidate
+    return p
+
+
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 

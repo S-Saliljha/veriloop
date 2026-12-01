@@ -73,3 +73,19 @@ def test_every_indicator_mutant_is_a_valid_dev_mutant_of_its_design():
         by = {e["id"]: e for e in m["mutants"]}
         for i in ids:
             assert by[i]["status"] == "VALID" and by[i]["split"] == "dev", (dn, i)
+
+
+def test_recorded_run_paths_resolve_on_another_machine(tmp_path):
+    """Results files record run folders as absolute paths of the machine that made them; on another machine (or OS)
+    the folder is found by <design>/<folder> under runs/, and a folder found nowhere keeps its recorded path."""
+    from veriloop.evidence import resolve_recorded
+
+    runs = tmp_path / "runs"
+    (runs / "rr_arbiter" / "1118-101626_campaign_dev").mkdir(parents=True)
+    win = r"C:\Users\someone\veriloop\runs\rr_arbiter\1118-101626_campaign_dev"
+    posix = "/home/someone/veriloop/runs/rr_arbiter/1118-101626_campaign_dev"
+    for recorded in (win, posix):
+        assert resolve_recorded(recorded, runs_root=runs) == runs / "rr_arbiter" / "1118-101626_campaign_dev"
+    missing = r"C:\Users\someone\veriloop\runs\uart_tx\0000-000000_nowhere"
+    assert resolve_recorded(missing, runs_root=runs) == Path(missing)
+    assert resolve_recorded(runs, runs_root=runs) == runs  # an existing path is used as it is

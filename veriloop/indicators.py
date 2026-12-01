@@ -14,7 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .audit import _results_dir
-from .evidence import write_json
+from .evidence import resolve_recorded, write_json
 from .stats import fmt_rate
 
 INDICATORS = {
@@ -52,7 +52,7 @@ def folder_indicators(folder: Path) -> list[dict]:
         if dn not in INDICATORS:
             continue
         name, ids = INDICATORS[dn]
-        km = json.loads((Path(mpath) / "kill_matrix.json").read_text(encoding="utf-8"))
+        km = json.loads((resolve_recorded(mpath) / "kill_matrix.json").read_text(encoding="utf-8"))
         by_id = {x["id"]: x for x in km["rows"]}
         missing = [i for i in ids if i not in by_id]
         if missing:
