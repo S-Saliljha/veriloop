@@ -539,3 +539,9 @@ Commands: `check`, `sim --seed 7`, `formal`, `mutants --build`, `killmatrix --sp
 `python -m examples.gate_check` (grammar v5 gate). Results: 10 properties accepted; sim PASS 40004 checks; 7/7 asserts PROVEN,
 all covers reached; 23 valid mutants (dev 10, held-out 13), 2 stillborn; held-out tb 13/13 = 100% [77-100%], ref_props 13/13
 = 100% [77-100%]; 0 invalid, 0 infrastructure errors. Run folders runs/updown_counter/ (not committed). Guide: docs/ADDING_A_DESIGN.md.
+
+### 2026-12-01 17:53 IST: CI fix: recorded kill matrices found portably (code change, no number changed)
+Change: `evidence.resolve_recorded` (recorded absolute run path -> `<repo>/runs/<design>/<folder>` when missing), used by
+`indicators.folder_indicators`; the two dev kill matrices `tests/test_indicators.py` needs are committed (JSON only); CI
+timeout 60 min. Commit 3139e4a. Fresh clone, clean venv, original folder hidden: 270 passed (269 + the new fallback test),
+0 skipped, 22.4 min. CI benchmark loop in the clone (PowerShell): 4 checks + 4 sims PASS. No results folder written.

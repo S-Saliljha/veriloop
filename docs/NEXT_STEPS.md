@@ -12,6 +12,43 @@ outcomes are in docs/WORKLOG.md, results/HISTORY.md and the "Done" list below.
 * Quote commit hashes only from `git log` output, never from memory (on 11-14 a
   summary quoted `fc4a06f`, which does not exist; the real commit was `d542fde`).
 
+## CI FIX FIRST (2026-12-01 17:35): one test fails on a fresh clone; do this BEFORE the onboarding guide below
+GitHub run #1 (commit 61aa1af): 268 passed, 1 failed, 11.5 min on Linux. ruff steps passed. The pytest step failed, so the
+later "judges on every benchmark" step never ran on Linux (unverified).
+Failing test: `tests/test_indicators.py::test_indicators_on_recorded_e2_folder_skip_route_b_and_use_listed_mutants`.
+Cause (read from the log, not guessed): `veriloop/indicators.py:55` (`folder_indicators`) reads
+`<recorded path>/kill_matrix.json`, and the recorded path in the committed `results/1118-101140_campaign` is the author's
+ABSOLUTE WINDOWS path `C:\Users\jhash\Desktop\Veriloop\VeriLoop_v1.1\veriloop\runs\rr_arbiter\1118-101626_campaign_dev`.
+On GitHub that path does not exist, and `runs/` is git-ignored (only five uart_tx killaudit folders are tracked), so the
+file is missing there too. Locally it passes only because the author's untracked `runs/` folder exists.
+Required, in this order:
+1. **Find out first, report in WORKLOG:** which `kill_matrix.json` files does this test (and any other test or offline
+   tool) read through a recorded `runs/...` path; are copies of them committed anywhere (`git ls-files | grep kill_matrix`);
+   how big are the missing ones; do other tests/tools read a recorded absolute path (grep results.json files and `veriloop/`
+   for `C:\\Users`/`jhash`; list them, do not fix those beyond this test unless the same code path is involved).
+2. **Make path lookup portable (code change, small):** when a recorded path does not exist, resolve it by its last two
+   components (`<design>/<folder>`) under the repo's `runs/`; if still missing, look for a committed copy. Do NOT edit the
+   committed results files (frozen, sealed): the fix is in the reading code only. Add a test for the fallback (a recorded
+   Windows-style path that resolves to a temp folder).
+3. **Make the data exist on a fresh clone:** if the missing kill matrices are small (JSON only, no `mutants/` or `work/`
+   folders), commit just those `kill_matrix.json` files and add narrow `.gitignore` exceptions like the killaudit ones, so the
+   test checks real recorded data on a fresh clone. If they are large, instead make the test `pytest.skip` with a message
+   naming the missing folder, ONLY when the folder is absent, and say so in WORKLOG. Never delete the test, never loosen its
+   assertions. Prefer the commit route.
+4. **Prove it the way CI will see it:** `git clone` the repo (local path) into a scratch folder, `pip install -r
+   requirements.txt` in a clean venv if feasible (else the same Python), and run `python -m pytest -q
+   tests/test_indicators.py` there, then the full suite once. The fresh-clone run must show 269 passed (or 268 passed + 1 skipped
+   only if step 3 took the skip route). The earlier fresh-clone checks only ran the SEAL check, which is why this was missed.
+5. **Check the unrun CI step on a fresh clone too:** run the "judges on every benchmark" loop exactly as written in
+   `.github/workflows/ci.yml`, in that clone.
+6. `ruff check` / `ruff format --check` clean; `timeout-minutes` can drop from 120 to 60 (Linux took 11.5 min; keep a comment).
+   Commit ("fix: indicators read recorded kill matrices portably; CI on a fresh clone"), log, do NOT push. The owner pushes
+   and checks the GitHub run. No number, frozen text, seal or design file changes.
+Answer to the code session's 17:27 entry: its option (a) (commit the needed matrices + path fallback in `indicators.py`) is the
+ruling; (c) skip only if (a) is impossible because the files are large. `ci_failure.txt` in the repo root is the owner's scratch
+file: do not commit it (the owner deletes it).
+Onboarding guide (135735c) reviewed 2026-12-01: approved, no changes.
+
 ## Onboarding guide: docs/ADDING_A_DESIGN.md, proven on a worked example (2026-12-01 17:20)
 Owner's request: someone else (with permission) should be able to run VeriLoop on a design other than the four. Today
 nothing tells them how. Write the guide AND prove it by following it yourself on a tiny new design. No API calls, no

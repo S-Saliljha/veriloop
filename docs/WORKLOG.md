@@ -1881,3 +1881,48 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 
 ### 2026-12-01 17:26 IST: correction
 - The entry above says 17:27 IST; the clock read 17:25 when it was written (time read in parallel, not first). No other change.
+
+### 2026-12-01 17:53 IST: CI FIX FIRST (reviewer 2026-12-01 17:35): recorded kill matrices read portably; full suite on a fresh clone
+- **Step 1, findings (read-only).** Tracked kill matrices before the fix: only the 10 killaudit600 files
+  (`runs/uart_tx/*_killaudit600/kill_matrix.{json,md}`); no copy of the two the test needs anywhere. The test reads
+  `results/1118-101140_campaign/results.json` -> `indicators._dev_matrix_paths` -> two absolute Windows paths:
+  `runs\rr_arbiter\1118-101626_campaign_dev` (kill_matrix.json 24,420 bytes) and `runs\uart_tx\1118-105642_campaign_dev`
+  (37,475 bytes); each local folder holds kill_matrix.json, kill_matrix.md and a `mutants/` folder. Only
+  `tests/test_indicators.py` reads committed results data. Recorded absolute paths: 80 committed `results/*/results.json`
+  files contain one (`C:\Users\...` or the v1 `/home/claude/...`). Offline tools that open a recorded run path, NOT changed
+  (listed per the ruling): `union._load_matrix` (union-report), `v3_summary` (kill matrices), `helper_cap` (`run_dir`,
+  responses), `split_rescore` (`run_dir`), `route_d` / `route_d_driver` (`gated.props`), `audit` (repair attempts),
+  `__main__ killmatrix` (its own fresh run, fine). They work on the owner's machine and would need the same fallback (and
+  the data) elsewhere. No source file in veriloop/, tests/, examples/ or .github/ holds an absolute path (only untracked
+  `__pycache__` files match).
+- **Step 2, code.** `veriloop/evidence.py`: new `resolve_recorded(path, runs_root=None)`: the recorded path if it exists,
+  else `<repo>/runs/<design>/<folder>` from its last two parts (splitting on both `\` and `/`, so a Windows path also
+  resolves on Linux), else the recorded path unchanged. `veriloop/indicators.py:55` uses it. No committed results file
+  edited. New test `tests/test_indicators.py::test_recorded_run_paths_resolve_on_another_machine` (Windows-style and
+  POSIX-style recorded paths resolve to a temp runs folder; a missing one keeps its recorded path).
+- **Step 3, data.** Committed the two `kill_matrix.json` files (JSON only; `kill_matrix.md` and `mutants/` stay local).
+  `.gitignore`: narrow exceptions for exactly those two files, with a comment. `git check-ignore --no-index`: the two JSON
+  files not ignored; their `.md` and `mutants/`, other rr_arbiter/uart_tx runs, `runs/fifo/x` and nested
+  `results/*/runs/` still ignored; the killaudit files unchanged.
+- **Step 6 (part).** `ci.yml`: `timeout-minutes` 120 -> 60, comment gives 11.5 min on GitHub, 23-63 min locally.
+  Commit `3139e4a` "fix: indicators read recorded kill matrices portably; CI on a fresh clone".
+- **Step 4, proof on a fresh clone.** `git clone . %TEMP%\vlc` (short path), clean venv
+  (`python -m venv .venv`; `pip install -r requirements.txt`: pyslang 12.2.0, pytest 9.2.0; Python 3.15.0; tools loaded).
+  `python -m pytest -q tests/test_indicators.py`: 4 passed. Because the recorded absolute paths still exist on this machine,
+  that alone does not show the fallback; so the run was repeated with a wrapper that makes `Path.exists` false for
+  everything under the original repository folder (`C:\Users\...\Desktop\Veriloop`), as on a machine that never had it:
+  both matrices resolved to the clone's committed copies (`%TEMP%\vlc\runs\rr_arbiter\...`, `...\uart_tx\...`), 4 passed.
+  **Full suite in the clone, same wrapper:** `270 passed in 1342.29s (0:22:22)`: the 269 of before plus the new test; 0
+  skipped, 0 failed.
+- **Step 5, CI's benchmark loop in the clone.** Run first exactly as written (Bash script from ci.yml, `bash -e`, Git Bash on
+  Windows): stopped after `check fifo` (ACCEPTED: 12) because `sim fifo` was INCONCLUSIVE "expected exactly one VL_RESULT
+  with this run's nonce, found 0"; sim.log empty. Cause checked: in Git Bash the PATH starts `/ucrt64/bin /usr/bin` before
+  oss-cad-suite, and `vvp -V` there exits 139 (segmentation fault); in PowerShell `vvp -V` works. A Windows/Git Bash
+  problem, not CI's (Ubuntu + setup-oss-cad-suite). The same 8 commands from PowerShell in the clone: check fifo 12,
+  rr_arbiter 17, uart_tx 17, apb_timer 24 properties ACCEPTED; sim PASS fifo 5,479 / rr_arbiter 4,003 / uart_tx 6,000 /
+  apb_timer 160,008 checks, 0 errors; all exit 0; 5 s. The Linux run of this step is still unverified until the owner pushes.
+- Added that Git Bash finding as a pitfall in `docs/ADDING_A_DESIGN.md` (onboarding section: every failure becomes a pitfall).
+- `ruff check veriloop tests examples`: All checks passed; `ruff format --check`: 72 files already formatted.
+- **Onboarding guide section:** unchanged text, already done and committed in `135735c` (11-30/12-01 entries above); the
+  only change today is the Git Bash pitfall. No number, frozen text, seal or design file changed. Not pushed.
+  `ci_failure.txt` (owner's) left untracked.

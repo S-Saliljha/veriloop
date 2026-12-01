@@ -274,6 +274,11 @@ Found while building the example:
   asks formal, not simulation.
 * **`killmatrix --split heldout` also prints a "Split: all" table.** It covers only the split that was computed, so it
   repeats the held-out numbers.
+* **On Windows, run the commands from PowerShell, not Git Bash.** In Git Bash, Git's own folders (`/ucrt64/bin`,
+  `/usr/bin`) come before the oss-cad-suite tools on `PATH`, and the Icarus simulator `vvp` then crashes (segmentation
+  fault, exit code 139) without printing anything. `sim` reports `INCONCLUSIVE (expected exactly one VL_RESULT with this
+  run's nonce, found 0)`: the judge refuses to call it a pass, but nothing was tested. (Found on 2026-12-01 while running
+  CI's benchmark loop on a fresh clone; the same commands pass in PowerShell.)
 * **Scripts next to the code.** `python examples/gate_check.py ...` fails with `No module named 'veriloop'` (Python puts
   the script's own folder on the import path); run `python -m examples.gate_check ...` from the repository root.
 * **`$past` right after reset.** In VeriLoop, `disable iff (!rst_n)` also skips every check whose `$past` looks back to an
