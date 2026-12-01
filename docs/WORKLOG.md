@@ -1878,3 +1878,6 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   absent (the 11-30 ruling said not to skip tests). `results/` is not edited in any option. Other indicator/route-D tests
   may read recorded paths the same way; CI shows only this one failing.
 - CI time: the full suite took 11.5 min on GitHub (local: 23-63 min), well under the 120-min limit set on 11-30.
+
+### 2026-12-01 17:26 IST: correction
+- The entry above says 17:27 IST; the clock read 17:25 when it was written (time read in parallel, not first). No other change.
