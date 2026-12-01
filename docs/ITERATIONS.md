@@ -533,3 +533,9 @@ Command: `python -m veriloop helper-cap results\1123-213337_campaign results\112
 (kill matrices runs/apb_timer/1127-114022_hcap, 1127-114200_hcap; 0 INVALID). 5 samples with cap drops; 24 items passed the raised-cap gate, 6 proven
 (gpt-oss 3 covers; Nemotron 2 asserts + 1 cover), 16 FAILED, 2 vacuous. Held-out with cap 8: gpt-oss 79/344 = 23% [19-28%], Nemotron 147/301 = 49% [43-54%],
 both unchanged from route A. Runs 1-4 discarded (tool bugs, path limit, cut texts, power outage; see WORKLOG). Tests: 269 passed.
+
+### 2026-12-01 17:24 IST: worked example for the onboarding guide (examples/updown_counter; not a benchmark, no reported number)
+Commands: `check`, `sim --seed 7`, `formal`, `mutants --build`, `killmatrix --split heldout` on `examples/updown_counter`, and
+`python -m examples.gate_check` (grammar v5 gate). Results: 10 properties accepted; sim PASS 40004 checks; 7/7 asserts PROVEN,
+all covers reached; 23 valid mutants (dev 10, held-out 13), 2 stillborn; held-out tb 13/13 = 100% [77-100%], ref_props 13/13
+= 100% [77-100%]; 0 invalid, 0 infrastructure errors. Run folders runs/updown_counter/ (not committed). Guide: docs/ADDING_A_DESIGN.md.

@@ -1,0 +1,9 @@
+// Gate demonstration (docs/ADDING_A_DESIGN.md), written the way a model might reply. Not reference properties; never scored.
+// The gate accepts g_ok and g_assume and rejects the other four. g_assume is then dropped by the next step (the check on
+// the reference, gen_sva._classify): an `assume` from a model is never used.
+g_ok: assert property (@(posedge clk) disable iff (!rst_n) load |=> count == $past(load_val));
+g_assume: assume property (@(posedge clk) !load);
+g_unbounded: assert property (@(posedge clk) disable iff (!rst_n) en && up |-> ##[1:$] wrap);
+g_internal: assert property (@(posedge clk) disable iff (!rst_n) next_count == count + 8'd1);
+g_seqop: assert property (@(posedge clk) disable iff (!rst_n) (en ##1 en) intersect (up ##1 up) |-> !wrap);
+g_toolong: assert property (@(posedge clk) disable iff (!rst_n) load |-> ##70 count == 8'd0);

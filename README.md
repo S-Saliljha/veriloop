@@ -119,7 +119,8 @@ python -m veriloop helper-cap results/<campaign> --cap 8                        
 
 API keys live in environment variables only (`CEREBRAS_API_KEY`, `NVIDIA_API_KEY`, `GROQ_API_KEY`, ...). Every model
 call is recorded to a cassette, so the offline commands re-score finished runs without the API. More in
-[`docs/RUNNING_CAMPAIGNS.md`](docs/RUNNING_CAMPAIGNS.md).
+[`docs/RUNNING_CAMPAIGNS.md`](docs/RUNNING_CAMPAIGNS.md). To add your own design, see
+[`docs/ADDING_A_DESIGN.md`](docs/ADDING_A_DESIGN.md).
 
 ## What is NOT claimed
 
@@ -140,7 +141,9 @@ veriloop/   judge (judge, formal, equiv, safety), SVA subset (sva_subset, refsem
             route_c and distinguish: built and tested; not used for any reported number (route C was dropped,
             see results/HISTORY.md)
 designs/    fifo, rr_arbiter, uart_tx, apb_timer
+examples/   updown_counter: the worked example of docs/ADDING_A_DESIGN.md (not a benchmark; no reported number uses it)
 results/    committed reports; HISTORY.md is the decision log
-docs/       ARCHITECTURE, STUDY_GUIDE, RESUME (frozen numbers), ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS, lessons/
+docs/       ARCHITECTURE, STUDY_GUIDE, RESUME (frozen numbers), ADDING_A_DESIGN, ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS,
+            lessons/
 tests/      269 tests (unit, differential, offline end-to-end)
 ```

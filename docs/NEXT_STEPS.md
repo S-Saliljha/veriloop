@@ -12,6 +12,47 @@ outcomes are in docs/WORKLOG.md, results/HISTORY.md and the "Done" list below.
 * Quote commit hashes only from `git log` output, never from memory (on 11-14 a
   summary quoted `fc4a06f`, which does not exist; the real commit was `d542fde`).
 
+## Onboarding guide: docs/ADDING_A_DESIGN.md, proven on a worked example (2026-12-01 17:20)
+Owner's request: someone else (with permission) should be able to run VeriLoop on a design other than the four. Today
+nothing tells them how. Write the guide AND prove it by following it yourself on a tiny new design. No API calls, no
+change to designs/, results/, seals, RESUME or any number.
+
+**E1. The worked example: `examples/updown_counter/`** (NOT under designs/, so baseline, golden-reference, CI loops and
+every frozen number are untouched; check first that no command globs designs/ in a way that would pick it up, and that
+the code accepts a design folder outside designs/; if it does not, stop and report instead of changing code).
+  * 8-bit up/down counter: ports clk, rst_n (active low), en, up, load, load_val[7:0] -> count[7:0], wrap (one-cycle
+    pulse when count passes 255->0 or 0->255). Priority: reset > load > en. About 30 lines of RTL.
+  * `spec.md` with requirements R1..R5 in the same style as apb_timer's; `design.json`; a self-checking testbench that
+    follows the nonce/PASS protocol (copy the structure of `designs/apb_timer/tb/apb_timer_tb.sv`, min_checks >= 500);
+    `props/updown_counter.props` with 5-8 reference asserts (one at least with `$past`, one with a helper register) and
+    the covers the judge needs. No assumptions file (not a bus), no bugs/repair plan (optional level, documented only).
+**E2. Run every command in the order the guide gives, and keep the real output.** At least: `check`, `sim`, `formal`
+  (all reference asserts PROVEN, covers reached), `mutants` / qualification to build and seal the manifest (dev and
+  held-out split), `killmatrix` (testbench and reference properties on held-out), and one gate run of a props file
+  through the same gate the model's replies go through. Use the subcommand names and flags as they really are in
+  `veriloop/__main__.py` (read them; do not guess). Note every place where something was not obvious or failed; each one
+  becomes a line in the guide's "Pitfalls" section.
+**E3. `docs/ADDING_A_DESIGN.md`**, written from E2, in plain words, every term defined once:
+  1. What VeriLoop can and cannot take (single clock; Yosys/Icarus-readable Verilog/SV subset; formal must close within
+     the 600 s limit, so small blocks; properties over ports + up to 4 helpers; no unbounded delays or sequence operators).
+  2. Three levels of use, with what each needs: (L1) generate assertions and see which are true: spec, RTL, design.json,
+     testbench; (L2) score them: + reference properties + sealed mutants; (L3) full experiment: + spec_v2 worked
+     examples (route D), + .assume file for bus interfaces, + realistic bugs, repair plan, ablation props (repair, weak judge).
+  3. The folder layout and every design.json field, explained, with the counter's file as the example.
+  4. The testbench contract (nonce plusarg, the exact PASS line, min_checks, why exit code 0 is not enough).
+  5. Step-by-step commands for L1 and L2 with the counter, each with its real (shortened) output from E2.
+  6. L3 in outline only, pointing at apb_timer's files as the reference (spec_v2 examples + `spec-examples`;
+     `.assume` + its sha256 in design.json + covers; `bugs-check`; repair plan). Say these were not re-run for the counter.
+  7. The model-call step (`gen-sva` / `campaign`) with the needed environment variable, marked "needs an API key; not run
+     in this guide".
+  8. Pitfalls (from E2), plus the known ones: the Windows 260-character path limit, time-limit fall-backs near 600 s,
+     BOUNDED is never scored, a model-written `assume` is refused.
+**E4.** Add one line to README (Repository section + a sentence under "Reproduce": "To add your own design, see
+  docs/ADDING_A_DESIGN.md") and one line to docs/README.md. Add `examples/` to README's repository tree.
+**E5.** Run `ruff check` and `ruff format --check` (clean), and the tests that touch design loading (full suite not
+  needed unless code changed; no code should change). Log in WORKLOG; commit (guide + example + README lines + WORKLOG);
+  push is the owner's (`git push`). The reviewer reads the guide and the example before the owner pushes.
+
 ## Tidy-up T0-T8 reviewed (2026-11-30 16:00): approved; finish T9-T10 with three additions
 Read: WORKLOG 11-29 16:23 to 19:08 and commits 10855b0..6d0910e. Approved as done, including the two judgment calls:
 ignoring E501/E731/E741 in pyproject (with the comment) instead of 236 noqa lines, and pinning ruff==0.17.6 in CI.

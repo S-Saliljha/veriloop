@@ -1807,3 +1807,55 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   is (not edited; +15 lines from the reviewer). **Not pushed.** The only branch is `master`; the ruling's push command says
   `main` (`git push -u origin main`): the owner must either push `master` or rename it first (`git branch -m master main`).
   Tag `v2.0` is still on `99b6f53`; `git push --tags` publishes it. CI is not yet shown green (needs the push).
+
+### 2026-12-01 17:24 IST: onboarding guide docs/ADDING_A_DESIGN.md, proven on examples/updown_counter (reviewer 2026-12-01 17:20, E1-E5)
+- **E1 checks first.** `load_design` takes any folder (`veriloop/design.py`), so the single-design commands (`check`, `sim`,
+  `formal`, `mutants`, `killmatrix`, `gen-sva`, `spec-examples`, `assumptions-check`, `bugs-check`, `repair-plan`) accept
+  `examples/updown_counter`. Nothing globs `designs/`; `campaign`, `baseline`, `route-c`, `helper-cap`, `golden-reference`
+  and the audits use fixed name lists (`campaign.DESIGNS`, `audit.golden_reference` defaults) or `ROOT/designs/<name>`, so
+  they cannot pick the example up (and cannot take it: written in the guide, no code changed). CI loops name designs
+  explicitly. Run folders go to `runs/updown_counter/` (ignored by `runs/*`).
+- **E1 files (new, `examples/`):** `updown_counter/` with `rtl/updown_counter.sv` (31 lines; priority reset > load > en;
+  registered `wrap`), `spec.md` (R1-R5, apb_timer's style), `design.json`, `tb/updown_counter_tb.sv` (model from the spec,
+  nonce/VL_RESULT protocol copied from apb_timer's testbench, 20,000 cycles, coverage floor, min_checks 1000),
+  `props/updown_counter.props` (7 asserts, 1 helper `last_load`, 3 covers; `$past` in 6 asserts), `props/gate_demo.props`
+  (1 good item, 1 `assume`, 4 the gate rejects), `mutation/manifest.json` (built by the tool); `examples/gate_check.py`
+  (calls `gen_sva._gate` with grammar v5; there is no CLI command for the gate). No assumptions, bugs or repair plan.
+- **E2 commands and real outputs** (tools loaded, alone on the machine; outputs in the session scratchpad, `e2/`):
+  `python -m veriloop check examples/updown_counter` -> ACCEPTED: 10 properties.
+  `python -m veriloop sim examples/updown_counter --seed 7` -> PASS (40004 checks, 0 errors, 0 property failures), covers_hit
+  c_wrap_down, c_wrap_up (not c_load_over_count); VL_STATS wrap_up=241 wrap_down=366 loads=918 resets=241.
+  `python -m veriloop formal examples/updown_counter` -> 7 asserts PROVEN (k-induction, depth 10), 7 vacuity + 3 covers REACHED; 10 s.
+  `python -m veriloop mutants examples/updown_counter --build` -> VALID 23 (dev 10, held-out 13), STILLBORN 2, EQUIVALENT 0;
+  held-out seal 0444210d166883c9...; 26 s. `--show` lists them.
+  `python -m veriloop killmatrix examples/updown_counter --split heldout` -> tb 13/13 = 100% [77-100%], ref_props 13/13 =
+  100% [77-100%], combined 13/13; 0 invalid, 0 PDR fall-backs; 36 s.
+  `python -m examples.gate_check examples/updown_counter <props>` -> reference: 10 accepted, 1 helper, 0 rejected;
+  demo: 2 accepted (g_ok, g_assume), 4 rejected (unbounded range, internal signal, `##` inside a boolean, ##70 > 64).
+- **Findings that became pitfalls** (each tested, not only read from code):
+  (1) **Line endings.** The Write tool made every file CRLF on disk; the first manifest (built 17:17) sealed the CRLF RTL hash,
+  which a fresh clone (LF, `.gitattributes`) would not match. Converted all example files to LF, deleted that uncommitted
+  manifest, re-ran the whole E2 sequence (17:19-17:21): identical results and identical held-out seal; the new manifest's
+  `reference_sha256` (9611786c8055d77c...) equals the LF file's hash. The first run's logs are kept in `e2/pre_lf/`.
+  (2) On a scratch copy: a second `--build` refuses ("a sealed manifest is never regenerated silently"); one comment line
+  appended to the RTL -> "reference RTL changed since the manifest was sealed". Both are Python tracebacks.
+  (3) `gen-sva` defaults to `--grammar v4`. (4) A cover not hit in simulation does not fail `sim`. (5) `killmatrix --split
+  heldout` also prints a "Split: all" table repeating held-out. (6) `python examples/gate_check.py` -> "No module named
+  'veriloop'"; run as `python -m examples.gate_check`. (7) **My mistake, caught by a test:** I believed the `$past(rst_n)`
+  guard was needed; formal and sim with and without it both pass (PROVEN / 0 failures), because VeriLoop's `disable iff`
+  skips any attempt whose `$past` window touches reset (sva_subset.py docstring). The guards stay (they keep the meaning in
+  standard SVA) and the props comment says exactly that. (8) The model gate ACCEPTS an `assume`; it is removed one step later
+  (`gen_sva._classify`, recorded as "assume properties are not accepted from the model"). The guide says that, not "refused
+  by the gate". (9) `ABLATIONS` in `repair_plan.py` is keyed by design name: the weak judge for a new design needs one code
+  line (written in the guide's L3 outline; not done).
+- **E3** `docs/ADDING_A_DESIGN.md`: sections 1-7 as ruled (limits, levels L1-L3, layout and every design.json field,
+  testbench contract, steps 5.1-5.7 with the outputs above, L3 outline pointing at apb_timer's files, "not re-run for the
+  counter", model call marked "needs an API key; not run in this guide", pitfalls). Not run: `gen-sva` (no API calls),
+  any L3 command.
+- **E4** README: a sentence under Reproduce, `examples/` in the repository tree, ADDING_A_DESIGN in the docs line;
+  docs/README.md: one line.
+- **E5** `ruff check veriloop tests examples`: All checks passed; `ruff format --check veriloop tests examples`: 72 files
+  already formatted. No file under veriloop/ or tests/ changed. `python -m pytest -q -p no:cacheprovider tests/test_cli_imports.py
+  tests/test_gate_corpus.py tests/test_v5_grammar.py tests/test_spec_examples.py tests/test_assumptions.py
+  tests/test_judges_fifo.py tests/test_mutation_and_equiv.py`: 96 passed (1.8 min). designs/, results/, seals, RESUME untouched.
+- Commit: guide, example, README lines, WORKLOG, ITERATIONS, and the reviewer's NEXT_STEPS.md as it is. Not pushed.

@@ -1,0 +1,29 @@
+{
+  "name": "updown_counter",
+  "top": "updown_counter",
+  "rtl": [
+    "rtl/updown_counter.sv"
+  ],
+  "params": {},
+  "clock": "clk",
+  "reset": {
+    "port": "rst_n",
+    "active_low": true
+  },
+  "tb": {
+    "files": [
+      "tb/updown_counter_tb.sv"
+    ],
+    "top": "updown_counter_tb",
+    "min_checks": 1000,
+    "timeout_s": 60
+  },
+  "props": "props/updown_counter.props",
+  "formal": {
+    "depth": 10
+  },
+  "formal_cover_depth": 20,
+  "equiv": {
+    "depth": 20
+  }
+}

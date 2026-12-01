@@ -6,6 +6,7 @@
 * [`ARCHITECTURE.md`](ARCHITECTURE.md): how the judge, the SVA subset, mutation scoring and the LLM pipelines fit together.
 * [`STUDY_GUIDE.md`](STUDY_GUIDE.md): the project top-down, with interview questions and pointers into the code.
 * [`RUNNING_CAMPAIGNS.md`](RUNNING_CAMPAIGNS.md): how to run the LLM campaigns locally (keys, commands, folders).
+* [`ADDING_A_DESIGN.md`](ADDING_A_DESIGN.md): how to run VeriLoop on a new design, with a worked example (`examples/updown_counter/`).
 * [`JUDGE_ESCAPES.md`](JUDGE_ESCAPES.md): bugs a visible detector misses, one row each, written by `bugs-check`.
 * [`lessons/`](lessons/): a walk-through of the judge core.
 * [`../results/README.md`](../results/README.md): every committed results folder and the RESUME section that cites it.

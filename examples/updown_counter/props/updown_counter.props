@@ -1,0 +1,36 @@
+// Reference properties for the up/down counter (VeriLoop SVA subset, grammar v5).
+// $past(x) is x at the previous edge. VeriLoop's `disable iff (!rst_n)` already skips every check whose $past looks back
+// to an edge in reset (veriloop/sva_subset.py, module docstring); the "$past(rst_n) &&" guards below are redundant here
+// but keep the properties' meaning the same in a standard SVA simulator, which would look into the reset period.
+// Shadow of the last loaded value (helpers ignore reset, so the capture condition includes reset and the value is 0 there).
+helper last_load [7:0] = rst_n ? load_val : 8'd0 when !rst_n || load;
+
+// R1: outputs are 0 while reset is low
+a_reset: assert property (@(posedge clk) !rst_n |-> count == 8'd0 && !wrap);
+
+// R2: a load sets the count (read through the helper) and clears wrap
+a_load: assert property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && $past(load) |-> count == last_load && !wrap);
+
+// R3: counting up and down
+a_count_up: assert property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !$past(load) && $past(en) && $past(up) |-> count == $past(count) + 8'd1);
+a_count_down: assert property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !$past(load) && $past(en) && !$past(up) |-> count == $past(count) - 8'd1);
+
+// R4: hold
+a_hold: assert property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !$past(load) && !$past(en) |-> count == $past(count) && !wrap);
+
+// R5: wrap exactly after a wrap-around step
+a_wrap_set: assert property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !$past(load) && $past(en)
+    && (($past(up) && $past(count) == 8'hFF) || (!$past(up) && $past(count) == 8'h00)) |-> wrap);
+a_wrap_only: assert property (@(posedge clk) disable iff (!rst_n)
+    wrap |-> $past(rst_n) && !$past(load) && $past(en)
+    && (($past(up) && count == 8'h00) || (!$past(up) && count == 8'hFF)));
+
+// Coverage goals: these must be reachable, otherwise the checks above prove little
+c_wrap_up: cover property (@(posedge clk) disable iff (!rst_n) wrap && count == 8'h00);
+c_wrap_down: cover property (@(posedge clk) disable iff (!rst_n) wrap && count == 8'hFF);
+c_load_over_count: cover property (@(posedge clk) disable iff (!rst_n) load && en ##1 count == 8'h80);
