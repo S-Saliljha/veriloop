@@ -143,7 +143,7 @@ veriloop/   judge (judge, formal, equiv, safety), SVA subset (sva_subset, refsem
 designs/    fifo, rr_arbiter, uart_tx, apb_timer
 examples/   updown_counter: the worked example of docs/ADDING_A_DESIGN.md (not a benchmark; no reported number uses it)
 results/    committed reports; HISTORY.md is the decision log
-docs/       ARCHITECTURE, STUDY_GUIDE, RESUME (frozen numbers), ADDING_A_DESIGN, ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS,
+docs/       ARCHITECTURE, RESUME (frozen numbers), ADDING_A_DESIGN, ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS,
             lessons/
 tests/      269 tests (unit, differential, offline end-to-end)
 ```
