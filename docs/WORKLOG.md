@@ -1984,3 +1984,50 @@ message carries a Co-Authored-By or Claude-Session line from now on (this entry'
   Afterwards, when GitHub looks right, the owner moves `..\repo-backup.git` and `..\repo-clean.git` out of the project folder
   (kept, not deleted). `..\before-reconcile.bundle` and `..\private\` are also outside the repo.
   GitHub was only read (`fetch`, `ls-remote`); nothing was sent.
+
+### 2026-12-02 10:35 IST: CI fix reviewed (reviewer 2026-12-01 18:50): the README's offline commands on a fresh clone; documented, NOT fixed
+- **Setup.** `git clone --no-local` of main (91d736a) into `%TEMP%\vlc3`, clean venv from requirements.txt (pyslang 12.2.0, pytest
+  9.2.0), tools loaded. Every command ran through `hide_cli.py` (session scratchpad): it makes `open`, `os.stat`, `os.listdir`,
+  `os.scandir`, `Path.exists/is_file/is_dir` and `os.path.exists/isfile/isdir` fail for anything under
+  `C:\Users\jhash\Desktop\Veriloop` (stronger than the earlier wrapper, which only hid `Path.exists`; a command that opened the
+  author's file directly could have succeeded then). Self-test: open, read_text, listdir, scandir blocked, exists False; the
+  clone's own README readable. Limits: subprocesses (yosys, iverilog) are not covered; none was handed a recorded path.
+- **What README "Reproduce" and RUNNING_CAMPAIGNS name that is offline:** `rescore`, `rescore --split-terms`, `helper-cap`,
+  `formal`, `baseline`, `golden-reference` (RUNNING_CAMPAIGNS names only baseline, gen-sva and campaign). Also run, because the
+  reviewer named them as the same bug class: `union-report`, `v3-summary`, `indicators`, `route-d-render`, `oracle-audit`,
+  `repair-report`, `repair-compare`, `posthoc-judge`. Not run: model calls, `xsim-check`, `repair-plan`, `bugs-check`,
+  `assumptions-check`, `golden-reference` (no one-design form; the ruling asks only a spot check).
+- **Results (exit code, time; outputs in the scratchpad `recon\repro\`).**
+  works: `rescore` 1123-213337_campaign (0, 1 s; report byte-identical to T0's baseline report, 79/344), 1124-000551 (0; 147/301 as
+  RESUME), 1119-120251 (0; 35/60 and 94/125 as HISTORY), 1113-204019 and 1117-171531 (0; no error, numbers not compared);
+  `repair-report` q2_cerebras, q1_cerebras, q1_nvidia, q2_nvidia, p5_groq (0); `repair-compare` q2 pair (0);
+  `posthoc-judge results/p5_nvidia` (0, 483 s); `formal designs/uart_tx` (0, 131 s; 13 PROVEN, 13 vacuity and 4 covers REACHED);
+  `baseline --designs fifo` (0, 96 s; fifo 33/33); `indicators results/1118-101140_campaign` (0; the two committed matrices).
+  fail on a recorded `runs/` path: `rescore --split-terms` (1123-213337 and 1118-101140; `gated.props` of a `..._gensva_...` sample
+  folder); `route-d-render`, `oracle-audit` (1118-101140; `gated.props`); `helper-cap` 1123-213337 (`gated.props`);
+  `union-report` 1118-101140 (`runs/rr_arbiter/1118-101509_campaign/kill_matrix.json`); `v3-summary` APB (`runs/apb_timer/
+  1123-234353_routed_dev/kill_matrix.json`); `indicators` 1123-213337 (`runs/apb_timer/1123-221351_campaign_dev/kill_matrix.json`),
+  and 1124-000551 and 1119-120251 (FileNotFoundError on a recorded matrix, seen on the rerun).
+- **My slips, caught by reading the logs.** First `oracle-audit designs/rr_arbiter` was a wrong argument (it takes campaign
+  folders); redone with `results/1118-101140_campaign`: still fails on `gated.props`. Two `indicators` runs in the second batch
+  failed with FileExistsError because results folders have second resolution and the runs finished within one second (a
+  harness artefact, not recorded paths); rerun 3 s apart gave the real FileNotFoundError. Batch 2 summary (`_summary2.txt`)
+  therefore shows exit 1 for lines 25-26 for that reason; the table in README uses the rerun.
+- **Size of what the failing tools need** (`measure_runs.py` over every committed results `*.json`): 286 distinct recorded run
+  folders (233 exist in the author's copy). Files: `kill_matrix.json` 7,314 KB in total (campaign 1,133; campaign_dev 917;
+  routed 902; routed_dev 825; split 2,764; hcap 98; killaudit 81; other 595), `gated.props` 475 KB and `response_*.txt` 737 KB in
+  115 sample folders. Whole folders: about 56 GB. Code sites that open a recorded path: `union._load_matrix`,
+  `v3_summary` (kill matrices), `helper_cap`, `split_rescore`, `route_d`, `route_d_driver` (`run_dir`, `gated.props`), `audit`.
+- **Decision (ruling item 3): no fix.** The fix would touch 7 modules (not "the same two lines"), and the data is 7.3 MB of
+  kill-matrix JSON in ~120 folders plus ~1.2 MB of text in 115 sample folders, i.e. about 230 new `.gitignore` exceptions (one per folder), and
+  gated.props/response files are text, not JSON. I did not try to see whether further files in those folders are needed after
+  the first one is found (I cannot check that without committing the data). Options for the reviewer, none taken:
+  (a) `resolve_recorded` at the ~9 sites + commit only the files listed above; (b) the same, but the tools first look at a
+  small copy inside `results/<campaign>/` (needs a code change per tool and new files in `results/`); (c) leave as documented.
+  No frozen file, seal, number or design changed.
+- **README.** Reproduce comments changed (`rescore` works on a fresh clone; `--split-terms` and `helper-cap` need the author's
+  `runs/`); new subsection "What works on a fresh clone" with the table above, "Not run" line, and what can be re-scored from
+  committed files alone (plain `rescore`, cassettes under `results/`); test count 269 -> 270 (two places; the fallback test of
+  12-01). docs/ARCHITECTURE.md (Cassettes bullet): one sentence that split, helper-cap and some reports also read `runs/`.
+- `ruff check` / `ruff format --check`: clean. Scratch clone removed. Not pushed. NEXT_STEPS.md (reviewer's, uncommitted, +72
+  lines) left as it is and not committed in this commit.

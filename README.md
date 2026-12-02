@@ -105,22 +105,51 @@ Load the tools first (Windows: `. C:\oss-cad-suite\oss-cad-suite\environment.ps1
 
 ```
 pip install -r requirements.txt
-python -m pytest -q                                          # 269 tests
+python -m pytest -q                                          # 270 tests
 python -m veriloop baseline                                  # testbench / reference / ablation kill matrices
 python -m veriloop golden-reference                          # prove every reference assertion
 python -m veriloop formal designs/uart_tx                    # one design's proofs
 python -m veriloop campaign --models cerebras:gpt-oss-120b --designs apb_timer --samples 8 --no-repair \
     --arm APB-E2 --grammar v5 --spec spec_v2.md --mode whole --max-tokens 20000          # route A (needs an API key)
 python -m veriloop route-d results/<campaign> --models cerebras:gpt-oss-120b --arm D --max-tokens 20000
-python -m veriloop rescore results/<campaign> --split-terms                              # offline
+python -m veriloop rescore results/<campaign>                                            # offline; works on a fresh clone
+python -m veriloop rescore results/<campaign> --split-terms                              # offline; needs the author's runs/ (below)
 python -m veriloop repair-run designs/apb_timer --model cerebras:gpt-oss-120b --judge full --max-tokens 20000 --out results/<name>
-python -m veriloop helper-cap results/<campaign> --cap 8                                 # offline sensitivity
+python -m veriloop helper-cap results/<campaign> --cap 8                                 # offline; needs the author's runs/ (below)
 ```
 
 API keys live in environment variables only (`CEREBRAS_API_KEY`, `NVIDIA_API_KEY`, `GROQ_API_KEY`, ...). Every model
-call is recorded to a cassette, so the offline commands re-score finished runs without the API. More in
+call is recorded to a cassette, so `rescore` re-scores a finished run without the API. More in
 [`docs/RUNNING_CAMPAIGNS.md`](docs/RUNNING_CAMPAIGNS.md). To add your own design, see
 [`docs/ADDING_A_DESIGN.md`](docs/ADDING_A_DESIGN.md).
+
+### What works on a fresh clone
+
+Run on 2026-12-02 in a fresh clone (clean virtual environment) with the author's own repository folder made unreadable to
+the program, so nothing could be found by accident (details and every output: `docs/WORKLOG.md`). Many results files record
+the location of their run folders as absolute paths on the author's machine, and `runs/` is not committed (only the five
+`uart_tx` kill-matrix audits and two dev kill matrices are tracked). A command that follows such a path needs those files.
+
+| Command | Fresh clone | What was run |
+|---|---|---|
+| `rescore results/<campaign>` (replays the recorded model answers from the cassettes in `results/<campaign>/cassettes`, no API) | works | 5 folders: `1123-213337_campaign` (79/344, byte-identical to the earlier baseline report), `1124-000551_campaign` (147/301 as in RESUME), `1119-120251_campaign` (35/60 and 94/125 as in HISTORY), `1113-204019_campaign`, `1117-171531_campaign` (ran without error; numbers not compared) |
+| `repair-report`, `repair-compare` | works | `q1_cerebras`, `q1_nvidia`, `q2_cerebras`, `q2_nvidia`, `p5_groq`; compare of the two `q2` folders |
+| `posthoc-judge results/p5_nvidia` | works | 8 min; re-judges the recorded candidates |
+| `formal designs/uart_tx`, `baseline --designs fifo` | works | 13 asserts PROVEN (2 min); fifo 33/33 (96 s). One design each; the full `baseline` was not repeated, and `golden-reference` was not run (it has no one-design form) |
+| `indicators results/1118-101140_campaign` | works | its two dev kill matrices are committed |
+| `indicators` on any other folder | needs the author's `runs/` | `1123-213337_campaign`, `1124-000551_campaign`, `1119-120251_campaign`: FileNotFoundError on a recorded `kill_matrix.json` |
+| `rescore ... --split-terms` | needs the author's `runs/` | 2 folders: FileNotFoundError on `runs/<design>/<sample folder>/gated.props` |
+| `helper-cap`, `route-d-render`, `oracle-audit` | needs the author's `runs/` | same error (`gated.props`) |
+| `union-report`, `v3-summary` | needs the author's `runs/` | FileNotFoundError on a recorded `kill_matrix.json` |
+
+Not run: everything that calls a model (`gen-sva`, `campaign`, `route-d`, `repair-run`; needs an API key), `xsim-check`
+(needs Vivado), `repair-plan`, `bugs-check`, `assumptions-check`.
+
+So the finished runs can be re-scored from committed files alone with plain `rescore` (the cassettes are in `results/`).
+The splitting, route-D rendering, helper-cap, oracle-audit, union and summary tools cannot. The committed results record
+286 run folders under `runs/`; in the author's copy, their `kill_matrix.json` files add up to about 7 MB and their
+`gated.props` and reply texts to about 1 MB, while the folders as a whole are about 56 GB of simulator and formal output.
+The headline numbers in `docs/RESUME.md` are not affected: they are frozen text, each with its results folder.
 
 ## What is NOT claimed
 
@@ -145,5 +174,5 @@ examples/   updown_counter: the worked example of docs/ADDING_A_DESIGN.md (not a
 results/    committed reports; HISTORY.md is the decision log
 docs/       ARCHITECTURE, RESUME (frozen numbers), ADDING_A_DESIGN, ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS,
             lessons/
-tests/      269 tests (unit, differential, offline end-to-end)
+tests/      270 tests (unit, differential, offline end-to-end)
 ```

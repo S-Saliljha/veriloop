@@ -183,6 +183,8 @@ rendered request). Route B, by contrast, feeds counterexamples from the referenc
 
 * **Cassettes.** Every request and raw reply (tokens, finish reason) is appended to a cassette. Offline commands
   (`rescore`, `split`, `helper-cap`, reports) replay them without the API, and a replay is faithful: a cut-off reply stays cut off.
+  Not all of them run on a fresh clone: `split`, `helper-cap` and some reports also read run folders under `runs/`, which is
+  not committed (README, "What works on a fresh clone").
 * **Typed errors.** RATE_LIMIT, AUTH, NETWORK, TIMEOUT, SERVER, SPEND_CAP, TRUNCATED, ... with the API key scrubbed from
   every message. They are **infrastructure, never model failures**.
 * **Truncation.** A reply that ends with `finish_reason = length` hit *our* token budget (mostly hidden reasoning). It raises
