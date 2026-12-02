@@ -26,3 +26,7 @@ __pycache__/
 # Everything the reports need (cassettes, per-case result JSONs, report.md) is committed.
 results/**/work/
 results/**/_cases/
+
+# Working notes, kept locally (not published)
+docs/NEXT_STEPS.md
+docs/WORKLOG.md
