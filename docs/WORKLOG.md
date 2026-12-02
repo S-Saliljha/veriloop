@@ -145,11 +145,11 @@ first; route B doesn't), not a provider failure and not a scored model failure.
 **Files touched:** `docs/ITERATIONS.md` (run entry), `docs/WORKLOG.md`.
 **Uncertain / new:** route-A formal-tool errors on rr_arbiter R3/R6 properties (gpt-oss s0, gemma s0, s1); may explain part of the R6 blind spot. Not investigated.
 
-### 2026-11-14 02:25 IST (approx.): committed the campaign results folder (56c5255)
+### 2026-11-14 02:25 IST (approx.): committed the campaign results folder (b6b4bc3)
 
 **Command:** `git add results/1113-204019_campaign; git commit -m "campaign 1113-204019: results"` (NEXT_STEPS item 1).
 **Checked first:** regex scan of the folder for key-like strings (nvapi-, gsk_, AIza, sk-or-, Bearer): none.
-**Commit:** 56c5255, results folder only. The commit message says the route-B rows in report.md use pre-fix accounting.
+**Commit:** b6b4bc3, results folder only. The commit message says the route-B rows in report.md use pre-fix accounting.
 **Still uncommitted:** route-B accounting code + tests, `results/HISTORY.md`, `CLAUDE.md`, `docs/ITERATIONS.md`, `docs/WORKLOG.md`. `docs/NEXT_STEPS.md` stays untracked (the reviewer's file).
 **Next (owner to confirm):** align route B with NEXT_STEPS item 2 (dropped in its own column, offline ProviderError test, all-infra samples left out of the pooled rate), fix the duplicate-label bug, recover Gemma uart_tx s1 by cassette replay, re-score without API calls, then NEXT_STEPS item 3 (the `$past`-depth finding in HISTORY.md).
 
@@ -254,12 +254,12 @@ The entry above is headed 09:20 IST by mistake; it was written at 08:59 IST (sys
 
 **Waiting on:** `1114-084821_rescore` (uart_tx kill matrix, 8 of 25 mutants at 09:00).
 
-### 2026-11-14 09:08 IST: committed route-B work (2b99906) and gate corpus (73203e4)
+### 2026-11-14 09:08 IST: committed route-B work (5a737e9) and gate corpus (e66f462)
 
 **Owner asked:** commit the working tree changes.
 **Commits:**
-- `2b99906` route B: four-outcome accounting, duplicate-label fix, offline rescore. Contents: `veriloop/{gen_sva,campaign,__main__}.py`, `tests/test_llm_pipelines.py`, CLAUDE.md, HISTORY.md, ITERATIONS.md, WORKLOG.md. Suite at that state: 71 passed.
-- `73203e4` gate sweep: corpus + `tests/test_gate_corpus.py`. **Not run yet**; expected to fail until the item-0 fix.
+- `5a737e9` route B: four-outcome accounting, duplicate-label fix, offline rescore. Contents: `veriloop/{gen_sva,campaign,__main__}.py`, `tests/test_llm_pipelines.py`, CLAUDE.md, HISTORY.md, ITERATIONS.md, WORKLOG.md. Suite at that state: 71 passed.
+- `e66f462` gate sweep: corpus + `tests/test_gate_corpus.py`. **Not run yet**; expected to fail until the item-0 fix.
 
 **Left out on purpose:**
 - `results/1114-084821_rescore/`: still running (no report.md yet). To be committed alone when it finishes, as the reviewer ruled.
@@ -281,7 +281,7 @@ The entry above is headed 09:20 IST by mistake; it was written at 08:59 IST (sys
 6. Item-0 rescore with route-A replay of all samples and the per-reason breakdown.
 7. HISTORY and commits.
 
-### 2026-11-14 09:58 IST: rescore 1114-084821 finished and committed (06eb8af); ITERATIONS entry
+### 2026-11-14 09:58 IST: rescore 1114-084821 finished and committed (9b8583c); ITERATIONS entry
 
 **Command (background since 08:48):** `python -m veriloop rescore results\1113-204019_campaign --replay uart_tx nvidia:google/gemma-4-31b-it 1 45-55`. Exit 0.
 **Outcome:**
@@ -291,7 +291,7 @@ The entry above is headed 09:20 IST by mistake; it was written at 08:59 IST (sys
 - Route-B pools are in ITERATIONS.
 
 **Checked first:** key scan of the folder, 0 hits.
-**Commit:** 06eb8af (the folder only).
+**Commit:** 9b8583c (the folder only).
 **Files touched:** `docs/ITERATIONS.md`, `docs/WORKLOG.md` (uncommitted).
 **Next:** sweep test before the fix.
 
@@ -411,14 +411,14 @@ The 4 `->` properties (gpt-oss R3) are now accepted and compile. No other corpus
 **Files touched:** `veriloop/campaign.py`, `tests/test_llm_pipelines.py`, `results/HISTORY.md` (time-limit and gate-bug entries), `docs/ITERATIONS.md`.
 **Started:** full suite (background), before committing item 0.
 
-### 2026-11-14 11:28 IST: full suite 89 passed; item 0 committed (b07f14e) and rescore folder committed (16c020b)
+### 2026-11-14 11:28 IST: full suite 89 passed; item 0 committed (d6e55f9) and rescore folder committed (ec4b31b)
 
 **Command:** `python -m pytest -q` (background): **89 passed**, 0 failed, 504 s.
 **Commits:**
-- `b07f14e` item 0: gate/compiler fix, golden PDR limit 600 s + per-check timing, set-aside reasons, lower-bound rows, `rescore --route-a-all`, tests and docs.
-- `16c020b` `results/1114-102431_rescore` only (key scan: 0 hits).
+- `d6e55f9` item 0: gate/compiler fix, golden PDR limit 600 s + per-check timing, set-aside reasons, lower-bound rows, `rescore --route-a-all`, tests and docs.
+- `ec4b31b` `results/1114-102431_rescore` only (key scan: 0 hits).
 
-**Dead end:** the first attempt at the 16c020b commit failed. The double quotes in the PowerShell here-string message broke argument passing (git read part of the message as a pathspec). Re-done with `git commit -F <file>`. Nothing was lost; the folder stayed staged.
+**Dead end:** the first attempt at the ec4b31b commit failed. The double quotes in the PowerShell here-string message broke argument passing (git read part of the message as a pathspec). Re-done with `git commit -F <file>`. Nothing was lost; the folder stayed staged.
 **State:** working tree clean except `docs/NEXT_STEPS.md` (the reviewer's, untracked) and this entry.
 **Next in the reviewer's queue:** item 3 (`xsim-check`, needs Vivado; the owner may run it), item 4 (small repair campaign).
 
@@ -578,9 +578,9 @@ Any difference gets mutant IDs and an explanation before anything else.
 ### 2026-11-14 12:40 IST: committed the 12:05 ruling in three parts
 
 **Commits:**
-- `69b5d3b`: monitor X semantics (simulation branch) + X regression test.
-- `2297ec7`: testbench reset race fix (all three) + HISTORY (X/race, `$past` addendum) + ITERATIONS + WORKLOG.
-- `4f2cee8`: `results/1114-122014_baseline` (key scan: 0 hits).
+- `965f32f`: monitor X semantics (simulation branch) + X regression test.
+- `f22de78`: testbench reset race fix (all three) + HISTORY (X/race, `$past` addendum) + ITERATIONS + WORKLOG.
+- `e801c4c`: `results/1114-122014_baseline` (key scan: 0 hits).
 
 **State:** working tree clean except `docs/NEXT_STEPS.md` (the reviewer's) and this entry.
 **Still open (11:35 ruling, "do after this"):**
@@ -619,7 +619,7 @@ Then item 4 (small repair campaign). Phase 2 stays locked until items 0-3 are re
 ### 2026-11-14 21:43 IST: read NEXT_STEPS 21:30 (old item 4 cancelled; P4b first); P4b (a) and (d) done (uncommitted)
 
 **Read:** NEXT_STEPS 21:30.
-- New rule: quote commit hashes only from `git log`. Noted: my summary at 21:05 quoted `fc4a06f`; the real commit is `d542fde`.
+- New rule: quote commit hashes only from `git log`. Noted: my summary at 21:05 quoted `fc4a06f`; the real commit is `90187e7`.
 - Queue: P4b (a, d, e, then b for review before freezing, then c) -> P5 on three designs -> freeze v1 -> Phase 2.
 
 **(a) Files touched:**
@@ -656,7 +656,7 @@ Then item 4 (small repair campaign). Phase 2 stays locked until items 0-3 are re
 ### 2026-11-14 21:54 IST: full suite 101 passed; committed P4b (a, d, e)
 
 **Command:** `python -m pytest -q`: 101 passed, 526 s.
-**Commit (from git log):** `3ba92d5`.
+**Commit (from git log):** `ef80d52`.
 **Next:** P4b (b), draft realistic bugs and log them for the reviewer before freezing.
 
 ### 2026-11-14 21:55 IST: P4b (b) DRAFT realistic bugs written (19); checker added; check running (uncommitted, NOT frozen)
@@ -723,7 +723,7 @@ Every draft compiles with the same ports, is caught by the FULL visible judge, a
 ### 2026-11-14 22:19 IST: full suite 103 passed; committed P4b (b) drafts + bugs-check + escape log
 
 **Command:** `python -m pytest -q`: 103 passed, 521 s.
-**Commit (from git log):** `918f8b3 P4b (b): 19 DRAFT realistic bugs, bugs-check, judge-escape log`.
+**Commit (from git log):** `b89e21a P4b (b): 19 DRAFT realistic bugs, bugs-check, judge-escape log`.
 **Waiting on:** the reviewer to check the 19 drafts before freezing; a ruling on the two judge gaps (RB_ARB_4, RB_UART_6) and the two uart_tx spec reset gaps. Then P4b (c).
 
 ### 2026-11-14 23:15 IST: 22:45 review applied: RB_ARB_3 replaced, measured sizes, LF hashing, duplicate check, freeze tool, RESET_ONLY_DIFFERENCE (uncommitted; not frozen yet)
@@ -781,7 +781,7 @@ Every draft compiles with the same ports, is caught by the FULL visible judge, a
 ### 2026-11-14 23:42 IST: full suite 106 passed; committed the frozen bugs + RESET_ONLY_DIFFERENCE
 
 **Command:** `python -m pytest -q`: 106 passed, 758 s.
-**Commit (from git log):** `53fc5cd P4b (b) frozen: 19 realistic bugs; duplicate check; RESET_ONLY_DIFFERENCE`.
+**Commit (from git log):** `c22b59c P4b (b) frozen: 19 realistic bugs; duplicate check; RESET_ONLY_DIFFERENCE`.
 **Next:** P4b (c), propose a frozen weakened judge per design for the reviewer.
 
 ### 2026-11-15 00:01 IST: P4b (c) ruling read; repair-plan tool built (uncommitted); eligibility run starting
@@ -836,11 +836,11 @@ Every draft compiles with the same ports, is caught by the FULL visible judge, a
 ### 2026-11-15 00:45 IST: full suite 109 passed; committed the frozen repair plans. STOPPED: usage limit reached
 
 **Command:** `python -m pytest -q`: 109 passed, 834 s.
-**Commit (from git log):** `16094ed P4b (c): frozen repair plans (full vs weak_ablation judges)`.
+**Commit (from git log):** `e86156d P4b (c): frozen repair plans (full vs weak_ablation judges)`.
 **NOT started (all of the 01:05 URGENT finding is still open):** `finish_reason` in llm.py/cassettes and typed TRUNCATED (gen_sva, repair, campaign RETRYABLE, report); rescore of the campaign with gpt-oss uart_tx s0 = TRUNCATED (expected route A 42/50 = 84
-### 2026-11-15 00:45 IST: full suite 109 passed; committed the frozen repair plans (16094ed). STOPPED: usage limit reached
+### 2026-11-15 00:45 IST: full suite 109 passed; committed the frozen repair plans (e86156d). STOPPED: usage limit reached
 
-**Command:** `python -m pytest -q`: 109 passed, 834 s. **Commit (from git log):** `16094ed`.
+**Command:** `python -m pytest -q`: 109 passed, 834 s. **Commit (from git log):** `e86156d`.
 **NOT started (the whole 01:05 URGENT finding is still open):**
 - `finish_reason` in llm.py, Completion and cassettes; typed TRUNCATED (infrastructure) in gen_sva (status, in RETRYABLE), repair, campaign report; a test with a scripted truncated reply.
 - Rescore of the campaign into a new folder with gpt-oss uart_tx s0 = TRUNCATED, excluded from pooling (expected route A 42/50 = 84 percent, n = 2; Gemma unchanged).
@@ -853,7 +853,7 @@ Note: the entry just above the last one is cut off mid-sentence (a shell formatt
 
 ### 2026-11-15 09:15 IST: truncation fix (01:05 URGENT finding, items 1-2): typed TRUNCATED end to end (uncommitted)
 
-**Context:** the owner said "continue" after the usage-limit pause; the suite from before had passed 109/109 and the plans were committed (16094ed).
+**Context:** the owner said "continue" after the usage-limit pause; the suite from before had passed 109/109 and the plans were committed (e86156d).
 **Files touched:**
 - `veriloop/llm.py`:
   - `Completion.finish_reason`; every cassette entry now records `finish_reason`.
@@ -909,7 +909,7 @@ Note: the entry just above the last one is cut off mid-sentence (a shell formatt
 ### 2026-11-15 09:55 IST: full suite 117 passed; committed the truncation fix and the rescore folder
 
 **Command:** `python -m pytest -q`: 117 passed, 731 s.
-**Commits (from git log):** `9e5e407` truncation fix + tests + HISTORY/ITERATIONS/WORKLOG; `d26e543` `results/1115-091512_rescore` (key scan 0 hits).
+**Commits (from git log):** `720a75b` truncation fix + tests + HISTORY/ITERATIONS/WORKLOG; `8cfd2e0` `results/1115-091512_rescore` (key scan 0 hits).
 **Done from the 01:05 URGENT finding:** items 1, 2, 5, 6 and the provider check (4, first half). Item 3: s0 was not re-run.
 **Open, needs a ruling before any P5 API call:** the shared repair reply budget (item 4, second half). The measurement shows retries grow with each earlier reply; uart_tx cannot run 3 attempts on Groq's 8k tier at any budget. Candidate: standalone retries (budget 4,310, both models). Not built, not chosen. See the 'repair request sizes' entry above and HISTORY 2026-11-15.
 **Other open items:** none from the reviewer's earlier queues. P5 itself is blocked on the budget ruling and needs the owner's approval for API use (commands and time estimate to be given first).
@@ -979,9 +979,9 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **API usage so far today:** 6 calibration + 8 (invalid pilot 1) + 3 successful (pilot 2) + 12 failed TLS calls (no tokens spent).
 **Next:** full suite, commit (code; docs; the two pilot folders, pilot 1 documented as invalid), then P5 commands and time estimate for the owner. No P5 call has been made.
 
-### 2026-11-15 12:00 IST: full suite 125 passed; committed r2 + runner + path fixes (c3c737c) and the pilot data (0957f3c). P5 not started; commands and estimate below
+### 2026-11-15 12:00 IST: full suite 125 passed; committed r2 + runner + path fixes (0520352) and the pilot data (a358215). P5 not started; commands and estimate below
 
-**Command:** `python -m pytest -q`: 125 passed, 866 s. **Commits (from git log):** `c3c737c` code, tests, HISTORY/ITERATIONS/WORKLOG; `0957f3c` pilot data (cassettes, per-case result files, calibration only; the raw `work/` and `_cases/` folders, about 50 MB, stay untracked as for runs/). Key scans: 0 hits.
+**Command:** `python -m pytest -q`: 125 passed, 866 s. **Commits (from git log):** `0520352` code, tests, HISTORY/ITERATIONS/WORKLOG; `a358215` pilot data (cassettes, per-case result files, calibration only; the raw `work/` and `_cases/` folders, about 50 MB, stay untracked as for runs/). Key scans: 0 hits.
 **P5 plan (not started; needs the owner's go-ahead):** both models, both judges, all eligible cases of the frozen plans, 3 attempts, reply budget 4,800 for both.
 - Case-runs per model: full 37 (fifo 12, rr_arbiter 12, uart_tx 13) + weak_ablation 20 (fifo 9, rr_arbiter 2, uart_tx 9) = 57.
 - **One `--out` folder per model** (checkpoints are keyed by design/judge/case, not by model, so a shared folder would make the second model skip every case).
@@ -1020,20 +1020,20 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Open for the reviewer:** (1) low-reasoning-effort re-run for the 7 truncated case-runs (needs a ruling, a new labelled run, a re-pilot, and fresh Groq quota); (2) Gemma on NVIDIA (overnight, owner's go-ahead; its quota is separate); (3) ROR_003_L52 retry after the quota resets; (4) weak RB_UART_7: real attempt 1 failed, attempt 2 hit the rate limit: left as infrastructure, not re-drawn.
 **Running (background):** full suite.
 
-### 2026-11-15 18:35 IST: full suite 126 passed; committed the repair-report tool (2001dac) and the P5 gpt-oss data (39c1e9b)
+### 2026-11-15 18:35 IST: full suite 126 passed; committed the repair-report tool (df083f1) and the P5 gpt-oss data (6db8bc9)
 
-**Command:** `python -m pytest -q`: 126 passed, 858 s. **Commits (from git log):** `2001dac` report tool, test, HISTORY/ITERATIONS/WORKLOG; `39c1e9b` `results/p5_groq` (cassettes, per-case result files, report.md; raw work folders untracked).
+**Command:** `python -m pytest -q`: 126 passed, 858 s. **Commits (from git log):** `df083f1` report tool, test, HISTORY/ITERATIONS/WORKLOG; `6db8bc9` `results/p5_groq` (cassettes, per-case result files, report.md; raw work folders untracked).
 **Dead end (harmless):** a `du` over the raw work folders ran past the 120 s tool limit and was stopped.
 **State:** nothing from the owner's queue is half-done. Waiting on: (1) reviewer ruling on the low-reasoning-effort re-run for the 7 truncated uart_tx case-runs (needs fresh Groq quota); (2) the owner's go-ahead for Gemma on NVIDIA (about 6-9 h); (3) the one pending retry after the Groq daily quota resets: uart_tx weak ROR_003_L52 (`repair-run designs/uart_tx --model groq:openai/gpt-oss-120b --judge weak_ablation --cases ROR_003_L52 --max-tokens 4800 --out results\p5_groq --retry-infra`).
 
 ### 2026-11-15 20:04 IST: owner said "Yes, start Gemma": P5 Gemma run on NVIDIA STARTED
 
-**Read first:** NEXT_STEPS (unchanged since 10:30). Tree clean at `a8ceeca`.
+**Read first:** NEXT_STEPS (unchanged since 10:30). Tree clean at `9cb5e1c`.
 **Command (API, background; NVIDIA_API_KEY loaded into the process from the User environment, never printed):** `foreach designs fifo, rr_arbiter, uart_tx; foreach judge full, weak_ablation: python -m veriloop repair-run designs/<d> --model nvidia:google/gemma-4-31b-it --judge <j> --max-tokens 4800 --out results\p5_nvidia`.
 **Same conditions as gpt-oss:** frozen plans (full 37 + weak 20 = 57 case-runs), 3 attempts, prompt r2, reply budget 4,800 for both models. Separate `--out` folder (checkpoints are not keyed by model).
 **Expectations:** slow (NVIDIA queues minutes per call; client timeout 10 min, at most 2 timeouts per request); about 6-9 h. Provider errors and cut-off replies are infrastructure. No tests or other heavy jobs while it runs. Certificate checking stays on.
 
-### 2026-11-15 20:20 IST: read the 20:15 rulings; bounds report + HISTORY findings + .gitignore done while Gemma runs; commit 7596985
+### 2026-11-15 20:20 IST: read the 20:15 rulings; bounds report + HISTORY findings + .gitignore done while Gemma runs; commit 1679a0d
 
 **Read:** NEXT_STEPS 20:15 (rulings 1-6). Ruling 6: no code edits to the repair path while Gemma runs. I kept to that: the repair path (`repair.py`, `repair_plan.py`, the runner) is untouched; the Gemma process loaded its modules at the start. The only code changes are a NEW module `veriloop/repair_report.py` and the one-line CLI switch in `veriloop/__main__.py` (report only). The old `repair_plan.repair_report` is left in place until Gemma ends, then to be deleted (cleanup after the run).
 **Done:**
@@ -1071,9 +1071,9 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Files:** `veriloop/repair_report.py` `combined_report` + CLI `repair-compare`; the old `repair_plan.repair_report` removed (the old test of it replaced by `tests/test_repair_report.py` tests); `results/p5_nvidia/report.md` and `results/p5_combined.md` generated by the tools; `results/HISTORY.md`, `docs/ITERATIONS.md`.
 **Open:** the full suite (starting now); then commits; the gpt-oss ROR_003_L52 retry waits for the Groq daily quota; weak RB_UART_7 (gpt-oss) stays infrastructure (a real attempt exists).
 
-### 2026-11-16 10:10 IST: full suite 135 passed; committed the network guard + combined report (8f7b1e1) and the Gemma P5 data (9985c14)
+### 2026-11-16 10:10 IST: full suite 135 passed; committed the network guard + combined report (54d36f3) and the Gemma P5 data (6bcd896)
 
-**Command:** `python -m pytest -q`: 135 passed, 959 s (nothing else was running). **Commits (from git log):** `8f7b1e1` code, tests, HISTORY/ITERATIONS/WORKLOG; `9985c14` `results/p5_nvidia` (cassettes, per-case result files incl. .failedN archives, report.md) and `results/p5_combined.md`. Raw work folders are ignored. Key scan: 0 hits.
+**Command:** `python -m pytest -q`: 135 passed, 959 s (nothing else was running). **Commits (from git log):** `54d36f3` code, tests, HISTORY/ITERATIONS/WORKLOG; `6bcd896` `results/p5_nvidia` (cassettes, per-case result files incl. .failedN archives, report.md) and `results/p5_combined.md`. Raw work folders are ignored. Key scan: 0 hits.
 **State:** P5 is complete for both models, except gpt-oss uart_tx weak `ROR_003_L52` (needs Groq's daily quota, then `repair-run designs/uart_tx --model groq:openai/gpt-oss-120b --judge weak_ablation --cases ROR_003_L52 --max-tokens 4800 --out results\p5_groq --retry-infra`) and gpt-oss weak `RB_UART_7` (real attempt-1 failure; not re-drawn).
 **Queue after P5 (NEXT_STEPS "Queue"):** freeze v1: draft docs/RESUME.md numbers from committed results folders only, every number with n, CI and folder; the reviewer checks it. Then Phase 2 (P1 assumptions, P2 apb_timer ...). Not started.
 
@@ -1113,15 +1113,15 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 ### 2026-11-16 12:14 IST: full suite 136 passed (906 s); committing the review fixes and the audit data
 **Command:** `python -m pytest -q`: 136 passed, 0 failed (135 before + the audit test). RESUME's test count updated to 136 from this result.
 
-### 2026-11-16 12:14 IST: review fixes committed (46829b3, 481c301); docs/RESUME.md marked FROZEN v1 at commit 481c301
+### 2026-11-16 12:14 IST: review fixes committed (8e9c1ab, e350d71); docs/RESUME.md marked FROZEN v1 at commit e350d71
 
-**Commits (from git log):** `46829b3` code (audit.py, CLI, test), README, RESUME, HISTORY correction, ITERATIONS, WORKLOG; `481c301` the data folders (posthoc full judge, golden reference, xsim_check, p5_groq update, p5_combined). Suite: 136 passed. Key scans: 0 hits.
-**Item 7 (freeze):** `docs/RESUME.md` header now reads FROZEN v1, 2026-11-16, commit `481c301`; any later change to a number needs a HISTORY entry first.
+**Commits (from git log):** `8e9c1ab` code (audit.py, CLI, test), README, RESUME, HISTORY correction, ITERATIONS, WORKLOG; `e350d71` the data folders (posthoc full judge, golden reference, xsim_check, p5_groq update, p5_combined). Suite: 136 passed. Key scans: 0 hits.
+**Item 7 (freeze):** `docs/RESUME.md` header now reads FROZEN v1, 2026-11-16, commit `e350d71`; any later change to a number needs a HISTORY entry first.
 **State:** the reviewer's 11:20 list is complete (items 1-7). Open and not blocking: gpt-oss weak `RB_UART_7` (excluded as ruled); a low-effort gpt-oss re-run (optional future work, needs a ruling and quota); Phase 2 (APB timer) only if the owner asks.
 
 ### 2026-11-16 12:49 IST: owner: "read NEXT_STEPS.md; follow docs/V2_SPEC.md from step A": read both; starting A1-A4 (no API), then stopping at REVIEW GATE A
 
-**Read:** NEXT_STEPS 12:45 ("owner's decision: v1 item A, then v2 = B, C, G, H, and test D"; V2_SPEC.md is reviewer-owned, never edited by me; stop at every review gate) and the whole of docs/V2_SPEC.md (work order: A -> gate A; B+C -> gate BC; G -> gate G; D, H; F -> gate F; E -> gate E). Tree clean at bf330a1 apart from the two new reviewer files.
+**Read:** NEXT_STEPS 12:45 ("owner's decision: v1 item A, then v2 = B, C, G, H, and test D"; V2_SPEC.md is reviewer-owned, never edited by me; stop at every review gate) and the whole of docs/V2_SPEC.md (work order: A -> gate A; B+C -> gate BC; G -> gate G; D, H; F -> gate F; E -> gate E). Tree clean at efad56c apart from the two new reviewer files.
 **Scope of this turn:** step A only (A1 union.py, A2 formal sanity on rr_arbiter, A3 CLI + test, A4 HISTORY/ITERATIONS/RESUME section 9), then REVIEW GATE A. B onward is NOT started.
 **Data checked first (read-only):** `results/1115-091512_rescore/results.json` sections point to different kill-matrix folders (rr_arbiter: runs/rr_arbiter/1113-221531_campaign; uart_tx: runs/uart_tx/1114-085212_rescore; both exist locally and are the ones the section's heldout numbers came from). The uart_tx matrix still holds the gpt-oss s0 (TRUNCATED) detector; it is excluded by gen.status, as the spec says.
 **Choices made (V2_SPEC: "where a choice is not written, pick the simplest and log it"):** (1) besides single / all-pairs / all-samples, `both models` also reports the cross-model pairs (one sample from each model), labelled as an extra; (2) a sample detector with outcome INVALID counts as not killed and is counted and reported, and the spec's assertion (matrix killed/valid == results.json heldout) is enforced loudly, so an INVALID row stops the run instead of being absorbed; (3) A2 runs for rr_arbiter with gpt-oss (its samples differ most: 75/25/75), then Gemma if time allows.
@@ -1139,11 +1139,11 @@ The 2.2 chars/token estimate was far too pessimistic (it said 4,500 for the uart
 **Result:** `python -m pytest -q` (tools on PATH, nothing else running): **139 passed** (136 + the 3 union tests), 0 failed. Read from the task output file.
 **Interruption (logged as a dead end):** right after this, both the Bash and PowerShell tools returned "auto mode classifier gave no verdict (error)" (a transient failure of the safety check, not a refusal). Read-only file tools still worked, so this entry was written with the editor. The commit and RESUME section 9 follow once a shell works; nothing was committed or run in the meantime.
 
-### 2026-11-16 13:26 IST: step A committed (f2b8598); RESUME.md section 9 appended; REVIEW GATE A reached
+### 2026-11-16 13:26 IST: step A committed (45b97d9); RESUME.md section 9 appended; REVIEW GATE A reached
 
 **Interruption resolved:** the shell tools came back after the owner said "Continue now"; the working tree was exactly as left (nothing lost), `git status` showed only the step-A files.
-**Commit (from git log):** `f2b8598` (union.py, CLI, tests, `results/1116-125120_union`, HISTORY, ITERATIONS, WORKLOG). Suite: 139 passed. Key scan of the folder: 0 hits. NEXT_STEPS.md and V2_SPEC.md stay untracked (reviewer-owned).
-**A4:** HISTORY entry (before the RESUME change, as the freeze rule requires) and ITERATIONS entry committed in f2b8598; `docs/RESUME.md` section "9. Added after the freeze (2026-11-16)" appended with the union numbers, n, Wilson CIs, the share-the-mutants caveat, the folder and commit `f2b8598`. Nothing above section 9 was changed.
+**Commit (from git log):** `45b97d9` (union.py, CLI, tests, `results/1116-125120_union`, HISTORY, ITERATIONS, WORKLOG). Suite: 139 passed. Key scan of the folder: 0 hits. NEXT_STEPS.md and V2_SPEC.md stay untracked (reviewer-owned).
+**A4:** HISTORY entry (before the RESUME change, as the freeze rule requires) and ITERATIONS entry committed in 45b97d9; `docs/RESUME.md` section "9. Added after the freeze (2026-11-16)" appended with the union numbers, n, Wilson CIs, the share-the-mutants caveat, the folder and commit `45b97d9`. Nothing above section 9 was changed.
 **REVIEW GATE A. For the reviewer:** (1) union = best single sample in every cell (rr_arbiter gpt-oss 9/12, Gemma 7/12, both 9/12; uart_tx 21/25 for both); (2) never killed: uart_tx 4 as predicted, rr_arbiter 3 (all RTL line 34, the priority pointer's reset value, R1); (3) A2: the real formal kill matrix on the concatenated properties is set-equal to the OR for both models; (4) choices made: extra cross-model-pairs line; INVALID counts as not killed but the matrix-vs-results.json assertion stops the run (none occurred); A2 for both models. B, C, G, D, H, F, E are NOT started: waiting for the reviewer.
 
 ### 2026-11-16 13:46 IST: owner: "gate A approved, continue with B and C": read the gate-A review; follow-ups done; starting B1-B7 and C1-C9
@@ -1294,7 +1294,7 @@ A first commit of the smoke-test entries also staged the two reviewer-owned file
 **Fix 1:** XSim decided (probe in Vivado XSim: `$past(x,5)[0]`, `$past(x)[3]`, `$past(x,2)[7:4]`, `((x))[0]` all give VRFC 10-4982 syntax error; `$past(x[0],5)`, `$past(x[7:4],2)` compile) -> the gate REJECTS with "a bit-select after a sampled function is not allowed; write $past(tx_data[0], 5)" (also a select after $onehot(...) and after a parenthesised expression, with messages that say what is allowed; both grammars). Tests added to tests/test_gate_corpus.py (the 4 rejected forms, the parenthesised case, the accepted select-inside form compiles in Yosys); no differential leaf (rejected). Corpus rebuilt from ALL runs: 1,315 distinct items seen; old gate accepted 1,035 with 3 uncompilable (the three Nemotron frame properties); new gate accepts 1,032 with 0 uncompilable; `tests/data/gate_corpus/*.props` regenerated (97 / 456 / 479). HISTORY entry written with the s0 property and the Yosys error (`runs/uart_tx/1116-224559_gensva_nemotron-3-ultra-550b-a55b_s0/golden_formal/assert_a_r3_r5_frame/sby/sby.log`).
 **Rule 2** (one arm at a time; no kill matrix beside another heavy job) and **fix 3** (gpt-oss reply budget 20,000 in every v2 arm; E0c = baseline; E0b stays recorded) written to HISTORY and docs/E_GATE.md. Extra engineering for big budgets: the Cerebras client now also waits until its request's tokens fit in the remaining tokens/minute the last reply reported (30,000/min limit; a 20,000 reply budget would otherwise draw 429s), with a test.
 **Other changes:** `rescore --route-a-all` now keeps grammar/arm/prompt_version and runs the dev matrix too.
-**Full suite:** 224 passed (26m47s, alone on the machine). Commit `e730a98`.
+**Full suite:** 224 passed (26m47s, alone on the machine). Commit `5bd4f70`.
 **E0 replay (no API, idle machine):** `results/1117-104246_rescore`: arbiter 9/12 x3 (unchanged); uart_tx 2/25, 6/25, 2/25 = 10/75 (13%) vs 5, 6, 6 before. **The drop is an artifact of the replay's label-set rule**: the newly rejected frame property changes the rejected set, so the recorded fix answers of samples 0 and 2 no longer match and three properties the model had correctly fixed (`a_r1_idle_tx`, `a_r1_idle`, `a_r3_busy_rise`) are lost: 13% is a lower bound. Details and the proposed remedy (re-ask the gate-fix round for the 3 uart_tx samples: 3 small requests with only the gate errors, a new draw, needs your go) in ITERATIONS.
 **Not done:** E0c (needs the owner's go, alone on the machine); E1 not started; the 3-request fix-round re-ask (new model answers).
 
@@ -1412,7 +1412,7 @@ Code change: veriloop/indicators.py now resolves the driver's aliases (identical
 Not done: full test suite not rerun since the new tests; R3 summary not started.
 
 ### 2026-11-20 10:12 IST: correction to the entry above: indicators fix had a bug, now fixed
-Commit 1ab0aef claimed the indicators test passed; it did not: older results.json files have a list under "designs" and the new alias lookup called .get on it (AttributeError). Fixed with an isinstance check; tests/test_indicators.py now passes (1 passed). The route-D indicator numbers in the entry above came from the working path (routed folders have dict designs). A re-check run left one extra indicators folder (1120-101140_indicators, Nemotron routed run only); I could not delete it (blocked), so it stays and is committed as an ordinary run.
+Commit 13bb172 claimed the indicators test passed; it did not: older results.json files have a list under "designs" and the new alias lookup called .get on it (AttributeError). Fixed with an isinstance check; tests/test_indicators.py now passes (1 passed). The route-D indicator numbers in the entry above came from the working path (routed folders have dict designs). A re-check run left one extra indicators folder (1120-101140_indicators, Nemotron routed run only); I could not delete it (blocked), so it stays and is committed as an ordinary run.
 
 ### 2026-11-20 11:16 IST: full test suite after R2 and the indicators fix
 Command: python -m pytest -q. Outcome: 247 passed, 0 failed (13 warnings), 1 h 02 min (slower than the usual ~4 min because the route-D driver and end-to-end tests run Icarus/SymbiYosys). No code changed by this run. R2 is complete; R3 not started.
@@ -1449,16 +1449,16 @@ Next: item 3 (full suite, background), then item 4 (RESUME v2 draft), then stop 
 
 ### 2026-11-20 22:10 IST: NEXT_STEPS item 4: RESUME v2 section drafted (docs/RESUME.md section 10), for the reviewer
 Appended section 10 "v2 results (DRAFT)" (sections 1-9 untouched): 10.1 SVA (route A / split / route D / union, both models, n, Wilson CIs, folders and commits; arbiter-versus-UART contrast; dropped arms and why), 10.2 repair Q1 (both models, both judges, compared with P5 with provider and budget per row; plausible-but-wrong counts per model), 10.3 tooling bugs fixed in v2, 10.4 open items. Every number was read from the committed summary/report folders; commits quoted from git log.
-Things for the reviewer to decide or reconcile: (a) gpt-oss on Groq weak judge shows 0/18 visible passes in the committed report, the reviewer's note says 0/17; (b) two of Gemma's four plausible-but-wrong repairs are not hand-checked here (only AOR_004_L62 and RB_UART_7 were, in P5); (c) tooling-bug table rows cite commits I matched by message (e730a98, 8136f83, 6c0a264, fe8d8b0, e33d78d, 745fa59, d8706e7); the "kill limit" and "select-after-call" descriptions are from my reading of those messages and HISTORY, please check the wording; (d) results/q1_combined_v2.md is committed with items 1-2 (a1ff384), not with this draft.
+Things for the reviewer to decide or reconcile: (a) gpt-oss on Groq weak judge shows 0/18 visible passes in the committed report, the reviewer's note says 0/17; (b) two of Gemma's four plausible-but-wrong repairs are not hand-checked here (only AOR_004_L62 and RB_UART_7 were, in P5); (c) tooling-bug table rows cite commits I matched by message (5bd4f70, 1075665, 6433af3, 81fa185, ad041f4, 1427db3, d821ae0); the "kill limit" and "select-after-call" descriptions are from my reading of those messages and HISTORY, please check the wording; (d) results/q1_combined_v2.md is committed with items 1-2 (055e7e5), not with this draft.
 Item 3 (full suite) is running in the background (log suite_v2.log); its count will be logged when it ends. Stopping here for the RESUME review as instructed.
 
 ### 2026-11-20 22:55 IST: NEXT_STEPS item 3 done: full suite after v3_summary, repair_report and indicator changes
-Command: python -m pytest -q (run in the background while items 1, 2 and 4 were worked; the code was at commit a1ff384). Outcome: 248 passed, 0 failed, 13 warnings, 46 min 43 s. (The test file for the RESUME section is docs-only; no code changed afterwards.) Scratch log suite_v2.log deleted. All four items done; stopped for the RESUME review.
+Command: python -m pytest -q (run in the background while items 1, 2 and 4 were worked; the code was at commit 055e7e5). Outcome: 248 passed, 0 failed, 13 warnings, 46 min 43 s. (The test file for the RESUME section is docs-only; no code changed afterwards.) Scratch log suite_v2.log deleted. All four items done; stopped for the RESUME review.
 
 ### 2026-11-21 19:13 IST: RESUME section 10: the reviewer's five corrections applied
-docs/RESUME.md only. (1) Route B described as reference-informed, reported in the v1 sections, accounting fixed 2026-11-14 (2b99906, 06eb8af); both "accounting open" statements (10.1, 10.4) replaced. (2) arbiter R6 = "No starvation". (3) all 4 of Gemma's plausible-but-wrong repairs were hand-checked in v1 (same tx <= tx_data[0] change, full judge rejects 4/4, results/1116-114703_posthoc_full_judge); "not hand-checked" removed in 10.2 and 10.4. (4) gpt-oss on Groq weak = 0/18; reconcile notes removed. (5) 10.3 first row rewritten: gate ACCEPTED $past(tx_data, 5)[0], Yosys syntax error -> TOOL_ERROR in the frame property of all 3 Nemotron E0 uart_tx samples, E0 uart_tx 23% (17/75); XSim showed the form is not legal SVA; gate now rejects it; with the gate-fix round re-asked 75/75 (the 13% replay was a floor from the label-set rule). Commits cited from git log (4140acd, e730a98, 8136f83, 6c0a264, ed0dd63). The 23%/17/75 and 13% figures come from the reviewer's note and HISTORY (the 23% is in HISTORY; 17/75 and 13% only from the note): flagged for a check. No number changed.
+docs/RESUME.md only. (1) Route B described as reference-informed, reported in the v1 sections, accounting fixed 2026-11-14 (5a737e9, 9b8583c); both "accounting open" statements (10.1, 10.4) replaced. (2) arbiter R6 = "No starvation". (3) all 4 of Gemma's plausible-but-wrong repairs were hand-checked in v1 (same tx <= tx_data[0] change, full judge rejects 4/4, results/1116-114703_posthoc_full_judge); "not hand-checked" removed in 10.2 and 10.4. (4) gpt-oss on Groq weak = 0/18; reconcile notes removed. (5) 10.3 first row rewritten: gate ACCEPTED $past(tx_data, 5)[0], Yosys syntax error -> TOOL_ERROR in the frame property of all 3 Nemotron E0 uart_tx samples, E0 uart_tx 23% (17/75); XSim showed the form is not legal SVA; gate now rejects it; with the gate-fix round re-asked 75/75 (the 13% replay was a floor from the label-set rule). Commits cited from git log (53f663a, 5bd4f70, 1075665, 6433af3, 9477011). The 23%/17/75 and 13% figures come from the reviewer's note and HISTORY (the 23% is in HISTORY; 17/75 and 13% only from the note): flagged for a check. No number changed.
 
-### 2026-11-21 19:13 IST: RESUME section 10 marked FROZEN v2 (commit 15adc5e); HISTORY entry
+### 2026-11-21 19:13 IST: RESUME section 10 marked FROZEN v2 (commit 321ed35); HISTORY entry
 docs/RESUME.md header and status line, results/HISTORY.md. Next: Q2 (APB timer) at P1, stopping at the P2 spec review before any RTL.
 
 ### 2026-11-21 19:28 IST: Q2 / Phase 2 P1 done: sealed environment assumptions
@@ -1488,7 +1488,7 @@ Checked against the RTL: CRP_016_L48 = count resets to 1, CRP_017_L49 = enable r
 Files: designs/apb_timer/spec_v2.md (new; spec.md plus the Examples section), docs/JUDGE_ESCAPES.md (3 rows), results/HISTORY.md. Command: python -m veriloop spec-examples designs/apb_timer (tools loaded) -> E1-E5 PASS. Traces were predicted by hand from the spec before the first run; no disagreement, so neither RTL nor spec changed. Next: full test suite (item 3), then seal the manifest and freeze the weak judge (item 4).
 
 ### 2026-11-23 20:55 IST: APB timer sealed; weak judge frozen; full suite 263 passed
-Full suite (python -m pytest -q, tools loaded) at commit 9228310: 263 passed, 0 failed, 47 min 54 s. load_manifest(designs/apb_timer) verified OK. Seal hashes logged in HISTORY: held-out seal 6002eaf717f56db46266b0843d0e00ec91a6dc6e12ccab03f7527752e2de8f19, reference RTL 3dadbb9a5d6114dbee6b5e833486d5f3872ff812ed945d73e7e123a5a796992b, assumptions 5e34ee358f9d432c830823dfcf14bb159deeae614b117f26df5ea998a423f215. Weak judge = ablation_no_counting (frozen). Scratch log suite_apb.log deleted.
+Full suite (python -m pytest -q, tools loaded) at commit e1e3e02: 263 passed, 0 failed, 47 min 54 s. load_manifest(designs/apb_timer) verified OK. Seal hashes logged in HISTORY: held-out seal 6002eaf717f56db46266b0843d0e00ec91a6dc6e12ccab03f7527752e2de8f19, reference RTL 3dadbb9a5d6114dbee6b5e833486d5f3872ff812ed945d73e7e123a5a796992b, assumptions 5e34ee358f9d432c830823dfcf14bb159deeae614b117f26df5ea998a423f215. Weak judge = ablation_no_counting (frozen). Scratch log suite_apb.log deleted.
 Not done: item 5 (P4b realistic bugs for apb_timer, DRAFT for the reviewer, then the repair plan after review) and everything after (SVA and repair campaigns on apb_timer). Nothing is half-done.
 
 ### 2026-11-23 21:09 IST: P4b for apb_timer: 8 realistic bugs written and checked (DRAFT, not frozen); found and fixed a CLI crash
@@ -1501,8 +1501,8 @@ Commands (tools loaded): git checkout -- results/1123-210435_apb_bugcheck/bugche
 Files: designs/apb_timer/bugs/bugs.json (frozen), designs/apb_timer/repair_plan.json (new), docs/JUDGE_ESCAPES.md (RB_APB_2 row again), results/1123-211414_apb_bugcheck/bugcheck.json (copy), results/HISTORY.md. No tests run (no code change).
 Next (NEXT_STEPS item 3): the two APB campaigns, each needing commands plus a token/time estimate posted BEFORE running and the owner's go. The APB SVA campaign also needs an indicator from the DEV split (mutant list logged BEFORE computing). Nothing is half-done.
 
-### 2026-11-23 21:31 IST: line endings fixed (.gitattributes, ccd3406); APB indicator fixed; APB CAMPAIGN PLAN POSTED (no run started)
-Line endings: git checkout of bugcheck.json was already clean (the file is committed LF; the CRLF came from the tool's own write). Added .gitattributes (json, md, sv, props, assume: text eol=lf) as its own commit ccd3406; stored bytes unchanged (git diff --stat 7c5864b ccd3406: 1 file); seals verified in the working tree and in a fresh clone (scratch script in the session scratchpad: load_manifest x4 designs, verify_frozen, verify_plan, assumptions hash): 0 broken. Scratch clones deleted.
+### 2026-11-23 21:31 IST: line endings fixed (.gitattributes, bd0f779); APB indicator fixed; APB CAMPAIGN PLAN POSTED (no run started)
+Line endings: git checkout of bugcheck.json was already clean (the file is committed LF; the CRLF came from the tool's own write). Added .gitattributes (json, md, sv, props, assume: text eol=lf) as its own commit bd0f779; stored bytes unchanged (git diff --stat 28d17dd bd0f779: 1 file); seals verified in the working tree and in a fresh clone (scratch script in the session scratchpad: load_manifest x4 designs, verify_frozen, verify_plan, assumptions hash): 0 broken. Scratch clones deleted.
 Indicator list for apb_timer logged in HISTORY BEFORE computing (6 dev mutants: LOR_007_L26, CRP_005_L26, ROR_007_L59, SAH_003_L60, CRP_024_L60, LND_004_L70); veriloop/indicators.py + tests/test_indicators.py (3 passed). Oracle check: reference props pass the 5 examples (0 violations).
 **APB CAMPAIGN PLAN (posted BEFORE running; each step needs the owner's go; one at a time, alone on the machine; environment: . C:\oss-cad-suite\oss-cad-suite\environment.ps1; keys already in the user environment):**
 **A. SVA, gpt-oss on Cerebras (final v2 form; 8 samples, one run)**
@@ -1609,15 +1609,15 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - `python -m pytest -q` -> 269 passed, 0 failed, but it took 85 min (usually ~4 min); cause not looked into (run alone, right after the helper-cap run).
 - RESUME 11.2: sensitivity bullet rewritten from run 5. results/HISTORY.md: 2026-11-27 entry (tool, path limit, .gitattributes). ITERATIONS: entry added.
 
-### 2026-11-27 15:23 IST: committed 07e80e6; fresh-clone seal check 0 broken
-- `git commit` 07e80e6: .gitattributes, veriloop/helper_cap.py, veriloop/__main__.py, tests/test_helper_cap.py, docs/RESUME.md, docs/WORKLOG.md,
+### 2026-11-27 15:23 IST: committed b3dc460; fresh-clone seal check 0 broken
+- `git commit` b3dc460: .gitattributes, veriloop/helper_cap.py, veriloop/__main__.py, tests/test_helper_cap.py, docs/RESUME.md, docs/WORKLOG.md,
   docs/ITERATIONS.md, results/HISTORY.md, results/1127-114001_helpercap. NEXT_STEPS/V2_SPEC/V3_SPEC not staged.
-- Fresh clone of 07e80e6 (scratchpad, deleted after): verify_seals.py -> 0 broken (4 designs). apb_hcap.log deleted.
+- Fresh clone of b3dc460 (scratchpad, deleted after): verify_seals.py -> 0 broken (4 designs). apb_hcap.log deleted.
 - Section 11 is ready for the reviewer's final read (11.2: gate paragraph, union of k, sensitivity from run 5; 11.4: PDR-limit wording).
 
-### 2026-11-28 15:26 IST: RESUME section 11 FROZEN (commit 99b6f53, tag v2.0)
-- docs/RESUME.md: section 11 header "FROZEN, 2026-11-28, commit `07e80e6`", status paragraph rewritten (no number changed). results/HISTORY.md: 2026-11-28 freeze entry.
-- `git commit` 99b6f53; `git tag -a v2.0 -m "Frozen v1 + v2 + APB results (docs/RESUME.md sections 1-11)"` on 99b6f53. Not pushed.
+### 2026-11-28 15:26 IST: RESUME section 11 FROZEN (commit d4556ca, tag v2.0)
+- docs/RESUME.md: section 11 header "FROZEN, 2026-11-28, commit `b3dc460`", status paragraph rewritten (no number changed). results/HISTORY.md: 2026-11-28 freeze entry.
+- `git commit` d4556ca; `git tag -a v2.0 -m "Frozen v1 + v2 + APB results (docs/RESUME.md sections 1-11)"` on d4556ca. Not pushed.
 - Next: the documentation pass (README, ARCHITECTURE, STUDY_GUIDE); not committed until the reviewer reads them.
 
 ### 2026-11-28 15:29 IST: documentation pass drafted (README, ARCHITECTURE, STUDY_GUIDE); NOT committed, waiting for the reviewer
@@ -1664,7 +1664,7 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - `pip install ruff` (ruff 0.17.6); `ruff format veriloop tests`: 69 files reformatted, 1 unchanged.
 - Proof of no behaviour change: the syntax tree (`ast.dump`, which includes every string and docstring) of each of the 69
   files is identical before and after (script in the session scratchpad, `astcmp.py`): 0 differences.
-- Commit `2bd88a127d462b2e84bfa754149d9c0541d8f936` "style: ruff format (no behaviour change)", formatting only.
+- Commit `6e66620d738621f715d4f42a0df740bb535e0632` "style: ruff format (no behaviour change)", formatting only.
 - `python -m pytest -q -p no:cacheprovider` (tools loaded, alone on the machine): 269 passed, same as T0 (23 min).
 
 ### 2026-11-29 18:49 IST: tidy-up T4, lint commit
@@ -1701,7 +1701,7 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   and `runs/uart_tx/1117-000000_campaign/x` are ignored by the expected lines. `git status --untracked-files=all runs`: 0 entries.
 - `ledger/` holds only `spend_cerebras.jsonl` (tracked); no lock file exists, so no ledger rule was added.
 
-### 2026-11-29 19:02 IST: T6 correction, nested runs/ folders were un-ignored by e7621ba
+### 2026-11-29 19:02 IST: T6 correction, nested runs/ folders were un-ignored by d16e3d0
 - Mistake in T6: the old line `runs/` (no leading slash) matched a `runs` folder at ANY depth; `runs/*` only matches the
   top level, so 16 local `results/<folder>/runs/` scratch folders showed up as untracked (seen in `git status` at T7; none was
   added or committed). Fix: one more line `*/**/runs/` (every `runs` folder below the top level), with a comment.
@@ -1765,7 +1765,7 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   ---
   > results: ...\results\1130-155143_rescore
   ```
-- Proof kept from T3: the format commit `2bd88a1` left the syntax tree of all 69 reformatted files identical (0 differences,
+- Proof kept from T3: the format commit `6e66620` left the syntax tree of all 69 reformatted files identical (0 differences,
   strings and docstrings included); T4's tree changes were only the listed import edits, one f-string -> plain string with
   the same value, and the removed unused test variable.
 - **The 20 slowest tests** (`--durations=20`; 7 tests over 1 min account for 17 of the 24 min):
@@ -1806,7 +1806,7 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - Commit: `.github/workflows/ci.yml` (timeout 120), `docs/WORKLOG.md`, and the reviewer's current `docs/NEXT_STEPS.md` as it
   is (not edited; +15 lines from the reviewer). **Not pushed.** The only branch is `master`; the ruling's push command says
   `main` (`git push -u origin main`): the owner must either push `master` or rename it first (`git branch -m master main`).
-  Tag `v2.0` is still on `99b6f53`; `git push --tags` publishes it. CI is not yet shown green (needs the push).
+  Tag `v2.0` is still on `d4556ca`; `git push --tags` publishes it. CI is not yet shown green (needs the push).
 
 ### 2026-12-01 17:24 IST: onboarding guide docs/ADDING_A_DESIGN.md, proven on examples/updown_counter (reviewer 2026-12-01 17:20, E1-E5)
 - **E1 checks first.** `load_design` takes any folder (`veriloop/design.py`), so the single-design commands (`check`, `sim`,
@@ -1861,7 +1861,7 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - Commit: guide, example, README lines, WORKLOG, ITERATIONS, and the reviewer's NEXT_STEPS.md as it is. Not pushed.
 
 ### 2026-12-01 17:27 IST: fresh-clone check of the example; diagnosis of the owner's first CI run (no fix made)
-- Commit `135735c` (guide + example). Fresh clone of the repo (`git clone . <temp>`), then
+- Commit `eac3d27` (guide + example). Fresh clone of the repo (`git clone . <temp>`), then
   `python -m veriloop mutants examples/updown_counter --show`: exit 0, held-out seal 0444210d166883c9... (the LF seal holds).
   The committed RTL blob hashes to 9611786c8055d77c..., the manifest's `reference_sha256`.
 - `ci_failure.txt` appeared untracked in the repository root (from the owner; left as it is, not committed). It is the log of
@@ -1905,7 +1905,7 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   files not ignored; their `.md` and `mutants/`, other rr_arbiter/uart_tx runs, `runs/fifo/x` and nested
   `results/*/runs/` still ignored; the killaudit files unchanged.
 - **Step 6 (part).** `ci.yml`: `timeout-minutes` 120 -> 60, comment gives 11.5 min on GitHub, 23-63 min locally.
-  Commit `3139e4a` "fix: indicators read recorded kill matrices portably; CI on a fresh clone".
+  Commit `85eff24` "fix: indicators read recorded kill matrices portably; CI on a fresh clone".
 - **Step 4, proof on a fresh clone.** `git clone . %TEMP%\vlc` (short path), clean venv
   (`python -m venv .venv`; `pip install -r requirements.txt`: pyslang 12.2.0, pytest 9.2.0; Python 3.15.0; tools loaded).
   `python -m pytest -q tests/test_indicators.py`: 4 passed. Because the recorded absolute paths still exist on this machine,
@@ -1923,6 +1923,6 @@ Open question for the reviewer: other kill matrices with long labels could hit t
   apb_timer 160,008 checks, 0 errors; all exit 0; 5 s. The Linux run of this step is still unverified until the owner pushes.
 - Added that Git Bash finding as a pitfall in `docs/ADDING_A_DESIGN.md` (onboarding section: every failure becomes a pitfall).
 - `ruff check veriloop tests examples`: All checks passed; `ruff format --check`: 72 files already formatted.
-- **Onboarding guide section:** unchanged text, already done and committed in `135735c` (11-30/12-01 entries above); the
+- **Onboarding guide section:** unchanged text, already done and committed in `eac3d27` (11-30/12-01 entries above); the
   only change today is the Git Bash pitfall. No number, frozen text, seal or design file changed. Not pushed.
   `ci_failure.txt` (owner's) left untracked.

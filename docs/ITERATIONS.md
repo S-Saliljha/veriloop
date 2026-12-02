@@ -80,7 +80,7 @@ python -m veriloop campaign --models groq:openai/gpt-oss-120b gemini:gemma-3-27b
 
 Append-only. One entry per change or run (see CLAUDE.md, "Workflow").
 
-### 2026-11-13: `campaign --retry-failed` (commit 561e097)
+### 2026-11-13: `campaign --retry-failed` (commit e7af6ca)
 
 **Changed:** `--resume <folder> --retry-failed` regenerates only samples whose
 checkpoint status is `PROVIDER_ERROR` / `INFRA_ERROR`, keeps the failed
@@ -173,13 +173,13 @@ folder's report.md were rendered by the old code and use the pre-fix accounting.
 
 ### 2026-11-14: rescore 1114-084821, route-B accounting (no API calls)
 
-**Changed:** route-B outcomes (recovered / still_failing / dropped / infra / set_aside), duplicate-label fix, route-B crash keeps route A, `rescore` command (commit 2b99906). Tests: 71 passed.
+**Changed:** route-B outcomes (recovered / still_failing / dropped / infra / set_aside), duplicate-label fix, route-B crash keeps route A, `rescore` command (commit 5a737e9). Tests: 71 passed.
 **Command:**
 ```
 python -m veriloop rescore results\1113-204019_campaign --replay uart_tx nvidia:google/gemma-4-31b-it 1 45-55
 ```
 (API keys removed from the process environment.)
-**Folder:** `results/1114-084821_rescore/` (commit 06eb8af). The uart_tx kill matrix was re-run (`runs/uart_tx/1114-085212_rescore`) and reproduced every unchanged sample exactly.
+**Folder:** `results/1114-084821_rescore/` (commit 9b8583c). The uart_tx kill matrix was re-run (`runs/uart_tx/1114-085212_rescore`) and reproduced every unchanged sample exactly.
 
 **Route A, held-out (headline):**
 
@@ -412,7 +412,7 @@ Reference properties kill 12/12 and 25/25; testbench alone 12/12 and 24/25. For 
 
 ### 2026-11-17: gate fix, full suite and the offline replay of E0 (Nemotron) with the fixed gate (no API)
 
-**Full suite:** `python -m pytest -q` = 224 passed (26m47s), run alone on the machine. Gate fix commit `e730a98` (rule, corpus rebuilt from all runs: before 1,035 accepted / 3 uncompilable, after 1,032 accepted / 0 uncompilable; HISTORY entry 2026-11-17).
+**Full suite:** `python -m pytest -q` = 224 passed (26m47s), run alone on the machine. Gate fix commit `5bd4f70` (rule, corpus rebuilt from all runs: before 1,035 accepted / 3 uncompilable, after 1,032 accepted / 0 uncompilable; HISTORY entry 2026-11-17).
 **Command:** `python -m veriloop rescore results/1116-222638_campaign --route-a-all` (machine otherwise idle). **Folder:** `results/1117-104246_rescore` (E0 replayed route A; label `E0 (route A replay)`; dev matrix included).
 **Result (held-out route A, per sample):** rr_arbiter unchanged 9/12, 9/12, 9/12 (27/36 = 75% [59-86%]); **uart_tx 2/25, 6/25, 2/25 (10/75 = 13% [7-23%]) against 5, 6, 6 of 25 (17/75 = 23%) before the replay.**
 **Why the replayed uart_tx numbers fell instead of rising (read this before using them):** the three frame properties are now rejected at the gate (correct: they did not compile), but the replay rule keeps a recorded gate-fix answer only if the round's set of rejected labels is identical to the recording. With the frame
@@ -543,5 +543,5 @@ all covers reached; 23 valid mutants (dev 10, held-out 13), 2 stillborn; held-ou
 ### 2026-12-01 17:53 IST: CI fix: recorded kill matrices found portably (code change, no number changed)
 Change: `evidence.resolve_recorded` (recorded absolute run path -> `<repo>/runs/<design>/<folder>` when missing), used by
 `indicators.folder_indicators`; the two dev kill matrices `tests/test_indicators.py` needs are committed (JSON only); CI
-timeout 60 min. Commit 3139e4a. Fresh clone, clean venv, original folder hidden: 270 passed (269 + the new fallback test),
+timeout 60 min. Commit 85eff24. Fresh clone, clean venv, original folder hidden: 270 passed (269 + the new fallback test),
 0 skipped, 22.4 min. CI benchmark loop in the clone (PowerShell): 4 checks + 4 sims PASS. No results folder written.

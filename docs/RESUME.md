@@ -1,6 +1,6 @@
-# VeriLoop: résumé numbers (FROZEN v1, 2026-11-16, commit `481c301`)
+# VeriLoop: résumé numbers (FROZEN v1, 2026-11-16, commit `e350d71`)
 
-**Frozen.** The numbers below are as of commit `481c301` (the audit and results folders they cite are committed there or earlier). From now on any change to a number needs a dated entry in `results/HISTORY.md` first. Phase 2 (the APB timer) is optional and starts only if the owner asks.
+**Frozen.** The numbers below are as of commit `e350d71` (the audit and results folders they cite are committed there or earlier). From now on any change to a number needs a dated entry in `results/HISTORY.md` first. Phase 2 (the APB timer) is optional and starts only if the owner asks.
 
 **Rule for this file.** Every number below comes from a committed results folder or committed file named beside it,
 with n and a 95% Wilson interval where it is a rate. Nothing here is quoted from memory. If a number cannot be
@@ -191,7 +191,7 @@ gpt-oss report). The SVA report is regenerated from `results/1115-091512_rescore
 ## 9. Added after the freeze (2026-11-16): pooled-sample ("union") scoring of the v1 SVA results
 
 Nothing above is changed. HISTORY entry: `results/HISTORY.md` 2026-11-16 "v1 item A". Source data: `results/1115-091512_rescore`
-(the frozen section 3 numbers). Report: `results/1116-125120_union` (`report.md`, `results.json`), commit `f2b8598`.
+(the frozen section 3 numbers). Report: `results/1116-125120_union` (`report.md`, `results.json`), commit `45b97d9`.
 
 A set of properties kills a mutant if any property in it fails. Every kept property was proven on the reference, so the union of
 several samples' kept properties is sound and its kill set is the OR of the samples' kill sets. All route-A samples with status OK
@@ -217,22 +217,22 @@ same held-out mutants, so the trials are not independent and the intervals are n
 
 ---
 
-## 10. v2 results (FROZEN v2, 2026-11-21, commit `15adc5e`; sections 1-9 above stay frozen)
+## 10. v2 results (FROZEN v2, 2026-11-21, commit `321ed35`; sections 1-9 above stay frozen)
 
-**Status.** Frozen as of commit `15adc5e` (reviewer's five corrections applied; the results folders cited are committed there or earlier). From now on any change to a number in this section needs a dated entry in `results/HISTORY.md` first. Every number below is read from a committed results folder (named beside it, with the commit that
+**Status.** Frozen as of commit `321ed35` (reviewer's five corrections applied; the results folders cited are committed there or earlier). From now on any change to a number in this section needs a dated entry in `results/HISTORY.md` first. Every number below is read from a committed results folder (named beside it, with the commit that
 added it, taken from `git log`). n is stated each time; pooled and union intervals share the same mutants, so they are **narrower than the
 real uncertainty**. Route A (no feedback) stays the headline; route D and the split are reported next to it, never in place of it.
-Route B (counterexample feedback) is reference-informed (its counterexamples come from the reference design), so it is reported in the v1 sections (its accounting was fixed on 2026-11-14, `2b99906`, rescore `06eb8af`) and not in this one; v2's reference-free feedback is route D.
+Route B (counterexample feedback) is reference-informed (its counterexamples come from the reference design), so it is reported in the v1 sections (its accounting was fixed on 2026-11-14, `5a737e9`, rescore `9b8583c`) and not in this one; v2's reference-free feedback is route D.
 v2 uses two models: `cerebras:gpt-oss-120b` and `nvidia:nvidia/nemotron-3-ultra-550b-a55b` (Gemma and gpt-oss-on-Groq are v1 models).
 
 ### 10.1 SVA generation, final v2 configuration (E2: grammar v5, spec with checked worked examples, whole mode, 20,000-token reply budget)
 
 Setup: 8 samples per model and design (E2 s0-s2 pooled with E2more s3-s7; same settings). Nemotron rr_arbiter n = 6: two E2more samples were
 cut off at the 20,000-token reply budget (18,654 and 20,000 hidden-reasoning tokens): infrastructure, not re-sampled, not counted as failures.
-Held-out mutants: 12 valid (rr_arbiter) and 25 valid (uart_tx), sealed. Folder `results/1120-120216_v3_summary` (commit `10aee47`), built from
-`results/1119-172642_routed_run` (`6ffce90`), `results/1120-042241_routed_run` (`1ab0aef`) and the split folders `results/1118-202111_split` and
-`1118-220624_split` (`8d24273`), `1119-141522_split` (`1bd1e01`), `1120-020745_split` (`5e51469`). Sample campaigns: E2 `1118-101140` and `1117-215857`;
-E2more `1119-120251` (`abfcb9d`) and `1119-235635` (`4bc02e1`).
+Held-out mutants: 12 valid (rr_arbiter) and 25 valid (uart_tx), sealed. Folder `results/1120-120216_v3_summary` (commit `357efc6`), built from
+`results/1119-172642_routed_run` (`261aab3`), `results/1120-042241_routed_run` (`13bb172`) and the split folders `results/1118-202111_split` and
+`1118-220624_split` (`52a9151`), `1119-141522_split` (`c1bab65`), `1120-020745_split` (`e961a14`). Sample campaigns: E2 `1118-101140` and `1117-215857`;
+E2more `1119-120251` (`e886041`) and `1119-235635` (`032a43b`).
 
 Pooled held-out kill rate (sum over samples; Wilson 95%):
 
@@ -273,9 +273,9 @@ E2 Nemotron 20/36 and 72/75 (`1118-220624_split`). Differences between arms at n
 
 ### 10.2 RTL repair, Q1 (both v2 models; same frozen repair plans and cases as P5; repair prompt r2; up to 3 attempts; one run per case)
 
-n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 for both v2 models (P5: 4,800). Folders `results/q1_cerebras` (`86f255a`) and
-`results/q1_nvidia` (`decd9f8`); comparison `results/q1_combined_v2.md` (corrected header, commit `a1ff384`; the first `results/q1_combined.md`,
-`decd9f8`, has a wrong header line and is not to be quoted).
+n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 for both v2 models (P5: 4,800). Folders `results/q1_cerebras` (`bea87e2`) and
+`results/q1_nvidia` (`ce8f3d8`); comparison `results/q1_combined_v2.md` (corrected header, commit `055e7e5`; the first `results/q1_combined.md`,
+`ce8f3d8`, has a wrong header line and is not to be quoted).
 
 | Judge | Model (folder; reply budget) | Scored | Solved: upper bound (cut-off excluded) | Solved: lower bound (cut-off = failure) | Plausible-but-wrong, of the visible passes |
 |---|---|---|---|---|---|
@@ -308,21 +308,21 @@ n = case-runs (57 per model: full judge 37, weak judge 20). Reply budget 20,000 
 
 | Bug (how found) | Effect | Fix | Commit / entry |
 |---|---|---|---|
-| **Select-after-call gate bug**: the gate ACCEPTED `$past(tx_data, 5)[0]` (a bit-select directly after a sampled function); the compiler emitted it unchanged and Yosys failed with `syntax error, unexpected '['`, so the property ended as TOOL_ERROR. In all 3 Nemotron E0 uart_tx samples that was the long frame property, the one with the CORRECT capture timing | Nemotron E0 uart_tx read 23% (17/75), depressed by our own bug; Vivado XSim then showed the form is not legal SVA (`syntax error near '['`) | The gate now REJECTS it with a teaching message built from the offending text; corpus rebuilt from all runs. With the gate-fix round re-asked, Nemotron E0 uart_tx is 75/75 (the 13% route-A replay was a floor caused by the replay's label-set rule, which loses 3 recorded fixes) | `4140acd` (E0 as run), `e730a98`, `8136f83`, `6c0a264` (replay), `ed0dd63` (re-ask) |
-| **Kill limit**: some mutant checks ended on a PDR fall-back, so a "survivor" might be an undecided check | A timeout could pass for a survivor | Kill-mode PDR limit 600 s; audit of old kill matrices at 600 s: **0 changed outcomes** | `fe8d8b0`, `e33d78d`, `745fa59` |
-| **Budget and provider labelling**: gpt-oss moved from Groq (4,800-token budget, cut-offs) to Cerebras (20,000); the repair comparison header claimed "4,800 for both" | A cross-provider difference could be read as a model difference; truncation as failure | Budget, provider and prompt version are shown per row, read from each folder; truncation is infrastructure with upper and lower bounds; the wrong header was fixed and the file regenerated as a new file | `d8706e7`, `a1ff384` |
-| **Indicator alias undercount**: route D's driver judges identical property sets once, but the indicators tool did not resolve the aliases | Route-D indicator rows undercounted samples | Aliases resolved; two regression tests (a first fix crashed on the list-shaped `designs` field of old results, caught by the test and logged as a correction) | `1ab0aef`, `2c5e2b1`, `10aee47` |
-| **Example-oracle false failures** (found while building route D): the property monitor treats an unknown (`x`) value as false, so a property could "fail" on a cell the spec leaves unspecified | Route D would have told a model its correct property was wrong | Each term's value is recorded under an `x` run and 6 fills, and a failure counts only if no unknown can change it; audit: 0 of 206 proven properties flagged | `7429207`; HISTORY 2026-11-19 |
+| **Select-after-call gate bug**: the gate ACCEPTED `$past(tx_data, 5)[0]` (a bit-select directly after a sampled function); the compiler emitted it unchanged and Yosys failed with `syntax error, unexpected '['`, so the property ended as TOOL_ERROR. In all 3 Nemotron E0 uart_tx samples that was the long frame property, the one with the CORRECT capture timing | Nemotron E0 uart_tx read 23% (17/75), depressed by our own bug; Vivado XSim then showed the form is not legal SVA (`syntax error near '['`) | The gate now REJECTS it with a teaching message built from the offending text; corpus rebuilt from all runs. With the gate-fix round re-asked, Nemotron E0 uart_tx is 75/75 (the 13% route-A replay was a floor caused by the replay's label-set rule, which loses 3 recorded fixes) | `53f663a` (E0 as run), `5bd4f70`, `1075665`, `6433af3` (replay), `9477011` (re-ask) |
+| **Kill limit**: some mutant checks ended on a PDR fall-back, so a "survivor" might be an undecided check | A timeout could pass for a survivor | Kill-mode PDR limit 600 s; audit of old kill matrices at 600 s: **0 changed outcomes** | `81fa185`, `ad041f4`, `1427db3` |
+| **Budget and provider labelling**: gpt-oss moved from Groq (4,800-token budget, cut-offs) to Cerebras (20,000); the repair comparison header claimed "4,800 for both" | A cross-provider difference could be read as a model difference; truncation as failure | Budget, provider and prompt version are shown per row, read from each folder; truncation is infrastructure with upper and lower bounds; the wrong header was fixed and the file regenerated as a new file | `d821ae0`, `055e7e5` |
+| **Indicator alias undercount**: route D's driver judges identical property sets once, but the indicators tool did not resolve the aliases | Route-D indicator rows undercounted samples | Aliases resolved; two regression tests (a first fix crashed on the list-shaped `designs` field of old results, caught by the test and logged as a correction) | `13bb172`, `1b1b392`, `357efc6` |
+| **Example-oracle false failures** (found while building route D): the property monitor treats an unknown (`x`) value as false, so a property could "fail" on a cell the spec leaves unspecified | Route D would have told a model its correct property was wrong | Each term's value is recorded under an `x` run and 6 fills, and a failure counts only if no unknown can change it; audit: 0 of 206 proven properties flagged | `a7927a5`; HISTORY 2026-11-19 |
 | **Icarus limitation** (`!|grant`): Icarus cannot parse a unary operator before a reduction | Such properties cannot be played on the examples | Listed as `unchecked_icarus`, still golden-checked; the monitor generator is unchanged | HISTORY 2026-11-19 |
 
 ### 10.4 Open items, not claims
-* Route B is reference-informed and is reported in the v1 sections (accounting fixed 2026-11-14, `2b99906`, `06eb8af`), not here; v2's reference-free feedback is route D.
+* Route B is reference-informed and is reported in the v1 sections (accounting fixed 2026-11-14, `5a737e9`, `9b8583c`), not here; v2's reference-free feedback is route D.
 * The arbiter's three line-34 mutants stay unkilled by gpt-oss in all 8 samples.
 * The APB timer (Phase 2) does not exist yet: nothing in this section is about it.
 
-## 11. APB timer (Phase 2) (FROZEN, 2026-11-28, commit `07e80e6`; sections 1-10 above stay frozen)
+## 11. APB timer (Phase 2) (FROZEN, 2026-11-28, commit `b3dc460`; sections 1-10 above stay frozen)
 
-**Status.** Frozen as of commit `07e80e6` (the reviewer's section-11 items applied: gate and drop counts, helper-cap sensitivity, union of k, PDR-limit wording; reviewer approval 2026-11-28 15:30). From now on any change to a number in this section needs a dated entry in `results/HISTORY.md` first. Every number is read from a committed results folder (commit from `git log` beside it). n is stated each time; pooled intervals share the
+**Status.** Frozen as of commit `b3dc460` (the reviewer's section-11 items applied: gate and drop counts, helper-cap sensitivity, union of k, PDR-limit wording; reviewer approval 2026-11-28 15:30). From now on any change to a number in this section needs a dated entry in `results/HISTORY.md` first. Every number is read from a committed results folder (commit from `git log` beside it). n is stated each time; pooled intervals share the
 same mutants, so they are narrower than the real uncertainty. Route A (no feedback) is the headline; route D and the split are next to it, never in place of it.
 Models as in section 10: `cerebras:gpt-oss-120b` and `nvidia:nvidia/nemotron-3-ultra-550b-a55b`. Nothing here was tuned from held-out results: the prompts, grammar
 and spec examples are the E2 configuration (grammar v5, `spec_v2.md`), and the indicator list was fixed from dev mutants before any sample was examined.
@@ -330,19 +330,19 @@ and spec examples are the E2 configuration (grammar v5, `spec_v2.md`), and the i
 ### 11.1 The design and its environment
 * **Design.** A zero-wait APB slave: an 8-bit down counter with registers LOAD (0x0), CTRL (0x4: enable, auto-reload, irq-enable), VALUE (0x8, read-only) and
   STATUS (0xC, write-1-to-clear flag); PSLVERR on unmapped addresses; an `irq` output. Requirements R1-R8 (reset, ready, read data, errors, writes, counting,
-  expiry, interrupt). Spec `designs/apb_timer/spec_v2.md` has 5 worked examples (E1-E5), all checked by simulation (`9228310`).
+  expiry, interrupt). Spec `designs/apb_timer/spec_v2.md` has 5 worked examples (E1-E5), all checked by simulation (`e1e3e02`).
 * **New in this phase: sealed environment assumptions** (`props/apb_timer.assume`, 4 assumes = the APB master rules; sha256 recorded in `design.json`). Without them the
   formal tools may drive the bus illegally (e.g. change the address mid-transfer) and properties "fail" for the wrong reason. The assumptions are merged into every formal run,
   simulation and equivalence check; the model never writes them (a model-written `assume` is refused, and kept out of the golden check). Hand-written `reach_*` covers show that the
-  assumptions do not over-constrain. Commits `ab008a1`, `df7578d`.
-* **Mutants.** 86 valid (43 dev, 43 held-out, sealed), 2 equivalent, 2 stillborn (`1a992bd`). Reference properties (24 asserts) kill 41/43 held-out = 95%; the testbench kills 43/43.
+  assumptions do not over-constrain. Commits `0e19ff0`, `11ccbeb`.
+* **Mutants.** 86 valid (43 dev, 43 held-out, sealed), 2 equivalent, 2 stillborn (`01c7e20`). Reference properties (24 asserts) kill 41/43 held-out = 95%; the testbench kills 43/43.
 * **Realistic bugs** (8, `RB_APB_1..8`, frozen with a per-bug hash) and the **repair plan** (14 cases for the full judge; 10 for the weak judge, because 4 cases are invisible to
-  it: `RB_APB_1`, `RB_APB_2`, `RB_APB_3`, `LOR_007_L26`) were frozen before any repair run (`7c5864b`).
+  it: `RB_APB_1`, `RB_APB_2`, `RB_APB_3`, `LOR_007_L26`) were frozen before any repair run (`28d17dd`).
 
 ### 11.2 SVA generation (8 samples per model; reply budget 20,000)
 
-Folders: gpt-oss `results/1123-213337_campaign` (`284976a`), split `1123-222603_split` (`0d45732`), route D `1123-230147_routed_run` (`b81ce57`);
-Nemotron `results/1124-000551_campaign` and split `1124-032552_split` (`7826209`), route D `1124-062326_routed_run` (`3eb1ec5`).
+Folders: gpt-oss `results/1123-213337_campaign` (`56904c9`), split `1123-222603_split` (`9c345fe`), route D `1123-230147_routed_run` (`bd8f1c6`);
+Nemotron `results/1124-000551_campaign` and split `1124-032552_split` (`8181da3`), route D `1124-062326_routed_run` (`ea28ec4`).
 
 | Model | n | **Route A (headline)** | Route A + split | Route D | Route D + split |
 |---|---|---|---|---|---|
@@ -378,7 +378,7 @@ Nemotron `results/1124-000551_campaign` and split `1124-032552_split` (`7826209`
 
 ### 11.3 RTL repair (same repair prompt r2; up to 3 attempts; one run per case; reply budget 20,000)
 
-Folders `results/q2_cerebras` (`e948ab9`) and `results/q2_nvidia` (`e93db7b`); n = case-runs (14 full, 10 weak).
+Folders `results/q2_cerebras` (`2c2bb6e`) and `results/q2_nvidia` (`a14ac9f`); n = case-runs (14 full, 10 weak).
 
 | Judge | Model | Scored | Solved: upper bound | Solved: lower bound (cut-off = failure) | Plausible-but-wrong, of the visible passes |
 |---|---|---|---|---|---|
