@@ -126,7 +126,8 @@ call is recorded to a cassette, so `rescore` re-scores a finished run without th
 ### What works on a fresh clone
 
 Run on 2026-12-02 in a fresh clone (clean virtual environment) with the author's own repository folder made unreadable to
-the program, so nothing could be found by accident (details and every output: `docs/WORKLOG.md`). Many results files record
+the program, so nothing could be found by accident (the full outputs are in the author's working notes, which are not
+published). Many results files record
 the location of their run folders as absolute paths on the author's machine, and `runs/` is not committed (only the five
 `uart_tx` kill-matrix audits and two dev kill matrices are tracked). A command that follows such a path needs those files.
 
@@ -172,7 +173,7 @@ veriloop/   judge (judge, formal, equiv, safety), SVA subset (sva_subset, refsem
 designs/    fifo, rr_arbiter, uart_tx, apb_timer
 examples/   updown_counter: the worked example of docs/ADDING_A_DESIGN.md (not a benchmark; no reported number uses it)
 results/    committed reports; HISTORY.md is the decision log
-docs/       ARCHITECTURE, RESUME (frozen numbers), ADDING_A_DESIGN, ITERATIONS, WORKLOG, RUNNING_CAMPAIGNS,
+docs/       ARCHITECTURE, RESUME (frozen numbers), ADDING_A_DESIGN, ITERATIONS, RUNNING_CAMPAIGNS,
             lessons/
 tests/      270 tests (unit, differential, offline end-to-end)
 ```

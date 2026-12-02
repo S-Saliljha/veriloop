@@ -28,7 +28,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
-# Set aside, not fixed (tidy-up T4, 2026-11-29; counts in docs/WORKLOG.md): fixing them would edit code or prompt text,
+# Set aside, not fixed (tidy-up T4, 2026-11-29; counts in the author's working notes): fixing them would edit code or prompt text,
 # not just layout. E501: long strings and comments the formatter cannot split; E741: names such as `l`;
 # E731: lambdas assigned to a name.
 ignore = ["E501", "E731", "E741"]

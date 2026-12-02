@@ -12,8 +12,6 @@
 
 ## How it was built
 
-* [`WORKLOG.md`](WORKLOG.md): the code session's change log, one entry per change, oldest first.
-* [`NEXT_STEPS.md`](NEXT_STEPS.md): the reviewer's rulings and plans, newest first.
 * [`V2_SPEC.md`](V2_SPEC.md), [`V3_SPEC.md`](V3_SPEC.md): the reviewer's build specifications for the v2 and v3 SVA experiments.
 * [`ITERATIONS.md`](ITERATIONS.md): the iteration plan and the log of runs with their headline numbers.
 * [`E_GATE.md`](E_GATE.md): review gate E, commands and estimate for the v2 campaign, written before any v2 API call.
