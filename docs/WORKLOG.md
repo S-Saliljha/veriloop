@@ -1926,3 +1926,61 @@ Open question for the reviewer: other kill matrices with long labels could hit t
 - **Onboarding guide section:** unchanged text, already done and committed in `eac3d27` (11-30/12-01 entries above); the
   only change today is the Git Bash pitfall. No number, frozen text, seal or design file changed. Not pushed.
   `ci_failure.txt` (owner's) left untracked.
+
+### 2026-12-02 10:08 IST: RECONCILE WITH GITHUB (reviewer 2026-12-02 10:15, R0-R8): local history rebuilt on the rewritten origin/main; NOT pushed
+Owner's standing decisions applied: the rewritten GitHub history is kept; docs/STUDY_GUIDE.md is the owner's private file; no commit
+message carries a Co-Authored-By or Claude-Session line from now on (this entry's commit too).
+- **R0 safety.** Other session in the app ("Next steps task") runs in another project (green-quantum-satlink), none in this
+  folder. `git bundle create ..\before-reconcile.bundle --all` (4,644,150 bytes, `git bundle verify`: okay).
+  `..\repo-backup.git` and `..\repo-clean.git` exist (with `filter-repo\commit-map`, 127 lines incl. header).
+  NEXT_STEPS.md SHA-256 before the stash: 1A7F7FF3A69015924E90427735CB1C4022771DABB9DF271772D241710FD3C25E; stashed.
+- **R1.** `docs\STUDY_GUIDE.md` copied to `..\private\STUDY_GUIDE.md` (folder created, outside the repo, never committed);
+  SHA-256 9EC4A608...737D identical for both.
+- **R2.** `git fetch origin`: `origin/main` = 9551267373b040a1282dd78547748fb970c4c8d3 = `..\repo-clean.git` main.
+  `git diff --stat 61aa1af origin/main`: only docs/STUDY_GUIDE.md, 238 deletions. (Old tree f3cf879..., new tree 0e9cdb9...)
+- **R3.** `git rebase --onto origin/main 61aa1af main`: clean, no conflict (none of the 5 commits touched the guide). Trailers
+  removed with `git filter-branch -f --msg-filter "python strip_trailers.py" origin/main..main` (drops lines starting
+  Co-Authored-By: or Claude-Session:, any case, then trailing blank lines; script kept in the session scratchpad). The
+  `refs/original` backup ref filter-branch leaves was deleted so `git log --all` has no trailer; the old commits stay in the
+  bundle and the reflog. Checks: (a) trailer lines over all of main: 0 (before: 5); (b) `git diff --stat c4b05a3 main`: only
+  docs/STUDY_GUIDE.md deleted; (c) 5 commits, subjects identical to before. Old -> new: 135735c -> eac3d27, a665783 -> de39410,
+  2130971 -> b0702c4, 3139e4a -> 85eff24, c4b05a3 -> fd63771.
+- **R4.** Commit bd80f30 "docs: study guide is no longer part of the repository": removed `STUDY_GUIDE` from the `docs/` line of
+  README's Repository section and the STUDY_GUIDE bullet of docs/README.md (links rechecked: none missing). Left, as ruled:
+  history mentions in WORKLOG/NEXT_STEPS, and one passing mention in docs/lessons/L01_judge_core.md ("STUDY_GUIDE Day 2").
+- **R5.** Commit 4533c38 "docs: cited commit IDs updated after the history clean-up (hashes only)". Files: docs/RESUME.md,
+  docs/WORKLOG.md, docs/ITERATIONS.md, results/HISTORY.md, .git-blame-ignore-revs only. Script `remap_ids.py` (scratchpad):
+  token = 7-40 lowercase hex, no hex character before or after, prefix of exactly one OLD id. The map = commit-map's changed
+  pairs (126 lines; 3 unchanged ids dropped from the lookup, none cited) PLUS the 5 pairs above from my own rebase: those 5
+  old ids were cited in WORKLOG too and the commit-map (made at 61aa1af) cannot know them; taken from git, not guessed.
+  Result: 72 distinct tokens replaced; occurrences RESUME 49, WORKLOG 89, ITERATIONS 5, HISTORY 7, blame-ignore 1; 0 ambiguous.
+  `git diff --stat`: .git-blame-ignore-revs 2, ITERATIONS 10, RESUME 56, WORKLOG 120, HISTORY 10 changed lines (99+/99-).
+  Left alone (18 distinct tokens with no old id as prefix): seal and file digests (ec904d074a89, a2364b97f8c3, 553e38db6a22,
+  e7de908023ba8904, 2730b6d6ebc67f73, ec29c529c2245281, 44e2726273a943b4, 5b78a08cb16f99ab, b6d60c2591b5e143, 401412ee7875cc0c,
+  6f707cab408aa502, 0444210d166883c9, 9611786c8055d77c), 0123456789abcdef, the date 20261113, the words "feedbac" and "cceeded",
+  and fc4a06f (the hash that never existed, recorded as a mistake in NEXT_STEPS). Proof: for every changed line, replacing all
+  hex tokens by X in old and new gives identical text (0 failing lines); a second, independent script (HEAD vs working tree,
+  whole files, CR/LF-normalised) agrees for all 5 files, finds 0 old commit ids left, and every new token is in the history.
+  `python verify_seals.py .` (4 designs): BROKEN SEALS: 0. No number or frozen sentence edited (hashes only).
+  Not changed, as ruled: NEXT_STEPS, results folders, designs/, tests/, veriloop/ (old ids found there: none reported).
+- **R6.** `v2.0` was on old 99b6f53 (annotated, old tag object eeaf2d7). Map: 99b6f53 -> d4556ca2426449b06c17d018df417d1007e51473
+  (subject now reads "FROZEN at b3dc460": filter-repo rewrote the cited id inside the message, as the map says).
+  `git tag -d v2.0`; `git tag -a v2.0 d4556ca2426449b06c17d018df417d1007e51473 -m "Frozen v1 + v2 + APB results (docs/RESUME.md sections 1-11)"`.
+  GitHub already has a v2.0 tag (`git ls-remote --tags origin`: tag object df4e817 -> d4556ca, the same commit); my tag object
+  is a different one, so the owner has to replace it (R8).
+- **R7 proof on a fresh clone.** First a plain `git clone .` (hard-links the whole object folder, so `git fsck` listed
+  dangling old commits; exit 0): not the GitHub view. Redone with `git clone --no-local . %TEMP%\vlc2`: HEAD 4533c38, tag v2.0 ->
+  d4556ca; `git fsck --full`: no output, exit 0; seals (first clone): BROKEN SEALS: 0; `python -m pytest -q
+  tests/test_indicators.py tests/test_cli_imports.py`: 5 passed; `ruff check veriloop tests examples`: All checks passed;
+  `ruff format --check`: 72 files already formatted; trailer lines over `git log --all`: 0; "claude" in messages (information):
+  2, both subjects about CLAUDE.md. The full suite was not re-run (no code changed since the 270-passed fresh-clone run; the
+  7 commits to push contain 2 doc-link edits and a hashes-only edit on top of it).
+  `git stash pop`: NEXT_STEPS.md SHA-256 identical to the one above; stash list empty. `ci_failure.txt` (owner's) still untracked.
+- **R8 not pushed.** `git merge-base --is-ancestor origin/main main`: yes (fast-forward); 7 commits to push, 0 with trailers.
+  Exact commands for the owner, in this order:
+  1. `git push origin main` (must be a fast-forward; if git says rejected the owner must NOT force: report to the reviewer)
+  2. `git push origin :refs/tags/v2.0`
+  3. `git push origin v2.0`
+  Afterwards, when GitHub looks right, the owner moves `..\repo-backup.git` and `..\repo-clean.git` out of the project folder
+  (kept, not deleted). `..\before-reconcile.bundle` and `..\private\` are also outside the repo.
+  GitHub was only read (`fetch`, `ls-remote`); nothing was sent.
